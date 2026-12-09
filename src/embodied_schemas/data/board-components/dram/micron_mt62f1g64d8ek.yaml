@@ -1,0 +1,36 @@
+# Micron 8 GB (64 Gb) x64 LPDDR5, 441-ball TFBGA.
+#
+# Representative x64 LPDDR5 package for the 128-bit Jetson Orin NX 16 GB
+# (two x64 packages). NVIDIA does not release the module's DRAM part
+# numbers, so this is a stand-in, not the part on the module.
+
+id: micron_mt62f1g64d8ek
+name: "Micron MT62F1G64D8EK 8GB x64 LPDDR5 (441-ball TFBGA)"
+category: dram
+vendor: micron
+part_number: "MT62F1G64D8EK-031 AIT:B"
+package: "441-ball TFBGA (EK)"
+pin_count: 441
+dimensions_mm:
+  length_mm: 14.0
+  width_mm: 14.0
+  height_mm: 1.1          # seated height, max
+  basis: datasheet
+  confidence: theoretical
+  source: >-
+    Micron 441b x64 Automotive LPDDR5 SDRAM datasheet, Figure 5:
+    "441-Ball TFBGA - 14.0mm (TYP) x 14.0mm (TYP) x 1.1mm (MAX)"
+memory:
+  dram_type: lpddr5
+  capacity_gbit: 64
+  bus_width_bits: 64
+  channels: 4
+  max_data_rate_mtps: 6400
+datasheet_url: https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/8885/441b-y31m-qdp-8dp-auto-lpddr5.pdf
+source: >-
+  Micron 441b x64 Automotive LPDDR5 SDRAM datasheet (MT62F512M64D4 /
+  MT62F1G64D8): "1 Gig x 64 (4 channels x16 I/O)"; ordering table row
+  "MT62F1G64D8EK-031 AIT:B 8GB (64Gb) 6400 Mb/s"
+last_updated: "2026-12-09"
+notes: |
+  mass_g and cost are not set: no source found states them.

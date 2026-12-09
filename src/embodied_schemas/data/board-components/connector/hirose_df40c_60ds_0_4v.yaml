@@ -1,0 +1,21 @@
+# Hirose DF40C-60DS-0.4V 60-position 0.4 mm receptacle. ModalAI VOXL 2 uses this pair at J6, J7, J8 (hirose_df40c_60ds_0_4v0).
+
+id: hirose_df40c_60ds_0_4v
+name: "Hirose DF40C-60DS-0.4V 60-position 0.4 mm receptacle"
+category: connector
+vendor: hirose
+part_number: "DF40C-60DS-0.4V"
+pin_count: 60
+connector:
+  kind: board_to_board
+  positions: 60
+  pitch_mm: 0.4
+  mates_with: [hirose_df40c_60dp_0_4v_51]
+source: >-
+  ModalAI VOXL 2 connectors page (J6, J7, J8: hirose_df40c_60ds_0_4v0, board-side and mating part
+  numbers). Pitch from the vendor's series (Hirose DF40, 0.4 mm pitch).
+datasheet_url: https://docs.modalai.com/voxl2-connectors/
+last_updated: "2026-12-09"
+notes: |
+  mated_height_mm, dimensions_mm, mass_g and cost are not set: no source
+  found states them for this part.

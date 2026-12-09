@@ -7,6 +7,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-12-09
+
+Board components: the parts on a compute module's PCB, so module size,
+weight, power and BOM cost can be rolled up from parts (#120; compute module
+SWaP estimator, branes-ai/graphs#360).
+
+- **Added:** `BoardComponentEntry` (`board_component.py`). One part per
+  entry: category (dram, flash, pmic, regulator, inductor, passive,
+  oscillator, phy, connector, shield, thermal_interface, mounting, other),
+  package, mount, pin count, body dimensions, mass, approximate unit cost
+  (`CostSpec` at qty 1 / 1K; `die_cost_usd` rejected) and own power. Every
+  figure is a `SourcedValue`. A part without `part_number` is generic (a
+  JEDEC outline, a passive size). Quantities belong to the module, not the
+  entry.
+- **Added:** sub-specs, each allowed only on its categories:
+  - `memory` (dram / flash): `dram_type` (the existing `MemoryType`) or
+    `flash_type`, capacity, bus width, channels, data rate,
+    package-on-package (PoP memory takes no board area).
+  - `connector`: kind, positions, pitch, mated height, `mates_with`.
+  - `converter` (pmic / regulator): input range, rails, current,
+    efficiency in (0, 1].
+- **Added:** `load_board_components()` over `data/board-components/<category>/`,
+  and a catalog check, `check_board_component_references()`: every
+  `mates_with` id is a connector and lists the part back. Both run in
+  `validate_data_integrity()`.
+- **Added (catalog):** eight parts, datasheet or vendor-page figures only:
+  - Micron LPDDR5 x64 441-ball TFBGA, 4 GB and 8 GB, and a 64 GB eMMC 5.1
+    153-ball LFBGA. They stand in for the Jetson Orin DRAM and eMMC, whose
+    part numbers NVIDIA does not release.
+  - TE 2309413-1, the 260-position SO-DIMM socket for Orin Nano / NX
+    carriers.
+  - The Samtec QSH/QTH and Hirose DF40 60-position pairs on ModalAI VOXL 2.
+  No source states a mass or a dated price for any of them, so none is set.
+  The SO-DIMM stack height is left unset because its sources disagree.
+- **Tests:** `tests/test_board_component.py`.
+
 ## [0.24.0] - 2026-10-08
 
 The Elma JetSys-5330 is the first `system` product, and the first product

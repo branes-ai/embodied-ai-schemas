@@ -1,0 +1,30 @@
+# TE Connectivity 260-position DDR4 SO-DIMM socket, the carrier-side
+# connector for Jetson Orin Nano / Orin NX modules (the module's gold
+# fingers mate directly, so there is no module-side connector part).
+
+id: te_2309413_1
+name: "TE 2309413-1 260-position DDR4 SO-DIMM socket"
+category: connector
+vendor: te_connectivity
+part_number: "2309413-1"
+package: "260-position SO-DIMM, right angle"
+pin_count: 260
+connector:
+  kind: edge_card
+  positions: 260
+  pitch_mm: 0.5
+source: >-
+  NVIDIA developer forum thread 344045 (Orin NX fitment to SODIMM connector):
+  TE 2309413-1 is the SODIMM connector the Orin NX / Nano design guide
+  recommends ("6.57mm standoffs be used with 2309413-1"). 260 positions at
+  0.5 mm pitch is the DDR4 SO-DIMM edge-card format.
+last_updated: "2026-12-09"
+notes: |
+  Not set, with reasons:
+    - mated_height_mm: distributor listings (Heilind, Arrow; seen only as
+      search snippets) give "Stack Height: .362 in, 9.2 mm", which does not
+      agree with the 6.57 mm standoff quoted on the forum. Left unset until
+      the NVIDIA design guide or the TE drawing settles it.
+    - dimensions_mm, mass_g, cost: no source found states them.
+  A low-profile alternative, TE 2309409-1 (5.2 mm stack per its forum
+  thread), is not confirmed by NVIDIA and not entered.
