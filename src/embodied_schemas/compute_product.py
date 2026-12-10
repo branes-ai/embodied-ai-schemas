@@ -73,6 +73,7 @@ other existing schema. The migration path is parallel + adapter:
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Mapping
 from enum import Enum
 from typing import Annotated, Literal, Union
@@ -106,6 +107,7 @@ from embodied_schemas.hardware import (
     InterfaceSpec,
     SoftwareSpec,
 )
+from embodied_schemas.board_layout import BoardLayout
 from embodied_schemas.process_node import DataConfidence
 from embodied_schemas.serialization import omit_if_default
 from embodied_schemas.swapc2 import SWaPC2Spec
@@ -676,6 +678,10 @@ class ComputeProduct(BaseModel):
     environmental: EnvironmentalSpec | None = Field(None, description="Environmental specs (D8)")
     interfaces: InterfaceSpec | None = Field(None, description="I/O interfaces (D8)")
     software: SoftwareSpec | None = Field(None, description="Software ecosystem (D8)")
+    board: BoardLayout | None = Field(
+        None,
+        description="PCB, parts list and part placement of a module / board / system (#121)",
+    )
 
     # Confidence / provenance
     confidence: DataConfidence = Field(
@@ -701,6 +707,7 @@ class ComputeProduct(BaseModel):
             "software",
             "product_url",
             "sku",
+            "board",
         ))
 
     @model_validator(mode="after")
@@ -713,6 +720,26 @@ class ComputeProduct(BaseModel):
             raise ValueError(f"a {self.kind.value} product needs dies or contains")
         if any(ref.id == self.id for ref in self.contains):
             raise ValueError(f"product {self.id!r} contains itself")
+        if self.board is not None and self.kind.is_silicon:
+            raise ValueError(f"a {self.kind.value} product has no board; board is for modules")
+        if self.board is not None:
+            available = Counter(d.die_id for d in self.dies)
+            placed: Counter[str] = Counter()
+            for p in self.board.placements:
+                if p.die_id is None:
+                    continue
+                if p.die_id not in available:
+                    raise ValueError(
+                        f"{self.id}: placement {p.instance_id} names die {p.die_id!r}, "
+                        f"not one of the product's dies"
+                    )
+                placed[p.die_id] += p.quantity
+            for die_id, n in placed.items():
+                if n > available[die_id]:
+                    raise ValueError(
+                        f"{self.id}: die {die_id!r} is placed {n} times; "
+                        f"the product has {available[die_id]}"
+                    )
         return self
 
     @model_validator(mode="after")

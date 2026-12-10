@@ -7,6 +7,50 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-10
+
+Board layout: PCB spec, parts list and part placement on module / board /
+system products (#121; compute module SWaP estimator, branes-ai/graphs#360).
+
+- **Added:** `ComputeProduct.board: BoardLayout` (`board_layout.py`).
+  - Optional, and rejected on chip / mcm / chiplet.
+  - Left out of dumps while unset, so existing entries and graphs' goldens
+    serialize as before.
+- **Added:** `BoardLayout` has three parts, each optional:
+  - **`pcb` (`PCBSpec`):** outline L x W x thickness as `SourcedDimensions`,
+    plus layers, outer / inner copper oz and bare-board mass as
+    `SourcedValue`. Also material, HDI, mounting holes and keep-outs (side,
+    rectangle, height limit or no parts).
+  - **`components`:** the parts list, as `BoardComponentRef` (board-component
+    id, count, role). Silicon and sub-modules stay in `contains`.
+  - **`placements`:** each `Placement` puts one listed component, one
+    contained product, or one of the product's own dies (as its package)
+    on a side. A die takes its body from `body_mm`; a product from
+    `body_mm` when given, else from its SWaP-C² size. `overhangs_edge`
+    marks an edge-mount part whose body intentionally extends past the
+    outline. It takes a center x / y and a rotation. A
+    group (`quantity` > 1) takes a region; a single part may not. Each placement is `exact` or
+    `illustrative`.
+- **Added:** validation on load:
+  - instance ids are unique and parts are listed once;
+  - placed components are on the parts list and placed no more often than
+    listed;
+  - placements need a PCB outline, and centers, holes and keep-outs lie
+    inside it.
+- **Added:** `check_board_layout(products, components) -> (errors, warnings)`
+  checks against the board-component catalog:
+  - every parts-list id resolves;
+  - placed products are in `contains`;
+  - bodies lie inside the outline, do not overlap on a side, and respect
+    keep-out heights.
+  Overlap and keep-out use the rotated bodies; the outline check uses their
+  bounding boxes, which is exact against an axis-aligned outline. Geometry
+  findings are errors for `exact` placements and warnings when an
+  `illustrative` placement is involved. Parts with unknown dimensions, and
+  package-on-package memory, are skipped. `validate_data_integrity()` fails
+  on the errors.
+- **Tests:** `tests/test_board_layout.py`.
+
 ## [0.26.0] - 2026-12-09
 
 Board components: the parts on a compute module's PCB, so module size,
@@ -1377,7 +1421,7 @@ New schema for modeling computational operators:
   - `MemorySpec` - VRAM configuration (size, type, bus width, bandwidth, cache)
   - `TheoreticalPerformance` - Peak throughput (FP32/FP16/FP64 TFLOPS, tensor ops, fill rates)
   - `PowerSpec` - Power delivery (TDP, idle/gaming power, connectors, PSU recommendation)
-  - `BoardSpec` - Physical card specs (slot width, length, PCIe, display outputs)
+  - `BoardLayout` - Physical card specs (slot width, length, PCIe, display outputs)
   - `FeatureSupport` - API support (DirectX, Vulkan, CUDA, DLSS/FSR, ray tracing)
   - `MarketInfo` - Pricing and availability (MSRP, launch date, target market)
   - `EfficiencyMetrics` - Computed metrics (perf/watt, perf/mm², bandwidth/watt)
