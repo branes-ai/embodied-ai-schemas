@@ -198,6 +198,14 @@ swapc2:
       confidence: calibrated
       source: nvidia_jetson_orin_nano_8gb.unit_price.qty_1000@nvidia_jetson_faq
       notes: NVIDIA 1KU list price as of 2026-07
+board:
+  components:
+  - component_id: micron_mt62f512m64d4ek
+    count: 2
+    role: main memory (stand-in)
+    notes: 'Datasheet: "8GB 128-bit LPDDR5". Two 4 GB x64 packages is an inference from the Orin NX 8GB,
+      whose datasheet states 2x 4GB at 128 bits on the same module form factor; NVIDIA does not state
+      the Nano''s package count.'
 confidence: theoretical
 notes: 'Jetson Orin Nano 8GB, a SKU of the NVIDIA Jetson Orin family: the family silicon (template nvidia_jetson_orin.yaml)
   floorswept to 8 SMs / 1024 CUDA cores, with 8 GB LPDDR5. One thermal profile: NVIDIA''s max GPU clock

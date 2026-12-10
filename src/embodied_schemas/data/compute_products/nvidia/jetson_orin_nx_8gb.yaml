@@ -198,6 +198,13 @@ swapc2:
       confidence: calibrated
       source: nvidia_jetson_orin_nx_8gb.unit_price.qty_1000@nvidia_jetson_faq
       notes: NVIDIA 1KU list price as of 2026-07
+board:
+  components:
+  - component_id: micron_mt62f512m64d4ek
+    count: 2
+    role: main memory (stand-in)
+    notes: 'Datasheet: "ONX 8GB (2x 4GB) memory with 128bit LPDDR5 DRAM". Stand-in package of that capacity
+      and width; NVIDIA does not publish the part.'
 confidence: theoretical
 notes: 'Jetson Orin NX 8GB, a SKU of the NVIDIA Jetson Orin family: the family silicon (template nvidia_jetson_orin.yaml)
   floorswept to 8 SMs / 1024 CUDA cores, with 8 GB LPDDR5. One thermal profile: NVIDIA''s max GPU clock

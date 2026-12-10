@@ -1,21 +1,31 @@
 # Hirose DF40C-60DP-0.4V(51) 60-position 0.4 mm header. ModalAI VOXL 2 uses this pair at J6, J7, J8 (hirose_df40c_60dp_0_4v_510).
 
 id: hirose_df40c_60dp_0_4v_51
-name: "Hirose DF40C-60DP-0.4V(51) 60-position 0.4 mm header"
+name: Hirose DF40C-60DP-0.4V(51) 60-position 0.4 mm header
 category: connector
 vendor: hirose
-part_number: "DF40C-60DP-0.4V(51)"
+part_number: DF40C-60DP-0.4V(51)
 pin_count: 60
+dimensions_mm:
+  length_mm: 13.52
+  width_mm: 2.97
+  height_mm: 1.14
+  basis: derived
+  confidence: theoretical
+  source: 'ModalAI VOXL 2 STEP model M0054_VOXL2_PVT_SIP_REVA.step (docs.modalai.com/voxl2-mechanical-drawings,
+    read 2026-12-10): bounding box of J6'
 connector:
   kind: board_to_board
   positions: 60
   pitch_mm: 0.4
-  mates_with: [hirose_df40c_60ds_0_4v]
-source: >-
-  ModalAI VOXL 2 connectors page (J6, J7, J8: hirose_df40c_60dp_0_4v_510, board-side and mating part
-  numbers). Pitch from the vendor's series (Hirose DF40, 0.4 mm pitch).
+  mates_with:
+  - hirose_df40c_60ds_0_4v
+source: 'ModalAI VOXL 2 connectors page (J6, J7, J8: hirose_df40c_60dp_0_4v_510, board-side and mating
+  part numbers). Pitch from the vendor''s series (Hirose DF40, 0.4 mm pitch).'
 datasheet_url: https://docs.modalai.com/voxl2-connectors/
-last_updated: "2026-12-09"
-notes: |
-  mated_height_mm, dimensions_mm, mass_g and cost are not set: no source
-  found states them for this part.
+last_updated: '2026-12-09'
+notes: 'Body dimensions are the bounding box of the part in ModalAI''s VOXL 2 CAD model, not the connector
+  vendor''s drawing. mated_height_mm, mass_g and cost are not set: no source found states them for this
+  part.
+
+  '

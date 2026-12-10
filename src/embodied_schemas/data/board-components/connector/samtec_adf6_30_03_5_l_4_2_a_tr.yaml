@@ -1,0 +1,27 @@
+# Samtec ADF6-30-03.5-L-4-2-A-TR 120-position board-to-board.
+# On ModalAI VOXL 2 at J5.
+
+id: samtec_adf6_30_03_5_l_4_2_a_tr
+name: Samtec ADF6-30-03.5-L-4-2-A-TR 120-position board-to-board
+category: connector
+vendor: samtec
+part_number: ADF6-30-03.5-L-4-2-A-TR
+pin_count: 120
+dimensions_mm:
+  length_mm: 23.77
+  width_mm: 5.0
+  height_mm: 3.36
+  basis: derived
+  confidence: theoretical
+  source: 'ModalAI VOXL 2 STEP model M0054_VOXL2_PVT_SIP_REVA.step (docs.modalai.com/voxl2-mechanical-drawings,
+    read 2026-12-10): bounding box of J5'
+connector:
+  kind: board_to_board
+  positions: 120
+  rows: 4
+datasheet_url: https://docs.modalai.com/voxl2-connectors/
+source: 'ModalAI VOXL 2 connectors page (docs.modalai.com/voxl2-connectors): VOXL 2 J5 board-side part
+  number. 30 positions x 4 rows; pitch not stated by the source.'
+last_updated: '2026-12-10'
+notes: 'Body dimensions are the bounding box of the part in ModalAI''s VOXL 2 CAD model, not the connector
+  vendor''s drawing. mass_g and cost are not set: no source found states them.'

@@ -1,0 +1,53 @@
+# Board data (ComputeProduct.board) per Jetson SKU, merged by
+# scripts/generate_jetson_skus.py (branes-ai/embodied-ai-schemas#123).
+#
+# NVIDIA does not publish the module DRAM part numbers ("we don't release
+# that", NVIDIA developer forum thread 236469), so the parts lists use Micron
+# x64 LPDDR5 packages of the stated capacity and width as stand-ins. Package
+# counts follow the datasheet memory configuration quoted in
+# data/sources/observations/jetson_modules.yaml.
+#
+# No PCB outline: the module length and width are known (swapc2), but no
+# source in hand states the PCB thickness, which the outline needs. No
+# placements: NVIDIA publishes only an envelope CAD model.
+#
+# AGX Orin is absent: its 256-bit 32 / 64 GB needs 8 / 16 GB x64 packages
+# (the 8 GB one is in the catalog, but no source in hand gives the AGX
+# package count), and its eMMC capacity has no observation yet.
+
+nvidia_jetson_orin_nx_16gb:
+  components:
+  - component_id: micron_mt62f1g64d8ek
+    count: 2
+    role: main memory (stand-in)
+    notes: >-
+      Datasheet: "ONX 16GB (2x 8GB) memory with 128bit LPDDR5 DRAM". Stand-in package of
+      that capacity and width; NVIDIA does not publish the part.
+
+nvidia_jetson_orin_nx_8gb:
+  components:
+  - component_id: micron_mt62f512m64d4ek
+    count: 2
+    role: main memory (stand-in)
+    notes: >-
+      Datasheet: "ONX 8GB (2x 4GB) memory with 128bit LPDDR5 DRAM". Stand-in package of
+      that capacity and width; NVIDIA does not publish the part.
+
+nvidia_jetson_orin_nano_8gb:
+  components:
+  - component_id: micron_mt62f512m64d4ek
+    count: 2
+    role: main memory (stand-in)
+    notes: >-
+      Datasheet: "8GB 128-bit LPDDR5". Two 4 GB x64 packages is an inference from the
+      Orin NX 8GB, whose datasheet states 2x 4GB at 128 bits on the same module form
+      factor; NVIDIA does not state the Nano's package count.
+
+nvidia_jetson_orin_nano_4gb:
+  components:
+  - component_id: micron_mt62f512m64d4ek
+    count: 1
+    role: main memory (stand-in)
+    notes: >-
+      Datasheet: "4GB 64-bit LPDDR5": one x64 package of 4 GB. Stand-in; NVIDIA does not
+      publish the part.

@@ -9,6 +9,7 @@ plus that SKU's figures from the source database
 
 All SKUs:
   ``kind: module``; the ``sku`` section (NVIDIA name, part number, floorsweep);
+  ``board`` (parts list) from ``jetson_templates/boards.yaml`` where it has one;
   module SWaP-C² (dimensions, mass, current 1KU price); a memory summary;
   ``market.launch_msrp_usd`` / ``launch_date`` from the launch-price record.
 
@@ -41,6 +42,7 @@ from embodied_schemas.sources import SourceDB, load_source_db
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE_DIR = Path(__file__).resolve().parent / "jetson_templates"
+BOARDS_FILE = TEMPLATE_DIR / "boards.yaml"
 OUT_DIR = REPO_ROOT / "src" / "embodied_schemas" / "data" / "compute_products" / "nvidia"
 GENERATOR = "generate_jetson_skus.py"
 LAST_UPDATED = "2026-10-07"
@@ -148,6 +150,10 @@ SKUS = [
         "high",
     ),
 ]
+
+
+# Board data per SKU (ComputeProduct.board), keyed by catalog id.
+BOARDS: dict[str, dict] = yaml.safe_load(BOARDS_FILE.read_text(encoding="utf-8")) or {}
 
 
 # ---------------------------------------------------------------------------
@@ -361,6 +367,7 @@ def build(sku: SKU, db: SourceDB) -> dict:
             "memory_bandwidth_gbps": bw.value,
         },
         "swapc2": swapc2,
+        **({"board": BOARDS[sku.catalog_id]} if sku.catalog_id in BOARDS else {}),
         "confidence": t["confidence"],
         "notes": (
             t["notes"]
