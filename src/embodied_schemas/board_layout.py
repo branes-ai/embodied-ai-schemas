@@ -154,8 +154,12 @@ class PCBSpec(BaseModel):
     def _geometry_inside(self) -> PCBSpec:
         length, width = self.outline_mm.length_mm, self.outline_mm.width_mm
         for h in self.mounting_holes:
-            if not (0 <= h.x_mm <= length and 0 <= h.y_mm <= width):
-                raise ValueError(f"mounting hole at ({h.x_mm}, {h.y_mm}) is outside the outline")
+            r = h.diameter_mm / 2
+            if not (r <= h.x_mm <= length - r and r <= h.y_mm <= width - r):
+                raise ValueError(
+                    f"mounting hole at ({h.x_mm}, {h.y_mm}), diameter {h.diameter_mm}, "
+                    f"extends outside the outline"
+                )
         for k in self.keep_outs:
             if (
                 k.x_mm < 0

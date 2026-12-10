@@ -93,6 +93,16 @@ def test_mounting_hole_inside_outline():
         )
 
 
+def test_mounting_hole_radius_inside_outline():
+    PCBSpec.model_validate(
+        {**PCB, "mounting_holes": [{"x_mm": 1.1, "y_mm": 3, "diameter_mm": 2.2}]}
+    )
+    with pytest.raises(ValidationError, match="mounting hole"):
+        PCBSpec.model_validate(
+            {**PCB, "mounting_holes": [{"x_mm": 0.5, "y_mm": 3, "diameter_mm": 2.2}]}
+        )
+
+
 def test_keep_out_inside_outline():
     ko = {"x_mm": 60, "y_mm": 0, "length_mm": 20, "width_mm": 5}
     with pytest.raises(ValidationError, match="keep-out"):
@@ -468,6 +478,22 @@ def test_die_placement_must_name_own_die(catalog):
     ComputeProduct.model_validate(raw)
     raw["board"]["placements"][0]["die_id"] = "no_such_die"
     with pytest.raises(ValidationError, match="not one of the product's dies"):
+        ComputeProduct.model_validate(raw)
+
+
+def test_die_placed_no_more_than_the_product_has(catalog):
+    module = _a_module_with_dies(catalog)
+    raw = module.model_dump(mode="json")
+    die_id = module.dies[0].die_id
+    n = sum(d.die_id == die_id for d in module.dies)
+    raw["board"] = {
+        "pcb": PCB,
+        "placements": [
+            {"instance_id": f"U{i}", "die_id": die_id, "x_mm": 5 + 5 * i, "y_mm": 18}
+            for i in range(n + 1)
+        ],
+    }
+    with pytest.raises(ValidationError, match="placed"):
         ComputeProduct.model_validate(raw)
 
 
