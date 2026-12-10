@@ -113,6 +113,19 @@ def test_placement_needs_exactly_one_ref():
         )
 
 
+def test_die_placement_and_body():
+    p = Placement.model_validate(
+        {"instance_id": "U1", "die_id": "d0", "x_mm": 5, "y_mm": 5, "body_mm": _dims(20, 20, 2)}
+    )
+    assert p.ref_id == "d0"
+    with pytest.raises(ValidationError, match="body_mm is for a placed die"):
+        Placement.model_validate(_place("U1", 5, 5, body_mm=_dims(1, 1, 1)))
+    with pytest.raises(ValidationError, match="exactly one"):
+        Placement.model_validate(
+            {"instance_id": "U1", "die_id": "d0", "component_id": "a", "x_mm": 1, "y_mm": 1}
+        )
+
+
 def test_group_needs_region():
     with pytest.raises(ValidationError, match="region_mm"):
         Placement.model_validate(_place("C1", 5, 5, quantity=120))
@@ -425,3 +438,43 @@ def test_repeated_contains_refs_sum(catalog):
     contains = [{"id": child, "slot": 1}, {"id": child, "slot": 2}]
     errors, _ = _check(catalog, board, contains=contains)
     assert not any("placed, but contains" in e for e in errors)
+
+
+def _a_module_with_dies(catalog) -> ComputeProduct:
+    return next(p for p in catalog.values() if p.kind.value == "module" and p.dies)
+
+
+def test_die_placement_must_name_own_die(catalog):
+    module = _a_module_with_dies(catalog)
+    raw = module.model_dump(mode="json")
+    die_id = module.dies[0].die_id
+    raw["board"] = {
+        "pcb": PCB,
+        "placements": [{"instance_id": "U1", "die_id": die_id, "x_mm": 30, "y_mm": 18}],
+    }
+    ComputeProduct.model_validate(raw)
+    raw["board"]["placements"][0]["die_id"] = "no_such_die"
+    with pytest.raises(ValidationError, match="not one of the product's dies"):
+        ComputeProduct.model_validate(raw)
+
+
+def test_die_body_is_checked_against_outline(catalog):
+    module = _a_module_with_dies(catalog)
+    raw = module.model_dump(mode="json")
+    die_id = module.dies[0].die_id
+    raw["board"] = {
+        "pcb": PCB,
+        "placements": [
+            {
+                "instance_id": "U1",
+                "die_id": die_id,
+                "x_mm": 5,
+                "y_mm": 18,
+                "body_mm": _dims(20, 20, 2),
+                "fidelity": "exact",
+            }
+        ],
+    }
+    product = ComputeProduct.model_validate(raw)
+    errors, _ = check_board_layout({**catalog, product.id: product}, {})
+    assert any("U1 extends outside the outline" in e for e in errors)

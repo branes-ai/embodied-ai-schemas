@@ -12,9 +12,10 @@ optional:
   ids) with counts. Silicon and sub-modules stay in the product's
   ``contains``.
 - ``placements``: where parts sit. A placement puts one instance of a listed
-  board component or of a contained product on a side of the board, or puts
-  a group of identical parts (``quantity`` > 1, e.g. 120 decoupling
-  capacitors) in a rectangular region.
+  board component, of a contained product, or of the product's own die (as
+  its package; Jetson modules carry their SoC as ``dies``, not ``contains``)
+  on a side of the board, or puts a group of identical parts
+  (``quantity`` > 1, e.g. 120 decoupling capacitors) in a rectangular region.
 
 The parts list and the placements are separate on purpose. A module can state
 what it is made of before anyone knows where each part sits (a concept
@@ -180,14 +181,21 @@ class BoardComponentRef(BaseModel):
 class Placement(BaseModel):
     """One placed part, or a group of identical parts in a region.
 
-    Exactly one of ``component_id`` (a board component on the parts list) and
-    ``product_id`` (a product in ``contains``, such as the SoC) is set.
-    ``quantity`` > 1 places that many parts in ``region_mm`` (L x W, centered
-    at x, y); a single part takes its body footprint from the catalog."""
+    Exactly one target is set: ``component_id`` (a board component on the
+    parts list), ``product_id`` (a product in ``contains``, such as the SoC of
+    a SECO module), or ``die_id`` (one of the product's own ``dies``, placed
+    as its package). ``quantity`` > 1 places that many parts in ``region_mm``
+    (L x W, centered at x, y). A single component or product takes its body
+    from the catalog; a die takes it from ``body_mm``, since the package
+    size is not otherwise in the schema."""
 
     instance_id: str = Field(..., pattern=r"^[A-Za-z0-9_.-]+$", description="e.g. 'U1', 'J3'")
     component_id: str | None = None
     product_id: str | None = None
+    die_id: str | None = Field(None, description="One of the product's own dies, as its package")
+    body_mm: SourcedDimensions | None = Field(
+        None, description="Package body L x W x H of a placed die (die_id only)"
+    )
     side: BoardSide = BoardSide.TOP
     x_mm: float
     y_mm: float
@@ -203,8 +211,16 @@ class Placement(BaseModel):
 
     @model_validator(mode="after")
     def _shape(self) -> Placement:
-        if (self.component_id is None) == (self.product_id is None):
-            raise ValueError(f"{self.instance_id}: set exactly one of component_id and product_id")
+        targets = [t for t in (self.component_id, self.product_id, self.die_id) if t is not None]
+        if len(targets) != 1:
+            raise ValueError(
+                f"{self.instance_id}: set exactly one of component_id, product_id and die_id"
+            )
+        if self.body_mm is not None and self.die_id is None:
+            raise ValueError(
+                f"{self.instance_id}: body_mm is for a placed die; components and products "
+                f"take their body from the catalog"
+            )
         if self.quantity > 1 and self.region_mm is None:
             raise ValueError(f"{self.instance_id}: a group (quantity > 1) needs region_mm")
         if self.quantity == 1 and self.region_mm is not None:
@@ -218,8 +234,8 @@ class Placement(BaseModel):
 
     @property
     def ref_id(self) -> str:
-        """The placed component or product id."""
-        return self.component_id or self.product_id  # type: ignore[return-value]
+        """The placed component, product or die id."""
+        return self.component_id or self.product_id or self.die_id  # type: ignore[return-value]
 
 
 class BoardLayout(BaseModel):
@@ -334,7 +350,9 @@ def _placement_extent(
     unknown or the part takes no board area (package-on-package memory). A
     group's footprint is its region; its height is the part's."""
     dims = None
-    if p.component_id is not None:
+    if p.die_id is not None:
+        dims = p.body_mm
+    elif p.component_id is not None:
         comp = components.get(p.component_id)
         if comp is not None and comp.memory is not None and comp.memory.package_on_package:
             return None

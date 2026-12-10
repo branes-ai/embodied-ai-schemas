@@ -23,8 +23,9 @@ system products (#121; compute module SWaP estimator, branes-ai/graphs#360).
     rectangle, height limit or no parts).
   - **`components`:** the parts list, as `BoardComponentRef` (board-component
     id, count, role). Silicon and sub-modules stay in `contains`.
-  - **`placements`:** each `Placement` puts one listed component or one
-    contained product on a side. It takes a center x / y and a rotation. A
+  - **`placements`:** each `Placement` puts one listed component, one
+    contained product, or one of the product's own dies (as its package,
+    with `body_mm`) on a side. It takes a center x / y and a rotation. A
     group (`quantity` > 1) takes a region; a single part may not. Each placement is `exact` or
     `illustrative`.
 - **Added:** validation on load:

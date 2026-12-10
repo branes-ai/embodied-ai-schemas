@@ -721,6 +721,14 @@ class ComputeProduct(BaseModel):
             raise ValueError(f"product {self.id!r} contains itself")
         if self.board is not None and self.kind.is_silicon:
             raise ValueError(f"a {self.kind.value} product has no board; board is for modules")
+        if self.board is not None:
+            die_ids = {d.die_id for d in self.dies}
+            for p in self.board.placements:
+                if p.die_id is not None and p.die_id not in die_ids:
+                    raise ValueError(
+                        f"{self.id}: placement {p.instance_id} names die {p.die_id!r}, "
+                        f"not one of the product's dies"
+                    )
         return self
 
     @model_validator(mode="after")
