@@ -1,0 +1,18 @@
+# Generic 0603 ceramic capacitor.
+
+id: generic_capacitor_0603
+name: 0603 ceramic capacitor
+category: passive
+package: '0603'
+dimensions_mm:
+  length_mm: 1.7
+  width_mm: 0.9
+  height_mm: 0.9
+  basis: derived
+  confidence: theoretical
+  source: 'ModalAI VOXL 2 STEP model M0054_VOXL2_PVT_SIP_REVA.step (docs.modalai.com/voxl2-mechanical-drawings,
+    read 2026-12-10): modal bounding box of the 14 0603 parts of this type'
+source: EIA 0603 chip size; dimensions as modeled on VOXL 2
+last_updated: '2026-12-10'
+notes: 'A generic part: one passive of this size. Dimensions include terminations as modeled in the VOXL
+  2 CAD; heights vary with value and vendor. mass_g and cost are not set: no source found states them.'

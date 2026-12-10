@@ -1,0 +1,217 @@
+# ModalAI VOXL 2 (M0054): QRB5165 flight computer, 70 x 36 mm, 16 g.
+#
+# Board layout from ModalAI's public STEP model; see notes for what is placed,
+# listed, and not yet catalogued (branes-ai/embodied-ai-schemas#123).
+
+id: modalai_voxl2
+name: ModalAI VOXL 2
+vendor: modalai
+kind: module
+packaging:
+  kind: board
+lifecycle: production
+dies: []
+contains:
+- id: qualcomm_qrb5165
+  role: compute
+performance:
+  int8_tops: 15.0
+  bf16_tflops: 0.0
+  fp32_tflops: 0.0
+  int4_tops: 0.0
+power:
+  tdp_watts: 7.0
+  max_power_watts: 8.0
+  min_power_watts: 3.0
+  default_thermal_profile: 7W
+  thermal_profiles:
+  - name: 7W
+    tdp_watts: 7.0
+    clock_mhz: 900.0
+    cooling_solution_id: passive_fanless
+market:
+  target_market: embodied
+  product_family: ModalAI VOXL
+  model_tier: mid
+  is_available: true
+  target_applications:
+  - drones
+  - robotics
+swapc2:
+  size:
+    dimensions_mm:
+      length_mm: 70.0
+      width_mm: 36.0
+      height_mm: 10.32
+      basis: derived
+      confidence: theoretical
+      source: 'L x W: ModalAI VOXL 2 Feature Matrix (VOXL_2_Feature_Matrix_Final.pdf) (''Dimensions 70mm
+        x 36mm''). H: ModalAI VOXL 2 STEP model M0054_VOXL2_PVT_SIP_REVA.step (read 2026-12-10), overall
+        z extent of the assembly (-5.362 to +4.960 mm)'
+  weight:
+    mass_g:
+      value: 16.0
+      basis: datasheet
+      confidence: theoretical
+      source: 'ModalAI VOXL 2 Feature Matrix (VOXL_2_Feature_Matrix_Final.pdf): ''Weight 16g'''
+memory:
+  memory_gb: 8.0
+  memory_type: LPDDR5
+board:
+  pcb:
+    outline_mm:
+      length_mm: 70.0
+      width_mm: 36.0
+      height_mm: 1.002
+      basis: derived
+      confidence: theoretical
+      source: 'ModalAI VOXL 2 STEP model M0054_VOXL2_PVT_SIP_REVA.step (read 2026-12-10): ''Board'' body,
+        70.0 x 36.0 x 1.002 mm'
+  components:
+  - component_id: samtec_qsh_030_01_l_d_k_tr
+    count: 1
+    role: J3 board-to-board
+  - component_id: samtec_adf6_30_03_5_l_4_2_a_tr
+    count: 1
+    role: J5 board-to-board
+  - component_id: hirose_df40c_60dp_0_4v_51
+    count: 3
+    role: J6-J8 board-to-board
+  - component_id: jst_sm02b_srss_tb
+    count: 1
+    role: J2
+  - component_id: molex_22057045
+    count: 1
+    role: J4 power input
+  - component_id: cui_uj31_ch_3_smt_tr
+    count: 1
+    role: J9 USB-C
+  - component_id: jst_sm08b_ghs_tb
+    count: 1
+    role: J10
+  - component_id: jst_sm04b_ghs_tb
+    count: 1
+    role: J18
+  - component_id: jst_sm12b_ghs_tb
+    count: 1
+    role: J19
+  - component_id: generic_capacitor_0402
+    count: 206
+    role: decoupling / filtering
+  - component_id: generic_resistor_0402
+    count: 145
+  - component_id: generic_capacitor_0603
+    count: 14
+  - component_id: generic_capacitor_0805
+    count: 5
+  placements:
+  - instance_id: U1
+    product_id: qualcomm_qrb5165
+    side: bottom
+    x_mm: 24.5
+    y_mm: 22.5
+    body_mm:
+      length_mm: 26.8
+      width_mm: 14.9
+      height_mm: 1.43
+      basis: derived
+      confidence: theoretical
+      source: 'ModalAI VOXL 2 STEP model M0054_VOXL2_PVT_SIP_REVA.step (read 2026-12-10): bounding box
+        of U1 below the board'
+    fidelity: exact
+    notes: U1 is the largest part and the only one sized for the SoC; that it is the QRB5165 (a SiP holding
+      the 8 GB LPDDR5, per the model's file name) is an inference, not a ModalAI statement. Its CAD box
+      also reaches 0.24 mm above the top face, which is not modeled.
+  - instance_id: J2
+    component_id: jst_sm02b_srss_tb
+    side: bottom
+    x_mm: 3.0
+    y_mm: 8.087
+    rotation_deg: 90.0
+    fidelity: exact
+  - instance_id: J3
+    component_id: samtec_qsh_030_01_l_d_k_tr
+    side: bottom
+    x_mm: 52.25
+    y_mm: 4.63
+    fidelity: exact
+  - instance_id: J4
+    component_id: molex_22057045
+    side: bottom
+    x_mm: 68.15
+    y_mm: 11.158
+    rotation_deg: 90.0
+    fidelity: exact
+    overhangs_edge: true
+  - instance_id: J5
+    component_id: samtec_adf6_30_03_5_l_4_2_a_tr
+    side: bottom
+    x_mm: 52.25
+    y_mm: 31.3
+    fidelity: exact
+  - instance_id: J6
+    component_id: hirose_df40c_60dp_0_4v_51
+    side: top
+    x_mm: 11.039
+    y_mm: 28.0
+    rotation_deg: 90.0
+    fidelity: exact
+  - instance_id: J7
+    component_id: hirose_df40c_60dp_0_4v_51
+    side: top
+    x_mm: 11.039
+    y_mm: 8.0
+    rotation_deg: 90.0
+    fidelity: exact
+  - instance_id: J8
+    component_id: hirose_df40c_60dp_0_4v_51
+    side: top
+    x_mm: 52.961
+    y_mm: 8.0
+    rotation_deg: 90.0
+    fidelity: exact
+  - instance_id: J9
+    component_id: cui_uj31_ch_3_smt_tr
+    side: top
+    x_mm: 65.709
+    y_mm: 22.99
+    fidelity: exact
+    overhangs_edge: true
+  - instance_id: J10
+    component_id: jst_sm08b_ghs_tb
+    side: bottom
+    x_mm: 14.3
+    y_mm: 3.2
+    fidelity: exact
+  - instance_id: J18
+    component_id: jst_sm04b_ghs_tb
+    side: top
+    x_mm: 59.7
+    y_mm: 32.675
+    fidelity: exact
+  - instance_id: J19
+    component_id: jst_sm12b_ghs_tb
+    side: bottom
+    x_mm: 31.37
+    y_mm: 3.208
+    fidelity: exact
+confidence: theoretical
+notes: 'ModalAI VOXL 2 flight computer around the Qualcomm QRB5165 (8 GB LPDDR5, 128 GB flash per the
+  feature matrix).
+
+
+  Power and performance mirror the contained SoC entry (qualcomm_qrb5165, one 7 W profile on passive_fanless);
+  ModalAI publishes no module power rating, and its thermal page recommends airflow (''Plan on a fan''),
+  so the passive binding is the SoC entry''s, not ModalAI''s.
+
+
+  Board layout is from ModalAI''s public STEP model (PVT rev). Coordinates: origin at the board''s lower-left
+  corner, +z of the model is ''top''. Placed: U1 and the 11 connectors named on ModalAI''s connector page.
+  Listed but not placed: the 370 passives (206 + 14 + 5 capacitors and 145 resistors, sized from the model).
+  Not listed (no catalog part yet): 34 other ICs (U, incl. U8, a 13 x 11.5 x 0.8 mm package on top, likely
+  the flash), 31 D, 21 CR, 12 FL, 8 Q, 7 L, 3 DS, 2 RT, 2 SW, 1 X, about 656 mm^2 of footprint in total.
+  The module mass (16 g) is the datasheet figure; no part masses are known, so a bottom-up roll-up is
+  a lower bound.'
+datasheet_url: https://docs.modalai.com/voxl2-datasheet/
+product_url: https://www.modalai.com/products/voxl-2
+last_updated: '2026-12-10'

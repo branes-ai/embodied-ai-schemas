@@ -198,6 +198,13 @@ swapc2:
       confidence: calibrated
       source: nvidia_jetson_orin_nano_4gb.unit_price.qty_1000@nvidia_jetson_faq
       notes: NVIDIA 1KU list price as of 2026-07
+board:
+  components:
+  - component_id: micron_mt62f512m64d4ek
+    count: 1
+    role: main memory (stand-in)
+    notes: 'Datasheet: "4GB 64-bit LPDDR5": one x64 package of 4 GB. Stand-in; NVIDIA does not publish
+      the part.'
 confidence: theoretical
 notes: 'Jetson Orin Nano 4GB, a SKU of the NVIDIA Jetson Orin family: the family silicon (template nvidia_jetson_orin.yaml)
   floorswept to 4 SMs / 512 CUDA cores, with 4 GB LPDDR5. One thermal profile: NVIDIA''s max GPU clock

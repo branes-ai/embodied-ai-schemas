@@ -1,21 +1,31 @@
 # Samtec QSH-030-01-L-D-K-TR 60-position 0.5 mm socket. ModalAI VOXL 2 uses this pair at J3 (samtec_qsh_030_01_l_d_k_tr0).
 
 id: samtec_qsh_030_01_l_d_k_tr
-name: "Samtec QSH-030-01-L-D-K-TR 60-position 0.5 mm socket"
+name: Samtec QSH-030-01-L-D-K-TR 60-position 0.5 mm socket
 category: connector
 vendor: samtec
-part_number: "QSH-030-01-L-D-K-TR"
+part_number: QSH-030-01-L-D-K-TR
 pin_count: 60
+dimensions_mm:
+  length_mm: 21.31
+  width_mm: 8.255
+  height_mm: 3.375
+  basis: derived
+  confidence: theoretical
+  source: 'ModalAI VOXL 2 STEP model M0054_VOXL2_PVT_SIP_REVA.step (docs.modalai.com/voxl2-mechanical-drawings,
+    read 2026-12-10): bounding box of J3'
 connector:
   kind: board_to_board
   positions: 60
   pitch_mm: 0.5
-  mates_with: [samtec_qth_030_01_l_d_a_k_tr]
-source: >-
-  ModalAI VOXL 2 connectors page (J3: samtec_qsh_030_01_l_d_k_tr0, board-side and mating part
-  numbers). Pitch from the vendor's series (Samtec Q Strip QSH/QTH, 0.5 mm pitch).
+  mates_with:
+  - samtec_qth_030_01_l_d_a_k_tr
+source: 'ModalAI VOXL 2 connectors page (J3: samtec_qsh_030_01_l_d_k_tr0, board-side and mating part numbers).
+  Pitch from the vendor''s series (Samtec Q Strip QSH/QTH, 0.5 mm pitch).'
 datasheet_url: https://docs.modalai.com/voxl2-connectors/
-last_updated: "2026-12-09"
-notes: |
-  mated_height_mm, dimensions_mm, mass_g and cost are not set: no source
-  found states them for this part.
+last_updated: '2026-12-09'
+notes: 'Body dimensions are the bounding box of the part in ModalAI''s VOXL 2 CAD model, not the connector
+  vendor''s drawing. mated_height_mm, mass_g and cost are not set: no source found states them for this
+  part.
+
+  '

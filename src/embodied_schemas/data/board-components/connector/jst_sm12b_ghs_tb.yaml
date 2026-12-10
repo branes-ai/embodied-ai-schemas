@@ -1,0 +1,28 @@
+# JST SM12B-GHS-TB 12-position 1.25 mm GH header.
+# On ModalAI VOXL 2 at J19.
+
+id: jst_sm12b_ghs_tb
+name: JST SM12B-GHS-TB 12-position 1.25 mm GH header
+category: connector
+vendor: jst
+part_number: SM12B-GHS-TB(LF)(SN)
+pin_count: 12
+dimensions_mm:
+  length_mm: 18.25
+  width_mm: 4.85
+  height_mm: 4.32
+  basis: derived
+  confidence: theoretical
+  source: 'ModalAI VOXL 2 STEP model M0054_VOXL2_PVT_SIP_REVA.step (docs.modalai.com/voxl2-mechanical-drawings,
+    read 2026-12-10): bounding box of J19'
+connector:
+  kind: wire_to_board
+  positions: 12
+  pitch_mm: 1.25
+  rows: 1
+datasheet_url: https://docs.modalai.com/voxl2-connectors/
+source: 'ModalAI VOXL 2 connectors page (docs.modalai.com/voxl2-connectors): VOXL 2 J19 board-side part
+  number. JST GH series, 1.25 mm pitch.'
+last_updated: '2026-12-10'
+notes: 'Body dimensions are the bounding box of the part in ModalAI''s VOXL 2 CAD model, not the connector
+  vendor''s drawing. mass_g and cost are not set: no source found states them.'

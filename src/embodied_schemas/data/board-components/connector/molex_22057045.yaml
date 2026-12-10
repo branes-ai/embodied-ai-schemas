@@ -1,0 +1,27 @@
+# Molex 22057045 4-position power header.
+# On ModalAI VOXL 2 at J4.
+
+id: molex_22057045
+name: Molex 22057045 4-position power header
+category: connector
+vendor: molex
+part_number: '22057045'
+pin_count: 4
+dimensions_mm:
+  length_mm: 12.4
+  width_mm: 7.9
+  height_mm: 2.461
+  basis: derived
+  confidence: theoretical
+  source: 'ModalAI VOXL 2 STEP model M0054_VOXL2_PVT_SIP_REVA.step (docs.modalai.com/voxl2-mechanical-drawings,
+    read 2026-12-10): bounding box of J4'
+connector:
+  kind: wire_to_board
+  positions: 4
+  rows: 1
+datasheet_url: https://docs.modalai.com/voxl2-connectors/
+source: 'ModalAI VOXL 2 connectors page (docs.modalai.com/voxl2-connectors): VOXL 2 J4 board-side part
+  number. pitch not stated by the source.'
+last_updated: '2026-12-10'
+notes: 'Body dimensions are the bounding box of the part in ModalAI''s VOXL 2 CAD model, not the connector
+  vendor''s drawing. mass_g and cost are not set: no source found states them.'

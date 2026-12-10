@@ -7,6 +7,51 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.29.0] - 2026-12-10
+
+Board data for ModalAI VOXL 2 and the Jetson Orin NX / Nano modules (#123;
+compute module SWaP estimator, branes-ai/graphs#360).
+
+- **Added:** `modalai_voxl2` (`kind: module`, contains `qualcomm_qrb5165`).
+  - **SWaP-C²:** 70 x 36 mm and 16 g from ModalAI's feature matrix. The
+    10.32 mm height is from the CAD.
+  - **Board layout:** from ModalAI's public STEP model (PVT rev). PCB
+    outline 70.0 x 36.0 x 1.0 mm.
+  - **Placements (exact):** U1, the QRB5165, at 26.8 x 14.9 x 1.43 mm on the
+    bottom; its LPDDR5 is inferred to be inside the package. Also the 11
+    connectors named on ModalAI's connector page; J4 and J9 overhang the
+    edge.
+  - **Parts list:** the connectors plus 370 passives, classified by size in
+    the CAD: 206 0402 caps, 145 0402 resistors, 14 0603 and 5 0805 caps.
+  - **Not catalogued yet:** 34 other ICs and 87 other parts (diodes,
+    inductors, filters, transistors; about 656 mm^2 of footprint), listed in the notes.
+  - **Power and performance:** mirror the SoC entry; ModalAI publishes no
+    module rating.
+- **Added (catalog):** board components for the rest of VOXL 2's
+  connectors: JST SH / GH headers, Molex power, Samtec ADF6 120-position,
+  CUI USB-C. Also generic 0402 / 0603 / 0805 capacitors and a 0402 resistor.
+  Body dimensions are taken from the VOXL 2 CAD (`derived`). The Samtec QSH
+  and Hirose DF40 entries gain CAD dimensions. No part mass is known; none
+  is set.
+- **Added:** Jetson parts lists, through `scripts/jetson_templates/boards.yaml`
+  and the generator. Each uses Micron stand-ins of the stated capacity and
+  width:
+  - Orin NX 16 GB: 2x 8 GB x64 ("2x 8GB" in the datasheet);
+  - Orin NX 8 GB: 2x 4 GB x64;
+  - Orin Nano 8 GB: 2x 4 GB x64, inferred from the NX 8 GB;
+  - Orin Nano 4 GB: 1x 4 GB x64.
+  There is no PCB outline (thickness not stated in any source in hand) and
+  no placements (NVIDIA publishes only an envelope model).
+- **Not done (gaps):**
+  - AGX Orin boards, which need a package count and an eMMC source.
+  - The reference carriers and the reference heatsink / fan entries: the
+    NVIDIA design and thermal guides were not reachable.
+  - Part masses.
+  - Thermal figures (theta_jc / theta_jb, heatsink resistance curves).
+- **Tests:** `tests/test_board_data_voxl2_jetson.py`, including a check
+  that each Jetson parts list adds up to the stated capacity and bus width,
+  and that the generator is in sync.
+
 ## [0.28.0] - 2026-12-10
 
 Thermal-network fields for a lumped steady-state and transient model of a
