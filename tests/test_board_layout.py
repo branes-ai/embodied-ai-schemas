@@ -256,7 +256,15 @@ def _check(catalog, board: dict, parts: list[dict] | None = None, contains=None)
         )
     }
     products = {**catalog, product.id: product}  # contained products resolve
-    return check_board_layout(products, comps)
+    return _own(check_board_layout(products, comps), product.id)
+
+
+def _own(result: tuple[list[str], list[str]], pid: str) -> tuple[list[str], list[str]]:
+    """Findings for one product only; catalog modules may carry boards too."""
+    errors, warnings = result
+    return [e for e in errors if e.startswith(f"{pid}:")], [
+        w for w in warnings if w.startswith(f"{pid}:")
+    ]
 
 
 def test_clean_layout(catalog):
@@ -480,7 +488,7 @@ def test_die_body_is_checked_against_outline(catalog):
         ],
     }
     product = ComputeProduct.model_validate(raw)
-    errors, _ = check_board_layout({**catalog, product.id: product}, {})
+    errors, _ = _own(check_board_layout({**catalog, product.id: product}, {}), product.id)
     assert any("U1 extends outside the outline" in e for e in errors)
 
 
