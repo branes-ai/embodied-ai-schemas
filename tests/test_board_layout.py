@@ -219,7 +219,8 @@ def _a_chip(catalog) -> ComputeProduct:
 
 def test_board_omitted_from_dumps_while_unset(catalog):
     for product in catalog.values():
-        assert "board" not in product.model_dump(mode="json")
+        if product.board is None:
+            assert "board" not in product.model_dump(mode="json"), product.id
 
 
 def test_board_on_module_round_trips(catalog):
