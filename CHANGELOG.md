@@ -7,6 +7,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-10
+
+Board layout: PCB spec, parts list and part placement on module / board /
+system products (#121; compute module SWaP estimator, branes-ai/graphs#360).
+
+- **Added:** `ComputeProduct.board: BoardSpec` (`board_layout.py`).
+  - Optional, and rejected on chip / mcm / chiplet.
+  - Left out of dumps while unset, so existing entries and graphs' goldens
+    serialize as before.
+- **Added:** `BoardSpec` has three parts, each optional:
+  - **`pcb` (`PCBSpec`):** outline L x W x thickness as `SourcedDimensions`,
+    plus layers, outer / inner copper oz and bare-board mass as
+    `SourcedValue`. Also material, HDI, mounting holes and keep-outs (side,
+    rectangle, height limit or no parts).
+  - **`components`:** the parts list, as `BoardComponentRef` (board-component
+    id, count, role). Silicon and sub-modules stay in `contains`.
+  - **`placements`:** each `Placement` puts one listed component or one
+    contained product on a side. It takes a center x / y and a rotation. A
+    group (`quantity` > 1) takes a region. Each placement is `exact` or
+    `illustrative`.
+- **Added:** validation on load:
+  - instance ids are unique and parts are listed once;
+  - placed components are on the parts list and placed no more often than
+    listed;
+  - placements need a PCB outline, and centers, holes and keep-outs lie
+    inside it.
+- **Added:** `check_board_layout(products, components) -> (errors, warnings)`
+  checks against the board-component catalog:
+  - every parts-list id resolves;
+  - placed products are in `contains`;
+  - bodies lie inside the outline, do not overlap on a side, and respect
+    keep-out heights.
+  Geometry findings are errors for `exact` placements and warnings when an
+  `illustrative` placement is involved. Parts with unknown dimensions, and
+  package-on-package memory, are skipped. `validate_data_integrity()` fails
+  on the errors.
+- **Tests:** `tests/test_board_layout.py`.
+
 ## [0.26.0] - 2026-12-09
 
 Board components: the parts on a compute module's PCB, so module size,

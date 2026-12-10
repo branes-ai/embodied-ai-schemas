@@ -162,6 +162,18 @@ from embodied_schemas.cooling_solution import (
     CoolingSolutionEntry,
     CoolingMechanism,
 )
+from embodied_schemas.board_layout import (
+    BoardSpec,
+    PCBSpec,
+    BoardComponentRef,
+    Placement,
+    BoardSide,
+    PlacementFidelity,
+    BoardMaterial,
+    MountingHole,
+    KeepOut,
+    check_board_layout,
+)
 from embodied_schemas.board_component import (
     BoardComponentEntry,
     BoardComponentCategory,
@@ -427,7 +439,7 @@ from embodied_schemas.loaders import (
 # It drifted before that test existed: 0.10.0 and 0.11.0 both shipped
 # reporting "0.9.0", because a release bumps pyproject and nothing pointed
 # back here.
-__version__ = "0.26.0"
+__version__ = "0.27.0"
 
 __all__ = [
     # Hardware
@@ -585,6 +597,17 @@ __all__ = [
     "ConverterSpec",
     "ComponentPowerSpec",
     "check_board_component_references",
+    # Board layout (compute module SWaP)
+    "BoardSpec",
+    "PCBSpec",
+    "BoardComponentRef",
+    "Placement",
+    "BoardSide",
+    "PlacementFidelity",
+    "BoardMaterial",
+    "MountingHole",
+    "KeepOut",
+    "check_board_layout",
     # Loaders
     "load_gpus",
     "load_gpu_architectures",

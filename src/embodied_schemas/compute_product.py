@@ -106,6 +106,7 @@ from embodied_schemas.hardware import (
     InterfaceSpec,
     SoftwareSpec,
 )
+from embodied_schemas.board_layout import BoardSpec
 from embodied_schemas.process_node import DataConfidence
 from embodied_schemas.serialization import omit_if_default
 from embodied_schemas.swapc2 import SWaPC2Spec
@@ -676,6 +677,10 @@ class ComputeProduct(BaseModel):
     environmental: EnvironmentalSpec | None = Field(None, description="Environmental specs (D8)")
     interfaces: InterfaceSpec | None = Field(None, description="I/O interfaces (D8)")
     software: SoftwareSpec | None = Field(None, description="Software ecosystem (D8)")
+    board: BoardSpec | None = Field(
+        None,
+        description="PCB, parts list and part placement of a module / board / system (#121)",
+    )
 
     # Confidence / provenance
     confidence: DataConfidence = Field(
@@ -701,6 +706,7 @@ class ComputeProduct(BaseModel):
             "software",
             "product_url",
             "sku",
+            "board",
         ))
 
     @model_validator(mode="after")
@@ -713,6 +719,8 @@ class ComputeProduct(BaseModel):
             raise ValueError(f"a {self.kind.value} product needs dies or contains")
         if any(ref.id == self.id for ref in self.contains):
             raise ValueError(f"product {self.id!r} contains itself")
+        if self.board is not None and self.kind.is_silicon:
+            raise ValueError(f"a {self.kind.value} product has no board; board is for modules")
         return self
 
     @model_validator(mode="after")

@@ -23,6 +23,7 @@ from embodied_schemas.operators import OperatorEntry
 from embodied_schemas.architectures import SoftwareArchitecture
 from embodied_schemas.mission import CapabilityTierEntry, MissionProfileEntry, BatteryEntry
 from embodied_schemas.process_node import ProcessNodeEntry
+from embodied_schemas.board_layout import check_board_layout
 from embodied_schemas.board_component import (
     BoardComponentEntry,
     check_board_component_references,
@@ -682,6 +683,10 @@ def validate_data_integrity(data_dir: Path | None = None) -> list[str]:
     except Exception:
         components = {}  # per-file errors are reported above
     errors.extend(check_board_component_references(components))
+
+    # Cross-file: board layouts against the board-component catalog. Only
+    # errors fail integrity; warnings (illustrative layouts) do not.
+    errors.extend(check_board_layout(products, components)[0])
 
     # The source database behind estimated values (data/sources/).
     if (data_dir / "sources").is_dir():
