@@ -31,7 +31,8 @@ SWaP estimator, branes-ai/graphs#360).
 - **Added:** `load_board_components()` over `data/board-components/<category>/`,
   and a catalog check, `check_board_component_references()`: every
   `mates_with` id is a connector and lists the part back. Both run in
-  `validate_data_integrity()`.
+  `validate_data_integrity()`, which also reports a board-component id used
+  by more than one file (`find_duplicate_ids()`).
 - **Added (catalog):** eight parts, datasheet or vendor-page figures only:
   - Micron LPDDR5 x64 441-ball TFBGA, 4 GB and 8 GB, and a 64 GB eMMC 5.1
     153-ball LFBGA. They stand in for the Jetson Orin DRAM and eMMC, whose

@@ -15,10 +15,13 @@ come from a standard or a representative datasheet. Quantities on a module
 come from the module (its ``contains`` / placement), never from the entry:
 an entry is one part.
 
-Every physical, electrical and cost figure is a ``SourcedValue`` (or
-``SourcedDimensions``), so an estimate never reads as a datasheet fact. A
-figure no source states stays unset; consumers report roll-ups over unset
-figures as lower bounds.
+Quantities that can be measured or estimated (dimensions, mass, cost,
+power, mated height, converter efficiency) are ``SourcedValue`` (or
+``SourcedDimensions``), so an estimate never reads as a datasheet fact.
+Attributes fixed by the part number itself (pin count, positions, pitch,
+memory capacity and bus width, input voltage range) are plain values; the
+entry's ``source`` covers them. A figure no source states stays unset;
+consumers report roll-ups over unset figures as lower bounds.
 
 Category-specific detail lives in optional sub-specs, each allowed only on
 the categories it describes:
@@ -32,7 +35,9 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from enum import Enum
+from pathlib import Path
 
+import yaml
 from pydantic import BaseModel, Field, model_validator
 
 from embodied_schemas.gpu import MemoryType
@@ -198,7 +203,7 @@ class ComponentPowerSpec(BaseModel):
     def _non_negative(self) -> ComponentPowerSpec:
         for name in ("idle_w", "active_w", "max_w"):
             sv = getattr(self, name)
-            if sv is not None and sv.value < 0:
+            if sv is not None and not sv.value >= 0:  # also rejects NaN
                 raise ValueError(f"{name} must be >= 0, got {sv.value}")
         return self
 
@@ -297,6 +302,31 @@ class BoardComponentEntry(BaseModel):
         if self.memory is not None and self.memory.package_on_package:
             return None
         return self.dimensions_mm.footprint_mm2
+
+
+def find_duplicate_ids(directory: Path) -> list[str]:
+    """Ids used by more than one YAML file under ``directory``. The loader
+    keeps one entry per id, so a duplicate would silently replace another
+    entry and hide its errors from the reference check."""
+    seen: dict[str, Path] = {}
+    errors: list[str] = []
+    if not directory.exists():
+        return errors
+    for path in sorted(directory.glob("**/*.yaml")):
+        if path.name.startswith("_"):
+            continue
+        try:
+            data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        except Exception:
+            continue  # unparsable files are reported by the per-file scan
+        cid = data.get("id") if isinstance(data, dict) else None
+        if not isinstance(cid, str):
+            continue
+        if cid in seen:
+            errors.append(f"{path}: duplicate id {cid!r} (also in {seen[cid]})")
+        else:
+            seen[cid] = path
+    return errors
 
 
 def check_board_component_references(

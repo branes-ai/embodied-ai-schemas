@@ -176,6 +176,11 @@ def test_converter_voltage_range():
         )
 
 
+def test_nan_power_rejected():
+    with pytest.raises(ValidationError, match="active_w"):
+        BoardComponentEntry.model_validate(_entry(power={"active_w": _sv(float("nan"))}))
+
+
 def test_negative_power_rejected():
     with pytest.raises(ValidationError, match="idle_w"):
         BoardComponentEntry.model_validate(_entry(power={"idle_w": _sv(-0.1)}))
@@ -244,6 +249,14 @@ def test_integrity_reports_bad_mate(tmp_path):
     _write(tmp_path / "board-components" / "connector" / "plug.yaml", _connector("plug_a", ["x"]))
     errors = validate_data_integrity(tmp_path)
     assert any("mates_with 'x'" in e for e in errors)
+
+
+def test_integrity_reports_duplicate_id(tmp_path):
+    # The later file would replace the earlier one and hide its bad mate.
+    _write(tmp_path / "board-components" / "connector" / "a.yaml", _connector("plug_a", ["x"]))
+    _write(tmp_path / "board-components" / "connector" / "b.yaml", _connector("plug_a", []))
+    errors = validate_data_integrity(tmp_path)
+    assert any("duplicate id 'plug_a'" in e for e in errors)
 
 
 def test_integrity_reports_invalid_file(tmp_path):

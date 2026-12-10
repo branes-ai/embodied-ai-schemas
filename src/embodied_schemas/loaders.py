@@ -26,6 +26,7 @@ from embodied_schemas.process_node import ProcessNodeEntry
 from embodied_schemas.board_component import (
     BoardComponentEntry,
     check_board_component_references,
+    find_duplicate_ids,
 )
 from embodied_schemas.cooling_solution import CoolingSolutionEntry
 from embodied_schemas.kpu import (
@@ -672,7 +673,10 @@ def validate_data_integrity(data_dir: Path | None = None) -> list[str]:
         products = {}  # per-file errors are reported above
     errors.extend(check_contains_references(products))
 
-    # Cross-file: connector mating references resolve and are symmetric.
+    # Cross-file: board-component ids are unique (the loader keeps one entry
+    # per id, which would hide a duplicate's errors), and connector mating
+    # references resolve and are symmetric.
+    errors.extend(find_duplicate_ids(data_dir / "board-components"))
     try:
         components = load_board_components(data_dir)
     except Exception:
