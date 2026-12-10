@@ -118,8 +118,12 @@ def test_die_placement_and_body():
         {"instance_id": "U1", "die_id": "d0", "x_mm": 5, "y_mm": 5, "body_mm": _dims(20, 20, 2)}
     )
     assert p.ref_id == "d0"
-    with pytest.raises(ValidationError, match="body_mm is for a placed die"):
+    with pytest.raises(ValidationError, match="body_mm is for a placed die or product"):
         Placement.model_validate(_place("U1", 5, 5, body_mm=_dims(1, 1, 1)))
+    p = Placement.model_validate(
+        {"instance_id": "U1", "product_id": "p", "x_mm": 5, "y_mm": 5, "body_mm": _dims(9, 9, 1)}
+    )
+    assert p.body_mm.length_mm == 9
     with pytest.raises(ValidationError, match="exactly one"):
         Placement.model_validate(
             {"instance_id": "U1", "die_id": "d0", "component_id": "a", "x_mm": 1, "y_mm": 1}
@@ -477,4 +481,23 @@ def test_die_body_is_checked_against_outline(catalog):
     }
     product = ComputeProduct.model_validate(raw)
     errors, _ = check_board_layout({**catalog, product.id: product}, {})
+    assert any("U1 extends outside the outline" in e for e in errors)
+
+
+def test_product_body_mm_overrides_catalog(catalog):
+    module = _a_module(catalog)
+    child = next(p.id for p in catalog.values() if p.id != module.id)
+    board = _board(
+        [
+            {
+                "instance_id": "U1",
+                "product_id": child,
+                "x_mm": 3,
+                "y_mm": 18,
+                "body_mm": _dims(20, 4, 1),
+                "fidelity": "exact",
+            }
+        ]
+    )
+    errors, _ = _check(catalog, board, contains=[{"id": child}])
     assert any("U1 extends outside the outline" in e for e in errors)

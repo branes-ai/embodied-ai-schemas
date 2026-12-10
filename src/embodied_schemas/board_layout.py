@@ -185,16 +185,17 @@ class Placement(BaseModel):
     parts list), ``product_id`` (a product in ``contains``, such as the SoC of
     a SECO module), or ``die_id`` (one of the product's own ``dies``, placed
     as its package). ``quantity`` > 1 places that many parts in ``region_mm``
-    (L x W, centered at x, y). A single component or product takes its body
-    from the catalog; a die takes it from ``body_mm``, since the package
-    size is not otherwise in the schema."""
+    (L x W, centered at x, y). A single component takes its body from the
+    catalog. A die takes it from ``body_mm``, since the package size is not
+    otherwise in the schema; a product takes it from ``body_mm`` when given
+    (e.g. measured from the board's CAD), else from its own SWaP-C² size."""
 
     instance_id: str = Field(..., pattern=r"^[A-Za-z0-9_.-]+$", description="e.g. 'U1', 'J3'")
     component_id: str | None = None
     product_id: str | None = None
     die_id: str | None = Field(None, description="One of the product's own dies, as its package")
     body_mm: SourcedDimensions | None = Field(
-        None, description="Package body L x W x H of a placed die (die_id only)"
+        None, description="Package body L x W x H of a placed die or product"
     )
     side: BoardSide = BoardSide.TOP
     x_mm: float
@@ -216,10 +217,10 @@ class Placement(BaseModel):
             raise ValueError(
                 f"{self.instance_id}: set exactly one of component_id, product_id and die_id"
             )
-        if self.body_mm is not None and self.die_id is None:
+        if self.body_mm is not None and self.component_id is not None:
             raise ValueError(
-                f"{self.instance_id}: body_mm is for a placed die; components and products "
-                f"take their body from the catalog"
+                f"{self.instance_id}: body_mm is for a placed die or product; a component "
+                f"takes its body from the catalog"
             )
         if self.quantity > 1 and self.region_mm is None:
             raise ValueError(f"{self.instance_id}: a group (quantity > 1) needs region_mm")
@@ -358,6 +359,8 @@ def _placement_extent(
             return None
         if comp is not None:
             dims = comp.dimensions_mm
+    elif p.body_mm is not None:
+        dims = p.body_mm
     else:
         product = products.get(p.product_id)  # type: ignore[arg-type]
         if product is not None and product.swapc2 is not None and product.swapc2.size is not None:
