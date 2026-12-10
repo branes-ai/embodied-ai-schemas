@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-12-10
+
+KPU-T64 module concept (#125; compute module SWaP estimator,
+branes-ai/graphs#360).
+
+- **Added:** `branes_kpu_t64_module_16nm_tsmc_ffp` (the default, plan
+  decision D1), plus `_7nm_tsmc_hpc` and `_12nm_gf_fdx` as process-node
+  variants for a sweep.
+  - **Shape:** each is a `module` (vendor `branes`) containing its T64 SKU,
+    with power and performance mirrored from the SKU.
+  - **Memory:** one 8 GB x64 LPDDR5 package, matching the SKU's 8 GB,
+    64-bit memory.
+  - **I/O list:** `interfaces` (4 CSI cameras, 1 GbE, 1 USB 3) and the
+    carrier and power connectors on the parts list.
+  - **No PCB, placement, size, mass or cost:** graphs derives those (G2),
+    so here they stay gaps.
+- **Concept assumptions, flagged in the notes:**
+  - The I/O list and connectors are placeholders for a VOXL 2-class flight
+    computer.
+  - The T64 die states only a host interface, so where the host processor
+    for that I/O lives is open.
+  - `lifecycle: engineering_sample`; there is no concept lifecycle.
+- **Tests:**
+  - `tests/test_kpu_t64_module.py`: containment, mirrored power and
+    performance, memory parts adding up to the SKU's memory, and the board
+    left to graphs.
+  - The engineering-sample inventory test lists the three concepts.
+
 ## [0.29.0] - 2026-12-10
 
 Board data for ModalAI VOXL 2 and the Jetson Orin NX / Nano modules (#123;

@@ -171,12 +171,19 @@ def test_supports_bf16_int8_fp32(tpu_block):
 
 def test_only_other_engineering_sample_is_plasticine(all_products):
     """Engineering-sample SKUs in the catalog: TPU Edge Pro
-    (hypothetical TPU) + Stanford Plasticine v2 (academic CGRA)."""
+    (hypothetical TPU), Stanford Plasticine v2 (academic CGRA) and the
+    Branes KPU-T64 module concepts (#125)."""
     eng_samples = [
         cp.id for cp in all_products.values()
         if cp.lifecycle == LifecycleStatus.ENGINEERING_SAMPLE
     ]
-    assert set(eng_samples) == {"google_tpu_edge_pro", "stanford_plasticine_v2"}
+    assert set(eng_samples) == {
+        "google_tpu_edge_pro",
+        "stanford_plasticine_v2",
+        "branes_kpu_t64_module_16nm_tsmc_ffp",
+        "branes_kpu_t64_module_7nm_tsmc_hpc",
+        "branes_kpu_t64_module_12nm_gf_fdx",
+    }
 
 
 def test_edge_pro_smaller_than_v4(all_products):
