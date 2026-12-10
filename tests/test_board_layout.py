@@ -103,6 +103,17 @@ def test_mounting_hole_radius_inside_outline():
         )
 
 
+def test_tangent_mounting_hole_survives_rounding():
+    pcb = {"outline_mm": _dims(64.3, 36.0, 1.0)}
+    PCBSpec.model_validate(
+        {**pcb, "mounting_holes": [{"x_mm": 63.2, "y_mm": 3, "diameter_mm": 2.2}]}
+    )
+    with pytest.raises(ValidationError, match="mounting hole"):
+        PCBSpec.model_validate(
+            {**pcb, "mounting_holes": [{"x_mm": 63.3, "y_mm": 3, "diameter_mm": 2.2}]}
+        )
+
+
 def test_keep_out_inside_outline():
     ko = {"x_mm": 60, "y_mm": 0, "length_mm": 20, "width_mm": 5}
     with pytest.raises(ValidationError, match="keep-out"):

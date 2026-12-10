@@ -154,8 +154,8 @@ class PCBSpec(BaseModel):
     def _geometry_inside(self) -> PCBSpec:
         length, width = self.outline_mm.length_mm, self.outline_mm.width_mm
         for h in self.mounting_holes:
-            r = h.diameter_mm / 2
-            if not (r <= h.x_mm <= length - r and r <= h.y_mm <= width - r):
+            r, tol = h.diameter_mm / 2, 1e-6  # tolerance: a tangent hole is inside
+            if not (r - tol <= h.x_mm <= length - r + tol and r - tol <= h.y_mm <= width - r + tol):
                 raise ValueError(
                     f"mounting hole at ({h.x_mm}, {h.y_mm}), diameter {h.diameter_mm}, "
                     f"extends outside the outline"
