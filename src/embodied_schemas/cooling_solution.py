@@ -31,7 +31,14 @@ from pydantic import (
 
 from embodied_schemas.process_node import DataConfidence
 from embodied_schemas.serialization import omit_if_default
-from embodied_schemas.swapc2 import ValueBasis
+from embodied_schemas.swapc2 import SourcedValue, ValueBasis
+from embodied_schemas.thermal import (
+    AirflowResistancePoint,
+    HeatsinkMaterial,
+    check_airflow_curve,
+    check_positive,
+    interpolate_airflow_curve,
+)
 
 
 class CoolingMechanism(str, Enum):
@@ -176,6 +183,28 @@ class CoolingSolutionEntry(BaseModel):
         description="Estimator id + version and parameter sources, for entries whose "
         "SWaP-C² fields scripts/swapc2_estimators.py writes (cooling_sizing_v1)",
     )
+    # #122: thermal-network figures (resistance vs airflow, heat capacity, TIM).
+    sink_to_ambient: list[AirflowResistancePoint] = Field(
+        default_factory=list,
+        description="Sink-to-ambient resistance at stated airflows, ascending; 0 m/s = natural",
+    )
+    convection_correlation: str | None = Field(
+        None,
+        description="Id of a correlation (source DB subject or estimator) that gives "
+        "resistance from volume and airflow, for sized mechanism-class entries",
+    )
+    thermal_capacitance_j_per_c: SourcedValue | None = Field(
+        None, description="Heat capacity of the solution, J/C"
+    )
+    material: HeatsinkMaterial | None = Field(
+        None, description="Bulk material, to derive heat capacity from mass"
+    )
+    tim_resistance_c_per_w: SourcedValue | None = Field(
+        None, description="Package-to-sink interface resistance, C/W (total)"
+    )
+    tim_specific_resistance_k_cm2_per_w: SourcedValue | None = Field(
+        None, description="Package-to-sink interface resistance per area, K cm^2 / W"
+    )
     basis: ValueBasis = Field(
         ValueBasis.ESTIMATED,
         description="Basis of this entry's size / mass / power / cost figures. "
@@ -204,6 +233,12 @@ class CoolingSolutionEntry(BaseModel):
             "cost_usd_per_w",
             "sizing_source",
             "basis",
+            "sink_to_ambient",
+            "convection_correlation",
+            "thermal_capacitance_j_per_c",
+            "material",
+            "tim_resistance_c_per_w",
+            "tim_specific_resistance_k_cm2_per_w",
         ))
 
     @model_validator(mode="after")
@@ -225,6 +260,28 @@ class CoolingSolutionEntry(BaseModel):
                 f"ambient_c_max {self.ambient_c_max} exceeds surface_c_max {self.surface_c_max}"
             )
         return self
+
+    @model_validator(mode="after")
+    def _thermal_network(self) -> "CoolingSolutionEntry":
+        check_airflow_curve(self.sink_to_ambient)
+        check_positive(self.thermal_capacitance_j_per_c, "thermal_capacitance_j_per_c")
+        check_positive(self.tim_resistance_c_per_w, "tim_resistance_c_per_w")
+        check_positive(
+            self.tim_specific_resistance_k_cm2_per_w, "tim_specific_resistance_k_cm2_per_w"
+        )
+        if (
+            self.tim_resistance_c_per_w is not None
+            and self.tim_specific_resistance_k_cm2_per_w is not None
+        ):
+            raise ValueError("give tim_resistance_c_per_w or the per-area figure, not both")
+        return self
+
+    def sink_resistance_at(self, airflow_m_s: float) -> float | None:
+        """Sink-to-ambient C/W at ``airflow_m_s`` from ``sink_to_ambient``:
+        linear between points, the last value above the highest airflow
+        (conservative), None below the lowest or with no points. Raises
+        ValueError for a NaN, infinite or negative airflow."""
+        return interpolate_airflow_curve(self.sink_to_ambient, airflow_m_s)
 
     @property
     def is_active(self) -> bool:

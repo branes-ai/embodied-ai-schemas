@@ -162,6 +162,11 @@ from embodied_schemas.cooling_solution import (
     CoolingSolutionEntry,
     CoolingMechanism,
 )
+from embodied_schemas.thermal import (
+    AirflowResistancePoint,
+    HeatsinkMaterial,
+    PackageThermalSpec,
+)
 from embodied_schemas.board_layout import (
     BoardLayout,
     PCBSpec,
@@ -439,7 +444,7 @@ from embodied_schemas.loaders import (
 # It drifted before that test existed: 0.10.0 and 0.11.0 both shipped
 # reporting "0.9.0", because a release bumps pyproject and nothing pointed
 # back here.
-__version__ = "0.27.0"
+__version__ = "0.28.0"
 
 __all__ = [
     # Hardware
@@ -597,6 +602,10 @@ __all__ = [
     "ConverterSpec",
     "ComponentPowerSpec",
     "check_board_component_references",
+    # Thermal network (compute module SWaP)
+    "AirflowResistancePoint",
+    "HeatsinkMaterial",
+    "PackageThermalSpec",
     # Board layout (compute module SWaP)
     "BoardLayout",
     "PCBSpec",

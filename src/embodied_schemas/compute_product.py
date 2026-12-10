@@ -111,6 +111,7 @@ from embodied_schemas.board_layout import BoardLayout
 from embodied_schemas.process_node import DataConfidence
 from embodied_schemas.serialization import omit_if_default
 from embodied_schemas.swapc2 import SWaPC2Spec
+from embodied_schemas.thermal import PackageThermalSpec
 
 
 # ---------------------------------------------------------------------------
@@ -432,6 +433,11 @@ class Packaging(BaseModel):
     conduction_cooled: bool | None = Field(None, description="Conduction-cooled variant")
     conformal_coated: bool | None = Field(None, description="Conformal coating applied")
 
+    # #122: package thermal resistances and heat capacity.
+    thermal: PackageThermalSpec | None = Field(
+        None, description="Junction-to-case / -board resistance and heat capacity (#122)"
+    )
+
     model_config = {"extra": "forbid"}
 
     # v14 additive fields are left out of dumps while unset (``serialization``).
@@ -444,6 +450,7 @@ class Packaging(BaseModel):
             "sosa_profile",
             "conduction_cooled",
             "conformal_coated",
+            "thermal",
         ))
 
 
