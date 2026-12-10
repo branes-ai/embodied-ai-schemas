@@ -7,6 +7,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-10
+
+Thermal-network fields for a lumped steady-state and transient model of a
+compute module (#122; compute module SWaP estimator, branes-ai/graphs#360).
+All additive and left out of dumps while unset. No catalog entry sets them
+yet; seed values come with the board data (#123).
+
+- **Added (`ProcessNodeEntry`):** leakage vs junction temperature.
+  - `leakage_ref_temp_c` is the Tj at which `leakage_w_per_mm2` is stated.
+  - `leakage_doubling_temp_c` and `leakage_temp_source` give the doubling
+    model: leakage(T) = leakage(ref) x 2^((T - ref) / doubling).
+  - A doubling temperature needs a reference temperature and a source.
+  - `leakage_temp_factor(temp_c)` returns the factor, or None when the node
+    has no temperature model. That is a gap, not "flat".
+- **Added:** `Packaging.thermal` (`PackageThermalSpec`):
+  junction-to-case and junction-to-board resistance (C/W), and die + package
+  heat capacity (J/C).
+- **Added (`CoolingSolutionEntry`):**
+  - **`sink_to_ambient`:** resistance points over airflow, where 0 m/s is
+    natural convection. Airflow strictly increasing; resistance never rising
+    with more air.
+  - **`sink_resistance_at(airflow_m_s)`:** interpolates linearly between
+    points and holds the last value above the range (conservative). It
+    returns None below the range.
+  - **`convection_correlation`:** an id, for sized mechanism-class entries.
+  - **Heat capacity and material:** `thermal_capacitance_j_per_c`, and
+    `material` (`HeatsinkMaterial`) to derive heat capacity from mass.
+  - **TIM resistance:** total (`tim_resistance_c_per_w`) or per area
+    (`tim_specific_resistance_k_cm2_per_w`); one of the two, not both.
+- **Added:** `thermal.py` with the shared types.
+- **Tests:** `tests/test_thermal_fields.py`.
+
 ## [0.27.0] - 2026-12-10
 
 Board layout: PCB spec, parts list and part placement on module / board /

@@ -208,6 +208,25 @@ class ProcessNodeEntry(BaseModel):
             "Default None = leakage held flat across Vdd (legacy behavior)."
         ),
     )
+    leakage_ref_temp_c: float | None = Field(
+        None,
+        description=(
+            "Junction temperature (C) at which leakage_w_per_mm2 is stated. "
+            "Needed to scale leakage with temperature (#122)."
+        ),
+    )
+    leakage_doubling_temp_c: float | None = Field(
+        None,
+        gt=0,
+        description=(
+            "Junction-temperature rise (C) over which leakage doubles: leakage(T) = "
+            "leakage(ref) * 2 ** ((T - leakage_ref_temp_c) / leakage_doubling_temp_c). "
+            "None = no temperature model (a gap, not 'flat')."
+        ),
+    )
+    leakage_temp_source: str | None = Field(
+        None, description="Citation for leakage_ref_temp_c / leakage_doubling_temp_c"
+    )
     energy_per_op_pj: dict[str, float] = Field(
         default_factory=dict,
         description=(
@@ -308,7 +327,15 @@ class ProcessNodeEntry(BaseModel):
         return omit_if_default(
             self,
             handler,
-            ("wafer_cost_usd", "wafer_diameter_mm", "defect_density_per_cm2", "wafer_cost_source"),
+            (
+                "wafer_cost_usd",
+                "wafer_diameter_mm",
+                "defect_density_per_cm2",
+                "wafer_cost_source",
+                "leakage_ref_temp_c",
+                "leakage_doubling_temp_c",
+                "leakage_temp_source",
+            ),
         )
 
     @model_validator(mode="after")
@@ -320,7 +347,23 @@ class ProcessNodeEntry(BaseModel):
             )
         return self
 
+    @model_validator(mode="after")
+    def _leakage_temp_model(self) -> "ProcessNodeEntry":
+        if self.leakage_doubling_temp_c is not None:
+            if self.leakage_ref_temp_c is None:
+                raise ValueError("leakage_doubling_temp_c needs leakage_ref_temp_c")
+            if not self.leakage_temp_source:
+                raise ValueError("leakage_doubling_temp_c needs leakage_temp_source")
+        return self
+
     # ---------------------------- Lookups ----------------------------
+
+    def leakage_temp_factor(self, temp_c: float) -> float | None:
+        """Leakage at junction temperature ``temp_c`` relative to the stated
+        leakage_w_per_mm2. None when the node has no temperature model."""
+        if self.leakage_doubling_temp_c is None or self.leakage_ref_temp_c is None:
+            return None
+        return 2.0 ** ((temp_c - self.leakage_ref_temp_c) / self.leakage_doubling_temp_c)
 
     def density_for(self, circuit_class: CircuitClass) -> LibraryDensity:
         """Return the LibraryDensity for ``circuit_class``.
