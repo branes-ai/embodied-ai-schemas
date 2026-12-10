@@ -40,7 +40,7 @@ power:
     cooling_solution_id: active_fan
 memory:
   memory_gb: 8.0
-  memory_type: LPDDR5
+  memory_type: LPDDR5X
   memory_bandwidth_gbps: 68.0
 interfaces:
   camera_csi: 4
@@ -51,7 +51,8 @@ board:
   - component_id: micron_mt62f1g64d8ek
     count: 1
     role: main memory
-    notes: 'Stand-in: one 8 GB x64 LPDDR5 package matches the SKU memory (8 GB, 64-bit bus, 4 x16 controllers).'
+    notes: 'Stand-in: the SKU uses 8 GB of LPDDR5X on a 64-bit bus, and the catalog has no LPDDR5X
+      package yet; this 8 GB x64 LPDDR5 package stands in for its footprint, mass and cost.'
   - component_id: hirose_df40c_60dp_0_4v_51
     count: 2
     role: carrier connector

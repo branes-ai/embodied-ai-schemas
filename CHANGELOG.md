@@ -18,7 +18,9 @@ branes-ai/graphs#360).
   - **Shape:** each is a `module` (vendor `branes`) containing its T64 SKU,
     with power and performance mirrored from the SKU.
   - **Memory:** one 8 GB x64 LPDDR5 package, matching the SKU's 8 GB,
-    64-bit memory.
+    64-bit memory. The 7 nm and 12 nm SKUs use LPDDR5X, and the catalog has
+    no LPDDR5X package yet, so the LPDDR5 package stands in there; the
+    entry's memory says LPDDR5X and the part's note says it is a stand-in.
   - **I/O list:** `interfaces` (4 CSI cameras, 1 GbE, 1 USB 3) and the
     carrier and power connectors on the parts list.
   - **No PCB, placement, size, mass or cost:** graphs derives those (G2),

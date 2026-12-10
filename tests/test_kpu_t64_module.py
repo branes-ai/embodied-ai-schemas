@@ -50,6 +50,7 @@ def test_power_and_performance_mirror_the_sku(products, node):
         cp.max_power_watts,
         cp.min_power_watts,
     )
+    assert mp.idle_power_watts == cp.idle_power_watts
     assert mp.default_thermal_profile == cp.default_thermal_profile
     assert [
         (t.name, t.tdp_watts, t.clock_mhz, t.cooling_solution_id) for t in mp.thermal_profiles
@@ -70,6 +71,12 @@ def test_memory_package_matches_the_sku(products, components, node):
     assert capacity_gb == pytest.approx(mem.memory_size_gb)
     assert width == mem.memory_bus_bits
     assert module.memory.memory_gb == mem.memory_size_gb
+    assert module.memory.memory_bandwidth_gbps == mem.memory_bandwidth_gbps
+    assert module.memory.memory_type.lower() == mem.memory_type.value
+    for comp, _ in parts:  # a package of another type must say it is a stand-in
+        if comp.memory.dram_type != mem.memory_type:
+            ref = next(r for r in module.board.components if r.component_id == comp.id)
+            assert ref.notes.startswith("Stand-in"), (module.id, comp.id)
 
 
 @pytest.mark.parametrize("node", NODES)
@@ -85,5 +92,9 @@ def test_board_is_left_to_graphs(products, components, node):
 def test_io_list_is_the_same_across_variants(products):
     modules = [products[f"branes_kpu_t64_module_{n}"] for n in NODES]
     assert all(m.interfaces == modules[0].interfaces for m in modules)
-    assert all(m.board.components == modules[0].board.components for m in modules)
+
+    def parts(m):
+        return [(r.component_id, r.count, r.role) for r in m.board.components]
+
+    assert all(parts(m) == parts(modules[0]) for m in modules)
     assert modules[0].interfaces.camera_csi > 0
