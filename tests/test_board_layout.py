@@ -501,3 +501,12 @@ def test_product_body_mm_overrides_catalog(catalog):
     )
     errors, _ = _check(catalog, board, contains=[{"id": child}])
     assert any("U1 extends outside the outline" in e for e in errors)
+
+
+def test_edge_overhang_is_allowed_when_declared(catalog):
+    parts = [_part("part_a", length=8.0, width=12.0)]
+    placed = _place("J4", 68, 11, fidelity="exact")  # spans x 64..72 on a 70 mm board
+    errors, _ = _check(catalog, _board([placed]), parts)
+    assert any("J4 extends outside the outline" in e for e in errors)
+    placed["overhangs_edge"] = True
+    assert _check(catalog, _board([placed]), parts) == ([], [])

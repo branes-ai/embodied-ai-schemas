@@ -206,6 +206,11 @@ class Placement(BaseModel):
         None, description="Region L x W for a group (quantity > 1)"
     )
     fidelity: PlacementFidelity = PlacementFidelity.ILLUSTRATIVE
+    overhangs_edge: bool = Field(
+        False,
+        description="Body intentionally extends past the outline (edge-mount USB / power "
+        "connectors); the outline check skips it. The center must still be on the board.",
+    )
     notes: str = ""
 
     model_config = {"extra": "forbid"}
@@ -427,7 +432,9 @@ def check_board_layout(
             rects.append((p, rect, corners))
             sink = warnings if p.fidelity is PlacementFidelity.ILLUSTRATIVE else errors
             tol = 1e-6
-            if rect[0] < -tol or rect[1] < -tol or rect[2] > length + tol or rect[3] > width + tol:
+            outside = rect[0] < -tol or rect[1] < -tol or rect[2] > length + tol
+            outside = outside or rect[3] > width + tol
+            if outside and not p.overhangs_edge:
                 sink.append(f"{pid}: {p.instance_id} extends outside the outline")
             for k in board.pcb.keep_outs:
                 if k.side is not None and k.side != p.side:
