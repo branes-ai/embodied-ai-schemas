@@ -45,7 +45,7 @@ def _sv(v: float) -> dict:
 
 
 def test_catalog_dumps_unchanged():
-    for node in load_process_nodes().values():
+    for node in load_process_nodes(include_overlay=False).values():
         dumped = node.model_dump(mode="json")
         assert not set(NEW_NODE_FIELDS) & set(dumped), node.id
     for cs in load_cooling_solutions().values():
@@ -62,7 +62,7 @@ def test_catalog_dumps_unchanged():
 
 @pytest.fixture(scope="module")
 def node_raw() -> dict:
-    return next(iter(load_process_nodes().values())).model_dump(mode="json")
+    return next(iter(load_process_nodes(include_overlay=False).values())).model_dump(mode="json")
 
 
 def test_no_temperature_model_is_a_gap(node_raw):
@@ -130,7 +130,7 @@ def test_package_thermal_round_trip():
     assert Packaging.model_validate(pkg.model_dump(mode="json")) == pkg
 
 
-@pytest.mark.parametrize("value", [0.0, -1.0, math.nan])
+@pytest.mark.parametrize("value", [0.0, -1.0, math.nan, math.inf])
 def test_package_thermal_rejects_non_positive(value):
     with pytest.raises(ValidationError, match="theta_jc_c_per_w"):
         PackageThermalSpec.model_validate({"theta_jc_c_per_w": _sv(value)})
@@ -186,6 +186,13 @@ def test_resistance_must_not_rise_with_airflow(cooling_raw):
 def test_resistance_point_positive(cooling_raw):
     with pytest.raises(ValidationError, match="resistance_c_per_w"):
         CoolingSolutionEntry.model_validate({**cooling_raw, "sink_to_ambient": _curve((0.0, 0.0))})
+
+
+def test_infinite_resistance_rejected(cooling_raw):
+    with pytest.raises(ValidationError, match="finite"):
+        CoolingSolutionEntry.model_validate(
+            {**cooling_raw, "sink_to_ambient": _curve((0.0, math.inf), (1.0, 8.0))}
+        )
 
 
 def test_tim_one_form_only(cooling_raw):

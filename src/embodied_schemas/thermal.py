@@ -20,6 +20,7 @@ model (e.g. heat capacity from mass x specific heat of ``material``).
 
 from __future__ import annotations
 
+import math
 from enum import Enum
 
 from pydantic import BaseModel, Field, model_validator
@@ -28,9 +29,9 @@ from embodied_schemas.swapc2 import SourcedValue
 
 
 def check_positive(sv: SourcedValue | None, name: str) -> None:
-    """Reject a non-positive or NaN value."""
-    if sv is not None and not sv.value > 0:
-        raise ValueError(f"{name} must be > 0, got {sv.value}")
+    """Reject a non-positive, NaN or infinite value."""
+    if sv is not None and not (sv.value > 0 and math.isfinite(sv.value)):
+        raise ValueError(f"{name} must be finite and > 0, got {sv.value}")
 
 
 class HeatsinkMaterial(str, Enum):
@@ -50,7 +51,9 @@ class AirflowResistancePoint(BaseModel):
     """Sink-to-ambient thermal resistance at one approach airflow. An
     ``airflow_m_s`` of 0 is natural convection (still air)."""
 
-    airflow_m_s: float = Field(..., ge=0, description="Approach air velocity; 0 = natural")
+    airflow_m_s: float = Field(
+        ..., ge=0, allow_inf_nan=False, description="Approach air velocity; 0 = natural"
+    )
     resistance_c_per_w: SourcedValue
 
     model_config = {"extra": "forbid"}
