@@ -279,7 +279,8 @@ class CoolingSolutionEntry(BaseModel):
     def sink_resistance_at(self, airflow_m_s: float) -> float | None:
         """Sink-to-ambient C/W at ``airflow_m_s`` from ``sink_to_ambient``:
         linear between points, the last value above the highest airflow
-        (conservative), None below the lowest or with no points."""
+        (conservative), None below the lowest or with no points. Raises
+        ValueError for a NaN, infinite or negative airflow."""
         return interpolate_airflow_curve(self.sink_to_ambient, airflow_m_s)
 
     @property

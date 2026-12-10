@@ -84,7 +84,10 @@ def interpolate_airflow_curve(
 ) -> float | None:
     """Resistance at ``airflow_m_s``: linear between points; the last point's
     value above the highest airflow (conservative, since resistance only
-    falls with more air); None below the lowest airflow (no data)."""
+    falls with more air); None below the lowest airflow (no data).
+    Raises ValueError for a NaN, infinite or negative query."""
+    if not math.isfinite(airflow_m_s) or airflow_m_s < 0:
+        raise ValueError(f"airflow must be a finite, non-negative m/s, got {airflow_m_s}")
     if not points or airflow_m_s < points[0].airflow_m_s:
         return None
     for a, b in zip(points, points[1:]):

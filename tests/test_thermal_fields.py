@@ -110,6 +110,26 @@ def test_doubling_must_be_positive(node_raw):
         )
 
 
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("leakage_doubling_temp_c", float("inf")),
+        ("leakage_ref_temp_c", float("nan")),
+        ("leakage_ref_temp_c", float("inf")),
+    ],
+)
+def test_leakage_temperature_fields_finite(node_raw, field, value):
+    raw = {
+        **node_raw,
+        "leakage_ref_temp_c": -40.0,  # a finite negative reference is fine
+        "leakage_doubling_temp_c": 20.0,
+        "leakage_temp_source": "t",
+    }
+    ProcessNodeEntry.model_validate(raw)
+    with pytest.raises(ValidationError):
+        ProcessNodeEntry.model_validate({**raw, field: value})
+
+
 # ---------------------------------------------------------------------------
 # Packaging.thermal
 # ---------------------------------------------------------------------------
@@ -158,6 +178,15 @@ def test_airflow_curve_and_interpolation(cooling_raw):
     assert cs.sink_resistance_at(0.5) == pytest.approx(8.5)
     assert cs.sink_resistance_at(1.75) == pytest.approx(6.45)
     assert cs.sink_resistance_at(5.0) == pytest.approx(4.9)  # held at the last point
+
+
+@pytest.mark.parametrize("airflow", [float("nan"), float("inf"), -1.0])
+def test_airflow_query_must_be_finite_non_negative(cooling_raw, airflow):
+    cs = CoolingSolutionEntry.model_validate(
+        {**cooling_raw, "sink_to_ambient": _curve((0.0, 9.0), (1.0, 8.0))}
+    )
+    with pytest.raises(ValueError, match="airflow"):
+        cs.sink_resistance_at(airflow)
 
 
 def test_no_data_below_lowest_airflow(cooling_raw):

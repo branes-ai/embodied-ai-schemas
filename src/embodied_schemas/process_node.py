@@ -210,6 +210,7 @@ class ProcessNodeEntry(BaseModel):
     )
     leakage_ref_temp_c: float | None = Field(
         None,
+        allow_inf_nan=False,
         description=(
             "Junction temperature (C) at which leakage_w_per_mm2 is stated. "
             "Needed to scale leakage with temperature (#122)."
@@ -218,6 +219,7 @@ class ProcessNodeEntry(BaseModel):
     leakage_doubling_temp_c: float | None = Field(
         None,
         gt=0,
+        allow_inf_nan=False,
         description=(
             "Junction-temperature rise (C) over which leakage doubles: leakage(T) = "
             "leakage(ref) * 2 ** ((T - leakage_ref_temp_c) / leakage_doubling_temp_c). "
