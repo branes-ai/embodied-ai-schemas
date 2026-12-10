@@ -163,7 +163,7 @@ from embodied_schemas.cooling_solution import (
     CoolingMechanism,
 )
 from embodied_schemas.board_layout import (
-    BoardSpec,
+    BoardLayout,
     PCBSpec,
     BoardComponentRef,
     Placement,
@@ -598,7 +598,7 @@ __all__ = [
     "ComponentPowerSpec",
     "check_board_component_references",
     # Board layout (compute module SWaP)
-    "BoardSpec",
+    "BoardLayout",
     "PCBSpec",
     "BoardComponentRef",
     "Placement",

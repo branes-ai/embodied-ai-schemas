@@ -106,7 +106,7 @@ from embodied_schemas.hardware import (
     InterfaceSpec,
     SoftwareSpec,
 )
-from embodied_schemas.board_layout import BoardSpec
+from embodied_schemas.board_layout import BoardLayout
 from embodied_schemas.process_node import DataConfidence
 from embodied_schemas.serialization import omit_if_default
 from embodied_schemas.swapc2 import SWaPC2Spec
@@ -677,7 +677,7 @@ class ComputeProduct(BaseModel):
     environmental: EnvironmentalSpec | None = Field(None, description="Environmental specs (D8)")
     interfaces: InterfaceSpec | None = Field(None, description="I/O interfaces (D8)")
     software: SoftwareSpec | None = Field(None, description="Software ecosystem (D8)")
-    board: BoardSpec | None = Field(
+    board: BoardLayout | None = Field(
         None,
         description="PCB, parts list and part placement of a module / board / system (#121)",
     )

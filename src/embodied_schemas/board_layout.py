@@ -1,7 +1,7 @@
 """Board layout: PCB spec, parts list and part placement of a module or board.
 
 A ``ComputeProduct`` of kind ``module``, ``board`` or ``system`` can carry a
-``BoardSpec`` (branes-ai/embodied-ai-schemas#121, for the compute module SWaP
+``BoardLayout`` (branes-ai/embodied-ai-schemas#121, for the compute module SWaP
 estimator tracked in branes-ai/graphs#360). It has three parts, each
 optional:
 
@@ -207,6 +207,11 @@ class Placement(BaseModel):
             raise ValueError(f"{self.instance_id}: set exactly one of component_id and product_id")
         if self.quantity > 1 and self.region_mm is None:
             raise ValueError(f"{self.instance_id}: a group (quantity > 1) needs region_mm")
+        if self.quantity == 1 and self.region_mm is not None:
+            raise ValueError(
+                f"{self.instance_id}: region_mm is for groups; a single part takes its "
+                f"footprint from the catalog"
+            )
         if self.region_mm is not None and not (self.region_mm[0] > 0 and self.region_mm[1] > 0):
             raise ValueError(f"{self.instance_id}: region_mm must be positive")
         return self
@@ -217,7 +222,7 @@ class Placement(BaseModel):
         return self.component_id or self.product_id  # type: ignore[return-value]
 
 
-class BoardSpec(BaseModel):
+class BoardLayout(BaseModel):
     """PCB, parts list and placements of a module / board (see module doc)."""
 
     pcb: PCBSpec | None = None
@@ -227,7 +232,7 @@ class BoardSpec(BaseModel):
     model_config = {"extra": "forbid"}
 
     @model_validator(mode="after")
-    def _consistent(self) -> BoardSpec:
+    def _consistent(self) -> BoardLayout:
         listed: Counter[str] = Counter()
         for ref in self.components:
             if ref.component_id in listed:
@@ -285,32 +290,66 @@ def _overlap(a: _Rect, b: _Rect, tol: float = 1e-6) -> bool:
     return a[0] < b[2] - tol and b[0] < a[2] - tol and a[1] < b[3] - tol and b[1] < a[3] - tol
 
 
+_Corners = list[tuple[float, float]]
+
+
+def _body_corners(p: Placement, length: float, width: float) -> _Corners:
+    """Corners of a body L x W centered at the placement, rotated by
+    ``rotation_deg`` counter-clockwise."""
+    a = math.radians(p.rotation_deg)
+    c, s = math.cos(a), math.sin(a)
+    out = []
+    for dx, dy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+        hx, hy = dx * length / 2, dy * width / 2
+        out.append((p.x_mm + hx * c - hy * s, p.y_mm + hx * s + hy * c))
+    return out
+
+
+def _rect_corners(r: _Rect) -> _Corners:
+    return [(r[0], r[1]), (r[2], r[1]), (r[2], r[3]), (r[0], r[3])]
+
+
+def _polygons_overlap(a: _Corners, b: _Corners, tol: float = 1e-6) -> bool:
+    """Separating-axis test for two convex quadrilaterals. Touching edges do
+    not count as overlap."""
+    for poly in (a, b):
+        for i in range(len(poly)):
+            x0, y0 = poly[i]
+            x1, y1 = poly[(i + 1) % len(poly)]
+            nx, ny = y0 - y1, x1 - x0
+            pa = [nx * x + ny * y for x, y in a]
+            pb = [nx * x + ny * y for x, y in b]
+            scale = math.hypot(nx, ny) or 1.0
+            if max(pa) <= min(pb) + tol * scale or max(pb) <= min(pa) + tol * scale:
+                return False
+    return True
+
+
 def _placement_extent(
     p: Placement,
     components: Mapping[str, BoardComponentEntry],
     products: Mapping[str, ComputeProduct],
 ) -> tuple[float, float, float | None] | None:
-    """Footprint L x W and height of a placement, or None when unknown or when
-    the part takes no board area (package-on-package memory)."""
-    if p.region_mm is not None:
-        height = None
-        comp = components.get(p.component_id) if p.component_id else None
-        if comp is not None and comp.dimensions_mm is not None:
-            height = comp.dimensions_mm.height_mm
-        return (p.region_mm[0], p.region_mm[1], height)
+    """Footprint L x W and height of a placement, or None when the footprint is
+    unknown or the part takes no board area (package-on-package memory). A
+    group's footprint is its region; its height is the part's."""
+    dims = None
     if p.component_id is not None:
         comp = components.get(p.component_id)
-        if comp is None or comp.footprint_mm2 is None or comp.dimensions_mm is None:
+        if comp is not None and comp.memory is not None and comp.memory.package_on_package:
             return None
-        d = comp.dimensions_mm
-        return (d.length_mm, d.width_mm, d.height_mm)
-    product = products.get(p.product_id)  # type: ignore[arg-type]
-    if product is None or product.swapc2 is None or product.swapc2.size is None:
+        if comp is not None:
+            dims = comp.dimensions_mm
+    else:
+        product = products.get(p.product_id)  # type: ignore[arg-type]
+        if product is not None and product.swapc2 is not None and product.swapc2.size is not None:
+            dims = product.swapc2.size.dimensions_mm
+    height = dims.height_mm if dims is not None else None
+    if p.region_mm is not None:
+        return (p.region_mm[0], p.region_mm[1], height)
+    if dims is None:
         return None
-    d = product.swapc2.size.dimensions_mm
-    if d is None:
-        return None
-    return (d.length_mm, d.width_mm, d.height_mm)
+    return (dims.length_mm, dims.width_mm, height)
 
 
 def check_board_layout(
@@ -338,7 +377,9 @@ def check_board_layout(
             if ref.component_id not in components:
                 errors.append(f"{pid}: component {ref.component_id!r} is not a board component")
 
-        contained = {r.id: r.count for r in product.contains}
+        contained: Counter[str] = Counter()
+        for r in product.contains:
+            contained[r.id] += r.count
         placed_products: Counter[str] = Counter()
         for p in board.placements:
             if p.product_id is None:
@@ -355,13 +396,14 @@ def check_board_layout(
         if board.pcb is None:
             continue
         length, width = board.pcb.outline_mm.length_mm, board.pcb.outline_mm.width_mm
-        rects: list[tuple[Placement, _Rect, float | None]] = []
+        rects: list[tuple[Placement, _Rect, _Corners]] = []
         for p in board.placements:
             extent = _placement_extent(p, components, products)
             if extent is None:
                 continue
             rect = _body_rect(p, extent[0], extent[1])
-            rects.append((p, rect, extent[2]))
+            corners = _body_corners(p, extent[0], extent[1])
+            rects.append((p, rect, corners))
             sink = warnings if p.fidelity is PlacementFidelity.ILLUSTRATIVE else errors
             tol = 1e-6
             if rect[0] < -tol or rect[1] < -tol or rect[2] > length + tol or rect[3] > width + tol:
@@ -370,7 +412,9 @@ def check_board_layout(
                 if k.side is not None and k.side != p.side:
                     continue
                 k_rect = (k.x_mm, k.y_mm, k.x_mm + k.length_mm, k.y_mm + k.width_mm)
-                if not _overlap(rect, k_rect):
+                if not _overlap(rect, k_rect) or not _polygons_overlap(
+                    corners, _rect_corners(k_rect)
+                ):
                     continue
                 if k.max_height_mm is None:
                     sink.append(f"{pid}: {p.instance_id} is inside a no-parts keep-out")
@@ -380,9 +424,10 @@ def check_board_layout(
                         f"limited to {k.max_height_mm} mm"
                     )
 
-        for i, (a, ra, _) in enumerate(rects):
-            for b, rb, _ in rects[i + 1 :]:
-                if a.side != b.side or not _overlap(ra, rb):
+        for i, (a, ra, ca) in enumerate(rects):
+            for b, rb, cb in rects[i + 1 :]:
+                # Bounding boxes reject quickly; the rotated bodies decide.
+                if a.side != b.side or not _overlap(ra, rb) or not _polygons_overlap(ca, cb):
                     continue
                 exact = (
                     a.fidelity is PlacementFidelity.EXACT and b.fidelity is PlacementFidelity.EXACT

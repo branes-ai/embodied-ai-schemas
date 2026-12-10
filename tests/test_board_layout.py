@@ -1,6 +1,6 @@
 """Board layout on modules (branes-ai/embodied-ai-schemas#121).
 
-Covers PCBSpec / Placement / BoardSpec validators, the ComputeProduct
+Covers PCBSpec / Placement / BoardLayout validators, the ComputeProduct
 ``board`` field (allowed only off silicon, omitted from dumps while unset),
 and the catalog-level ``check_board_layout`` geometry checks.
 """
@@ -15,7 +15,7 @@ from pydantic import ValidationError
 
 from embodied_schemas import (
     BoardComponentEntry,
-    BoardSpec,
+    BoardLayout,
     ComputeProduct,
     PCBSpec,
     Placement,
@@ -100,7 +100,7 @@ def test_keep_out_inside_outline():
 
 
 # ---------------------------------------------------------------------------
-# Placement and BoardSpec
+# Placement and BoardLayout
 # ---------------------------------------------------------------------------
 
 
@@ -120,54 +120,66 @@ def test_group_needs_region():
     assert p.ref_id == "part_a"
 
 
+def test_single_part_rejects_region():
+    with pytest.raises(ValidationError, match="region_mm is for groups"):
+        Placement.model_validate(_place("U1", 5, 5, region_mm=(2.0, 2.0)))
+
+
+def test_package_board_spec_is_still_the_gpu_class():
+    import embodied_schemas
+
+    assert embodied_schemas.BoardSpec.__module__ == "embodied_schemas.gpu"
+    assert embodied_schemas.__all__.count("BoardSpec") == 1
+
+
 def test_rotation_range():
     with pytest.raises(ValidationError):
         Placement.model_validate(_place("U1", 5, 5, rotation_deg=360))
 
 
 def test_board_spec_valid():
-    b = BoardSpec.model_validate(_board([_place("U1", 10, 10), _place("U2", 30, 10)]))
+    b = BoardLayout.model_validate(_board([_place("U1", 10, 10), _place("U2", 30, 10)]))
     assert [p.instance_id for p in b.placements] == ["U1", "U2"]
 
 
 def test_parts_list_without_layout():
     """A concept module states its parts before anyone places them."""
-    b = BoardSpec.model_validate(_board([], pcb=None))
+    b = BoardLayout.model_validate(_board([], pcb=None))
     assert b.pcb is None and b.components[0].count == 4
 
 
 def test_duplicate_instance_id():
     with pytest.raises(ValidationError, match="more than once"):
-        BoardSpec.model_validate(_board([_place("U1", 10, 10), _place("U1", 30, 10)]))
+        BoardLayout.model_validate(_board([_place("U1", 10, 10), _place("U1", 30, 10)]))
 
 
 def test_component_listed_twice():
     raw = _board([])
     raw["components"].append({"component_id": "part_a"})
     with pytest.raises(ValidationError, match="listed twice"):
-        BoardSpec.model_validate(raw)
+        BoardLayout.model_validate(raw)
 
 
 def test_placed_component_must_be_listed():
     with pytest.raises(ValidationError, match="not on the parts list"):
-        BoardSpec.model_validate(_board([_place("U1", 10, 10, cid="other")]))
+        BoardLayout.model_validate(_board([_place("U1", 10, 10, cid="other")]))
 
 
 def test_more_placed_than_listed():
     with pytest.raises(ValidationError, match="3 of 'part_a' placed"):
-        BoardSpec.model_validate(
+        BoardLayout.model_validate(
             _board([_place("U1", 10, 10), _place("C1", 30, 10, quantity=2, region_mm=(4, 4))], 2)
         )
 
 
 def test_placements_need_pcb():
     with pytest.raises(ValidationError, match="need a pcb"):
-        BoardSpec.model_validate(_board([_place("U1", 10, 10)], pcb=None))
+        BoardLayout.model_validate(_board([_place("U1", 10, 10)], pcb=None))
 
 
 def test_center_inside_outline():
     with pytest.raises(ValidationError, match="outside the outline"):
-        BoardSpec.model_validate(_board([_place("U1", 80, 10)]))
+        BoardLayout.model_validate(_board([_place("U1", 80, 10)]))
 
 
 # ---------------------------------------------------------------------------
@@ -226,7 +238,8 @@ def _check(catalog, board: dict, parts: list[dict] | None = None, contains=None)
             for p in (parts if parts is not None else [_part("part_a")])
         )
     }
-    return check_board_layout({product.id: product}, comps)
+    products = {**catalog, product.id: product}  # contained products resolve
+    return check_board_layout(products, comps)
 
 
 def test_clean_layout(catalog):
@@ -338,3 +351,77 @@ def test_integrity_reports_layout_errors(tmp_path, catalog):
     path.write_text(yaml.safe_dump(raw), encoding="utf-8")
     errors = validate_data_integrity(tmp_path)
     assert any("'part_a' is not a board component" in e for e in errors)
+
+
+def test_rotated_bodies_apart_do_not_overlap(catalog):
+    """Bounding boxes of two 45-degree bodies overlap; the bodies do not."""
+    parts = [_part("part_a", length=20.0, width=2.0)]
+    placements = [
+        _place("U1", 20, 10, rotation_deg=45, fidelity="exact"),
+        _place("U2", 20, 14, rotation_deg=45, fidelity="exact"),
+    ]
+    assert _check(catalog, _board(placements), parts) == ([], [])
+    placements[1]["y_mm"] = 11
+    errors, _ = _check(catalog, _board(placements), parts)
+    assert any("U1 and U2 overlap" in e for e in errors)
+
+
+def test_rotated_body_clear_of_keep_out(catalog):
+    parts = [_part("part_a", length=20.0, width=2.0)]
+    ko = {"x_mm": 0, "y_mm": 0, "length_mm": 4, "width_mm": 4}
+    pcb = {**PCB, "keep_outs": [ko]}
+    # 45-degree body at (12, 12): its bounding box reaches (4.2, 4.2) but the
+    # body itself stays clear of the 4 x 4 corner.
+    placed = [_place("U1", 12, 12, rotation_deg=135, fidelity="exact")]
+    assert _check(catalog, _board(placed, pcb=pcb), parts) == ([], [])
+
+
+def test_pop_group_is_skipped(catalog):
+    part = _part("part_a")
+    part["memory"]["package_on_package"] = True
+    placements = [
+        _place("U1", 10, 10, fidelity="exact"),
+        _place("M1", 10, 10, quantity=2, region_mm=(10.0, 10.0), fidelity="exact"),
+    ]
+    assert _check(catalog, _board(placements), parts=[part]) == ([], [])
+
+
+def test_product_group_uses_product_height(catalog):
+    module = _a_module(catalog)
+    child = next(
+        p
+        for p in catalog.values()
+        if p.swapc2 and p.swapc2.size and p.swapc2.size.dimensions_mm and p.id != module.id
+    )
+    h = child.swapc2.size.dimensions_mm.height_mm
+    ko = {"x_mm": 0, "y_mm": 0, "length_mm": 70, "width_mm": 36, "max_height_mm": h / 2}
+    board = _board(
+        [
+            {
+                "instance_id": "G1",
+                "product_id": child.id,
+                "x_mm": 35,
+                "y_mm": 18,
+                "quantity": 2,
+                "region_mm": (10.0, 10.0),
+                "fidelity": "exact",
+            }
+        ],
+        pcb={**PCB, "keep_outs": [ko]},
+    )
+    errors, _ = _check(catalog, board, contains=[{"id": child.id, "count": 2}])
+    assert any("G1 is" in e and "keep-out limited" in e for e in errors)
+
+
+def test_repeated_contains_refs_sum(catalog):
+    module = _a_module(catalog)
+    child = next(p.id for p in catalog.values() if p.id != module.id)
+    board = _board(
+        [
+            {"instance_id": "S1", "product_id": child, "x_mm": 5, "y_mm": 5},
+            {"instance_id": "S2", "product_id": child, "x_mm": 50, "y_mm": 5},
+        ]
+    )
+    contains = [{"id": child, "slot": 1}, {"id": child, "slot": 2}]
+    errors, _ = _check(catalog, board, contains=contains)
+    assert not any("placed, but contains" in e for e in errors)
