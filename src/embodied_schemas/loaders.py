@@ -23,6 +23,11 @@ from embodied_schemas.operators import OperatorEntry
 from embodied_schemas.architectures import SoftwareArchitecture
 from embodied_schemas.mission import CapabilityTierEntry, MissionProfileEntry, BatteryEntry
 from embodied_schemas.process_node import ProcessNodeEntry
+from embodied_schemas.board_component import (
+    BoardComponentEntry,
+    check_board_component_references,
+    find_duplicate_ids,
+)
 from embodied_schemas.cooling_solution import CoolingSolutionEntry
 from embodied_schemas.kpu import (
     KPUDieSpec,
@@ -367,6 +372,20 @@ def load_cooling_solutions(
     return load_all_from_directory(data_dir / "cooling-solutions", CoolingSolutionEntry)
 
 
+def load_board_components(
+    data_dir: Path | None = None,
+) -> dict[str, BoardComponentEntry]:
+    """Load all board-component entries from the catalog.
+
+    Board components are the parts on a compute module's PCB: DRAM and flash
+    packages, PMICs, connectors, passives and so on, each with its footprint,
+    mass, power and approximate cost. Data lives in
+    ``data/board-components/<category>/``.
+    """
+    data_dir = data_dir or get_data_dir()
+    return load_all_from_directory(data_dir / "board-components", BoardComponentEntry)
+
+
 def _compute_product_to_kpu_entry(
     cp: ComputeProduct,
     process_node: ProcessNodeEntry,
@@ -627,6 +646,7 @@ def validate_data_integrity(data_dir: Path | None = None) -> list[str]:
         ("batteries", BatteryEntry),
         ("process-nodes", ProcessNodeEntry),
         ("cooling-solutions", CoolingSolutionEntry),
+        ("board-components", BoardComponentEntry),
         ("kpus", KPUEntry),
         ("compute_products", ComputeProduct),
         ("kpu-tile-classes", KPUTileClassEntry),
@@ -652,6 +672,16 @@ def validate_data_integrity(data_dir: Path | None = None) -> list[str]:
     except Exception:
         products = {}  # per-file errors are reported above
     errors.extend(check_contains_references(products))
+
+    # Cross-file: board-component ids are unique (the loader keeps one entry
+    # per id, which would hide a duplicate's errors), and connector mating
+    # references resolve and are symmetric.
+    errors.extend(find_duplicate_ids(data_dir / "board-components"))
+    try:
+        components = load_board_components(data_dir)
+    except Exception:
+        components = {}  # per-file errors are reported above
+    errors.extend(check_board_component_references(components))
 
     # The source database behind estimated values (data/sources/).
     if (data_dir / "sources").is_dir():

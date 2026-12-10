@@ -162,6 +162,18 @@ from embodied_schemas.cooling_solution import (
     CoolingSolutionEntry,
     CoolingMechanism,
 )
+from embodied_schemas.board_component import (
+    BoardComponentEntry,
+    BoardComponentCategory,
+    MountKind,
+    FlashType,
+    ConnectorKind,
+    MemoryDeviceSpec,
+    ConnectorSpec,
+    ConverterSpec,
+    ComponentPowerSpec,
+    check_board_component_references,
+)
 from embodied_schemas.kpu import (
     KPUEntry,
     KPUArchitecture,
@@ -400,6 +412,7 @@ from embodied_schemas.loaders import (
     load_batteries,
     load_process_nodes,
     load_cooling_solutions,
+    load_board_components,
     load_kpus,
     load_kpu_tile_classes,
     load_compute_products,
@@ -414,7 +427,7 @@ from embodied_schemas.loaders import (
 # It drifted before that test existed: 0.10.0 and 0.11.0 both shipped
 # reporting "0.9.0", because a release bumps pyproject and nothing pointed
 # back here.
-__version__ = "0.25.0"
+__version__ = "0.26.0"
 
 __all__ = [
     # Hardware
@@ -561,6 +574,17 @@ __all__ = [
     # Cooling Solution (thermal removal catalog, peer of ProcessNode)
     "CoolingSolutionEntry",
     "CoolingMechanism",
+    # Board components (compute module SWaP)
+    "BoardComponentEntry",
+    "BoardComponentCategory",
+    "MountKind",
+    "FlashType",
+    "ConnectorKind",
+    "MemoryDeviceSpec",
+    "ConnectorSpec",
+    "ConverterSpec",
+    "ComponentPowerSpec",
+    "check_board_component_references",
     # Loaders
     "load_gpus",
     "load_gpu_architectures",
@@ -580,6 +604,7 @@ __all__ = [
     "load_batteries",
     "load_process_nodes",
     "load_cooling_solutions",
+    "load_board_components",
     "load_kpus",
     "load_compute_products",
     # KPU SKU

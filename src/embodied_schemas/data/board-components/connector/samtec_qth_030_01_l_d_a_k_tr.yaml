@@ -1,0 +1,21 @@
+# Samtec QTH-030-01-L-D-A-K-TR 60-position 0.5 mm terminal. ModalAI VOXL 2 uses this pair at J3 (samtec_qth_030_01_l_d_a_k_tr0).
+
+id: samtec_qth_030_01_l_d_a_k_tr
+name: "Samtec QTH-030-01-L-D-A-K-TR 60-position 0.5 mm terminal"
+category: connector
+vendor: samtec
+part_number: "QTH-030-01-L-D-A-K-TR"
+pin_count: 60
+connector:
+  kind: board_to_board
+  positions: 60
+  pitch_mm: 0.5
+  mates_with: [samtec_qsh_030_01_l_d_k_tr]
+source: >-
+  ModalAI VOXL 2 connectors page (J3: samtec_qth_030_01_l_d_a_k_tr0, board-side and mating part
+  numbers). Pitch from the vendor's series (Samtec Q Strip QSH/QTH, 0.5 mm pitch).
+datasheet_url: https://docs.modalai.com/voxl2-connectors/
+last_updated: "2026-12-09"
+notes: |
+  mated_height_mm, dimensions_mm, mass_g and cost are not set: no source
+  found states them for this part.
