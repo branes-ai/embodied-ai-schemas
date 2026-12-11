@@ -63,7 +63,10 @@ def test_boards_contain_the_soc(products):
         assert board.kind.value == "board"
         assert [r.id for r in board.contains] == ["qualcomm_iq8275"]
         assert board.performance.int8_tops == 40.0
-        assert board.board is None  # no public CAD model
+    # The EVK has no public CAD model; the Ventuno Q has its PCB outline only.
+    assert products["qualcomm_iq8275_evk"].board is None
+    layout = products["arduino_ventuno_q"].board
+    assert layout.components == [] and layout.placements == []
 
 
 @pytest.mark.parametrize("pid", BOARDS)
@@ -86,7 +89,10 @@ def test_evk_figures(products):
 def test_ventuno_q_figures(products):
     v = products["arduino_ventuno_q"]
     d = v.swapc2.size.dimensions_mm
-    assert (d.length_mm, d.width_mm, d.height_mm) == (160.0, 95.0, 35.0)
-    assert "Branes.AI" in d.source and "160 x 100 x 25.8" in d.notes
+    assert (d.length_mm, d.width_mm, d.height_mm) == (160.72, 103.0, 34.15)
+    assert d.basis.value == "derived" and "ABX00181-step" in d.source
+    assert "160 x 95 x 35" in d.notes and "160 x 100 x 25.8" in d.notes
+    pcb = v.board.pcb.outline_mm
+    assert (pcb.length_mm, pcb.width_mm, pcb.height_mm) == (160.0, 100.0, 2.0)
     assert v.memory.memory_gb == 16.0
     assert v.vendor == "arduino"

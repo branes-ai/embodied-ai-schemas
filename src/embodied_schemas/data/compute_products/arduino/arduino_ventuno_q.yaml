@@ -10,8 +10,11 @@
 #   - CNX Software, 2026-08-25,
 #     https://www.cnx-software.com/2026/08/25/299-arduino-ventuno-q-sbc-combines-qualcomm-dragonwing-iq8-soc-and-stm32h5-mcu/
 #     (16 GB LPDDR5, 64 GB eMMC, power inputs, I/O, $299 pre-order)
-#   - Dimensions 160 x 95 x 35 mm (L x W x H): supplied by Branes.AI on
-#     2026-12-10. CNX Software gives 160 x 100 x 25.8 mm.
+#   - Arduino STEP model ABX00181-step (from
+#     https://docs.arduino.cc/resources/models/ABX00181-step.zip, written
+#     2026-10-07, read 2026-12-10): board outline and overall envelope.
+#     A hand measurement by Branes.AI (160 x 95 x 35 mm) and CNX Software's
+#     160 x 100 x 25.8 mm are kept in the notes only.
 #
 # SWaP-C2 gaps (left unset, never guessed):
 #   - Mass: not published.
@@ -19,7 +22,9 @@
 #     $399 in an Arduino US store listing, EUR 298.99 at launch), so unset.
 #   - Board power: not published. The thermal profile below is the
 #     contained SoC's, which is itself an estimate (see qualcomm_iq8275).
-#   - Board layout: no public CAD model.
+#   - Board layout: only the PCB outline is catalogued. The STEP model
+#     would allow placements (SoC, memory, connectors, heatsink); left for
+#     a follow-up.
 
 id: arduino_ventuno_q
 name: Arduino Ventuno Q
@@ -63,19 +68,33 @@ market:
 swapc2:
   size:
     dimensions_mm:
-      length_mm: 160.0
-      width_mm: 95.0
-      height_mm: 35.0
-      basis: datasheet
+      length_mm: 160.72
+      width_mm: 103.0
+      height_mm: 34.15
+      basis: derived
       confidence: theoretical
-      source: 'Arduino Ventuno Q dimensions 160 x 95 x 35 mm (L x W x H), supplied by Branes.AI on 2026-12-10'
-      notes: CNX Software (2026-08-25) reports 160 x 100 x 25.8 mm.
+      source: 'Arduino STEP model ABX00181-step (read 2026-12-10): bounding box of the assembly, x -0.66
+        to 102.35 mm, y -0.72 to 160.00 mm (connectors overhang the 100 x 160 mm board), z -6.60 to +27.55
+        mm (bottom connectors to the top of the heatsink and fan; board top face at z = 0)'
+      notes: 'Excludes one 11 x 35 x 1.6 mm part that the model places 37.3 to 38.9 mm above the board,
+        apparently a detached antenna or flex; with it the z extent is 48.9 mm. A hand measurement by
+        Branes.AI gave 160 x 95 x 35 mm; CNX Software (2026-08-25) reports 160 x 100 x 25.8 mm.'
   power:
     input_voltage_v: [5.0, 24.0]         # CNX: USB-C 5 V / 3 A; jack 12-24 V; screw terminal 7-24 V
 
 memory:
   memory_gb: 16.0                        # RS and CNX: 16 GB LPDDR5
   memory_type: LPDDR5
+
+board:
+  pcb:
+    outline_mm:
+      length_mm: 160.0
+      width_mm: 100.0
+      height_mm: 2.0
+      basis: derived
+      confidence: theoretical
+      source: 'Arduino STEP model ABX00181-step (read 2026-12-10): PCB body, 160.00 x 100.00 x 2.00 mm'
 
 interfaces:
   camera_csi: 3                          # CNX / Arduino docs: 3 x MIPI CSI
@@ -98,8 +117,8 @@ notes: 'Arduino Ventuno Q: Qualcomm Dragonwing IQ-8275 (40 TOPS per CNX, matchin
   entry (qualcomm_iq8275), whose 15 W profile is an estimate.
 
 
-  Not catalogued: mass, price (sources conflict, see header) and the board layout. Dimensions are
-  Branes.AI''s figure; CNX Software reports a different one.'
+  Not catalogued: mass, price (sources conflict, see header) and component placements. Size and PCB
+  outline are measured from Arduino''s STEP model; the envelope includes the heatsink and fan.'
 datasheet_url: https://docs.arduino.cc/hardware/ventuno-q/
 product_url: https://store.arduino.cc/products/ventuno-q
 last_updated: '2026-12-10'
