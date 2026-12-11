@@ -65,7 +65,8 @@ def test_physical_matches_datasheet(hw, db, legacy_id):
     assert phys.weight_grams == _v(db, s, "mass")
     length, width, height = phys.dimensions_mm
     assert (length, width) == (_v(db, s, "length"), _v(db, s, "width"))
-    sourced_height = _nvidia(db, s, "height")
+    # The module's own height only: a variant (pcb_thickness) is not it.
+    sourced_height = [o for o in _nvidia(db, s, "height") if o.variant is None]
     if sourced_height:
         assert height == sourced_height[0].value
 

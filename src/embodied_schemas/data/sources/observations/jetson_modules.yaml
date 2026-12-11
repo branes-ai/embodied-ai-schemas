@@ -853,6 +853,20 @@
   quote: 'Module Weight: 0.028kg'
 - subject: nvidia_jetson_orin_nx_16gb
   category: jetson_som
+  quantity: height
+  variant: pcb_thickness
+  value: 1.2
+  value_min: 1.08
+  value_max: 1.32
+  unit: mm
+  as_of: 2023-02
+  basis: datasheet
+  source_id: nvidia_jetson_orin_nx_ds_v1_0
+  quote: 1.20+-0.12 PCB THICKNESS
+  notes: Drawing label in section 6.0 Module Drawing and Dimensions, side view (page 40). The
+    series drawing covers both NX SKUs.
+- subject: nvidia_jetson_orin_nx_16gb
+  category: jetson_som
   quantity: unit_price
   variant: qty_1000
   value: 999.0
@@ -1054,6 +1068,20 @@
   basis: datasheet
   source_id: nvidia_jetson_orin_nx_ds
   quote: 'Module Weight: 0.028kg'
+- subject: nvidia_jetson_orin_nx_8gb
+  category: jetson_som
+  quantity: height
+  variant: pcb_thickness
+  value: 1.2
+  value_min: 1.08
+  value_max: 1.32
+  unit: mm
+  as_of: 2023-02
+  basis: datasheet
+  source_id: nvidia_jetson_orin_nx_ds_v1_0
+  quote: 1.20+-0.12 PCB THICKNESS
+  notes: Drawing label in section 6.0 Module Drawing and Dimensions, side view (page 40). The
+    series drawing covers both NX SKUs.
 - subject: nvidia_jetson_orin_nx_8gb
   category: jetson_som
   quantity: unit_price
@@ -1274,6 +1302,22 @@
   quote: 'Module Weight: 0.028kg'
 - subject: nvidia_jetson_orin_nano_8gb
   category: jetson_som
+  quantity: height
+  variant: pcb_thickness
+  value: 1.2
+  value_min: 1.08
+  value_max: 1.32
+  unit: mm
+  as_of: 2024-12
+  basis: datasheet
+  source_id: nvidia_jetson_orin_nano_ds
+  quote: 1.20+-0.12 PCB THICKNESS
+  notes: Drawing label in section 5.5, Figure 5-1 side view (page 48); the same label is in v1.7
+    (2026-02-20). The series drawing covers both Nano SKUs. The figure's component heights (4.08,
+    1.40 and 5.08 MAX) are not recorded, because the drawing does not make clear which side each
+    one measures.
+- subject: nvidia_jetson_orin_nano_8gb
+  category: jetson_som
   quantity: unit_price
   variant: qty_1000
   value: 399.0
@@ -1490,6 +1534,22 @@
   basis: datasheet
   source_id: nvidia_jetson_orin_nano_ds
   quote: 'Module Weight: 0.028kg'
+- subject: nvidia_jetson_orin_nano_4gb
+  category: jetson_som
+  quantity: height
+  variant: pcb_thickness
+  value: 1.2
+  value_min: 1.08
+  value_max: 1.32
+  unit: mm
+  as_of: 2024-12
+  basis: datasheet
+  source_id: nvidia_jetson_orin_nano_ds
+  quote: 1.20+-0.12 PCB THICKNESS
+  notes: Drawing label in section 5.5, Figure 5-1 side view (page 48); the same label is in v1.7
+    (2026-02-20). The series drawing covers both Nano SKUs. The figure's component heights (4.08,
+    1.40 and 5.08 MAX) are not recorded, because the drawing does not make clear which side each
+    one measures.
 - subject: nvidia_jetson_orin_nano_4gb
   category: jetson_som
   quantity: unit_price

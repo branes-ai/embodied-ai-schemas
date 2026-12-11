@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.34.0] - 2026-12-11
+
+Datasheet PCB outlines for the Jetson Orin NX and Orin Nano (graphs#360 G2 calibration data).
+
+### Data
+- **`board.pcb.outline_mm`** on the four Orin NX and Nano entries: the module size, 69.6 x 45 mm, and the PCB thickness, 1.20 mm.
+  - The thickness is the drawing label "1.20+-0.12 PCB THICKNESS". For the Nano it comes from DS-11105-001 v1.5, page 48. For the NX it comes from DS-10712-001 v1.0, page 40, a new source `nvidia_jetson_orin_nx_ds_v1_0`, because the v1.7 copy in hand has no drawing.
+  - New observations `height` with the variant `pcb_thickness`, one per SKU.
+  - Layers, copper and material stay gaps.
+  - The drawings' component heights (4.08 and 5.08 mm max on top, 1.40 mm max on the bottom) are not recorded, because `PCBSpec` has no field for them.
+
+### Fixed
+- **`generate_jetson_skus.py`:** the module envelope used any `height` observation, so a variant such as `pcb_thickness` would have become the module's height. It now uses only observations without a variant. The same fix is applied to the check in `test_legacy_hardware_jetson.py`.
+
 ## [0.33.0] - 2026-12-11
 
 Unpublished chip figures are gaps, not estimates (resolves #134).

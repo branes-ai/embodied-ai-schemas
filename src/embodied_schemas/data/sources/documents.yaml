@@ -256,6 +256,15 @@
   published: "2026-02-20"
   url: https://developer.nvidia.com/downloads/jetson-orin-nx-module-series-data-sheet
   accessed: "2026-10-04"
+- id: nvidia_jetson_orin_nx_ds_v1_0
+  title: Jetson Orin NX Series Modules Data Sheet (DS-10712-001 v1.0)
+  publisher: NVIDIA
+  kind: datasheet
+  published: "2023-02-22"
+  url: https://files.waveshare.com/wiki/common/Jetson_Orin_NX_DS-10712-001_v1.0.pdf
+  accessed: "2026-12-11"
+  access_note: mirror hosted by Waveshare; cited for the section 6.0 module drawing, which the
+    v1.7 copy (nvidia_jetson_orin_nx_ds) in hand does not provide
 - id: nvidia_jetson_orin_nano_ds
   title: Jetson Orin Nano Series Modules Data Sheet (DS-11105-001 v1.5)
   publisher: NVIDIA

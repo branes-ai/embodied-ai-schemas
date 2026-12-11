@@ -7,9 +7,11 @@
 # counts follow the datasheet memory configuration quoted in
 # data/sources/observations/jetson_modules.yaml.
 #
-# No PCB outline: the module length and width are known (swapc2), but no
-# source in hand states the PCB thickness, which the outline needs. No
-# placements: NVIDIA publishes only an envelope CAD model.
+# PCB outline: the generator adds board.pcb from the module size and the
+# PCB thickness observations (height, variant pcb_thickness) when all three
+# exist: the Orin Nano and Orin NX, whose data sheet drawings both give
+# "1.20+-0.12 PCB THICKNESS". No placements: NVIDIA publishes only an
+# envelope CAD model.
 #
 # AGX Orin is absent: its 256-bit 32 / 64 GB needs 8 / 16 GB x64 packages
 # (the 8 GB one is in the catalog, but no source in hand gives the AGX

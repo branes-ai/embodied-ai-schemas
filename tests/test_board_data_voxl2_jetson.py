@@ -123,7 +123,34 @@ def test_jetson_memory_matches_datasheet(products, components, pid, expected):
     part = components[ref.component_id]
     capacity_gb = part.memory.capacity_gbit * ref.count / 8
     assert capacity_gb == product.memory.memory_gb
-    assert product.board.pcb is None and product.board.placements == []
+    assert product.board.placements == []
+
+
+# Module size 69.6 x 45 mm and the drawing's 1.20 mm PCB (DS-11105-001 and
+# DS-10712-001).
+PCB_SOURCES = {
+    "nvidia_jetson_orin_nano_8gb": "nvidia_jetson_orin_nano_ds",
+    "nvidia_jetson_orin_nano_4gb": "nvidia_jetson_orin_nano_ds",
+    "nvidia_jetson_orin_nx_16gb": "nvidia_jetson_orin_nx_ds_v1_0",
+    "nvidia_jetson_orin_nx_8gb": "nvidia_jetson_orin_nx_ds_v1_0",
+}
+
+
+@pytest.mark.parametrize("pid, source", PCB_SOURCES.items())
+def test_pcb_is_the_datasheet_outline(products, pid, source):
+    pcb = products[pid].board.pcb
+    out = pcb.outline_mm
+    assert (out.length_mm, out.width_mm, out.height_mm) == (69.6, 45.0, 1.2)
+    assert out.basis.value == "datasheet"
+    assert f"{pid}.height.pcb_thickness@{source}" in out.source
+    assert pcb.layers is None and pcb.material is None  # not stated: gaps
+
+
+@pytest.mark.parametrize("pid", PCB_SOURCES)
+def test_pcb_thickness_is_not_the_module_height(products, pid):
+    """The PCB thickness is a variant of ``height``. It must not become the
+    module's envelope height, which no source states for these modules."""
+    assert products[pid].swapc2.size is None
 
 
 def test_jetson_bus_widths(products, components):

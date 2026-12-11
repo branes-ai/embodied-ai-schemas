@@ -197,6 +197,15 @@ swapc2:
       source: nvidia_jetson_orin_nx_16gb.unit_price.qty_1000@nvidia_jetson_faq
       notes: NVIDIA 1KU list price as of 2026-07
 board:
+  pcb:
+    outline_mm:
+      length_mm: 69.6
+      width_mm: 45.0
+      height_mm: 1.2
+      basis: datasheet
+      confidence: calibrated
+      source: nvidia_jetson_orin_nx_16gb.length@nvidia_jetson_orin_nx_ds, nvidia_jetson_orin_nx_16gb.width@nvidia_jetson_orin_nx_ds,
+        nvidia_jetson_orin_nx_16gb.height.pcb_thickness@nvidia_jetson_orin_nx_ds_v1_0
   components:
   - component_id: micron_mt62f1g64d8ek
     count: 2
