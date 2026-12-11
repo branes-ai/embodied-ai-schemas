@@ -166,6 +166,44 @@ def _obs(db: SourceDB, subject: str, quantity: str, variant: str | None = None, 
     return hits[0] if hits else None
 
 
+def _plain(db: SourceDB, subject: str, quantity: str):
+    """The observation of ``quantity`` with no variant: the module's own figure.
+
+    ``_obs`` with no variant matches any variant, so a variant figure (such as
+    ``height.pcb_thickness``) would otherwise stand in for the module's.
+    """
+    hits = [o for o in db.find(quantity, subject) if o.variant is None]
+    return hits[0] if hits else None
+
+
+def _pcb(db: SourceDB, subject: str) -> dict | None:
+    """``board.pcb`` with the datasheet outline: module length and width and the
+    PCB thickness (``height.pcb_thickness``), or None if any is unobserved."""
+    dims = [_plain(db, subject, "length"), _plain(db, subject, "width")]
+    thick = _obs(db, subject, "height", "pcb_thickness")
+    if not all(dims) or thick is None:
+        return None
+    return {
+        "outline_mm": {
+            "length_mm": dims[0].value,
+            "width_mm": dims[1].value,
+            "height_mm": thick.value,
+            "basis": "datasheet",
+            "confidence": "calibrated",
+            "source": ", ".join(o.key for o in (*dims, thick)),
+        }
+    }
+
+
+def _board(db: SourceDB, subject: str, catalog_id: str) -> dict | None:
+    """``board``: the parts list from ``boards.yaml`` plus the datasheet PCB."""
+    board = dict(BOARDS.get(catalog_id, {}))
+    pcb = _pcb(db, subject)
+    if pcb is not None:
+        board = {"pcb": pcb, **board}
+    return board or None
+
+
 def _val(db: SourceDB, subject: str, quantity: str, variant: str | None = None, **cond):
     o = _obs(db, subject, quantity, variant, **cond)
     return None if o is None else o.value
@@ -316,7 +354,7 @@ def build(sku: SKU, db: SourceDB) -> dict:
 
     # --- SWaP-C² ----------------------------------------------------------------
     swapc2: dict = {}
-    dims = [_obs(db, s, q) for q in ("length", "width", "height")]
+    dims = [_plain(db, s, q) for q in ("length", "width", "height")]
     if all(dims):
         swapc2["size"] = {
             "dimensions_mm": {
@@ -367,7 +405,7 @@ def build(sku: SKU, db: SourceDB) -> dict:
             "memory_bandwidth_gbps": bw.value,
         },
         "swapc2": swapc2,
-        **({"board": BOARDS[sku.catalog_id]} if sku.catalog_id in BOARDS else {}),
+        **({"board": board} if (board := _board(db, s, sku.catalog_id)) else {}),
         "confidence": t["confidence"],
         "notes": (
             t["notes"]
