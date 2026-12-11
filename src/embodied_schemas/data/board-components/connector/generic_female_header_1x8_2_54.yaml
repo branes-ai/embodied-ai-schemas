@@ -1,0 +1,23 @@
+# 1 x 8 female header, 2.54 mm.
+# On the Arduino Ventuno Q (UNO headers).
+
+id: generic_female_header_1x8_2_54
+name: 1 x 8 female header, 2.54 mm
+category: connector
+dimensions_mm:
+  length_mm: 2.54
+  width_mm: 20.82
+  height_mm: 8.5
+  basis: derived
+  confidence: theoretical
+  source: 'Arduino STEP model ABX00181-step (docs.arduino.cc/resources/models/ABX00181-step.zip, read
+    2026-12-10): bounding box of the part on the Arduino Ventuno Q; height is the height above the top
+    face (through-hole leads below the board not counted)'
+connector:
+  kind: board_to_board
+mount: through_hole
+source: 'Arduino STEP model ABX00181-step (docs.arduino.cc/resources/models/ABX00181-step.zip, read 2026-12-10):
+  part named ''Header _Fem_1X8'''
+last_updated: '2026-12-10'
+notes: 'A generic part: Body dimensions are the bounding box in Arduino''s Ventuno Q CAD model, not the
+  part vendor''s drawing. mass_g and cost are not set: no source found states them.'

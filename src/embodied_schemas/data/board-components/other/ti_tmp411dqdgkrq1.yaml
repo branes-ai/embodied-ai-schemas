@@ -1,0 +1,12 @@
+# Texas Instruments TMP411DQDGKRQ1 temperature sensor.
+
+id: ti_tmp411dqdgkrq1
+name: Texas Instruments TMP411DQDGKRQ1 temperature sensor
+category: other
+vendor: texas_instruments
+part_number: TMP411DQDGKRQ1
+mount: smt
+source: 'Qualcomm Dragonwing IQ-8275 EVK Product Brief 87-95536-1 Rev B: specifications'
+last_updated: '2026-12-11'
+notes: 'On the Qualcomm IQ-8275 EVK. Package and dimensions not catalogued. mass_g and cost are not set:
+  no source states them.'

@@ -1,0 +1,25 @@
+# CUI Devices PJ-102AH DC power jack.
+# On the Arduino Ventuno Q (DC input 12-24 V).
+
+id: cui_pj_102ah
+name: CUI Devices PJ-102AH DC power jack
+category: connector
+vendor: cui_devices
+part_number: PJ-102AH
+dimensions_mm:
+  length_mm: 9.4
+  width_mm: 14.4
+  height_mm: 11.1
+  basis: derived
+  confidence: theoretical
+  source: 'Arduino STEP model ABX00181-step (docs.arduino.cc/resources/models/ABX00181-step.zip, read
+    2026-12-10): bounding box of the part on the Arduino Ventuno Q; height is the height above the top
+    face (through-hole leads below the board not counted)'
+connector:
+  kind: io
+mount: through_hole
+source: 'Arduino STEP model ABX00181-step (docs.arduino.cc/resources/models/ABX00181-step.zip, read 2026-12-10):
+  part named ''pj-102ah'''
+last_updated: '2026-12-10'
+notes: 'Body dimensions are the bounding box in Arduino''s Ventuno Q CAD model, not the part vendor''s
+  drawing. mass_g and cost are not set: no source found states them.'

@@ -1,0 +1,23 @@
+# Texas Instruments INA232AIDDFR current / power monitor.
+# On the Arduino Ventuno Q (current monitor).
+
+id: ti_ina232aiddfr
+name: Texas Instruments INA232AIDDFR current / power monitor
+category: other
+vendor: texas_instruments
+part_number: INA232AIDDFR
+dimensions_mm:
+  length_mm: 2.9
+  width_mm: 2.8
+  height_mm: 1.1
+  basis: derived
+  confidence: theoretical
+  source: 'Arduino STEP model ABX00181-step (docs.arduino.cc/resources/models/ABX00181-step.zip, read
+    2026-12-10): bounding box of the part on the Arduino Ventuno Q; height is the full z extent of the
+    body'
+mount: smt
+source: 'Arduino STEP model ABX00181-step (docs.arduino.cc/resources/models/ABX00181-step.zip, read 2026-12-10):
+  part named ''INA232'''
+last_updated: '2026-12-10'
+notes: 'Body dimensions are the bounding box in Arduino''s Ventuno Q CAD model, not the part vendor''s
+  drawing. mass_g and cost are not set: no source found states them.'

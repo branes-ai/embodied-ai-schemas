@@ -1,0 +1,12 @@
+# Texas Instruments HD3SS3220IRNHT USB Type-C DRP port controller.
+
+id: ti_hd3ss3220irnht
+name: Texas Instruments HD3SS3220IRNHT USB Type-C DRP port controller
+category: other
+vendor: texas_instruments
+part_number: HD3SS3220IRNHT
+mount: smt
+source: 'Qualcomm Dragonwing IQ-8275 EVK Product Brief 87-95536-1 Rev B: block diagram (x2)'
+last_updated: '2026-12-11'
+notes: 'On the Qualcomm IQ-8275 EVK. Package and dimensions not catalogued. mass_g and cost are not set:
+  no source states them.'

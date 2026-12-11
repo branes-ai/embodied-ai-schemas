@@ -1,0 +1,18 @@
+# Generic 0201 chip resistor.
+
+id: generic_resistor_0201
+name: 0201 chip resistor
+category: passive
+package: '0201'
+dimensions_mm:
+  length_mm: 0.6
+  width_mm: 0.3
+  height_mm: 0.24
+  basis: derived
+  confidence: theoretical
+  source: 'Arduino STEP model ABX00181-step (docs.arduino.cc/resources/models/ABX00181-step.zip, read
+    2026-12-10): modal bounding box of the 379 RES-0201 parts (224 share it)'
+source: EIA 0201 chip size; dimensions as modeled on the Arduino Ventuno Q
+last_updated: '2026-12-10'
+notes: 'A generic part: one passive of this size. Dimensions include terminations as modeled in the Ventuno
+  Q CAD; heights vary with value and vendor. mass_g and cost are not set: no source found states them.'

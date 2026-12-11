@@ -1,0 +1,23 @@
+# E-Switch TL3340AF160QG side-actuated tactile switch.
+# On the Arduino Ventuno Q (button).
+
+id: e_switch_tl3340af160qg
+name: E-Switch TL3340AF160QG side-actuated tactile switch
+category: other
+vendor: e_switch
+part_number: TL3340AF160QG
+dimensions_mm:
+  length_mm: 3.67
+  width_mm: 4.5
+  height_mm: 3.75
+  basis: derived
+  confidence: theoretical
+  source: 'Arduino STEP model ABX00181-step (docs.arduino.cc/resources/models/ABX00181-step.zip, read
+    2026-12-10): bounding box of the part on the Arduino Ventuno Q; height is the full z extent of the
+    body'
+mount: smt
+source: 'Arduino STEP model ABX00181-step (docs.arduino.cc/resources/models/ABX00181-step.zip, read 2026-12-10):
+  part named ''TL3340AF160QG'''
+last_updated: '2026-12-10'
+notes: 'Body dimensions are the bounding box in Arduino''s Ventuno Q CAD model, not the part vendor''s
+  drawing. mass_g and cost are not set: no source found states them.'

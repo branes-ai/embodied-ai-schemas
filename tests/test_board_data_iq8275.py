@@ -64,10 +64,39 @@ def test_boards_contain_the_soc(products):
         assert board.kind.value == "board"
         assert [r.id for r in board.contains] == ["qualcomm_iq8275"]
         assert board.performance.int8_tops == 40.0
-    # The EVK has no public CAD model; the Ventuno Q has its PCB outline only.
-    assert products["qualcomm_iq8275_evk"].board is None
+        # The SoC is not placed on either board: neither source locates it.
+        assert all(p.product_id is None for p in board.board.placements)
+
+
+def test_ventuno_q_layout_from_the_step_model(products):
     layout = products["arduino_ventuno_q"].board
-    assert layout.components == [] and layout.placements == []
+    placed = {p.instance_id: p for p in layout.placements}
+    assert all(p.fidelity.value == "exact" for p in placed.values())
+    # Spot checks against the STEP extract (schema frame: x along the 160 mm length).
+    assert (placed["J_M2"].x_mm, placed["J_M2"].y_mm) == (34.17, 72.5)
+    assert placed["J_MEDIA"].side.value == "bottom"
+    assert placed["J_TB"].quantity == 3 and placed["J_TB"].region_mm == (25.5, 8.1)
+    listed = {r.component_id: r.count for r in layout.components}
+    assert listed["generic_resistor_0201"] == 379 and listed["generic_capacitor_0201"] == 258
+    assert listed["hirose_tf31_22s_0_5sh"] == 3
+
+
+def test_evk_layout_is_illustrative(products):
+    layout = products["qualcomm_iq8275_evk"].board
+    assert layout.pcb.outline_mm.basis.value == "estimated"
+    assert all(p.fidelity.value == "illustrative" for p in layout.placements)
+    placed = {p.instance_id for p in layout.placements}
+    assert {"JEXP1", "JEXP4", "J_PCIE1", "J_ETH", "J_DC", "M2_WLAN", "U_FTDI"} <= placed
+    listed = {r.component_id: r.count for r in layout.components}
+    assert listed["ti_hd3ss3220irnht"] == 2 and listed["qualcomm_qca8081"] == 1
+
+
+def test_board_layouts_pass_the_catalog_check(products):
+    from embodied_schemas.board_layout import check_board_layout
+    from embodied_schemas.loaders import load_board_components
+
+    sub = {pid: products[pid] for pid in BOARDS}
+    assert check_board_layout(sub, load_board_components()) == ([], [])
 
 
 @pytest.mark.parametrize("pid", BOARDS)

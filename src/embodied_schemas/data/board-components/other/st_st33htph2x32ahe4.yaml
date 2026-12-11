@@ -1,0 +1,13 @@
+# STMicroelectronics ST33HTPH2X32AHE4 TPM.
+
+id: st_st33htph2x32ahe4
+name: STMicroelectronics ST33HTPH2X32AHE4 TPM
+category: other
+vendor: stmicroelectronics
+part_number: ST33HTPH2X32AHE4
+mount: smt
+source: 'Qualcomm Dragonwing IQ-8275 EVK Product Brief 87-95536-1 Rev B: specifications: ''TPM ST33HTPH2x32AHE4
+  on mainboard'''
+last_updated: '2026-12-11'
+notes: 'On the Qualcomm IQ-8275 EVK. Package and dimensions not catalogued. mass_g and cost are not set:
+  no source states them.'

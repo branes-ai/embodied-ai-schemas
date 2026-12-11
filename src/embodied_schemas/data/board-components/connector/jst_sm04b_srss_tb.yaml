@@ -1,0 +1,25 @@
+# JST SM04B-SRSS-TB 4-pin SH connector.
+# On the Arduino Ventuno Q (Qwiic).
+
+id: jst_sm04b_srss_tb
+name: JST SM04B-SRSS-TB 4-pin SH connector
+category: connector
+vendor: jst
+part_number: SM04B-SRSS-TB
+dimensions_mm:
+  length_mm: 4.95
+  width_mm: 6.0
+  height_mm: 2.96
+  basis: derived
+  confidence: theoretical
+  source: 'Arduino STEP model ABX00181-step (docs.arduino.cc/resources/models/ABX00181-step.zip, read
+    2026-12-10): bounding box of the part on the Arduino Ventuno Q; height is the full z extent of the
+    body'
+connector:
+  kind: wire_to_board
+mount: smt
+source: 'Arduino STEP model ABX00181-step (docs.arduino.cc/resources/models/ABX00181-step.zip, read 2026-12-10):
+  part named ''SM04B-SRSS'''
+last_updated: '2026-12-10'
+notes: 'Body dimensions are the bounding box in Arduino''s Ventuno Q CAD model, not the part vendor''s
+  drawing. mass_g and cost are not set: no source found states them.'

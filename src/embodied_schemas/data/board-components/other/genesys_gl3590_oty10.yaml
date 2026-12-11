@@ -1,0 +1,12 @@
+# Genesys Logic GL3590-OTY10 USB hub.
+
+id: genesys_gl3590_oty10
+name: Genesys Logic GL3590-OTY10 USB hub
+category: other
+vendor: genesys_logic
+part_number: GL3590-OTY10
+mount: smt
+source: 'Qualcomm Dragonwing IQ-8275 EVK Product Brief 87-95536-1 Rev B: block diagram'
+last_updated: '2026-12-11'
+notes: 'On the Qualcomm IQ-8275 EVK. Package and dimensions not catalogued. mass_g and cost are not set:
+  no source states them.'

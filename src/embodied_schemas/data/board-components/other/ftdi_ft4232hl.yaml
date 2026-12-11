@@ -1,0 +1,21 @@
+# FTDI FT4232HL quad high-speed USB to UART / MPSSE bridge.
+
+id: ftdi_ft4232hl
+name: FTDI FT4232HL quad high-speed USB to UART / MPSSE bridge
+category: other
+vendor: ftdi
+part_number: FT4232HL
+dimensions_mm:
+  length_mm: 10.8
+  width_mm: 10.7
+  height_mm: 1.6
+  basis: estimated
+  confidence: theoretical
+  source: 'Qualcomm IQ-8275 EVK device overview (dragonwingdocs.qualcomm.com/Linux/devices/iq8275-evk/device-overview,
+    read 2026-12-11), labelled mainboard figure iq8-evk-ports-2.png: body outline as seen in the figure;
+    height estimated (LQFP)'
+mount: smt
+source: 'Qualcomm Dragonwing IQ-8275 EVK Product Brief 87-95536-1 Rev B: the FTDI-marked package in the
+  figure; the brief''s block diagram names FT4232HL'
+last_updated: '2026-12-11'
+notes: 'On the Qualcomm IQ-8275 EVK. mass_g and cost are not set: no source states them.'

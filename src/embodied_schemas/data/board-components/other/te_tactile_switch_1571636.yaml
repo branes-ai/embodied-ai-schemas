@@ -1,0 +1,24 @@
+# TE tactile switch (1571636).
+# On the Arduino Ventuno Q (button).
+
+id: te_tactile_switch_1571636
+name: TE tactile switch (1571636)
+category: other
+vendor: te_connectivity
+part_number: '1571636'
+dimensions_mm:
+  length_mm: 6.5
+  width_mm: 8.2
+  height_mm: 2.66
+  basis: derived
+  confidence: theoretical
+  source: 'Arduino STEP model ABX00181-step (docs.arduino.cc/resources/models/ABX00181-step.zip, read
+    2026-12-10): bounding box of the part on the Arduino Ventuno Q; height is the full z extent of the
+    body'
+mount: smt
+source: 'Arduino STEP model ABX00181-step (docs.arduino.cc/resources/models/ABX00181-step.zip, read 2026-12-10):
+  part named ''TETactileSwitch'' (The model names the part TETactileSwitch1571636; the TE part number
+  is read from that name.)'
+last_updated: '2026-12-10'
+notes: 'Body dimensions are the bounding box in Arduino''s Ventuno Q CAD model, not the part vendor''s
+  drawing. mass_g and cost are not set: no source found states them.'

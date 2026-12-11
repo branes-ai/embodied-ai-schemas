@@ -1,0 +1,12 @@
+# Lontium LT8713SX DisplayPort bridge.
+
+id: lontium_lt8713sx
+name: Lontium LT8713SX DisplayPort bridge
+category: other
+vendor: lontium
+part_number: LT8713SX
+mount: smt
+source: 'Qualcomm Dragonwing IQ-8275 EVK Product Brief 87-95536-1 Rev B: block diagram'
+last_updated: '2026-12-11'
+notes: 'On the Qualcomm IQ-8275 EVK. Package and dimensions not catalogued. mass_g and cost are not set:
+  no source states them.'

@@ -1,0 +1,25 @@
+# Hirose TF31-22S-0.5SH 22-pin 0.5 mm FPC connector.
+# On the Arduino Ventuno Q (MIPI CSI camera).
+
+id: hirose_tf31_22s_0_5sh
+name: Hirose TF31-22S-0.5SH 22-pin 0.5 mm FPC connector
+category: connector
+vendor: hirose
+part_number: TF31-22S-0.5SH
+dimensions_mm:
+  length_mm: 5.75
+  width_mm: 15.3
+  height_mm: 2.0
+  basis: derived
+  confidence: theoretical
+  source: 'Arduino STEP model ABX00181-step (docs.arduino.cc/resources/models/ABX00181-step.zip, read
+    2026-12-10): bounding box of the part on the Arduino Ventuno Q; height is the full z extent of the
+    body'
+connector:
+  kind: fpc
+mount: smt
+source: 'Arduino STEP model ABX00181-step (docs.arduino.cc/resources/models/ABX00181-step.zip, read 2026-12-10):
+  part named ''TF31-22S'''
+last_updated: '2026-12-10'
+notes: 'Body dimensions are the bounding box in Arduino''s Ventuno Q CAD model, not the part vendor''s
+  drawing. mass_g and cost are not set: no source found states them.'

@@ -1,0 +1,18 @@
+# Generic 0603 chip resistor.
+
+id: generic_resistor_0603
+name: 0603 chip resistor
+category: passive
+package: '0603'
+dimensions_mm:
+  length_mm: 1.6
+  width_mm: 0.8
+  height_mm: 0.43
+  basis: derived
+  confidence: theoretical
+  source: 'Arduino STEP model ABX00181-step (docs.arduino.cc/resources/models/ABX00181-step.zip, read
+    2026-12-10): modal bounding box of the 4 RES-0603 parts (4 share it)'
+source: EIA 0603 chip size; dimensions as modeled on the Arduino Ventuno Q
+last_updated: '2026-12-10'
+notes: 'A generic part: one passive of this size. Dimensions include terminations as modeled in the Ventuno
+  Q CAD; heights vary with value and vendor. mass_g and cost are not set: no source found states them.'

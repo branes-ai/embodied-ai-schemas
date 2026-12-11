@@ -1,0 +1,25 @@
+# JST B4B-PH-SM4-TB 4-pin PH connector.
+# On the Arduino Ventuno Q (4-pin PH).
+
+id: jst_b4b_ph_sm4_tb
+name: JST B4B-PH-SM4-TB 4-pin PH connector
+category: connector
+vendor: jst
+part_number: B4B-PH-SM4-TB
+dimensions_mm:
+  length_mm: 7.0
+  width_mm: 11.95
+  height_mm: 6.6
+  basis: derived
+  confidence: theoretical
+  source: 'Arduino STEP model ABX00181-step (docs.arduino.cc/resources/models/ABX00181-step.zip, read
+    2026-12-10): bounding box of the part on the Arduino Ventuno Q; height is the full z extent of the
+    body'
+connector:
+  kind: wire_to_board
+mount: smt
+source: 'Arduino STEP model ABX00181-step (docs.arduino.cc/resources/models/ABX00181-step.zip, read 2026-12-10):
+  part named ''B4B-PH-SM4'''
+last_updated: '2026-12-10'
+notes: 'Body dimensions are the bounding box in Arduino''s Ventuno Q CAD model, not the part vendor''s
+  drawing. mass_g and cost are not set: no source found states them.'
