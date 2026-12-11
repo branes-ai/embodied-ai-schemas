@@ -567,13 +567,16 @@ def run_nodes(write: bool) -> int:
 
 def die_cost_eligible(product: ComputeProduct, nodes: dict[str, ProcessNodeEntry]) -> bool:
     """A product gets a die cost when every die is modeled one-to-one (no
-    aggregated chiplets: ``num_dies == len(dies)``) and sits on a node with
-    both a sourced wafer price and a sourced D0."""
+    aggregated chiplets: ``num_dies == len(dies)``), states its size and node
+    (#134: either can be unpublished), and sits on a node with both a sourced
+    wafer price and a sourced D0."""
     return (
         bool(product.dies)
         and product.packaging.num_dies == len(product.dies)
         and all(
-            nodes[d.process_node_id].wafer_cost_usd is not None
+            d.die_size_mm2 is not None
+            and d.process_node_id is not None
+            and nodes[d.process_node_id].wafer_cost_usd is not None
             and nodes[d.process_node_id].defect_density_per_cm2 is not None
             for d in product.dies
         )

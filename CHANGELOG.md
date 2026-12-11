@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.33.0] - 2026-12-11
+
+Unpublished chip figures are gaps, not estimates (resolves #134).
+
+### Changed
+- **`Die`:** `process_node_id`, `die_size_mm2`, `transistors_billion`, `silicon_bin` and `clocks` are now optional. None means the vendor doesn't publish the value, and dumps leave the field out.
+  - A die with a KPU block must still state all five, because KPU dies are generated.
+- **`ComputeProduct.power`:** now optional. None means the vendor publishes no power envelope, and dumps leave it out.
+  - A product with a KPU block must still state its power envelope.
+- **Readers handle the gaps:**
+  - `aggregate_peak` and `block_peak_ops`: a KPU block with no clock has no peak.
+  - Thermal-profile checks are skipped when there is no envelope.
+  - `resolve_swapc2` raises `ValueError` for a product with no power envelope. With no thermal profile, nothing binds cooling.
+  - `swapc2_estimators.die_cost_eligible` skips dies with no size or node.
+
+### Data
+- **`qualcomm_iq8275`:**
+  - The estimated die figures (node, size, transistors, clocks) and power envelope are removed, and so is the die cost derived from them.
+  - The CPU's stated 2.35 GHz boost is kept in the notes.
+  - Still estimated, because the DSP block schema requires them: the NPU clock and HMX / HVX split, L1 size, DRAM access energy and the block's thermal profile.
+- **`qualcomm_iq8275_evk` and `arduino_ventuno_q`:** the power envelopes that copied the SoC's estimate are removed.
+  - With them go the integral cooling entries `qualcomm_iq8275_evk_integral_fan` and `arduino_ventuno_q_integral_fan`, which only those envelopes bound. Each board's size still includes its heatsink and fan.
+
+### Consumers
+- Code that reads these fields from any product, not only KPUs, must handle None. In graphs, the vendor resource-model loaders and `cli/list_compute_products.py` read them for every product.
+
 ## [0.32.0] - 2026-12-11
 
 Parts lists and placements for the two IQ-8275 boards (resolves #124).

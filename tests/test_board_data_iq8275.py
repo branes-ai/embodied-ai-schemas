@@ -29,7 +29,7 @@ def test_soc_stated_figures(soc):
     assert soc.kind.value == "chip"
     assert soc.sku.part_number == "QCS8275-0-AA"
     assert soc.performance.int8_tops == 40.0
-    assert soc.dies[0].clocks.boost_clock_mhz == 2350.0
+    assert "2.35 GHz" in soc.notes  # CPU boost: stated, but not a die clock pair
     block = soc.dies[0].blocks[0]
     assert [f.num_units for f in block.compute_fabrics] == [2, 4]  # HMX x2, HVX x4
     assert block.theoretical_performance.peak_ops_per_sec_by_precision["int8"] == 40e12
@@ -52,10 +52,21 @@ def test_soc_derived_bandwidth(soc):
     assert soc.memory.memory_bandwidth_gbps == pytest.approx(64 / 8 * 6.4)
 
 
-def test_soc_notes_name_the_estimates(soc):
-    for word in ("process node", "die size", "transistor", "power envelope", "placeholder"):
+def test_soc_leaves_unpublished_die_and_power_unset(soc):
+    # #134: unpublished figures are gaps, not estimates.
+    die = soc.dies[0]
+    for field in (
+        "process_node_id",
+        "die_size_mm2",
+        "transistors_billion",
+        "silicon_bin",
+        "clocks",
+    ):
+        assert getattr(die, field) is None, field
+    assert soc.power is None
+    assert soc.swapc2 is None  # no die cost without a die size; no package height
+    for word in ("process node", "die size", "power envelope", "#134", "placeholder"):
         assert word in soc.notes
-    assert soc.swapc2.size is None  # package height is not published
 
 
 def test_boards_contain_the_soc(products):
@@ -132,13 +143,10 @@ def test_ventuno_q_figures(products):
 
 
 @pytest.mark.parametrize("pid", BOARDS)
-def test_board_cooling_is_not_counted_twice(products, pid):
-    # Each board's size already includes its heatsink and fan, so the bound
-    # cooling is integral (0 mass / volume / cost) and the resolved envelope
-    # is the board's own size, not size + a separate cooler on top.
+def test_boards_have_no_power_to_resolve(products, pid):
+    # Neither board publishes power, so there is no thermal profile to bind
+    # cooling, and resolve_swapc2 says so instead of guessing.
     board = products[pid]
-    assert board.power.thermal_profiles[0].cooling_solution_id == f"{pid}_integral_fan"
-    r = resolve_swapc2(board, products=products)
-    d = board.swapc2.size.dimensions_mm
-    e = r.envelope
-    assert (e.length_mm, e.width_mm, e.height_mm) == (d.length_mm, d.width_mm, d.height_mm)
+    assert board.power is None
+    with pytest.raises(ValueError, match="no power envelope"):
+        resolve_swapc2(board, products=products)
