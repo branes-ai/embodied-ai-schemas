@@ -98,9 +98,28 @@ def test_voxl2_placed_parts_have_bodies(voxl2, components):
             assert components[p.component_id].dimensions_mm is not None, p.instance_id
 
 
-def test_no_seeded_masses(components):
-    """No source states a part mass; they stay gaps."""
-    assert all(c.mass_g is None for c in components.values())
+#: Part masses a manufacturer document states (Murata datasheets, per piece).
+SOURCED_MASSES_G = {
+    "generic_capacitor_0402": 0.0016,
+    "generic_capacitor_0603": 0.0063,
+    "generic_capacitor_0805": 0.019,
+}
+
+
+def test_only_sourced_masses_are_seeded(components):
+    """Masses come from a manufacturer document or stay gaps."""
+    seeded = {cid: c.mass_g for cid, c in components.items() if c.mass_g is not None}
+    assert {cid: m.value for cid, m in seeded.items()} == SOURCED_MASSES_G
+    for m in seeded.values():
+        assert m.basis.value == "datasheet" and "Murata" in m.source and "1 piece" in m.source
+
+
+def test_capacitor_masses_are_ceramic_density(components):
+    """Mass / body volume near MLCC density (~6 g/cm3) guards unit slips."""
+    for cid, grams in SOURCED_MASSES_G.items():
+        d = components[cid].dimensions_mm
+        density = grams / (d.length_mm * d.width_mm * d.height_mm / 1000.0)
+        assert 3.0 < density < 9.0, (cid, density)
 
 
 # ---------------------------------------------------------------------------
