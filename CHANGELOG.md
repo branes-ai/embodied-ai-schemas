@@ -35,6 +35,11 @@ module SWaP estimator, branes-ai/graphs#360).
   in `contains`.
 - **Gaps on both boards:** mass, price and component placements (the EVK has
   no public CAD model). Their power mirrors the SoC's estimate.
+- **Added cooling `arduino_ventuno_q_integral_fan` and
+  `qualcomm_iq8275_evk_integral_fan`:** each board's size already includes
+  its heatsink and fan, so, like `elma_jetsys_5330_enclosure`, these add 0
+  mass, volume and cost and `resolve_swapc2` does not count the cooler twice.
+  max_total_w, ambient_c_max and power density are placeholders.
 
 ## [0.30.0] - 2026-12-10
 

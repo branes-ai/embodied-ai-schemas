@@ -10,6 +10,7 @@ from __future__ import annotations
 import pytest
 
 from embodied_schemas import load_compute_products
+from embodied_schemas.swapc2 import resolve_swapc2
 
 BOARDS = ("qualcomm_iq8275_evk", "arduino_ventuno_q")
 
@@ -96,3 +97,18 @@ def test_ventuno_q_figures(products):
     assert (pcb.length_mm, pcb.width_mm, pcb.height_mm) == (160.0, 100.0, 2.0)
     assert v.memory.memory_gb == 16.0
     assert v.vendor == "arduino"
+    i = v.interfaces
+    assert (i.displayport, i.pcie_gen, i.pcie_lanes) == (1, 4, 1)
+
+
+@pytest.mark.parametrize("pid", BOARDS)
+def test_board_cooling_is_not_counted_twice(products, pid):
+    # Each board's size already includes its heatsink and fan, so the bound
+    # cooling is integral (0 mass / volume / cost) and the resolved envelope
+    # is the board's own size, not size + a separate cooler on top.
+    board = products[pid]
+    assert board.power.thermal_profiles[0].cooling_solution_id == f"{pid}_integral_fan"
+    r = resolve_swapc2(board, products=products)
+    d = board.swapc2.size.dimensions_mm
+    e = r.envelope
+    assert (e.length_mm, e.width_mm, e.height_mm) == (d.length_mm, d.width_mm, d.height_mm)

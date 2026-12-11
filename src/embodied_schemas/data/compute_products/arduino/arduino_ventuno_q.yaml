@@ -54,7 +54,7 @@ power:                                  # the contained SoC's estimate, see note
   - name: '15W'
     tdp_watts: 15.0
     clock_mhz: 2000.0
-    cooling_solution_id: active_fan      # the board has a fan connector
+    cooling_solution_id: arduino_ventuno_q_integral_fan  # heatsink and fan, inside the size
 
 market:
   target_market: embodied
@@ -100,6 +100,9 @@ interfaces:
   camera_csi: 3                          # CNX / Arduino docs: 3 x MIPI CSI
   usb3: 2                                # 2 x USB 3.0 Type-A
   usb_c: 1                               # host / device with DP Alt mode
+  displayport: 1                         # CNX: DP Alt mode via the USB-C port
+  pcie_gen: 4                            # CNX: M.2 socket for NVMe Gen4 SSD
+  pcie_lanes: 1                          # lower bound: the M.2 socket's lane count is not published
   ethernet: 2.5gbps
   wifi: wifi6
   bluetooth: '5.3'

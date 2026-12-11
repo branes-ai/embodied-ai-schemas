@@ -1,0 +1,32 @@
+# Arduino Ventuno Q heatsink and fan, fitted to the board.
+#
+# Same pattern as elma_jetsys_5330_enclosure: the cooler's size is inside the
+# board's own swapc2 size (and would be inside its mass and price, both
+# unset), so this entry adds nothing on top: weight 0, volume 0, cost 0.
+# Binding it keeps resolve_swapc2 from counting the cooling twice.
+
+id: arduino_ventuno_q_integral_fan
+name: "Arduino Ventuno Q heatsink and fan (integral)"
+cooling_mechanism: active_fan
+max_power_density_w_per_mm2: 2.5
+max_total_w: 20.0
+ambient_c_max: 45.0
+junction_c_max: 125.0
+form_factor_constraints:
+  - "integral to the board; included in arduino_ventuno_q.swapc2.size"
+weight_g: 0.0
+cost_usd: 0.0
+volume_cm3: 0.0
+basis: estimated
+source: >-
+  Arduino's STEP model ABX00181-step (read 2026-12-10) shows the heatsink and fan (about 87 x 86 x 20 mm) on the board; the board's swapc2 size includes them. junction_c_max 125 C is the IQ-8275's stated junction limit
+  (qualcomm_iq8275).
+confidence: theoretical
+last_updated: "2026-12-10"
+notes: |
+  max_total_w 20 W is the contained SoC's estimated max power
+  (qualcomm_iq8275), not a cooler rating. max_power_density 2.5 W/mm^2 is a
+  placeholder copied from active_fan, and so is
+  ambient_c_max 45 C (no operating ambient is published). The fan's own power is not published,
+  so no parasitic_power_w is stated; resolve_swapc2 warns and counts it as
+  0 W.
