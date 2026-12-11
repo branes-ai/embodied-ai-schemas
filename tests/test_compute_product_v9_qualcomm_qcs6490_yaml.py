@@ -47,9 +47,15 @@ def qcs6490_block(qcs6490) -> DSPBlock:
 # Catalog: closes DSP batch (10 DSP SKUs total = 1 reference + 9 follow-ups)
 # ---------------------------------------------------------------------------
 
-def test_qualcomm_vendor_has_all_three_skus(all_products):
+def test_qualcomm_vendor_skus(all_products):
     qualcomm_skus = {s for s, cp in all_products.items() if cp.vendor == "qualcomm"}
-    assert qualcomm_skus == {"qualcomm_sa8775p", "qualcomm_qrb5165", "qualcomm_qcs6490"}
+    assert qualcomm_skus == {
+        "qualcomm_sa8775p",
+        "qualcomm_qrb5165",
+        "qualcomm_qcs6490",
+        "qualcomm_iq8275",
+        "qualcomm_iq8275_evk",
+    }
 
 
 def test_catalog_dsp_count_at_least_ten(all_products):

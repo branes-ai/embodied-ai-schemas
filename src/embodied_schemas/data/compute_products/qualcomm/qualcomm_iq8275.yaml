@@ -1,0 +1,183 @@
+# Qualcomm Dragonwing IQ-8275 (QCS8275-0-AA) -- industrial IoT SoC, 40 INT8 TOPS.
+#
+# Sources (read 2026-12-10):
+#   - Qualcomm IQ8 Series Product Brief, 87-83839-1 Rev C (06/2026),
+#     https://docs.qualcomm.com/doc/87-83839-1/87-83839-1_REV_A_Qualcomm_IQ8_Series_Product_Brief.pdf
+#   - Qualcomm IQ-8275 product page,
+#     https://www.qualcomm.com/internet-of-things/products/iq8-series/iq-8275
+#
+# Stated by Qualcomm (brief / product page):
+#   - Two SKUs: QCS8275-0-AA (this entry): 8-core Kryo Gen 6 up to 2.35 GHz,
+#     Adreno 623 at 877 MHz, 40 INT8 TOPS dense, 4 PMICs; QCS8275-0-AC:
+#     up to 2.05 GHz, 599 MHz GPU, 20 INT8 TOPS dense, 2 PMICs.
+#   - Hexagon Tensor Processor: HVX x4, HMX x2, "20-40 INT8 TOPS (Dense)".
+#   - Memory: 4 x 16-bit LPDDR5 / 5x at 3200 MHz, up to 32 GB, inline ECC.
+#   - Package: FCBGA1326+HS, 25.0 x 25.0 mm, 0.65 mm pitch.
+#   - Temperature: -40 to +125 C junction.
+#   - I/O: PCIe Gen4 x4 + x2, USB 3.1 Gen1 + USB 2.0, 2.5 GbE (TSN) and
+#     1 GbE, 3 x 4-lane CSI-2 (up to 12 cameras), 1 x DSI, 1 x DP 1.4,
+#     safety island with 4 x CAN-FD.
+#
+# ESTIMATES, NOT PUBLISHED BY QUALCOMM (the schema requires these fields; see
+# branes-ai/embodied-ai-schemas#124 and the schema issue that makes them
+# optional). Each is marked "estimate" below:
+#   - process node, die size, transistor count, die clocks' base value;
+#   - NPU clock and the split of 40 TOPS between HMX and HVX;
+#   - L1 size and DRAM access energy;
+#   - the power envelope: one 15 W profile on active cooling (the EVK is
+#     fan-cooled), with min / max around it.
+# Memory bandwidth 51.2 GB/s is derived: 64-bit bus x 6400 MT/s.
+
+id: qualcomm_iq8275
+name: Qualcomm Dragonwing IQ-8275
+vendor: qualcomm
+kind: chip
+packaging:
+  kind: monolithic
+  num_dies: 1
+  package_type: fcbga                # stated: FCBGA1326+HS, 25 x 25 mm, 0.65 mm pitch
+
+lifecycle: production
+
+dies:
+- die_id: iq8275_die
+  die_role: compute
+  process_node_id: tsmc_n5           # estimate: node not published
+  die_size_mm2: 110.0                # estimate: not published
+  transistors_billion: 10.0          # estimate: not published
+  silicon_bin:
+    blocks: []                       # no published breakdown; left empty
+  clocks:
+    base_clock_mhz: 1000.0           # estimate: base not published
+    boost_clock_mhz: 2350.0          # stated: CPU up to 2.35 GHz (AA SKU)
+  blocks:
+  - kind: dsp
+    deployment_kind: soc_integrated
+    compute_fabrics:
+    # Fabric 1: HMX (stated: 2 units). Per-unit ops are an estimate that,
+    # with HVX, reproduces the stated 40 INT8 TOPS at the estimated 2.0 GHz.
+    - fabric_kind: tensor_matrix
+      circuit_class: balanced_logic
+      num_units: 2                   # stated: HMX x2
+      ops_per_unit_per_clock:
+        int8: 9488                   # estimate: (40e12 - HVX 2.048e12) / (2 x 2.0e9)
+      energy_per_op_fp32_pj: 1.27    # estimate: 5 nm tensor baseline, as SA8775P
+      energy_scaling:
+        int8: 0.15
+    # Fabric 2: HVX (stated: 4 units), 1024-bit SIMD
+    - fabric_kind: vector_simd
+      circuit_class: balanced_logic
+      num_units: 4                   # stated: HVX x4
+      ops_per_unit_per_clock:
+        int8: 256                    # 1024-bit SIMD, as SA8775P
+      energy_per_op_fp32_pj: 1.35    # estimate: 5 nm SIMD baseline, as SA8775P
+      energy_scaling:
+        int8: 0.15
+    memory:
+      l1_size_bytes_per_unit: 131072     # estimate: as SA8775P
+      has_external_dram: true
+      external_dram_type: lpddr5         # stated: LPDDR5 / 5x
+      external_dram_size_gb: 32.0        # stated: up to 32 GB
+      external_dram_bandwidth_gbps: 51.2 # derived: 64-bit x 6400 MT/s
+      external_dram_bandwidth_kind: typical
+      dram_attachment: chip_attached
+      external_dram_access_energy_pj_per_byte: 10.0   # estimate: as SA8775P
+      coherence_protocol: none
+    clock_domain:
+      base_hz: 1000000000.0              # estimate
+      boost_hz: 2000000000.0             # estimate: NPU clock not published
+      sustained_hz: 2000000000.0         # estimate
+    thermal_profiles:
+    - name: '15W'
+      tdp_watts: 15.0                    # estimate: no published power
+      cooling_solution_id: active_fan
+      clock_mhz: 2000.0                  # estimate
+      dvfs_enabled: true
+    default_thermal_profile_name: '15W'
+    theoretical_performance:
+      peak_ops_per_sec_by_precision:
+        int8: 40000000000000.0           # stated: 40 INT8 TOPS dense (AA SKU)
+    default_precision: int8
+    multi_precision_alu:
+    - int8
+    noc_confidence: theoretical
+  interconnects: []
+
+performance:
+  int8_tops: 40.0                        # stated
+  bf16_tflops: 0.0                       # not published
+  fp32_tflops: 0.0                       # not published
+
+power:
+  tdp_watts: 15.0                        # estimate: no published power
+  max_power_watts: 20.0                  # estimate
+  min_power_watts: 5.0                   # estimate
+  default_thermal_profile: '15W'
+  thermal_profiles:
+  - name: '15W'
+    tdp_watts: 15.0                      # estimate
+    clock_mhz: 2000.0                    # estimate
+    cooling_solution_id: active_fan
+
+market:
+  target_market: embodied
+  product_family: Dragonwing IQ8
+  model_tier: mid
+  is_available: true
+  target_applications:
+  - robotics
+  - industrial
+  - drones
+
+sku:
+  name: Dragonwing IQ-8275
+  part_number: QCS8275-0-AA
+
+memory:
+  memory_gb: 32.0                        # stated: up to 32 GB
+  memory_type: LPDDR5
+  memory_bandwidth_gbps: 51.2            # derived: 64-bit x 6400 MT/s
+
+environmental:
+  operating_temp_c: [-40.0, 125.0]       # stated: junction (Tj), not ambient
+
+interfaces:
+  camera_csi: 3                          # stated: 3 x 4-lane CSI-2
+  usb3: 1
+  usb2: 1
+  pcie_lanes: 6                          # stated: x4 + x2
+  pcie_gen: 4
+  ethernet: 2.5gbps
+  can_bus: 4                             # stated: safety island, 4 x CAN-FD
+  displayport: 1
+
+swapc2:
+  cost:
+    die_cost_usd:
+      value: 32.72
+      basis: estimated
+      confidence: theoretical
+      source: 'silicon_cost_v1: wafer_cost_usd / (gross dies x Murphy yield), tsmc_n5 (source DB (data/sources/):
+        wafer_cost_usd = tsmc_n5.wafer_price@cset_2020_ai_chips (model_estimate, 2020 USD); defect_density_per_cm2
+        = tsmc_n5.defect_density@anandtech_2020_08_25_tsmc_d0 (HVM+1Q))'
+      notes: 579 gross dies, yield 0.897; die only, no package or test
+confidence: theoretical
+notes: 'Qualcomm Dragonwing IQ-8275, the 40 TOPS QCS8275-0-AA SKU. The 20 TOPS QCS8275-0-AC
+  (2.05 GHz CPU, 599 MHz GPU, 2 PMICs) is the same chip at lower clocks and is not a separate entry.
+
+
+  Stated by Qualcomm: CPU, GPU, NPU unit counts and 40 INT8 TOPS, memory type, width and maximum
+  capacity, package, junction temperature range and I/O (see the file header).
+
+
+  Estimated, not published by Qualcomm (the schema requires them): process node, die size, transistor
+  count, die base clock, NPU clock and the HMX / HVX split, L1 size, DRAM access energy and the whole
+  power envelope (one 15 W profile on active cooling, min 5 W, max 20 W). Treat power as a placeholder,
+  not data. The die cost (swapc2) is silicon_cost_v1 on the estimated die size and node, so it is an
+  estimate on estimates. Memory bandwidth (51.2 GB/s) is derived from the bus width and rate.
+
+  Package: FCBGA1326+HS, 25.0 x 25.0 mm (stated); its height is not published, so the entry carries no
+  swapc2 size.'
+datasheet_url: https://docs.qualcomm.com/doc/87-83839-1/87-83839-1_REV_A_Qualcomm_IQ8_Series_Product_Brief.pdf
+product_url: https://www.qualcomm.com/internet-of-things/products/iq8-series/iq-8275
+last_updated: '2026-12-10'

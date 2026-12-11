@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-10
+
+Qualcomm Dragonwing IQ-8275 and two boards built on it (#124; compute
+module SWaP estimator, branes-ai/graphs#360).
+
+- **Added `qualcomm_iq8275`:** the 40 INT8 TOPS QCS8275-0-AA. The 20 TOPS
+  QCS8275-0-AC is the same chip at lower clocks, described in the notes.
+  - **Stated** (Qualcomm IQ8 product brief, Rev C): CPU clocks, HMX x2 and
+    HVX x4, 40 TOPS, 64-bit LPDDR5 / 5x up to 32 GB, FCBGA 25 x 25 mm,
+    -40 to 125 C junction, and the I/O.
+  - **Estimated, because the schema requires them** and Qualcomm does not
+    publish them: process node (N5), die size, transistor count, NPU clock,
+    the HMX / HVX split, L1 size, DRAM access energy, and the whole power
+    envelope (one 15 W profile on active cooling). Each is marked
+    "estimate" in the YAML and listed in the notes. The die cost follows
+    from the estimated die size. A schema issue tracks making these fields
+    optional, so they can become gaps.
+  - **Derived:** memory bandwidth, 51.2 GB/s (64-bit x 6400 MT/s).
+- **Added `qualcomm_iq8275_evk`** (EVK-IQ8275-STARTER-1.0): 106 x 106 x
+  46 mm, 12 GB LPDDR5, 12-36 V input, heatsink and fan, from Qualcomm's EVK
+  brief.
+- **Added `arduino_ventuno_q`** (new vendor `arduino`): 16 GB LPDDR5,
+  5-24 V input, and 160 x 95 x 35 mm as supplied by Branes.AI (CNX Software
+  reports 160 x 100 x 25.8 mm). The STM32H5 microcontroller is not in the
+  catalog, so it is not in `contains`.
+- **Gaps on both boards:** mass, price and the board layout (no public CAD
+  model). Their power mirrors the SoC's estimate.
+
 ## [0.30.0] - 2026-12-10
 
 KPU-T64 module concept (#125; compute module SWaP estimator,
