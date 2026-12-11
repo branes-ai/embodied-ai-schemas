@@ -1,0 +1,107 @@
+# Qualcomm Dragonwing IQ-8275 EVK (EVK-IQ8275-STARTER-1.0) -- evaluation kit
+# around the 40 TOPS QCS8275-0-AA.
+#
+# Sources (read 2026-12-10):
+#   - Qualcomm Dragonwing IQ-8275 EVK Product Brief, 87-95536-1 Rev B (06/2026),
+#     https://www.qualcomm.com/content/dam/qcomm-martech/dm-assets/documents/Qualcomm-Dragonwing-IQ-8275-EVK-Product-Brief.pdf
+#     "106 x 106 x 46 mm", "12 GB LPDDR5", "128 GB UFS", main power 12-36 V
+#     (block diagram), heatsink and fan, DC barrel plug, adapter included.
+#   - Qualcomm EVK product page,
+#     https://www.qualcomm.com/developer/hardware/qualcomm-iq-8275-evaluation-kit-evk
+#
+# SWaP-C2 gaps (left unset, never guessed):
+#   - Mass: not published.
+#   - Unit price: not published (the product page has only "Buy Now").
+#   - Kit power: not published. The thermal profile below is the contained
+#     SoC's, which is itself an estimate (see qualcomm_iq8275).
+#   - Board layout: no public CAD model, so no PCB outline, parts or placement.
+
+id: qualcomm_iq8275_evk
+name: Qualcomm Dragonwing IQ-8275 EVK
+vendor: qualcomm
+kind: board
+packaging:
+  kind: board
+
+lifecycle: production
+
+dies: []
+contains:
+- id: qualcomm_iq8275
+  role: compute
+
+performance:                            # headline, as the contained SoC
+  int8_tops: 40.0
+  bf16_tflops: 0.0
+  fp32_tflops: 0.0
+
+power:                                  # the contained SoC's estimate, see notes
+  tdp_watts: 15.0
+  max_power_watts: 20.0
+  min_power_watts: 5.0
+  default_thermal_profile: '15W'
+  thermal_profiles:
+  - name: '15W'
+    tdp_watts: 15.0
+    clock_mhz: 2000.0
+    cooling_solution_id: qualcomm_iq8275_evk_integral_fan  # heatsink and fan stated; inside the size assumed (see swapc2.size notes)
+
+market:
+  target_market: embodied
+  product_family: Dragonwing IQ8
+  model_tier: mid
+  is_available: true
+  target_applications:
+  - robotics
+  - industrial
+
+swapc2:
+  size:
+    dimensions_mm:
+      length_mm: 106.0
+      width_mm: 106.0
+      height_mm: 46.0
+      basis: datasheet
+      confidence: theoretical
+      source: 'Qualcomm Dragonwing IQ-8275 EVK Product Brief 87-95536-1 Rev B: ''106 x 106 x 46 mm'''
+      notes: The brief does not say whether this includes the heatsink and fan; at 46 mm it likely does.
+  power:
+    input_voltage_v: [12.0, 36.0]        # stated: main power 12-36 V (block diagram)
+
+sku:
+  name: Dragonwing IQ-8275 EVK
+  part_number: EVK-IQ8275-STARTER-1.0
+
+memory:
+  memory_gb: 12.0                        # stated: 12 GB LPDDR5 (two 6 GB parts in the block diagram)
+  memory_type: LPDDR5
+
+interfaces:
+  camera_csi: 3                          # stated: 3 MIPI CSI flex connectors
+  usb3: 1                                # stated: USB1 Type-C host
+  usb2: 1                                # stated: USB2 2.0 OTG
+  usb_c: 2                               # stated: USB0 (EDL / fastboot only) and USB1
+  pcie_lanes: 4                          # stated: 1 x PCIe x4 slot
+  pcie_gen: 4
+  ethernet: 2.5gbps
+  wifi: wifi6e                           # stated: M.2 E-key WCN6856
+  bluetooth: '5.3'
+  can_bus: 1                             # stated: CAN-FD
+  displayport: 2                         # stated: 2 x mini-DP
+
+confidence: theoretical
+notes: 'Qualcomm evaluation kit for the Dragonwing IQ-8275 (QCS8275-0-AA, 40 TOPS): 12 GB LPDDR5,
+  128 GB UFS, 106 x 106 x 46 mm, heatsink and fan, 12-36 V DC input. Qualcomm''s documentation says
+  the kit carries a SoM, but its size and connector are not published, so the SoM is not a separate
+  entry.
+
+
+  Power mirrors the contained SoC entry (qualcomm_iq8275), whose 15 W profile is an estimate: Qualcomm
+  publishes no power for the SoC or the kit.
+
+
+  Not catalogued: mass, price, and the board layout (no public CAD model). The block diagram also
+  shows a 128 GB eMMC block that the spec table omits.'
+datasheet_url: https://www.qualcomm.com/content/dam/qcomm-martech/dm-assets/documents/Qualcomm-Dragonwing-IQ-8275-EVK-Product-Brief.pdf
+product_url: https://www.qualcomm.com/developer/hardware/qualcomm-iq-8275-evaluation-kit-evk
+last_updated: '2026-12-10'

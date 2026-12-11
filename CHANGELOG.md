@@ -7,6 +7,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-10
+
+Qualcomm Dragonwing IQ-8275 and two boards built on it (#124; compute
+module SWaP estimator, branes-ai/graphs#360).
+
+- **Added `qualcomm_iq8275`:** the 40 INT8 TOPS QCS8275-0-AA. The 20 TOPS
+  QCS8275-0-AC is the same chip at lower clocks, described in the notes.
+  - **Stated** (Qualcomm IQ8 product brief, Rev C): CPU clocks, HMX x2 and
+    HVX x4, 40 TOPS, 64-bit LPDDR5 / 5x up to 32 GB, FCBGA 25 x 25 mm,
+    -40 to 125 C junction, and the I/O.
+  - **Estimated, because the schema requires them** and Qualcomm does not
+    publish them: process node (N5), die size, transistor count, NPU clock,
+    the HMX / HVX split, L1 size, DRAM access energy, and the whole power
+    envelope (one 15 W profile on active cooling). Each is marked
+    "estimate" in the YAML and listed in the notes. The die cost follows
+    from the estimated die size. #134 proposes making these fields
+    optional, so they can become gaps.
+  - **Derived:** memory bandwidth, 51.2 GB/s (64-bit x 6400 MT/s).
+- **Added `qualcomm_iq8275_evk`** (EVK-IQ8275-STARTER-1.0): 106 x 106 x
+  46 mm, 12 GB LPDDR5, 12-36 V input, heatsink and fan, from Qualcomm's EVK
+  brief.
+- **Added `arduino_ventuno_q`** (new vendor `arduino`): 16 GB LPDDR5,
+  7-24 V input (screw terminal; USB-C 5 V separate), M.2 on PCIe Gen4 x4. Size 160.7 x 103.0 x 34.2 mm (with heatsink and fan) and a
+  160 x 100 x 2.0 mm PCB outline, both measured from Arduino's STEP model
+  (ABX00181). The STM32H5 microcontroller is not in the catalog, so it is not
+  in `contains`.
+- **Gaps on both boards:** mass, price and component placements (the EVK has
+  no public CAD model). Their power mirrors the SoC's estimate.
+- **Added cooling `arduino_ventuno_q_integral_fan` and
+  `qualcomm_iq8275_evk_integral_fan`:** the boards' sizes include their
+  heatsink and fan (measured from the STEP model for the Ventuno Q; assumed
+  for the EVK, whose brief does not say). So, like
+  `elma_jetsys_5330_enclosure`, these add 0 mass, volume and cost and
+  `resolve_swapc2` does not count the cooler twice. max_total_w,
+  ambient_c_max and power density are placeholders.
+
 ## [0.30.0] - 2026-12-10
 
 KPU-T64 module concept (#125; compute module SWaP estimator,
