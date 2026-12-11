@@ -18,14 +18,16 @@
 #     1 GbE, 3 x 4-lane CSI-2 (up to 12 cameras), 1 x DSI, 1 x DP 1.4,
 #     safety island with 4 x CAN-FD.
 #
-# ESTIMATES, NOT PUBLISHED BY QUALCOMM (the schema requires these fields; see
-# branes-ai/embodied-ai-schemas#124; #134 proposes making them optional so
-# they can be gaps). Each is marked "estimate" below:
-#   - process node, die size, transistor count, die clocks' base value;
-#   - NPU clock and the split of 40 TOPS between HMX and HVX;
-#   - L1 size and DRAM access energy;
-#   - the power envelope: one 15 W profile on active cooling (the EVK is
-#     fan-cooled), with min / max around it.
+# GAPS, NOT PUBLISHED BY QUALCOMM (left unset since #134 made them optional):
+#   - process node, die size, transistor count, transistor breakdown, die
+#     clocks (the CPU's 2.35 GHz boost is stated, but the base is not, and
+#     the die clock pair is not set from half a pair);
+#   - the power envelope (TDP, min / max, thermal profiles);
+#   - so also the die cost and the swapc2 resolution, which need them.
+#
+# ESTIMATES THE DSP BLOCK SCHEMA STILL REQUIRES (each marked "estimate"
+# below): the NPU clock and the split of 40 TOPS between HMX and HVX, L1
+# size, DRAM access energy, and the block's own 15 W thermal profile.
 # Memory bandwidth 51.2 GB/s is derived: 64-bit bus x 6400 MT/s.
 
 id: qualcomm_iq8275
@@ -42,14 +44,7 @@ lifecycle: production
 dies:
 - die_id: iq8275_die
   die_role: compute
-  process_node_id: tsmc_n5           # estimate: node not published
-  die_size_mm2: 110.0                # estimate: not published
-  transistors_billion: 10.0          # estimate: not published
-  silicon_bin:
-    blocks: []                       # no published breakdown; left empty
-  clocks:
-    base_clock_mhz: 1000.0           # estimate: base not published
-    boost_clock_mhz: 2350.0          # stated: CPU up to 2.35 GHz (AA SKU)
+  # process node, die size, transistors, silicon bin and clocks: not published
   blocks:
   - kind: dsp
     deployment_kind: soc_integrated
@@ -108,16 +103,7 @@ performance:
   bf16_tflops: 0.0                       # not published
   fp32_tflops: 0.0                       # not published
 
-power:
-  tdp_watts: 15.0                        # estimate: no published power
-  max_power_watts: 20.0                  # estimate
-  min_power_watts: 5.0                   # estimate
-  default_thermal_profile: '15W'
-  thermal_profiles:
-  - name: '15W'
-    tdp_watts: 15.0                      # estimate
-    clock_mhz: 2000.0                    # estimate
-    cooling_solution_id: active_fan
+# power: not published (no envelope, so no product-level thermal profile)
 
 market:
   target_market: embodied
@@ -151,16 +137,6 @@ interfaces:
   can_bus: 4                             # stated: safety island, 4 x CAN-FD
   displayport: 1
 
-swapc2:
-  cost:
-    die_cost_usd:
-      value: 32.72
-      basis: estimated
-      confidence: theoretical
-      source: 'silicon_cost_v1: wafer_cost_usd / (gross dies x Murphy yield), tsmc_n5 (source DB (data/sources/):
-        wafer_cost_usd = tsmc_n5.wafer_price@cset_2020_ai_chips (model_estimate, 2020 USD); defect_density_per_cm2
-        = tsmc_n5.defect_density@anandtech_2020_08_25_tsmc_d0 (HVM+1Q))'
-      notes: 579 gross dies, yield 0.897; die only, no package or test
 confidence: theoretical
 notes: 'Qualcomm Dragonwing IQ-8275, the 40 TOPS QCS8275-0-AA SKU. The 20 TOPS QCS8275-0-AC
   (2.05 GHz CPU, 599 MHz GPU, 2 PMICs) is the same chip at lower clocks and is not a separate entry.
@@ -170,12 +146,16 @@ notes: 'Qualcomm Dragonwing IQ-8275, the 40 TOPS QCS8275-0-AA SKU. The 20 TOPS Q
   capacity, package, junction temperature range and I/O (see the file header).
 
 
-  Estimated, not published by Qualcomm (the schema requires them; embodied-ai-schemas#134 would make
-  them optional): process node, die size, transistor
-  count, die base clock, NPU clock and the HMX / HVX split, L1 size, DRAM access energy and the whole
-  power envelope (one 15 W profile on active cooling, min 5 W, max 20 W). Treat power as a placeholder,
-  not data. The die cost (swapc2) is silicon_cost_v1 on the estimated die size and node, so it is an
-  estimate on estimates. Memory bandwidth (51.2 GB/s) is derived from the bus width and rate.
+  Not published by Qualcomm, so left as gaps (#134): process node, die size, transistor count and
+  breakdown, die clocks and the power envelope. The CPU boost of 2.35 GHz (AA SKU) is stated but is
+  not a die clock pair, so it is recorded here only. With no die size or node there is no die cost,
+  and with no power envelope resolve_swapc2 does not apply.
+
+
+  Estimated because the DSP block schema requires them (marked "estimate" in the YAML): the NPU clock
+  and the HMX / HVX split of the 40 TOPS, L1 size, DRAM access energy and the block''s 15 W thermal
+  profile. Treat them as placeholders, not data. Memory bandwidth (51.2 GB/s) is derived from the bus
+  width and rate.
 
   Package: FCBGA1326+HS, 25.0 x 25.0 mm (stated); its height is not published, so the entry carries no
   swapc2 size.'

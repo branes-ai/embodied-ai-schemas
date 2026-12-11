@@ -22,15 +22,15 @@
 #   - Mass: not published.
 #   - Unit price: sources conflict ($299 introductory pre-order per CNX,
 #     $399 in an Arduino US store listing, EUR 298.99 at launch), so unset.
-#   - Board power: not published. The thermal profile below is the
-#     contained SoC's, which is itself an estimate (see qualcomm_iq8275).
+#   - Board power: not published, and neither is the SoC's, so no envelope.
+#     The heatsink and fan are inside the size (STEP model).
 #   - Board layout: parts and placements below are from the STEP model.
 #     Placed: every part the model names by part number (connectors,
 #     switches, spacers, INA232, one inductor). Listed, not placed: the
 #     passives, by package. Not catalogued: 148 parts the model names only
 #     by a generated number (every IC other than INA232, so the SoC and its
 #     memory cannot be identified and are not placed), LEDs, ESD arrays,
-#     discretes, the heatsink and fan (see the cooling entry), and an
+#     discretes, the heatsink and fan (inside the swapc2 size), and an
 #     unnamed 11 x 39 mm part the model floats 34 mm above the board.
 
 id: arduino_ventuno_q
@@ -52,16 +52,7 @@ performance:                            # headline, as the contained SoC
   bf16_tflops: 0.0
   fp32_tflops: 0.0
 
-power:                                  # the contained SoC's estimate, see notes
-  tdp_watts: 15.0
-  max_power_watts: 20.0
-  min_power_watts: 5.0
-  default_thermal_profile: '15W'
-  thermal_profiles:
-  - name: '15W'
-    tdp_watts: 15.0
-    clock_mhz: 2000.0
-    cooling_solution_id: arduino_ventuno_q_integral_fan  # heatsink and fan, inside the size
+# power: not published (the contained SoC states none either, #134)
 
 market:
   target_market: embodied
@@ -421,8 +412,8 @@ notes: 'Arduino Ventuno Q: Qualcomm Dragonwing IQ-8275 (40 TOPS per CNX, matchin
   Pi-compatible header.
 
 
-  The STM32H5 is not in the catalog, so it is not listed in contains. Power mirrors the contained SoC
-  entry (qualcomm_iq8275), whose 15 W profile is an estimate.
+  The STM32H5 is not in the catalog, so it is not listed in contains. No power envelope: Arduino and
+  Qualcomm publish none (#134).
 
 
   Not catalogued: mass and price (sources conflict, see header). Size, PCB outline, parts list and

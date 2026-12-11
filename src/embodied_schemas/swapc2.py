@@ -389,7 +389,13 @@ def resolve_swapc2(
     Raises:
         KeyError: ``profile`` is not one of the product's thermal profiles, or
             its ``cooling_solution_id`` is not in ``cooling``.
+        ValueError: the product states no power envelope (#134), so no
+            thermal profile binds a cooling solution.
     """
+    if product.power is None:
+        raise ValueError(
+            f"{product.id}: states no power envelope, so no thermal profile binds cooling"
+        )
     if cooling is None:
         from embodied_schemas.loaders import load_cooling_solutions
 

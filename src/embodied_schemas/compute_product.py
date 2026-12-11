@@ -368,22 +368,27 @@ class Die(BaseModel):
     die_role: DieRole = Field(
         ..., description="What this die is for. v1 KPU always uses COMPUTE."
     )
-    process_node_id: str = Field(
-        ...,
+    # The next five are None when the vendor does not publish them (#134):
+    # a gap, never a guess. A die with a KPU block must state all five.
+    process_node_id: str | None = Field(
+        None,
         description=(
             "References data/process-nodes/<foundry>/<node>.yaml. Per-die "
-            "(chiplet caveat); each die can be on a different node."
+            "(chiplet caveat); each die can be on a different node. None: "
+            "not published."
         ),
     )
-    die_size_mm2: float = Field(..., gt=0, description="Die area in mm^2")
-    transistors_billion: float = Field(
-        ..., gt=0, description="Transistor count in billions"
+    die_size_mm2: float | None = Field(
+        None, gt=0, description="Die area in mm^2. None: not published."
     )
-    silicon_bin: KPUSiliconBin = Field(
-        ..., description="Per-block transistor decomposition"
+    transistors_billion: float | None = Field(
+        None, gt=0, description="Transistor count in billions. None: not published."
     )
-    clocks: KPUClocks = Field(
-        ..., description="Per-die clock domain (base + boost)"
+    silicon_bin: KPUSiliconBin | None = Field(
+        None, description="Per-block transistor decomposition. None: not published."
+    )
+    clocks: KPUClocks | None = Field(
+        None, description="Per-die clock domain (base + boost). None: not published."
     )
     blocks: list[AnyBlock] = Field(
         ...,
@@ -404,6 +409,22 @@ class Die(BaseModel):
     )
 
     model_config = {"extra": "forbid"}
+
+    @model_serializer(mode="wrap")
+    def _omit_unpublished(self, handler: SerializerFunctionWrapHandler):
+        return omit_if_default(self, handler, _DIE_FIGURES)
+
+    @model_validator(mode="after")
+    def _kpu_die_is_complete(self) -> Die:
+        """A KPU die is generated, never unpublished: it states every figure."""
+        if any(isinstance(b, KPUBlock) for b in self.blocks):
+            missing = [f for f in _DIE_FIGURES if getattr(self, f) is None]
+            if missing:
+                raise ValueError(f"die {self.die_id!r} has a KPU block but no {', '.join(missing)}")
+        return self
+
+
+_DIE_FIGURES = ("process_node_id", "die_size_mm2", "transistors_billion", "silicon_bin", "clocks")
 
 
 # ---------------------------------------------------------------------------
@@ -671,7 +692,13 @@ class ComputeProduct(BaseModel):
             "since only KPUBlock exists."
         ),
     )
-    power: Power = Field(...)
+    power: Power | None = Field(
+        None,
+        description=(
+            "Power envelope. None when the vendor publishes none (#134). A "
+            "product with a KPU block must state it."
+        ),
+    )
     market: Market = Field(...)
 
     # v14: SWaP-C² (R1) and the HardwareEntry sections (D8). All optional.
@@ -715,6 +742,7 @@ class ComputeProduct(BaseModel):
             "product_url",
             "sku",
             "board",
+            "power",
         ))
 
     @model_validator(mode="after")
@@ -727,6 +755,10 @@ class ComputeProduct(BaseModel):
             raise ValueError(f"a {self.kind.value} product needs dies or contains")
         if any(ref.id == self.id for ref in self.contains):
             raise ValueError(f"product {self.id!r} contains itself")
+        if self.power is None and any(
+            isinstance(b, KPUBlock) for d in self.dies for b in d.blocks
+        ):
+            raise ValueError(f"{self.id}: a product with a KPU block needs a power envelope")
         if self.board is not None and self.kind.is_silicon:
             raise ValueError(f"a {self.kind.value} product has no board; board is for modules")
         if self.board is not None:
@@ -801,6 +833,8 @@ class ComputeProduct(BaseModel):
                             f"blocks; domain ids must be unique across the product"
                         )
                     domains[d.domain_id] = d
+        if self.power is None:
+            return self
         if shared_ids and any(p.tdp_scenario is not None for p in self.power.thermal_profiles):
             raise ValueError(
                 f"tile_class_id {sorted(shared_ids)} appears in more than one KPU block, "
@@ -821,7 +855,7 @@ class ComputeProduct(BaseModel):
             if isinstance(block, KPUBlock)
             for t in block.tiles
         ]
-        if tiles:
+        if tiles and self.power is not None:
             check_performance_rollup(self.performance, tiles, self.power.default_profile.clock_mhz)
         return self
 
@@ -881,13 +915,16 @@ def headline_ops(perf: KPUTheoreticalPerformance) -> dict[str, float]:
     return {k: v for k, v in ops.items() if v > 0}
 
 
-def block_peak_ops(block: AnyBlock, clock_mhz: float) -> dict[str, float] | None:
+def block_peak_ops(block: AnyBlock, clock_mhz: float | None) -> dict[str, float] | None:
     """Peak ops/s by precision of one compute block, or None if it states none.
 
     A KPU block's peak is derived from its tiles at ``clock_mhz`` (the B5
-    roll-up). Other kinds use their optional ``theoretical_performance``.
+    roll-up), so it needs a clock. Other kinds use their optional
+    ``theoretical_performance``.
     """
     if isinstance(block, KPUBlock):
+        if clock_mhz is None:
+            return None
         return headline_ops(derive_kpu_performance(block.tiles, clock_mhz))
     perf = getattr(block, "theoretical_performance", None)
     if perf is None:
@@ -930,7 +967,7 @@ def _collect_peaks(
     if product.id in seen:
         raise ValueError(f"contains cycle: {' > '.join(seen + (product.id,))}")
     seen = seen + (product.id,)
-    clock = product.power.default_profile.clock_mhz
+    clock = product.power.default_profile.clock_mhz if product.power is not None else None
     compute = [
         (f"{prefix}/{die.die_id}/{getattr(b.kind, 'value', b.kind)}[{i}]", b)
         for die in product.dies
