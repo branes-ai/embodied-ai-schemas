@@ -19,8 +19,8 @@
 #     safety island with 4 x CAN-FD.
 #
 # ESTIMATES, NOT PUBLISHED BY QUALCOMM (the schema requires these fields; see
-# branes-ai/embodied-ai-schemas#124 and the schema issue that makes them
-# optional). Each is marked "estimate" below:
+# branes-ai/embodied-ai-schemas#124; #134 proposes making them optional so
+# they can be gaps). Each is marked "estimate" below:
 #   - process node, die size, transistor count, die clocks' base value;
 #   - NPU clock and the split of 40 TOPS between HMX and HVX;
 #   - L1 size and DRAM access energy;
@@ -170,7 +170,8 @@ notes: 'Qualcomm Dragonwing IQ-8275, the 40 TOPS QCS8275-0-AA SKU. The 20 TOPS Q
   capacity, package, junction temperature range and I/O (see the file header).
 
 
-  Estimated, not published by Qualcomm (the schema requires them): process node, die size, transistor
+  Estimated, not published by Qualcomm (the schema requires them; embodied-ai-schemas#134 would make
+  them optional): process node, die size, transistor
   count, die base clock, NPU clock and the HMX / HVX split, L1 size, DRAM access energy and the whole
   power envelope (one 15 W profile on active cooling, min 5 W, max 20 W). Treat power as a placeholder,
   not data. The die cost (swapc2) is silicon_cost_v1 on the estimated die size and node, so it is an

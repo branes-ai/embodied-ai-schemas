@@ -22,7 +22,7 @@ module SWaP estimator, branes-ai/graphs#360).
     the HMX / HVX split, L1 size, DRAM access energy, and the whole power
     envelope (one 15 W profile on active cooling). Each is marked
     "estimate" in the YAML and listed in the notes. The die cost follows
-    from the estimated die size. A schema issue tracks making these fields
+    from the estimated die size. #134 proposes making these fields
     optional, so they can become gaps.
   - **Derived:** memory bandwidth, 51.2 GB/s (64-bit x 6400 MT/s).
 - **Added `qualcomm_iq8275_evk`** (EVK-IQ8275-STARTER-1.0): 106 x 106 x
