@@ -29,7 +29,7 @@ module SWaP estimator, branes-ai/graphs#360).
   46 mm, 12 GB LPDDR5, 12-36 V input, heatsink and fan, from Qualcomm's EVK
   brief.
 - **Added `arduino_ventuno_q`** (new vendor `arduino`): 16 GB LPDDR5,
-  5-24 V input. Size 160.7 x 103.0 x 34.2 mm (with heatsink and fan) and a
+  7-24 V input (screw terminal; USB-C 5 V separate), M.2 on PCIe Gen4 x4. Size 160.7 x 103.0 x 34.2 mm (with heatsink and fan) and a
   160 x 100 x 2.0 mm PCB outline, both measured from Arduino's STEP model
   (ABX00181). The STM32H5 microcontroller is not in the catalog, so it is not
   in `contains`.

@@ -98,7 +98,8 @@ def test_ventuno_q_figures(products):
     assert v.memory.memory_gb == 16.0
     assert v.vendor == "arduino"
     i = v.interfaces
-    assert (i.displayport, i.pcie_gen, i.pcie_lanes) == (1, 4, 1)
+    assert (i.displayport, i.pcie_gen, i.pcie_lanes) == (1, 4, 4)
+    assert v.swapc2.power.input_voltage_v == (7.0, 24.0)
 
 
 @pytest.mark.parametrize("pid", BOARDS)

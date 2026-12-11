@@ -7,6 +7,8 @@
 #     Cortex-M33 at 250 MHz; no dimensions, mass or power)
 #   - RS, https://uk.rs-online.com/web/p/arduino/0878176 ("Qualcomm
 #     Dragonwing IQ-8275", 16 GB RAM, 64 GB eMMC)
+#   - Arduino block diagram, https://docs.arduino.cc/static/f1df6fa7ce6f84bf6db015137f9597e2/ABX00181-block-diagram.pdf
+#     (M.2 key M on PCIe Gen 4 x4; eDP / DisplayPort over the USB-C mux)
 #   - CNX Software, 2026-08-25,
 #     https://www.cnx-software.com/2026/08/25/299-arduino-ventuno-q-sbc-combines-qualcomm-dragonwing-iq8-soc-and-stm32h5-mcu/
 #     (16 GB LPDDR5, 64 GB eMMC, power inputs, I/O, $299 pre-order)
@@ -80,7 +82,7 @@ swapc2:
         apparently a detached antenna or flex; with it the z extent is 48.9 mm. A hand measurement by
         Branes.AI gave 160 x 95 x 35 mm; CNX Software (2026-08-25) reports 160 x 100 x 25.8 mm.'
   power:
-    input_voltage_v: [5.0, 24.0]         # CNX: USB-C 5 V / 3 A; jack 12-24 V; screw terminal 7-24 V
+    input_voltage_v: [7.0, 24.0]         # CNX: screw terminal 7-24 V (covers the 12-24 V jack); USB-C 5 V / 3 A is a separate input, not in this range
 
 memory:
   memory_gb: 16.0                        # RS and CNX: 16 GB LPDDR5
@@ -102,7 +104,7 @@ interfaces:
   usb_c: 1                               # host / device with DP Alt mode
   displayport: 1                         # CNX: DP Alt mode via the USB-C port
   pcie_gen: 4                            # CNX: M.2 socket for NVMe Gen4 SSD
-  pcie_lanes: 1                          # lower bound: the M.2 socket's lane count is not published
+  pcie_lanes: 4                          # Arduino block diagram (ABX00181-block-diagram.pdf): M.2 key M on PCIe Gen 4 x4
   ethernet: 2.5gbps
   wifi: wifi6
   bluetooth: '5.3'
