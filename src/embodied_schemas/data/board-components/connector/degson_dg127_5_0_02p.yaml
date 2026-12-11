@@ -1,0 +1,25 @@
+# Degson DG127-5.0-02P 2-pin 5.0 mm screw terminal.
+# On the Arduino Ventuno Q (screw terminals).
+
+id: degson_dg127_5_0_02p
+name: Degson DG127-5.0-02P 2-pin 5.0 mm screw terminal
+category: connector
+vendor: degson
+part_number: DG127-5.0-02P-1Y-1000A(H)
+dimensions_mm:
+  length_mm: 10.5
+  width_mm: 8.1
+  height_mm: 10.0
+  basis: derived
+  confidence: theoretical
+  source: 'Arduino STEP model ABX00181-step (docs.arduino.cc/resources/models/ABX00181-step.zip, read
+    2026-12-10): bounding box of the part on the Arduino Ventuno Q; height is the height above the top
+    face (through-hole leads below the board not counted)'
+connector:
+  kind: wire_to_board
+mount: through_hole
+source: 'Arduino STEP model ABX00181-step (docs.arduino.cc/resources/models/ABX00181-step.zip, read 2026-12-10):
+  part named ''DG127-5.0-02P'''
+last_updated: '2026-12-10'
+notes: 'Body dimensions are the bounding box in Arduino''s Ventuno Q CAD model, not the part vendor''s
+  drawing. mass_g and cost are not set: no source found states them.'

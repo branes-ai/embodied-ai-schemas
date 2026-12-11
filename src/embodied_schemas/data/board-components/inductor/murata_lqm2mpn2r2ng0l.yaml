@@ -1,0 +1,23 @@
+# Murata LQM2MPN2R2NG0L 2.2 uH inductor.
+# On the Arduino Ventuno Q (inductor).
+
+id: murata_lqm2mpn2r2ng0l
+name: Murata LQM2MPN2R2NG0L 2.2 uH inductor
+category: inductor
+vendor: murata
+part_number: LQM2MPN2R2NG0L
+dimensions_mm:
+  length_mm: 2.0
+  width_mm: 1.6
+  height_mm: 0.9
+  basis: derived
+  confidence: theoretical
+  source: 'Arduino STEP model ABX00181-step (docs.arduino.cc/resources/models/ABX00181-step.zip, read
+    2026-12-10): bounding box of the part on the Arduino Ventuno Q; height is the z extent below the bottom
+    face'
+mount: smt
+source: 'Arduino STEP model ABX00181-step (docs.arduino.cc/resources/models/ABX00181-step.zip, read 2026-12-10):
+  part named ''LQM2MPN2R2NG0L'''
+last_updated: '2026-12-10'
+notes: 'Body dimensions are the bounding box in Arduino''s Ventuno Q CAD model, not the part vendor''s
+  drawing. mass_g and cost are not set: no source found states them.'

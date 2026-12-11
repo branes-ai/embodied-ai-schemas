@@ -1,0 +1,13 @@
+# Analog Devices (Maxim) MAX98357AETE+ I2S class-D amplifier.
+
+id: adi_max98357aete
+name: Analog Devices (Maxim) MAX98357AETE+ I2S class-D amplifier
+category: other
+vendor: analog_devices
+part_number: MAX98357AETE+
+mount: smt
+source: 'Qualcomm Dragonwing IQ-8275 EVK Product Brief 87-95536-1 Rev B: block diagram; specifications:
+  2x I2S speaker amps'
+last_updated: '2026-12-11'
+notes: 'On the Qualcomm IQ-8275 EVK. Package and dimensions not catalogued. mass_g and cost are not set:
+  no source states them.'

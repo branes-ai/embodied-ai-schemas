@@ -1,0 +1,12 @@
+# Infineon TLE9255WLC CAN FD transceiver.
+
+id: infineon_tle9255wlc
+name: Infineon TLE9255WLC CAN FD transceiver
+category: phy
+vendor: infineon
+part_number: TLE9255WLC
+mount: smt
+source: 'Qualcomm Dragonwing IQ-8275 EVK Product Brief 87-95536-1 Rev B: block diagram'
+last_updated: '2026-12-11'
+notes: 'On the Qualcomm IQ-8275 EVK. Package and dimensions not catalogued. mass_g and cost are not set:
+  no source states them.'

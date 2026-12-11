@@ -1,0 +1,25 @@
+# Stacked dual USB Type-A receptacle (209B-DA12).
+# On the Arduino Ventuno Q (2 x USB 3.0 Type-A).
+
+id: stacked_usb_a_209b_da12
+name: Stacked dual USB Type-A receptacle (209B-DA12)
+category: connector
+dimensions_mm:
+  length_mm: 15.0
+  width_mm: 17.45
+  height_mm: 16.39
+  basis: derived
+  confidence: theoretical
+  source: 'Arduino STEP model ABX00181-step (docs.arduino.cc/resources/models/ABX00181-step.zip, read
+    2026-12-10): bounding box of the part on the Arduino Ventuno Q; height is the height above the top
+    face (through-hole leads below the board not counted)'
+connector:
+  kind: io
+mount: through_hole
+source: 'Arduino STEP model ABX00181-step (docs.arduino.cc/resources/models/ABX00181-step.zip, read 2026-12-10):
+  part named ''209b-da12'' (The model names the part 209b-da12; that it is the stacked dual USB-A (the
+  board has 2 x USB 3.0 Type-A) is an inference from its size and edge position.)'
+last_updated: '2026-12-10'
+notes: 'Vendor not identified, so part_number is not set; 209B-DA12 is the part name in Arduino''s model.
+  Body dimensions are the bounding box in Arduino''s Ventuno Q CAD model, not the part vendor''s drawing.
+  mass_g and cost are not set: no source found states them.'

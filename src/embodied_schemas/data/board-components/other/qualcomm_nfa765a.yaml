@@ -1,0 +1,21 @@
+# Qualcomm NFA765A M.2 2230 Wi-Fi 6E / Bluetooth module (WCN6856).
+
+id: qualcomm_nfa765a
+name: Qualcomm NFA765A M.2 2230 Wi-Fi 6E / Bluetooth module (WCN6856)
+category: other
+vendor: qualcomm
+part_number: NFA765A
+dimensions_mm:
+  length_mm: 22.0
+  width_mm: 30.0
+  height_mm: 2.8
+  basis: estimated
+  confidence: theoretical
+  source: 'Qualcomm IQ-8275 EVK device overview (dragonwingdocs.qualcomm.com/Linux/devices/iq8275-evk/device-overview,
+    read 2026-12-11), labelled mainboard figure iq8-evk-ports-2.png: M.2 type 2230 card outline (22 x
+    30 mm); height estimated'
+mount: mechanical
+source: 'Qualcomm IQ-8275 EVK device overview (dragonwingdocs.qualcomm.com/Linux/devices/iq8275-evk/device-overview,
+  read 2026-12-11), labelled mainboard figure iq8-evk-ports-2.png: label 3, ''NFA765A WLAN/BT'''
+last_updated: '2026-12-11'
+notes: 'On the Qualcomm IQ-8275 EVK. mass_g and cost are not set: no source states them.'

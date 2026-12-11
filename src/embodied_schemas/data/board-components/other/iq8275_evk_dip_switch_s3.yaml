@@ -1,0 +1,21 @@
+# IQ-8275 EVK DIP switch S3 (part not identified).
+
+id: iq8275_evk_dip_switch_s3
+name: IQ-8275 EVK DIP switch S3 (part not identified)
+category: other
+dimensions_mm:
+  length_mm: 9.3
+  width_mm: 5.8
+  height_mm: 3.5
+  basis: estimated
+  confidence: theoretical
+  source: 'Qualcomm IQ-8275 EVK device overview (dragonwingdocs.qualcomm.com/Linux/devices/iq8275-evk/device-overview,
+    read 2026-12-11), labelled mainboard figure iq8-evk-ports-2.png: L x W scaled from the part''s outline
+    in the figure (board taken as 100 x 100 mm); height is a typical value for the part type, not measured'
+mount: smt
+source: 'Qualcomm IQ-8275 EVK device overview (dragonwingdocs.qualcomm.com/Linux/devices/iq8275-evk/device-overview,
+  read 2026-12-11), labelled mainboard figure iq8-evk-ports-2.png: label 5'
+last_updated: '2026-12-11'
+notes: 'Specific to the IQ-8275 EVK: the part number is not published, so this entry stands for the part
+  as seen in Qualcomm''s figure. All dimensions are estimates. mass_g and cost are not set: no source
+  states them.'

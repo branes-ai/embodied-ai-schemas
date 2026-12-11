@@ -1,0 +1,12 @@
+# Qualcomm QCA8081 2.5 GbE PHY.
+
+id: qualcomm_qca8081
+name: Qualcomm QCA8081 2.5 GbE PHY
+category: phy
+vendor: qualcomm
+part_number: QCA8081
+mount: smt
+source: 'Qualcomm Dragonwing IQ-8275 EVK Product Brief 87-95536-1 Rev B: block diagram'
+last_updated: '2026-12-11'
+notes: 'On the Qualcomm IQ-8275 EVK. Package and dimensions not catalogued. mass_g and cost are not set:
+  no source states them.'

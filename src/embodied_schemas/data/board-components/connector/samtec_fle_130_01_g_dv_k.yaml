@@ -1,0 +1,25 @@
+# Samtec FLE-130-01-G-DV-K 2 x 30 socket strip.
+# On the Arduino Ventuno Q (bottom expansion headers).
+
+id: samtec_fle_130_01_g_dv_k
+name: Samtec FLE-130-01-G-DV-K 2 x 30 socket strip
+category: connector
+vendor: samtec
+part_number: FLE-130-01-G-DV-K
+dimensions_mm:
+  length_mm: 4.59
+  width_mm: 38.21
+  height_mm: 4.55
+  basis: derived
+  confidence: theoretical
+  source: 'Arduino STEP model ABX00181-step (docs.arduino.cc/resources/models/ABX00181-step.zip, read
+    2026-12-10): bounding box of the part on the Arduino Ventuno Q; height is the z extent below the bottom
+    face'
+connector:
+  kind: board_to_board
+mount: smt
+source: 'Arduino STEP model ABX00181-step (docs.arduino.cc/resources/models/ABX00181-step.zip, read 2026-12-10):
+  part named ''FLE-130'''
+last_updated: '2026-12-10'
+notes: 'Body dimensions are the bounding box in Arduino''s Ventuno Q CAD model, not the part vendor''s
+  drawing. mass_g and cost are not set: no source found states them.'

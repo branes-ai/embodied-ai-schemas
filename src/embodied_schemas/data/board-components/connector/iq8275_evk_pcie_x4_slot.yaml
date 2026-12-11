@@ -1,0 +1,23 @@
+# IQ-8275 EVK PCIe x4 slot (part not identified).
+
+id: iq8275_evk_pcie_x4_slot
+name: IQ-8275 EVK PCIe x4 slot (part not identified)
+category: connector
+dimensions_mm:
+  length_mm: 11.6
+  width_mm: 41.6
+  height_mm: 11.3
+  basis: estimated
+  confidence: theoretical
+  source: 'Qualcomm IQ-8275 EVK device overview (dragonwingdocs.qualcomm.com/Linux/devices/iq8275-evk/device-overview,
+    read 2026-12-11), labelled mainboard figure iq8-evk-ports-2.png: L x W scaled from the part''s outline
+    in the figure (board taken as 100 x 100 mm); height is a typical value for the part type, not measured'
+connector:
+  kind: edge_card
+mount: through_hole
+source: 'Qualcomm IQ-8275 EVK device overview (dragonwingdocs.qualcomm.com/Linux/devices/iq8275-evk/device-overview,
+  read 2026-12-11), labelled mainboard figure iq8-evk-ports-2.png: label 11'
+last_updated: '2026-12-11'
+notes: 'Specific to the IQ-8275 EVK: the part number is not published, so this entry stands for the part
+  as seen in Qualcomm''s figure. All dimensions are estimates. mass_g and cost are not set: no source
+  states them.'

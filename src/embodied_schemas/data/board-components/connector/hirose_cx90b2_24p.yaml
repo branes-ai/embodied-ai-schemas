@@ -1,0 +1,25 @@
+# Hirose CX90B2-24P USB Type-C receptacle.
+# On the Arduino Ventuno Q (USB-C (power, DP Alt mode)).
+
+id: hirose_cx90b2_24p
+name: Hirose CX90B2-24P USB Type-C receptacle
+category: connector
+vendor: hirose
+part_number: CX90B2-24P
+dimensions_mm:
+  length_mm: 8.94
+  width_mm: 8.15
+  height_mm: 3.17
+  basis: derived
+  confidence: theoretical
+  source: 'Arduino STEP model ABX00181-step (docs.arduino.cc/resources/models/ABX00181-step.zip, read
+    2026-12-10): bounding box of the part on the Arduino Ventuno Q; height is the height above the top
+    face (through-hole leads below the board not counted)'
+connector:
+  kind: io
+mount: smt
+source: 'Arduino STEP model ABX00181-step (docs.arduino.cc/resources/models/ABX00181-step.zip, read 2026-12-10):
+  part named ''CX90B2-24P'''
+last_updated: '2026-12-10'
+notes: 'Body dimensions are the bounding box in Arduino''s Ventuno Q CAD model, not the part vendor''s
+  drawing. mass_g and cost are not set: no source found states them.'

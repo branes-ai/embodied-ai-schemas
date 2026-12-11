@@ -24,9 +24,14 @@
 #     $399 in an Arduino US store listing, EUR 298.99 at launch), so unset.
 #   - Board power: not published. The thermal profile below is the
 #     contained SoC's, which is itself an estimate (see qualcomm_iq8275).
-#   - Board layout: only the PCB outline is catalogued. The STEP model
-#     would allow placements (SoC, memory, connectors, heatsink); left for
-#     a follow-up.
+#   - Board layout: parts and placements below are from the STEP model.
+#     Placed: every part the model names by part number (connectors,
+#     switches, spacers, INA232, one inductor). Listed, not placed: the
+#     passives, by package. Not catalogued: 148 parts the model names only
+#     by a generated number (every IC other than INA232, so the SoC and its
+#     memory cannot be identified and are not placed), LEDs, ESD arrays,
+#     discretes, the heatsink and fan (see the cooling entry), and an
+#     unnamed 11 x 39 mm part the model floats 34 mm above the board.
 
 id: arduino_ventuno_q
 name: Arduino Ventuno Q
@@ -97,6 +102,304 @@ board:
       basis: derived
       confidence: theoretical
       source: 'Arduino STEP model ABX00181-step (read 2026-12-10): PCB body, 160.00 x 100.00 x 2.00 mm'
+  components:
+  - component_id: trjt9010a98nl
+    count: 1
+    role: 2.5 GbE RJ45
+  - component_id: stacked_usb_a_209b_da12
+    count: 1
+    role: 2 x USB 3.0 Type-A
+  - component_id: mdt580m01001
+    count: 1
+    role: M.2 key M (NVMe, PCIe Gen4 x4)
+  - component_id: hdmi_19pf_p3_s297
+    count: 1
+    role: HDMI
+  - component_id: hirose_cx90b2_24p
+    count: 1
+    role: USB-C (power, DP Alt mode)
+  - component_id: cui_pj_102ah
+    count: 1
+    role: DC input 12-24 V
+  - component_id: degson_dg127_5_0_02p
+    count: 3
+    role: screw terminals
+  - component_id: hirose_tf31_22s_0_5sh
+    count: 3
+    role: MIPI CSI camera
+  - component_id: csec202_5002a001c1af
+    count: 1
+    role: flat connector (block diagram)
+  - component_id: samtec_fle_130_01_g_dv_k
+    count: 2
+    role: bottom expansion headers
+  - component_id: amphenol_95278_101_10lf
+    count: 5
+    role: 2 x 5 headers
+  - component_id: generic_female_header_1x10_2_54
+    count: 1
+    role: UNO header
+  - component_id: generic_female_header_1x8_2_54
+    count: 2
+    role: UNO headers
+  - component_id: generic_female_header_1x6_2_54
+    count: 1
+    role: UNO header
+  - component_id: jst_b4b_ph_sm4_tb
+    count: 1
+    role: 4-pin PH
+  - component_id: jst_sm04b_srss_tb
+    count: 1
+    role: Qwiic
+  - component_id: e_switch_tl3340af160qg
+    count: 1
+    role: button
+  - component_id: te_tactile_switch_1571636
+    count: 1
+    role: button
+  - component_id: wurth_9774050151r
+    count: 4
+    role: mounting spacers
+  - component_id: wurth_9774040243r
+    count: 1
+    role: M.2 card standoff
+  - component_id: ti_ina232aiddfr
+    count: 1
+    role: current monitor
+  - component_id: murata_lqm2mpn2r2ng0l
+    count: 1
+    role: inductor
+  - component_id: generic_resistor_0201
+    count: 379
+  - component_id: generic_capacitor_0201
+    count: 258
+  - component_id: generic_capacitor_0402
+    count: 42
+  - component_id: generic_resistor_0402
+    count: 41
+  - component_id: generic_capacitor_0603
+    count: 5
+  - component_id: generic_resistor_0603
+    count: 4
+  - component_id: generic_capacitor_0805
+    count: 61
+  - component_id: generic_resistor_0805
+    count: 7
+  - component_id: generic_capacitor_1206
+    count: 12
+  placements:
+  - instance_id: J_ETH
+    component_id: trjt9010a98nl
+    side: top
+    x_mm: 17.36
+    y_mm: 9.9
+    fidelity: exact
+    overhangs_edge: true
+  - instance_id: J_USBA
+    component_id: stacked_usb_a_209b_da12
+    side: top
+    x_mm: 40.67
+    y_mm: 6.82
+    fidelity: exact
+    overhangs_edge: true
+  - instance_id: J_M2
+    component_id: mdt580m01001
+    side: top
+    x_mm: 34.17
+    y_mm: 72.5
+    fidelity: exact
+  - instance_id: J_HDMI
+    component_id: hdmi_19pf_p3_s297
+    side: top
+    x_mm: 58.98
+    y_mm: 9.33
+    fidelity: exact
+    overhangs_edge: true
+  - instance_id: J_USBC
+    component_id: hirose_cx90b2_24p
+    side: top
+    x_mm: 74.73
+    y_mm: 3.31
+    fidelity: exact
+    overhangs_edge: true
+  - instance_id: J_DC
+    component_id: cui_pj_102ah
+    side: top
+    x_mm: 114.95
+    y_mm: 4.85
+    fidelity: exact
+    overhangs_edge: true
+  - instance_id: J_TB
+    component_id: degson_dg127_5_0_02p
+    side: top
+    x_mm: 95.15
+    y_mm: 4.05
+    quantity: 3
+    region_mm: [25.5, 8.1]
+    fidelity: exact
+    notes: 'The three terminals as a group over the region their bodies cover in Arduino''s model (x 82.4
+      to 107.9 mm). The model spaces them 5 and 10 mm apart, so single bodies would overlap.'
+  - instance_id: J_CAM1
+    component_id: hirose_tf31_22s_0_5sh
+    side: top
+    x_mm: 157.05
+    y_mm: 25.63
+    fidelity: exact
+  - instance_id: J_CAM2
+    component_id: hirose_tf31_22s_0_5sh
+    side: top
+    x_mm: 157.05
+    y_mm: 53.63
+    fidelity: exact
+  - instance_id: J_CAM3
+    component_id: hirose_tf31_22s_0_5sh
+    side: top
+    x_mm: 157.05
+    y_mm: 81.63
+    fidelity: exact
+  - instance_id: J_MEDIA
+    component_id: csec202_5002a001c1af
+    side: bottom
+    x_mm: 44.17
+    y_mm: 58.3
+    fidelity: exact
+  - instance_id: J_BOT1
+    component_id: samtec_fle_130_01_g_dv_k
+    side: bottom
+    x_mm: 101.45
+    y_mm: 53.63
+    fidelity: exact
+  - instance_id: J_BOT2
+    component_id: samtec_fle_130_01_g_dv_k
+    side: bottom
+    x_mm: 148.32
+    y_mm: 53.63
+    fidelity: exact
+  - instance_id: J_H1
+    component_id: amphenol_95278_101_10lf
+    side: top
+    x_mm: 20.92
+    y_mm: 82.74
+    fidelity: exact
+  - instance_id: J_H2
+    component_id: amphenol_95278_101_10lf
+    side: top
+    x_mm: 59.0
+    y_mm: 48.45
+    rotation_deg: 90.0
+    fidelity: exact
+  - instance_id: J_H3
+    component_id: amphenol_95278_101_10lf
+    side: top
+    x_mm: 59.0
+    y_mm: 61.15
+    rotation_deg: 90.0
+    fidelity: exact
+  - instance_id: J_H4
+    component_id: amphenol_95278_101_10lf
+    side: top
+    x_mm: 59.0
+    y_mm: 73.85
+    rotation_deg: 90.0
+    fidelity: exact
+  - instance_id: J_H5
+    component_id: amphenol_95278_101_10lf
+    side: top
+    x_mm: 59.0
+    y_mm: 86.55
+    rotation_deg: 90.0
+    fidelity: exact
+  - instance_id: J_UNO10
+    component_id: generic_female_header_1x10_2_54
+    side: top
+    x_mm: 50.8
+    y_mm: 69.77
+    fidelity: exact
+  - instance_id: J_UNO81
+    component_id: generic_female_header_1x8_2_54
+    side: top
+    x_mm: 2.54
+    y_mm: 63.18
+    fidelity: exact
+  - instance_id: J_UNO82
+    component_id: generic_female_header_1x8_2_54
+    side: top
+    x_mm: 50.8
+    y_mm: 45.43
+    fidelity: exact
+  - instance_id: J_UNO6
+    component_id: generic_female_header_1x6_2_54
+    side: top
+    x_mm: 2.54
+    y_mm: 42.86
+    fidelity: exact
+  - instance_id: J_PH
+    component_id: jst_b4b_ph_sm4_tb
+    side: top
+    x_mm: 73.1
+    y_mm: 74.0
+    fidelity: exact
+  - instance_id: J_QWIIC
+    component_id: jst_sm04b_srss_tb
+    side: top
+    x_mm: 2.77
+    y_mm: 78.08
+    fidelity: exact
+  - instance_id: SW_SIDE
+    component_id: e_switch_tl3340af160qg
+    side: top
+    x_mm: 1.48
+    y_mm: 85.88
+    fidelity: exact
+    overhangs_edge: true
+  - instance_id: SW_TOP
+    component_id: te_tactile_switch_1571636
+    side: top
+    x_mm: 49.4
+    y_mm: 93.65
+    fidelity: exact
+  - instance_id: MH1
+    component_id: wurth_9774050151r
+    side: top
+    x_mm: 70.72
+    y_mm: 19.65
+    fidelity: exact
+  - instance_id: MH2
+    component_id: wurth_9774050151r
+    side: top
+    x_mm: 70.72
+    y_mm: 94.65
+    fidelity: exact
+  - instance_id: MH3
+    component_id: wurth_9774050151r
+    side: top
+    x_mm: 145.72
+    y_mm: 19.65
+    fidelity: exact
+  - instance_id: MH4
+    component_id: wurth_9774050151r
+    side: top
+    x_mm: 145.72
+    y_mm: 94.65
+    fidelity: exact
+  - instance_id: MH_M2
+    component_id: wurth_9774040243r
+    side: top
+    x_mm: 34.21
+    y_mm: 42.76
+    fidelity: exact
+  - instance_id: U_INA
+    component_id: ti_ina232aiddfr
+    side: top
+    x_mm: 131.05
+    y_mm: 84.13
+    fidelity: exact
+  - instance_id: L_1
+    component_id: murata_lqm2mpn2r2ng0l
+    side: bottom
+    x_mm: 15.79
+    y_mm: 32.17
+    fidelity: exact
 
 interfaces:
   camera_csi: 3                          # CNX / Arduino docs: 3 x MIPI CSI
@@ -122,8 +425,9 @@ notes: 'Arduino Ventuno Q: Qualcomm Dragonwing IQ-8275 (40 TOPS per CNX, matchin
   entry (qualcomm_iq8275), whose 15 W profile is an estimate.
 
 
-  Not catalogued: mass, price (sources conflict, see header) and component placements. Size and PCB
-  outline are measured from Arduino''s STEP model; the envelope includes the heatsink and fan.'
+  Not catalogued: mass and price (sources conflict, see header). Size, PCB outline, parts list and
+  placements are from Arduino''s STEP model; the envelope includes the heatsink and fan. The SoC is not
+  placed: the model does not identify it (see header).'
 datasheet_url: https://docs.arduino.cc/hardware/ventuno-q/
 product_url: https://store.arduino.cc/products/ventuno-q
 last_updated: '2026-12-10'

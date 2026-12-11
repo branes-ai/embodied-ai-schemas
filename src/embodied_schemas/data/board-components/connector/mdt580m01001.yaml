@@ -1,0 +1,24 @@
+# MDT580M01001 M.2 key M socket.
+# On the Arduino Ventuno Q (M.2 key M (NVMe, PCIe Gen4 x4)).
+
+id: mdt580m01001
+name: MDT580M01001 M.2 key M socket
+category: connector
+dimensions_mm:
+  length_mm: 22.0
+  width_mm: 8.52
+  height_mm: 6.35
+  basis: derived
+  confidence: theoretical
+  source: 'Arduino STEP model ABX00181-step (docs.arduino.cc/resources/models/ABX00181-step.zip, read
+    2026-12-10): bounding box of the part on the Arduino Ventuno Q; height is the full z extent of the
+    body'
+connector:
+  kind: edge_card
+mount: smt
+source: 'Arduino STEP model ABX00181-step (docs.arduino.cc/resources/models/ABX00181-step.zip, read 2026-12-10):
+  part named ''mdt580m0x001'' (Arduino''s block diagram names MDT580M01001 for the M.2 key M socket.)'
+last_updated: '2026-12-10'
+notes: 'Vendor not identified, so part_number is not set; MDT580M01001 is the part name in Arduino''s
+  model. Body dimensions are the bounding box in Arduino''s Ventuno Q CAD model, not the part vendor''s
+  drawing. mass_g and cost are not set: no source found states them.'

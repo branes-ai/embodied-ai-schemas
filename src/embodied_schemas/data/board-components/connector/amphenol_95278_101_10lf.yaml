@@ -1,0 +1,25 @@
+# Amphenol 95278-101-10LF 2 x 5 header.
+# On the Arduino Ventuno Q (2 x 5 headers).
+
+id: amphenol_95278_101_10lf
+name: Amphenol 95278-101-10LF 2 x 5 header
+category: connector
+vendor: amphenol
+part_number: 95278-101-10LF
+dimensions_mm:
+  length_mm: 12.7
+  width_mm: 7.3
+  height_mm: 9.7
+  basis: derived
+  confidence: theoretical
+  source: 'Arduino STEP model ABX00181-step (docs.arduino.cc/resources/models/ABX00181-step.zip, read
+    2026-12-10): bounding box of the part on the Arduino Ventuno Q; height is the full z extent of the
+    body'
+connector:
+  kind: wire_to_board
+mount: through_hole
+source: 'Arduino STEP model ABX00181-step (docs.arduino.cc/resources/models/ABX00181-step.zip, read 2026-12-10):
+  part named ''95278-101'''
+last_updated: '2026-12-10'
+notes: 'Body dimensions are the bounding box in Arduino''s Ventuno Q CAD model, not the part vendor''s
+  drawing. mass_g and cost are not set: no source found states them.'

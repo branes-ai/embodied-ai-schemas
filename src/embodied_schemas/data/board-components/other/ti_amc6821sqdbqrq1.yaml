@@ -1,0 +1,12 @@
+# Texas Instruments AMC6821SQDBQRQ1 fan controller.
+
+id: ti_amc6821sqdbqrq1
+name: Texas Instruments AMC6821SQDBQRQ1 fan controller
+category: other
+vendor: texas_instruments
+part_number: AMC6821SQDBQRQ1
+mount: smt
+source: 'Qualcomm Dragonwing IQ-8275 EVK Product Brief 87-95536-1 Rev B: block diagram'
+last_updated: '2026-12-11'
+notes: 'On the Qualcomm IQ-8275 EVK. Package and dimensions not catalogued. mass_g and cost are not set:
+  no source states them.'

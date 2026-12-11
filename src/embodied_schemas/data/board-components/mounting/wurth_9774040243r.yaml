@@ -1,0 +1,23 @@
+# Wurth Elektronik 9774040243R SMT spacer.
+# On the Arduino Ventuno Q (M.2 card standoff).
+
+id: wurth_9774040243r
+name: Wurth Elektronik 9774040243R SMT spacer
+category: mounting
+vendor: wurth_elektronik
+part_number: 9774040243R
+dimensions_mm:
+  length_mm: 4.35
+  width_mm: 4.35
+  height_mm: 4.1
+  basis: derived
+  confidence: theoretical
+  source: 'Arduino STEP model ABX00181-step (docs.arduino.cc/resources/models/ABX00181-step.zip, read
+    2026-12-10): bounding box of the part on the Arduino Ventuno Q; height is the height above the top
+    face (through-hole leads below the board not counted)'
+mount: smt
+source: 'Arduino STEP model ABX00181-step (docs.arduino.cc/resources/models/ABX00181-step.zip, read 2026-12-10):
+  part named ''9774040243R'''
+last_updated: '2026-12-10'
+notes: 'Body dimensions are the bounding box in Arduino''s Ventuno Q CAD model, not the part vendor''s
+  drawing. mass_g and cost are not set: no source found states them.'

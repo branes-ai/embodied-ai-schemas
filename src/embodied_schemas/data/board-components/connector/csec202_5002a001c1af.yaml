@@ -1,0 +1,25 @@
+# CSEC202-5002A001C1AF flat connector.
+# On the Arduino Ventuno Q (flat connector (block diagram)).
+
+id: csec202_5002a001c1af
+name: CSEC202-5002A001C1AF flat connector
+category: connector
+dimensions_mm:
+  length_mm: 4.8
+  width_mm: 63.85
+  height_mm: 4.6
+  basis: derived
+  confidence: theoretical
+  source: 'Arduino STEP model ABX00181-step (docs.arduino.cc/resources/models/ABX00181-step.zip, read
+    2026-12-10): bounding box of the part on the Arduino Ventuno Q; height is the z extent below the bottom
+    face'
+connector:
+  kind: board_to_board
+mount: smt
+source: 'Arduino STEP model ABX00181-step (docs.arduino.cc/resources/models/ABX00181-step.zip, read 2026-12-10):
+  part named ''CSEC202'' (Arduino''s block diagram labels this footprint ''Flat connector'' CSEC202-3002A001C1AF;
+  the model names CSEC202-5002A001C1AF.)'
+last_updated: '2026-12-10'
+notes: 'Vendor not identified, so part_number is not set; CSEC202-5002A001C1AF is the part name in Arduino''s
+  model. Body dimensions are the bounding box in Arduino''s Ventuno Q CAD model, not the part vendor''s
+  drawing. mass_g and cost are not set: no source found states them.'

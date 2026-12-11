@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.32.0] - 2026-12-11
+
+Parts lists and placements for the two IQ-8275 boards (resolves #124).
+
+- **`arduino_ventuno_q`: layout from Arduino's STEP model (ABX00181).**
+  - **Exact placements:** every part the model names by part number, 35 parts from 22 new board-component entries. They include the RJ45, the stacked USB-A, the M.2 key M socket, HDMI, USB-C, the DC jack, the camera FPCs, the Samtec bottom strips, the UNO and 2 x 5 headers, the JST connectors, switches, spacers and the INA232.
+    - Each part's size is its bounding box in the model (basis derived).
+    - The three screw terminals are placed as a group, because the model's bodies overlap.
+  - **Passives:** listed by package (379 0201 resistors, 258 0201 capacitors, and so on) but not placed, as on VOXL 2. New generic entries: 0201 resistor and capacitor, 0603 and 0805 resistors, 1206 capacitor.
+  - **Not catalogued:** 148 parts that the model names only by a generated number. That includes every IC except the INA232, so the SoC and memory are not placed. Also LEDs, ESD arrays and discretes.
+- **`qualcomm_iq8275_evk`: illustrative layout.** No CAD model is public, so this layout comes from the labelled mainboard figure on Qualcomm's EVK device-overview page.
+  - **PCB outline:** estimated at 100 x 100 x 1.6 mm, inside the 106 x 106 mm base.
+  - **28 illustrative placements:** the 26 labelled connectors and switches, the NFA765A M.2 card and the FT4232HL. Sizes are estimated from the figure, and heights are typical values for each part type.
+    - Parts with no published part number get EVK-specific entries (`iq8275_evk_*`).
+  - **Listed, not placed:** 10 ICs named in the brief (QCA8081, HD3SS3220 x2, GL3590, LT8713SX, ICM-42688, TMP411, MAX98357A x2, TLE9255W, AMC6821, ST33 TPM).
+  - **Not placed:** the IQ-8275M module, which holds the SoC, two PMICs and the LPDDR5. It isn't visible from the top.
+- **Tests:** `check_board_layout` is clean (no errors, no warnings) for both boards.
+
 ## [0.31.0] - 2026-12-10
 
 Qualcomm Dragonwing IQ-8275 and two boards built on it (#124; compute

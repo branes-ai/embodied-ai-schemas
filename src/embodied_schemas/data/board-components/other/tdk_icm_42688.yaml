@@ -1,0 +1,12 @@
+# TDK InvenSense ICM-42688 6-axis IMU.
+
+id: tdk_icm_42688
+name: TDK InvenSense ICM-42688 6-axis IMU
+category: other
+vendor: tdk_invensense
+part_number: ICM-42688
+mount: smt
+source: 'Qualcomm Dragonwing IQ-8275 EVK Product Brief 87-95536-1 Rev B: specifications and block diagram'
+last_updated: '2026-12-11'
+notes: 'On the Qualcomm IQ-8275 EVK. Package and dimensions not catalogued. mass_g and cost are not set:
+  no source states them.'

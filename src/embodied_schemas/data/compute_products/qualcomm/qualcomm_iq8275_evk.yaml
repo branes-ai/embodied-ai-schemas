@@ -8,13 +8,25 @@
 #     (block diagram), heatsink and fan, DC barrel plug, adapter included.
 #   - Qualcomm EVK product page,
 #     https://www.qualcomm.com/developer/hardware/qualcomm-iq-8275-evaluation-kit-evk
+#   - Qualcomm EVK device overview (read 2026-12-11),
+#     https://dragonwingdocs.qualcomm.com/Linux/devices/iq8275-evk/device-overview
+#     : labelled mainboard figure (connector positions), top and side photos,
+#     and "The IQ-8275 SoC is integrated within the IQ-8275M module, which
+#     also houses two PMICs and two LPDDR5 SDRAM memory components."
 #
 # SWaP-C2 gaps (left unset, never guessed):
 #   - Mass: not published.
 #   - Unit price: not published (the product page has only "Buy Now").
 #   - Kit power: not published. The thermal profile below is the contained
 #     SoC's, which is itself an estimate (see qualcomm_iq8275).
-#   - Board layout: no public CAD model, so no PCB outline, parts or placement.
+#   - Board layout: no public CAD model. The PCB outline is an estimate, and
+#     placements are illustrative: positions scaled from Qualcomm's labelled
+#     board figure, part sizes estimated from it, heights typical for the
+#     part type. Placed: the 26 labelled connectors and switches, the
+#     NFA765A M.2 card and the FT4232HL. Listed, not placed: ICs the brief
+#     names. Not placed: the IQ-8275M module (not visible on the top side;
+#     its position is not published), passives, storage and NOR flash (part
+#     numbers not published).
 
 id: qualcomm_iq8275_evk
 name: Qualcomm Dragonwing IQ-8275 EVK
@@ -76,6 +88,272 @@ memory:
   memory_gb: 12.0                        # stated: 12 GB LPDDR5 (two 6 GB parts in the block diagram)
   memory_type: LPDDR5
 
+board:
+  pcb:
+    outline_mm:
+      length_mm: 100.0
+      width_mm: 100.0
+      height_mm: 1.6
+      basis: estimated
+      confidence: theoretical
+      source: 'Estimate: the board sits inside the rim of the 106 x 106 mm base (Qualcomm EVK Product
+        Brief 87-95536-1 Rev B, size 106 x 106 x 46 mm; photos on the Qualcomm EVK device overview page),
+        and Qualcomm''s labelled board figure is square (594 x 589 px). Thickness 1.6 mm is a typical
+        FR-4 value, not measured.'
+  components:
+  - component_id: iq8275_evk_dc_jack
+    count: 1
+  - component_id: iq8275_evk_low_speed_header
+    count: 1
+  - component_id: iq8275_evk_piano_dip_switch
+    count: 1
+  - component_id: iq8275_evk_dip_switch_s3
+    count: 1
+  - component_id: iq8275_evk_dip_switch_s1
+    count: 1
+  - component_id: iq8275_evk_camera_fpc
+    count: 3
+  - component_id: iq8275_evk_jexp_socket
+    count: 4
+  - component_id: iq8275_evk_pcie_x4_slot
+    count: 1
+  - component_id: iq8275_evk_mini_displayport
+    count: 2
+  - component_id: iq8275_evk_rj45
+    count: 1
+  - component_id: iq8275_evk_usb_c
+    count: 2
+  - component_id: iq8275_evk_micro_usb
+    count: 1
+  - component_id: iq8275_evk_tact_switch
+    count: 1
+  - component_id: iq8275_evk_ufl
+    count: 2
+  - component_id: iq8275_evk_slide_switch
+    count: 1
+  - component_id: iq8275_evk_display_fpc
+    count: 1
+  - component_id: iq8275_evk_debug_uart
+    count: 1
+  - component_id: iq8275_evk_jtag_header
+    count: 1
+  - component_id: qualcomm_nfa765a
+    count: 1
+    role: Wi-Fi 6E / BT 5.3 (M.2 E key)
+  - component_id: ftdi_ft4232hl
+    count: 1
+    role: debug / automation
+  - component_id: qualcomm_qca8081
+    count: 1
+    role: 2.5 GbE PHY
+  - component_id: ti_hd3ss3220irnht
+    count: 2
+    role: Type-C controllers
+  - component_id: genesys_gl3590_oty10
+    count: 1
+    role: USB hub
+  - component_id: lontium_lt8713sx
+    count: 1
+    role: DP bridge
+  - component_id: tdk_icm_42688
+    count: 1
+    role: IMU
+  - component_id: ti_tmp411dqdgkrq1
+    count: 1
+    role: temperature sensor
+  - component_id: adi_max98357aete
+    count: 2
+    role: speaker amps
+  - component_id: infineon_tle9255wlc
+    count: 1
+    role: CAN-FD transceiver
+  - component_id: ti_amc6821sqdbqrq1
+    count: 1
+    role: fan controller
+  - component_id: st_st33htph2x32ahe4
+    count: 1
+    role: TPM
+  placements:
+  - instance_id: J_DC
+    component_id: iq8275_evk_dc_jack
+    side: top
+    x_mm: 4.8
+    y_mm: 93.0
+    fidelity: illustrative
+    overhangs_edge: true
+  - instance_id: LS1
+    component_id: iq8275_evk_low_speed_header
+    side: top
+    x_mm: 34.9
+    y_mm: 94.7
+    fidelity: illustrative
+  - instance_id: S2
+    component_id: iq8275_evk_piano_dip_switch
+    side: top
+    x_mm: 64.0
+    y_mm: 98.5
+    fidelity: illustrative
+    overhangs_edge: true
+  - instance_id: S3
+    component_id: iq8275_evk_dip_switch_s3
+    side: top
+    x_mm: 75.3
+    y_mm: 96.8
+    fidelity: illustrative
+  - instance_id: S1
+    component_id: iq8275_evk_dip_switch_s1
+    side: top
+    x_mm: 86.9
+    y_mm: 96.8
+    fidelity: illustrative
+  - instance_id: J_CSI0
+    component_id: iq8275_evk_camera_fpc
+    side: top
+    x_mm: 97.2
+    y_mm: 94.2
+    fidelity: illustrative
+  - instance_id: J_CSI1
+    component_id: iq8275_evk_camera_fpc
+    side: top
+    x_mm: 97.2
+    y_mm: 81.0
+    fidelity: illustrative
+  - instance_id: J_CSI2
+    component_id: iq8275_evk_camera_fpc
+    side: top
+    x_mm: 97.2
+    y_mm: 67.7
+    fidelity: illustrative
+  - instance_id: JEXP1
+    component_id: iq8275_evk_jexp_socket
+    side: top
+    x_mm: 12.8
+    y_mm: 43.0
+    fidelity: illustrative
+  - instance_id: JEXP2
+    component_id: iq8275_evk_jexp_socket
+    side: top
+    x_mm: 23.3
+    y_mm: 43.0
+    fidelity: illustrative
+  - instance_id: JEXP3
+    component_id: iq8275_evk_jexp_socket
+    side: top
+    x_mm: 63.6
+    y_mm: 43.0
+    fidelity: illustrative
+  - instance_id: JEXP4
+    component_id: iq8275_evk_jexp_socket
+    side: top
+    x_mm: 72.8
+    y_mm: 43.0
+    fidelity: illustrative
+  - instance_id: J_PCIE1
+    component_id: iq8275_evk_pcie_x4_slot
+    side: top
+    x_mm: 94.2
+    y_mm: 20.8
+    fidelity: illustrative
+  - instance_id: J_EDP0
+    component_id: iq8275_evk_mini_displayport
+    side: top
+    x_mm: 67.8
+    y_mm: 5.3
+    fidelity: illustrative
+    overhangs_edge: true
+  - instance_id: J_EDP1
+    component_id: iq8275_evk_mini_displayport
+    side: top
+    x_mm: 79.5
+    y_mm: 5.3
+    fidelity: illustrative
+    overhangs_edge: true
+  - instance_id: J_ETH
+    component_id: iq8275_evk_rj45
+    side: top
+    x_mm: 50.7
+    y_mm: 3.1
+    fidelity: illustrative
+    overhangs_edge: true
+  - instance_id: J_USB0
+    component_id: iq8275_evk_usb_c
+    side: top
+    x_mm: 19.1
+    y_mm: 3.1
+    fidelity: illustrative
+    overhangs_edge: true
+  - instance_id: J_USB1
+    component_id: iq8275_evk_usb_c
+    side: top
+    x_mm: 33.7
+    y_mm: 3.1
+    fidelity: illustrative
+    overhangs_edge: true
+  - instance_id: J_USB2
+    component_id: iq8275_evk_micro_usb
+    side: top
+    x_mm: 5.5
+    y_mm: 1.3
+    fidelity: illustrative
+    overhangs_edge: true
+  - instance_id: SW_OPT
+    component_id: iq8275_evk_tact_switch
+    side: top
+    x_mm: 2.1
+    y_mm: 8.5
+    fidelity: illustrative
+  - instance_id: J_ANT0
+    component_id: iq8275_evk_ufl
+    side: top
+    x_mm: 3.0
+    y_mm: 81.5
+    fidelity: illustrative
+  - instance_id: J_ANT1
+    component_id: iq8275_evk_ufl
+    side: top
+    x_mm: 2.5
+    y_mm: 17.0
+    fidelity: illustrative
+  - instance_id: SW_PWR
+    component_id: iq8275_evk_slide_switch
+    side: top
+    x_mm: 1.7
+    y_mm: 28.4
+    fidelity: illustrative
+    overhangs_edge: true
+  - instance_id: J_DSI
+    component_id: iq8275_evk_display_fpc
+    side: top
+    x_mm: 4.4
+    y_mm: 42.0
+    fidelity: illustrative
+  - instance_id: J_UART
+    component_id: iq8275_evk_debug_uart
+    side: top
+    x_mm: 2.9
+    y_mm: 54.0
+    fidelity: illustrative
+    overhangs_edge: true
+  - instance_id: J_JTAG
+    component_id: iq8275_evk_jtag_header
+    side: top
+    x_mm: 0.8
+    y_mm: 67.9
+    fidelity: illustrative
+    overhangs_edge: true
+  - instance_id: M2_WLAN
+    component_id: qualcomm_nfa765a
+    side: top
+    x_mm: 42.6
+    y_mm: 66.5
+    fidelity: illustrative
+  - instance_id: U_FTDI
+    component_id: ftdi_ft4232hl
+    side: top
+    x_mm: 65.7
+    y_mm: 77.0
+    fidelity: illustrative
+
 interfaces:
   camera_csi: 3                          # stated: 3 MIPI CSI flex connectors
   usb3: 1                                # stated: USB1 Type-C host
@@ -100,8 +378,13 @@ notes: 'Qualcomm evaluation kit for the Dragonwing IQ-8275 (QCS8275-0-AA, 40 TOP
   publishes no power for the SoC or the kit.
 
 
-  Not catalogued: mass, price, and the board layout (no public CAD model). The block diagram also
-  shows a 128 GB eMMC block that the spec table omits.'
+  Board layout: illustrative only (see header). The IQ-8275 SoC sits on an IQ-8275M module with two
+  PMICs and two LPDDR5 devices (device overview page); the module is not visible from the top and is
+  not placed.
+
+
+  Not catalogued: mass and price. The block diagram also shows a 128 GB eMMC block that the spec table
+  omits.'
 datasheet_url: https://www.qualcomm.com/content/dam/qcomm-martech/dm-assets/documents/Qualcomm-Dragonwing-IQ-8275-EVK-Product-Brief.pdf
 product_url: https://www.qualcomm.com/developer/hardware/qualcomm-iq-8275-evaluation-kit-evk
 last_updated: '2026-12-10'
