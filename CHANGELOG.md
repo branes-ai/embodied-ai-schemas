@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.35.0] - 2026-12-11
+
+The first part masses in the catalog (graphs#360 G2 calibration data).
+
+### Data
+- **`mass_g` on `generic_capacitor_0402`, `_0603` and `_0805`:** each is a representative ceramic capacitor's mass per piece, from Murata datasheets.
+  - **0402:** 1.6 mg for a 0.1 uF part (GRM155R61E104KA87). The notes record the 10 uF part's 3.1 mg.
+  - **0603:** 6.3 mg for a 1 uF part (GRM188R71C105KA12).
+  - **0805:** 19 mg for a 10 uF part (GRM21BR71A106KE51).
+  - Each mass works out to about 6 g/cm3 over the datasheet body, which fits a ceramic capacitor.
+- **Still gaps:**
+  - Resistors: no manufacturer figure verified.
+  - The Micron LPDDR5 packages: distributor listings imply 8-11 g/cm3, so they likely include packaging and were rejected.
+  - Every connector: Samtec material declarations need a browser, and the Molex, JST and Hirose sites refused automated requests.
+
 ## [0.34.0] - 2026-12-11
 
 Datasheet PCB outlines for the Jetson Orin NX and Orin Nano (graphs#360 G2 calibration data).
