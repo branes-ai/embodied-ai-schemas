@@ -19,7 +19,7 @@ cost_usd: 0.0
 volume_cm3: 0.0
 basis: estimated
 source: >-
-  Qualcomm's EVK brief lists a heatsink and fan, and its 106 x 106 x 46 mm size includes them. junction_c_max 125 C is the IQ-8275's stated junction limit
+  Qualcomm's EVK brief lists a heatsink and fan. That its 106 x 106 x 46 mm size includes them is an assumption: the brief does not say, though at 46 mm it likely does. junction_c_max 125 C is the IQ-8275's stated junction limit
   (qualcomm_iq8275).
 confidence: theoretical
 last_updated: "2026-12-10"

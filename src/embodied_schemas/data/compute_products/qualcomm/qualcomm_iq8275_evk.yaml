@@ -44,7 +44,7 @@ power:                                  # the contained SoC's estimate, see note
   - name: '15W'
     tdp_watts: 15.0
     clock_mhz: 2000.0
-    cooling_solution_id: qualcomm_iq8275_evk_integral_fan  # stated: heatsink and fan, inside the size
+    cooling_solution_id: qualcomm_iq8275_evk_integral_fan  # heatsink and fan stated; inside the size assumed (see swapc2.size notes)
 
 market:
   target_market: embodied
