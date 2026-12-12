@@ -133,3 +133,8 @@ def test_new_fields_are_optional():
     assert result.precision is None
     assert result.conditions.backend is None
     assert result.power.source is None
+
+
+def test_ina232_board_power():
+    p = PowerMetrics(mean_watts=12.0, source="ina232", scope="board")
+    assert p.source is PowerSource.INA232 and p.scope is PowerScope.BOARD

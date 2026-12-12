@@ -62,6 +62,8 @@ class PowerSource(str, Enum):
 
     INA3221 = "ina3221"
     """On-module INA3221 monitors (Jetson)."""
+    INA232 = "ina232"
+    """An INA232 monitor on the board's supply input (Arduino Ventuno Q)."""
     RAPL = "rapl"
     """Intel RAPL, or AMD's equivalent through the same interface."""
     POWERMETRICS = "powermetrics"
