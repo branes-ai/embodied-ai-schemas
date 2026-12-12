@@ -14,7 +14,7 @@ SRAM densities become bitcell densities, and the KPU SKUs' derived figures follo
 **Upgrade note:** graphs must move to this release together with its graphs#371 change, which applies a logic utilization and an SRAM array efficiency of 0.65. Without that change, graphs reads these bitcell densities as macro densities and prices SRAM about 1.5x too dense, so too small; its KPU round-trip and TDP-drift tests fail.
 
 ### Changed
-- **`LibraryDensity` gains `bitcell_um2` and `bitcell_transistors`** (default 6) for SRAM libraries. A validator rejects a bitcell on a non-SRAM library, and an SRAM density above its bitcell's limit (`bitcell_transistors / bitcell_um2`).
+- **`LibraryDensity` gains `bitcell_um2` and `bitcell_transistors`** for SRAM libraries; an unset count means 6T (`transistors_per_bitcell`). A validator rejects either field on a non-SRAM library, and an SRAM density above its bitcell's limit (`transistors_per_bitcell / bitcell_um2`).
 
 ### Data
 - **SRAM densities are bitcell densities** (transistors / bitcell area, with no macro periphery) on every process node with a published bitcell. Each records its bitcell, and its notes say graphs applies the array efficiency. For example, N7's HD SRAM is 222.2 Mtx/mm2 (a 0.027 um2 bitcell), N5's 285.7 (0.021), Intel 7's 192.3 (0.0312), GF 28 nm's 48.3 (0.124) and N16's 81.0 (0.074).

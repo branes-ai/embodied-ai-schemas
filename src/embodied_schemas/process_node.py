@@ -139,13 +139,21 @@ class LibraryDensity(BaseModel):
             "apply an array efficiency for that (graphs#371)."
         ),
     )
-    bitcell_transistors: int = Field(
-        6,
+    bitcell_transistors: int | None = Field(
+        None,
         gt=0,
-        description="SRAM only: transistors per bitcell (6 for 6T, 8 for an 8T dual-port cell)",
+        description=(
+            "SRAM only: transistors per bitcell (6 for 6T, 8 for an 8T dual-port "
+            "cell). Unset means 6T; ``transistors_per_bitcell`` resolves it."
+        ),
     )
 
     model_config = {"extra": "forbid"}
+
+    @property
+    def transistors_per_bitcell(self) -> int:
+        """``bitcell_transistors``, or 6 (a 6T cell) when unset."""
+        return 6 if self.bitcell_transistors is None else self.bitcell_transistors
 
     @model_validator(mode="after")
     def _sram_density_within_its_bitcell(self) -> "LibraryDensity":
@@ -154,13 +162,20 @@ class LibraryDensity(BaseModel):
         is_sram = self.circuit_class in (
             CircuitClass.SRAM_HD, CircuitClass.SRAM_HC, CircuitClass.SRAM_HP
         )
+        if not is_sram:
+            given = {
+                name for name in ("bitcell_um2", "bitcell_transistors")
+                if getattr(self, name) is not None
+            }
+            if given:
+                raise ValueError(
+                    f"{self.circuit_class.value}: {', '.join(sorted(given))} "
+                    "is for SRAM libraries only"
+                )
+            return self
         if self.bitcell_um2 is None:
             return self
-        if not is_sram:
-            raise ValueError(
-                f"{self.circuit_class.value}: bitcell_um2 is for SRAM libraries only"
-            )
-        limit = self.bitcell_transistors / self.bitcell_um2
+        limit = self.transistors_per_bitcell / self.bitcell_um2
         if self.mtx_per_mm2 > limit * (1 + 1e-6):
             raise ValueError(
                 f"{self.circuit_class.value}: {self.mtx_per_mm2} Mtx/mm^2 exceeds its "
