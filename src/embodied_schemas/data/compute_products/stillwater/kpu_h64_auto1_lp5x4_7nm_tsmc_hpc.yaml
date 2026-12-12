@@ -11,7 +11,7 @@ dies:
 - die_id: kpu_compute
   die_role: compute
   process_node_id: tsmc_n7
-  die_size_mm2: 13.2
+  die_size_mm2: 16.0
   transistors_billion: 1.214
   silicon_bin:
     blocks:
@@ -561,7 +561,7 @@ performance:
     vio.stereo_inertial: 681.8181818181819
 power:
   tdp_watts: 1.0
-  max_power_watts: 1.6
+  max_power_watts: 1.7
   min_power_watts: 0.4
   idle_power_watts: 0.13
   default_thermal_profile: default
@@ -593,7 +593,7 @@ power:
       int4: 0.95
     vdd_v: 0.65
   - name: boost
-    tdp_watts: 1.6
+    tdp_watts: 1.7
     clock_mhz: 700.0
     cooling_solution_id: active_fan
     efficiency_factor_by_precision:
@@ -614,13 +614,13 @@ market:
 swapc2:
   cost:
     die_cost_usd:
-      value: 1.83
+      value: 2.23
       basis: estimated
       confidence: theoretical
       source: 'silicon_cost_v1: wafer_cost_usd / (gross dies x Murphy yield), tsmc_n7 (source DB (data/sources/):
         wafer_cost_usd = tsmc_n7.wafer_price@cset_2020_ai_chips (model_estimate, 2020 USD); defect_density_per_cm2
         = tsmc_n7.defect_density@anandtech_2020_08_25_tsmc_d0 (HVM+3Q))'
-      notes: 5171 gross dies, yield 0.988; die only, no package or test
+      notes: 4251 gross dies, yield 0.986; die only, no package or test
 confidence: theoretical
 notes: 'Reference heterogeneous KPU for embodied autonomy: a PE fabric of three datapath
   classes, a weight-stationary systolic array for dense GEMM and convolution, and

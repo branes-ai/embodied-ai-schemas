@@ -11,7 +11,7 @@ dies:
 - die_id: kpu_compute
   die_role: compute
   process_node_id: tsmc_n16
-  die_size_mm2: 188.0
+  die_size_mm2: 192.4
   transistors_billion: 6.42
   silicon_bin:
     blocks:
@@ -265,10 +265,10 @@ performance:
   fp32_tflops: 15.67
   int4_tops: 439.9
 power:
-  tdp_watts: 20.9
+  tdp_watts: 21.0
   max_power_watts: 34.3
   min_power_watts: 10.7
-  idle_power_watts: 1.79
+  idle_power_watts: 1.8
   default_thermal_profile: 30W
   thermal_profiles:
   - name: 15W
@@ -285,7 +285,7 @@ power:
       int4: 0.95
     vdd_v: 0.623
   - name: 30W
-    tdp_watts: 20.9
+    tdp_watts: 21.0
     clock_mhz: 600.0
     cooling_solution_id: active_fan
     efficiency_factor_by_precision:

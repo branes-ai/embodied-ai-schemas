@@ -118,8 +118,10 @@ def test_io_list_is_the_same_across_variants(products):
 @pytest.mark.parametrize("node, ch", [(n, c) for n, c in VARIANTS if c != 4])
 def test_wide_sku_changes_only_the_memory_interface(products, node, ch):
     """The 128- and 256-bit SKUs are the lp5x4 SKU with a wider memory
-    interface: the same architecture, clocks, profiles, TDPs and performance;
-    memory scaled by the width; a larger die for the extra PHYs."""
+    interface: the same architecture, clocks, profiles and performance;
+    memory scaled by the width; a larger die for the extra PHYs, whose
+    leakage can raise a TDP but never lower it (graphs#370: a PHY's area,
+    and so its leakage, barely shrinks with the node)."""
     base = products[f"kpu_t64_32x32_lp5x4_{node}"]
     wide = products[f"kpu_t64_32x32_lp5x{ch}_{node}"]
     f = ch // 4
@@ -132,9 +134,14 @@ def test_wide_sku_changes_only_the_memory_interface(products, node, ch):
     memory = {"memory_bus_bits", "memory_controllers", "memory_size_gb", "memory_bandwidth_gbps"}
     assert wm.model_dump(exclude=memory) == bm.model_dump(exclude=memory)
     assert wide.performance == base.performance
-    power = {"idle_power_watts"}
+    watts = {"idle_power_watts", "tdp_watts", "max_power_watts", "min_power_watts"}
+    power = watts | {"thermal_profiles"}
     assert wide.power.model_dump(exclude=power) == base.power.model_dump(exclude=power)
-    assert wide.power.idle_power_watts >= base.power.idle_power_watts
+    for key in watts:
+        assert getattr(wide.power, key) >= getattr(base.power, key), key
+    for w, b in zip(wide.power.thermal_profiles, base.power.thermal_profiles, strict=True):
+        assert w.model_dump(exclude={"tdp_watts"}) == b.model_dump(exclude={"tdp_watts"})
+        assert w.tdp_watts >= b.tdp_watts, w.name
     bd, wd = base.dies[0], wide.dies[0]
     assert wd.die_size_mm2 > bd.die_size_mm2
     assert wd.transistors_billion > bd.transistors_billion
