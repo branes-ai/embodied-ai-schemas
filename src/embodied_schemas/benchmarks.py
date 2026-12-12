@@ -25,6 +25,66 @@ class Confidence(str, Enum):
     LOW = "low"
 
 
+class Backend(str, Enum):
+    """The compute backend a benchmark ran on.
+
+    The kind of API, as MTL5's build options name them (`MTL5_WITH_CUDA`, ...):
+    a vendor's library under a backend (cuBLAS, MPS, rocBLAS) is recorded in
+    `BenchmarkConditions.runtime_version`, not here.
+    """
+
+    CPU = "cpu"
+    CUDA = "cuda"
+    HIP = "hip"
+    METAL = "metal"
+    VULKAN = "vulkan"
+    KPU = "kpu"
+
+
+class MemorySpace(str, Enum):
+    """Where a benchmark's operands live, and so what its time includes.
+
+    The four spaces of MTL5's `mtl5_bench` accel entries.
+    """
+
+    HOST = "host"
+    """Host memory, the host path."""
+    DEVICE = "device"
+    """Device memory: the device operation only."""
+    SHARED = "shared"
+    """Shared (managed or unified) memory: the device operation, with any page migration."""
+    COPY = "copy"
+    """Host memory, copied to the device and back inside the timed region."""
+
+
+class PowerSource(str, Enum):
+    """The instrument an energy or power number was read from."""
+
+    INA3221 = "ina3221"
+    """On-module INA3221 monitors (Jetson)."""
+    RAPL = "rapl"
+    """Intel RAPL, or AMD's equivalent through the same interface."""
+    POWERMETRICS = "powermetrics"
+    """macOS powermetrics."""
+    EXTERNAL_METER = "external_meter"
+    """An external USB-C or DC power meter on the board's supply."""
+    ESTIMATE = "estimate"
+    """A model's estimate, not a measurement."""
+
+
+class PowerScope(str, Enum):
+    """What part of the machine a power number covers."""
+
+    BOARD = "board"
+    """The whole board, at its supply."""
+    MODULE = "module"
+    """A system-on-module's input rail."""
+    PACKAGE = "package"
+    """A processor package (CPU, or SoC) only."""
+    RAIL = "rail"
+    """One named rail, such as a GPU or CPU rail; `PowerMetrics.rail` names it."""
+
+
 class LatencyMetrics(BaseModel):
     """Latency measurement results."""
 
@@ -58,6 +118,15 @@ class PowerMetrics(BaseModel):
     )
     energy_per_token_mj: float | None = Field(
         None, description="Energy per token in millijoules (for LLMs)"
+    )
+    source: PowerSource | None = Field(None, description="The instrument the power was read from")
+    scope: PowerScope | None = Field(None, description="What part of the machine the power covers")
+    rail: str | None = Field(
+        None, description="The rail measured, when scope is rail: VDD_GPU_SOC, ..."
+    )
+    idle_subtracted: bool | None = Field(
+        None,
+        description="Whether energy_per_inference_mj has the idle power subtracted",
     )
 
 
@@ -101,6 +170,44 @@ class AccuracyMetrics(BaseModel):
     )
 
 
+class PrecisionMetrics(BaseModel):
+    """Error of a result against a reference computed in a higher precision.
+
+    For a numerical workload run in one number format: the error of its
+    output against the same computation in a wider format (for example f32
+    against double-double). For a quantized model: the agreement of its
+    output with the same model in F32. `AccuracyMetrics` is the dataset
+    accuracy of a model; this is the numerical error of one run.
+    """
+
+    number_format: str = Field(
+        ..., description="Format the result was computed in: f64, f32, f16, bf16, posit32, Q4_K"
+    )
+    reference_format: str = Field(
+        ..., description="Format of the reference: f128, double-double, f64, F32 model"
+    )
+    max_abs_error: float | None = Field(None, description="Largest absolute error")
+    max_rel_error: float | None = Field(
+        None, description="Largest relative error, normwise or elementwise as `norm` says"
+    )
+    rms_rel_error: float | None = Field(None, description="Root-mean-square relative error")
+    norm: str | None = Field(
+        None, description="How the errors are measured: elementwise, frobenius, inf, ..."
+    )
+    cosine_similarity: float | None = Field(
+        None, description="Cosine similarity of the output with the reference's (embeddings)"
+    )
+    kl_divergence: float | None = Field(
+        None, description="KL divergence of the reference's output distribution from this one's"
+    )
+    tolerance: float | None = Field(None, description="The workload's accuracy target")
+    within_tolerance: bool | None = Field(
+        None, description="Whether the error is within the tolerance"
+    )
+
+    model_config = {"extra": "forbid"}
+
+
 class BenchmarkConditions(BaseModel):
     """Conditions under which benchmark was run."""
 
@@ -114,6 +221,21 @@ class BenchmarkConditions(BaseModel):
     os_version: str | None = Field(None, description="Operating system version")
     driver_version: str | None = Field(None, description="GPU/NPU driver version")
     runtime_version: str | None = Field(None, description="Inference runtime version")
+    backend: Backend | None = Field(None, description="Compute backend the benchmark ran on")
+    memory_space: MemorySpace | None = Field(
+        None, description="Where the operands live, and so what the time includes"
+    )
+    parameters: dict[str, int | float | str] | None = Field(
+        None,
+        description="The workload's size parameters, by name: horizon, d_model, seq_len, ...",
+    )
+    compiler: str | None = Field(None, description="Compiler and version: gcc 13.3, clang 18.1")
+    compiler_flags: str | None = Field(None, description="Compiler flags of the build")
+    threads: int | None = Field(None, description="Number of host threads used")
+    cpu_governor: str | None = Field(None, description="CPU frequency governor")
+    clocks: str | None = Field(
+        None, description="Clock settings: fixed CPU, GPU and memory clocks, if any"
+    )
 
 
 class Reproducibility(BaseModel):
@@ -124,6 +246,10 @@ class Reproducibility(BaseModel):
     repository: str | None = Field(None, description="Repository URL")
     container_image: str | None = Field(None, description="Container image used")
     environment_file: str | None = Field(None, description="Environment file path")
+    dependencies: dict[str, str] | None = Field(
+        None,
+        description="Libraries measured, each with its commit or version: {'mtl5': '89c5920'}",
+    )
 
 
 class BenchmarkResult(BaseModel):
@@ -131,9 +257,14 @@ class BenchmarkResult(BaseModel):
 
     # Identity
     id: str = Field(..., description="Unique benchmark ID")
-    model_id: str = Field(..., description="Model ID from model catalog")
+    model_id: str = Field(
+        ...,
+        description="Model ID from model catalog, or the workload's ID for an operator workload",
+    )
     hardware_id: str = Field(..., description="Hardware ID from hardware catalog")
-    variant: str = Field(..., description="Model variant: fp32, fp16, int8, etc.")
+    variant: str = Field(
+        ..., description="Model variant or number format: fp32, fp16, int8, Q4_K, etc."
+    )
 
     # Conditions
     conditions: BenchmarkConditions = Field(..., description="Benchmark conditions")
@@ -145,6 +276,9 @@ class BenchmarkResult(BaseModel):
     memory: MemoryMetrics | None = Field(None, description="Memory measurements")
     thermal: ThermalMetrics | None = Field(None, description="Thermal measurements")
     accuracy: AccuracyMetrics | None = Field(None, description="Accuracy verification")
+    precision: PrecisionMetrics | None = Field(
+        None, description="Numerical error against a higher-precision reference"
+    )
 
     # Verdict (for use case matching)
     verdict: Verdict | None = Field(

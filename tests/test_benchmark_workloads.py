@@ -1,0 +1,135 @@
+"""Operator-workload results in BenchmarkResult (0.39.0).
+
+embodied-ai-workloads measures linear algebra workloads (state estimation,
+MPC, a transformer stage) on each machine, backend and memory space, and
+writes one BenchmarkResult per run. These tests pin the fields it needs:
+the backend and memory space as enums, the workload's size parameters, the
+error against a higher-precision reference, the source of a power number,
+and the commits of the libraries measured.
+"""
+
+from __future__ import annotations
+
+import pytest
+from pydantic import ValidationError
+
+from embodied_schemas import (
+    Backend,
+    BenchmarkConditions,
+    BenchmarkResult,
+    LatencyMetrics,
+    MemorySpace,
+    PowerMetrics,
+    PowerScope,
+    PowerSource,
+    PrecisionMetrics,
+    Reproducibility,
+)
+
+
+def _workload_result() -> BenchmarkResult:
+    return BenchmarkResult(
+        id="ekf15/jetson/cuda/shared/f32/2026-12-12T10-00-00Z",
+        model_id="ekf15",
+        hardware_id="nvidia_jetson_orin_nano_8gb",
+        variant="f32",
+        conditions=BenchmarkConditions(
+            power_mode="25W",
+            warmup_iterations=100,
+            test_iterations=10000,
+            backend=Backend.CUDA,
+            memory_space=MemorySpace.SHARED,
+            parameters={"states": 15, "measurements": 6, "rate_hz": 400.0},
+            compiler="gcc 13.3",
+            compiler_flags="-O3 -march=native",
+            threads=1,
+            cpu_governor="performance",
+        ),
+        latency=LatencyMetrics(mean_ms=0.12, p50_ms=0.11, p90_ms=0.14, p99_ms=0.2, max_ms=0.9),
+        power=PowerMetrics(
+            mean_watts=6.1,
+            idle_watts=4.0,
+            energy_per_inference_mj=5.2,
+            source=PowerSource.INA3221,
+            scope=PowerScope.MODULE,
+            idle_subtracted=True,
+        ),
+        precision=PrecisionMetrics(
+            number_format="f32",
+            reference_format="double-double",
+            max_rel_error=3.1e-6,
+            norm="elementwise",
+            tolerance=1e-4,
+            within_tolerance=True,
+        ),
+        reproducibility=Reproducibility(
+            script="ew-run ekf15 --backend cuda --space shared",
+            commit="9970a8e",
+            repository="https://github.com/branes-ai/embodied-ai-workloads",
+            dependencies={"mtl5": "f7fe667d", "synapse": "0123abcd"},
+        ),
+        timestamp="2026-12-12T10:00:00Z",
+    )
+
+
+def test_workload_result_round_trips_through_json():
+    result = _workload_result()
+    again = BenchmarkResult.model_validate_json(result.model_dump_json())
+    assert again == result
+    assert again.conditions.backend is Backend.CUDA
+    assert again.conditions.memory_space is MemorySpace.SHARED
+    assert again.conditions.parameters == {"states": 15, "measurements": 6, "rate_hz": 400.0}
+    assert again.power.source is PowerSource.INA3221
+    assert again.precision.reference_format == "double-double"
+    assert again.reproducibility.dependencies["mtl5"] == "f7fe667d"
+
+
+def test_enums_serialize_as_their_values():
+    data = _workload_result().model_dump(mode="json")
+    assert data["conditions"]["backend"] == "cuda"
+    assert data["conditions"]["memory_space"] == "shared"
+    assert data["power"]["source"] == "ina3221"
+    assert data["power"]["scope"] == "module"
+
+
+@pytest.mark.parametrize("space", ["host", "device", "shared", "copy"])
+def test_memory_spaces_are_mtl5s_four(space):
+    assert BenchmarkConditions(memory_space=space).memory_space.value == space
+
+
+def test_unknown_backend_and_space_are_rejected():
+    with pytest.raises(ValidationError):
+        BenchmarkConditions(backend="opencl")
+    with pytest.raises(ValidationError):
+        BenchmarkConditions(memory_space="pinned")
+
+
+def test_precision_needs_both_formats_and_forbids_extras():
+    with pytest.raises(ValidationError):
+        PrecisionMetrics(number_format="f32")
+    with pytest.raises(ValidationError):
+        PrecisionMetrics(number_format="f32", reference_format="f64", ulps=3)
+
+
+def test_quantized_model_precision():
+    p = PrecisionMetrics(
+        number_format="Q4_K", reference_format="F32 model", cosine_similarity=0.997
+    )
+    assert p.kl_divergence is None
+
+
+def test_new_fields_are_optional():
+    """A pre-0.39 result, with none of the new fields, still validates."""
+    result = BenchmarkResult(
+        id="bench_001",
+        model_id="yolov8s",
+        hardware_id="jetson_nano",
+        variant="fp16",
+        conditions=BenchmarkConditions(),
+        latency=LatencyMetrics(mean_ms=45.2),
+        power=PowerMetrics(mean_watts=10.0),
+        timestamp="2024-12-01T12:00:00Z",
+    )
+    assert result.precision is None
+    assert result.conditions.backend is None
+    assert result.power.source is None
