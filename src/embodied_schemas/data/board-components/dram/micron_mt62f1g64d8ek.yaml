@@ -40,8 +40,10 @@ memory:
     conditions: >-
       BG mode, DVFSC and DVFSQ disabled; IDD4R/IDD4W at BL = 16, DBI
       disabled. Values are maxima over process, temperature and voltage,
-      except IDD4RQ: typical, 5 pF output load, RON = 40 ohms, TC = 25 C.
-      Self refresh (idd6, idd6ds) is per case temperature.
+      except two: IDD4RQ is typical (5 pF output load, RON = 40 ohms,
+      TC = 25 C), and self refresh (idd6, idd6ds) at 25 C is typical at
+      nominal VDD, reference only (Table 8, note 1). Self refresh at 95, 105
+      and 125 C is the guaranteed maximum.
     source: >-
       Micron 441b x64 Automotive LPDDR5 SDRAM datasheet, Rev. G 10/2023:
       Features (rail voltages); Table 7, IDD Parameters - Single Die, 6400
@@ -104,14 +106,14 @@ memory:
       - {state: idd5pb, rail: vdd2h, current_ma: 35}
       - {state: idd5pb, rail: vdd2l, current_ma: 0.25}
       - {state: idd5pb, rail: vddq, current_ma: 0.75}
-      - {state: idd6, rail: vdd1, current_ma: 0.25, temperature_c: 25}
-      - {state: idd6, rail: vdd2h, current_ma: 0.6, temperature_c: 25}
-      - {state: idd6, rail: vdd2l, current_ma: 0.01, temperature_c: 25}
-      - {state: idd6, rail: vddq, current_ma: 0.01, temperature_c: 25}
-      - {state: idd6ds, rail: vdd1, current_ma: 0.25, temperature_c: 25}
-      - {state: idd6ds, rail: vdd2h, current_ma: 0.6, temperature_c: 25}
-      - {state: idd6ds, rail: vdd2l, current_ma: 0.01, temperature_c: 25}
-      - {state: idd6ds, rail: vddq, current_ma: 0.01, temperature_c: 25}
+      - {state: idd6, rail: vdd1, current_ma: 0.25, statistic: typical, temperature_c: 25}
+      - {state: idd6, rail: vdd2h, current_ma: 0.6, statistic: typical, temperature_c: 25}
+      - {state: idd6, rail: vdd2l, current_ma: 0.01, statistic: typical, temperature_c: 25}
+      - {state: idd6, rail: vddq, current_ma: 0.01, statistic: typical, temperature_c: 25}
+      - {state: idd6ds, rail: vdd1, current_ma: 0.25, statistic: typical, temperature_c: 25}
+      - {state: idd6ds, rail: vdd2h, current_ma: 0.6, statistic: typical, temperature_c: 25}
+      - {state: idd6ds, rail: vdd2l, current_ma: 0.01, statistic: typical, temperature_c: 25}
+      - {state: idd6ds, rail: vddq, current_ma: 0.01, statistic: typical, temperature_c: 25}
       - {state: idd6, rail: vdd1, current_ma: 3.6, temperature_c: 95}
       - {state: idd6, rail: vdd2h, current_ma: 14.5, temperature_c: 95}
       - {state: idd6, rail: vdd2l, current_ma: 0.25, temperature_c: 95}

@@ -141,8 +141,14 @@ def test_micron_lpddr5_spot_values(components, cid):
     # IDD4RQ is the table's one typical value.
     rq = p.current(IddState.IDD4R, DramRail.VDDQ)
     assert rq.current_ma == 106.0 and rq.statistic == IddStatistic.TYPICAL
+    # Table 8, note 1: self refresh at 25 C is typical, reference only; at
+    # 95 C and above it is the guaranteed maximum.
+    sr25 = [c for c in p.currents if c.temperature_c == 25]
+    assert len(sr25) == 8
     typical = [c for c in p.currents if c.statistic == IddStatistic.TYPICAL]
-    assert typical == [rq]
+    assert typical == [rq, *sr25]
+    hot = [c for c in p.currents if c.temperature_c is not None and c.temperature_c >= 95]
+    assert len(hot) == 24 and all(c.statistic == IddStatistic.MAX for c in hot)
     assert p.rail_voltage(DramRail.VDD2H).nominal_v == 1.05
     assert p.rail_voltage(DramRail.VDDQ).nominal_v == 0.5
 

@@ -26,7 +26,7 @@ DRAM device power data for a memory energy model (graphs#373): the rails and the
   - Rail voltages from the datasheet's Features.
   - 88 per-die IDD currents: Table 7 (Single Die, AIT column) and Table 8 (self refresh and deep sleep at 25, 95, 105 and 125 C).
   - Source: Micron 441b x64 Automotive LPDDR5 datasheet, Rev. G 10/2023.
-  - The values are maxima over process, voltage and temperature. The one exception is IDD4RQ, read I/O on VDDQ, which is a typical value at 5 pF and 25 C.
+  - The values are maxima over process, voltage and temperature, with two exceptions, both marked `typical` as the datasheet states them: IDD4RQ (read I/O on VDDQ, at 5 pF and 25 C), and self refresh and deep sleep at 25 C (Table 8, note 1: typical at nominal VDD, reference only).
 
 ## [0.37.0] - 2026-12-12
 
