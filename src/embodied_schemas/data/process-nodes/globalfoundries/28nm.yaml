@@ -47,16 +47,19 @@ densities:
     source: "GF 28SLP low-power flow"
   sram_hd:
     circuit_class: sram_hd
-    mtx_per_mm2: 28.0
+    mtx_per_mm2: 48.3
+    bitcell_um2: 0.124
     library_name: "28SLP HD-SRAM (0.124 um^2 6T bitcell)"
     confidence: theoretical
-    source: "TSMC 28HPL 0.124 um^2 6T bitcell (28nm industry standard); periphery overhead included"
+    source: "TSMC 28HPL 0.124 um^2 6T bitcell (28nm industry standard): 6 / 0.124 = 48.4 Mtx/mm^2, floored"
+    notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371)."
   sram_hc:
     circuit_class: sram_hc
-    mtx_per_mm2: 22.0
+    mtx_per_mm2: 37.9
     library_name: "28SLP HC-SRAM"
     confidence: theoretical
     source: "Estimated from 28nm HD-SRAM with HC bitcell margin"
+    notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371). Scaled with this node's sram_hd, keeping its earlier ratio to it (22.0 / 28.0)."
   analog:
     circuit_class: analog
     mtx_per_mm2: 2.0

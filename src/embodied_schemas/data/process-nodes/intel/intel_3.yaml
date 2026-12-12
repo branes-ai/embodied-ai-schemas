@@ -55,22 +55,26 @@ densities:
     source: "Estimated; LP variant for atom-class cores (Sierra Forest)"
   sram_hd:
     circuit_class: sram_hd
-    mtx_per_mm2: 320.0
+    mtx_per_mm2: 250.0
+    bitcell_um2: 0.024
     library_name: "Intel 3 HD-SRAM (~0.024 um^2 bitcell)"
     confidence: theoretical
     source: "Intel ISSCC 2024 disclosure; modest improvement from Intel 7's 0.0312 um^2"
+    notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371)."
   sram_hc:
     circuit_class: sram_hc
-    mtx_per_mm2: 265.0
+    mtx_per_mm2: 207.0
     library_name: "Intel 3 HC-SRAM (L3 slices)"
     confidence: theoretical
     source: "Estimated"
+    notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371). Scaled with this node's sram_hd, keeping its earlier ratio to it (265.0 / 320.0)."
   sram_hp:
     circuit_class: sram_hp
-    mtx_per_mm2: 200.0
+    mtx_per_mm2: 156.2
     library_name: "Intel 3 HP-SRAM (dual-port register files)"
     confidence: theoretical
     source: "Estimated"
+    notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371). Scaled with this node's sram_hd, keeping its earlier ratio to it (200.0 / 320.0)."
   analog:
     circuit_class: analog
     mtx_per_mm2: 9.0

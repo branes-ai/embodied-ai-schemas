@@ -72,7 +72,9 @@ def test_intel_3_process_node_added():
     # +18% PPW vs Intel 4 / better than TSMC N5 logic density
     assert n.densities["hp_logic"].mtx_per_mm2 == 135.0
     # SRAM modestly better than Intel 7 (~0.024 vs 0.0312 um^2 cell)
-    assert n.densities["sram_hd"].mtx_per_mm2 == 320.0
+    # Bitcell density, 6 / 0.024 (graphs#371)
+    assert n.densities["sram_hd"].mtx_per_mm2 == 250.0
+    assert n.densities["sram_hd"].bitcell_um2 == 0.024
     # Lower nominal Vdd than Intel 7 (0.75V)
     assert n.nominal_vdd_v == 0.70
     # Still FinFET (Intel's last before 18A GAA)

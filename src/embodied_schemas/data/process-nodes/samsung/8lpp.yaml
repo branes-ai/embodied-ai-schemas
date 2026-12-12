@@ -30,10 +30,12 @@ densities:
     source: "Samsung 8LPP mobile flow estimate"
   sram_hd:
     circuit_class: sram_hd
-    mtx_per_mm2: 175.0
+    mtx_per_mm2: 150.0
+    bitcell_um2: 0.04
     library_name: "8LPP HD-SRAM"
     confidence: theoretical
-    source: "Estimated from 10LPP scaling; published Samsung 7LPP refs"
+    source: "8LPP is a 10LPP derivative; Samsung's 10 nm HD 6T bitcell, 0.040 um^2 (Samsung ISSCC 2017, 'A 10nm FinFET 128Mb SRAM with Assist Adjustment System')"
+    notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371)."
   analog:
     circuit_class: analog
     mtx_per_mm2: 6.0

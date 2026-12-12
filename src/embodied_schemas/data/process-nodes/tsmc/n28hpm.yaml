@@ -55,22 +55,26 @@ densities:
     source: "Estimated; LP variant for power-gated edge logic"
   sram_hd:
     circuit_class: sram_hd
-    mtx_per_mm2: 60.0
+    mtx_per_mm2: 38.7
+    bitcell_um2: 0.155
     library_name: "28HPM HD-SRAM (~0.155 um^2 6T cell)"
     confidence: theoretical
     source: "TSMC 28nm SRAM bitcell publication (ISSCC 2010)"
+    notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371)."
   sram_hc:
     circuit_class: sram_hc
-    mtx_per_mm2: 45.0
+    mtx_per_mm2: 29.0
     library_name: "28HPM HC-SRAM"
     confidence: theoretical
     source: "Estimated"
+    notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371). Scaled with this node's sram_hd, keeping its earlier ratio to it (45.0 / 60.0)."
   sram_hp:
     circuit_class: sram_hp
-    mtx_per_mm2: 32.0
+    mtx_per_mm2: 20.6
     library_name: "28HPM HP-SRAM (dual-port)"
     confidence: theoretical
     source: "Estimated"
+    notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371). Scaled with this node's sram_hd, keeping its earlier ratio to it (32.0 / 60.0)."
   analog:
     circuit_class: analog
     mtx_per_mm2: 4.0

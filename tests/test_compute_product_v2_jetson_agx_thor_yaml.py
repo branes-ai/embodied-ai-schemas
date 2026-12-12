@@ -74,7 +74,9 @@ def test_tsmc_n4p_process_node_present():
     assert n4p.foundry.value == "tsmc"
     assert n4p.node_nm == 4
     # SRAM density unchanged from N5 -- industry-wide scaling stall
-    assert n4p.densities["sram_hd"].mtx_per_mm2 == 380.0
+    # Bitcell density, 6 / 0.021 (graphs#371)
+    assert n4p.densities["sram_hd"].mtx_per_mm2 == 285.7
+    assert n4p.densities["sram_hd"].bitcell_um2 == 0.021
 
 
 # ---------------------------------------------------------------------------

@@ -83,10 +83,12 @@ def test_gf_28nm_balanced_logic_density(gf_28nm):
 
 
 def test_gf_28nm_sram_hd_density(gf_28nm):
-    """28nm 6T HD-SRAM bitcell is ~0.124 um^2; with periphery
-    overhead the entry-level density is ~28 Mtx/mm^2 (vs 12LP at 65)."""
+    """28nm 6T HD-SRAM bitcell is ~0.124 um^2. The density is the
+    bitcell's own, 6 / 0.124, with no periphery: consumers apply the array
+    efficiency (graphs#371)."""
     sram_hd = gf_28nm.densities[CircuitClass.SRAM_HD]
-    assert sram_hd.mtx_per_mm2 == pytest.approx(28.0)
+    assert sram_hd.bitcell_um2 == pytest.approx(0.124)
+    assert sram_hd.mtx_per_mm2 == pytest.approx(48.3)
 
 
 # ---------------------------------------------------------------------------

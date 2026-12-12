@@ -44,22 +44,26 @@ densities:
     source: "Anandtech Gracemont die-shot; LP variant for atom-class cores"
   sram_hd:
     circuit_class: sram_hd
-    mtx_per_mm2: 260.0
+    mtx_per_mm2: 192.3
+    bitcell_um2: 0.0312
     library_name: "Intel 7 HD-SRAM (0.0312 um^2 bitcell)"
     confidence: theoretical
     source: "Intel ISSCC 2021; Alder Lake L1/L2 cache cell"
+    notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371)."
   sram_hc:
     circuit_class: sram_hc
-    mtx_per_mm2: 210.0
+    mtx_per_mm2: 155.3
     library_name: "Intel 7 HC-SRAM"
     confidence: theoretical
     source: "Estimated; HC variant for L3 slices"
+    notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371). Scaled with this node's sram_hd, keeping its earlier ratio to it (210.0 / 260.0)."
   sram_hp:
     circuit_class: sram_hp
-    mtx_per_mm2: 160.0
+    mtx_per_mm2: 118.3
     library_name: "Intel 7 HP-SRAM (dual-port, for register files)"
     confidence: theoretical
     source: "Estimated"
+    notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371). Scaled with this node's sram_hd, keeping its earlier ratio to it (160.0 / 260.0)."
   analog:
     circuit_class: analog
     mtx_per_mm2: 8.0

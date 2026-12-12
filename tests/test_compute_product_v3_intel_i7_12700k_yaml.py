@@ -78,7 +78,9 @@ def test_intel_7_process_node_present():
     assert n.foundry.value == "intel"
     assert n.node_nm == 10   # Intel 7 == 10ESF; despite the "7" suffix
     # SRAM bitcell is slightly behind TSMC N5 (0.0312 um^2 vs 0.021)
-    assert n.densities["sram_hd"].mtx_per_mm2 == 260.0
+    # Bitcell density, 6 / 0.0312 (graphs#371)
+    assert n.densities["sram_hd"].mtx_per_mm2 == 192.3
+    assert n.densities["sram_hd"].bitcell_um2 == 0.0312
 
 
 def test_intel_foundry_directory_exists():
