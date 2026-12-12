@@ -1,0 +1,91 @@
+# Branes KPU-T64 module concept, 128-bit memory, 12 nm GF FDX (a process-node variant).
+#
+# branes-ai/embodied-ai-schemas#125: a module containing the T64 SKU, its LPDDR5 and an I/O
+# list, with no PCB or placement (graphs derives those). See notes for the assumptions.
+
+id: branes_kpu_t64_lp5x8_module_12nm_gf_fdx
+name: Branes KPU-T64 module concept (128-bit memory, 12 nm GF FDX)
+vendor: branes
+kind: module
+packaging:
+  kind: board
+lifecycle: engineering_sample
+dies: []
+contains:
+- id: kpu_t64_32x32_lp5x8_12nm_gf_fdx
+  role: compute
+performance:
+  int8_tops: 78.6
+  bf16_tflops: 39.3
+  fp32_tflops: 3.99
+  int4_tops: 108.1
+power:
+  tdp_watts: 4.0
+  max_power_watts: 6.1
+  min_power_watts: 2.0
+  idle_power_watts: 0.31
+  default_thermal_profile: default
+  thermal_profiles:
+  - name: lp
+    tdp_watts: 2.0
+    clock_mhz: 450.0
+    cooling_solution_id: passive_heatsink_large
+  - name: default
+    tdp_watts: 4.0
+    clock_mhz: 600.0
+    cooling_solution_id: active_fan
+  - name: boost
+    tdp_watts: 6.1
+    clock_mhz: 700.0
+    cooling_solution_id: active_fan
+memory:
+  memory_gb: 16.0
+  memory_type: LPDDR5X
+  memory_bandwidth_gbps: 136.0
+interfaces:
+  camera_csi: 4
+  usb3: 1
+  ethernet: 1gbps
+board:
+  components:
+  - component_id: micron_mt62f1g64d8ek
+    count: 2
+    role: main memory
+    notes: 'Stand-in: 2 x 8 GB x64 LPDDR5 packages for the SKU memory (16 GB of LPDDR5X on a
+      128-bit bus, 8 x16 controllers), one x64 package per 64 bits; their footprint, mass and
+      cost stand in for the SKU''s.'
+  - component_id: hirose_df40c_60dp_0_4v_51
+    count: 2
+    role: carrier connector
+    notes: 'Concept I/O: 4 camera CSI ports, 1 GbE, 1 USB 3 and GPIO to the carrier over 120 pins (2 x
+      60).'
+  - component_id: molex_22057045
+    count: 1
+    role: power input
+    notes: Concept power input, the header VOXL 2 uses.
+market:
+  target_market: embodied
+  product_family: Stillwater KPU
+  model_tier: entry
+  is_available: false
+  target_applications:
+  - drones
+  - robotics
+confidence: theoretical
+notes: 'A KPU-T64 compute module concept for SWaP comparison against the incumbent modules (ModalAI VOXL
+  2, Jetson Orin Nano / NX); the process-node variant of the T64 process-node sweep, with the 128-bit memory interface
+  (2 memory packages) of the T64 memory-width sweep. Performance and power
+  mirror the contained SKU (kpu_t64_32x32_lp5x8_12nm_gf_fdx); module-level power (memory, regulators,
+  I/O) is graphs workload-to-power work (graphs#360 G3).
+
+
+  No PCB, placement, size, mass or cost: graphs derives the board, glue and an illustrative placement
+  from parametric models (graphs#360 G2), so every SWaP figure for this module is estimated there and
+  stays a gap here.
+
+
+  Concept assumptions, not product decisions: the I/O list (interfaces and the carrier connectors) and
+  the power-input header are placeholders chosen for a VOXL 2-class flight computer; the T64 die itself
+  states only a host interface. A KPU module needs a host processor for those I/O; whether it is on this
+  module or the carrier is open.'
+last_updated: '2026-12-11'

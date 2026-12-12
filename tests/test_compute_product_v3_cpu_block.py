@@ -529,7 +529,7 @@ def test_v3_does_not_break_existing_catalog():
         if cp.dies and isinstance(cp.dies[0].blocks[0], CPUBlock)
     )
 
-    assert kpu_count == 14
+    assert kpu_count == 20
     assert gpu_count == 9  # 9 since S3e: the NVIDIA Jetson Orin / Thor SKUs
     # cpu_count was 0 at the v3 schema PR (#22) baseline; v3 data PR
     # added intel_core_i7_12700k as the first CPU SKU. Sprint #62

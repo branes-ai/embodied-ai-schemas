@@ -47,6 +47,14 @@ LEGACY_KPU_SKU_IDS = (
     "kpu_t256_32x32_lp5x16_7nm_tsmc_hpc",
     "kpu_t512_32x32_lp5x32_12nm_gf_fdx",
     "kpu_t512_32x32_lp5x32_7nm_tsmc_hpc",
+    # The T64 memory-width sweep (128- and 256-bit): the lp5x4 SKUs with a
+    # wider memory interface, the same uniform shape.
+    "kpu_t64_32x32_lp5x8_12nm_gf_fdx",
+    "kpu_t64_32x32_lp5x8_16nm_tsmc_ffp",
+    "kpu_t64_32x32_lp5x8_7nm_tsmc_hpc",
+    "kpu_t64_32x32_lp5x16_12nm_gf_fdx",
+    "kpu_t64_32x32_lp5x16_16nm_tsmc_ffp",
+    "kpu_t64_32x32_lp5x16_7nm_tsmc_hpc",
 )
 
 #: SKUs that predate the heterogeneous work and were then deliberately moved

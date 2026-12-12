@@ -183,6 +183,12 @@ def test_only_other_engineering_sample_is_plasticine(all_products):
         "branes_kpu_t64_module_16nm_tsmc_ffp",
         "branes_kpu_t64_module_7nm_tsmc_hpc",
         "branes_kpu_t64_module_12nm_gf_fdx",
+        # The memory-width sweep's module concepts (128- and 256-bit).
+        *(
+            f"branes_kpu_t64_lp5x{ch}_module_{node}"
+            for ch in (8, 16)
+            for node in ("16nm_tsmc_ffp", "7nm_tsmc_hpc", "12nm_gf_fdx")
+        ),
     }
 
 

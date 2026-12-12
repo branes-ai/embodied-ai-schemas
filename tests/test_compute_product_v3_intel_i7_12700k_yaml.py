@@ -124,7 +124,8 @@ def test_catalog_has_15_total_products(all_products):
     # tolerates that addition while still pinning the KPU/GPU/CPU counts.
     # graphs#268 E1 added the two kpu_h64_auto1 reference designs.
     # S3e added the NVIDIA Jetson Orin / Thor SKUs: 9 GPU products.
-    expected_subset = {"kpu": 14, "gpu": 9, "cpu": 9}
+    # The T64 memory-width sweep added six KPU SKUs (128- and 256-bit).
+    expected_subset = {"kpu": 20, "gpu": 9, "cpu": 9}
     for kind, count in expected_subset.items():
         assert counts_by_kind.get(kind, 0) == count, (
         f"unexpected catalog composition: {counts_by_kind}"
@@ -136,7 +137,7 @@ def test_kpu_and_gpu_skus_unaffected_by_cpu_addition(all_products):
     perturb stillwater/ or nvidia/ loading."""
     stillwater = [s for s, cp in all_products.items() if cp.vendor == "stillwater"]
     nvidia = [s for s, cp in all_products.items() if cp.vendor == "nvidia"]
-    assert len(stillwater) == 14
+    assert len(stillwater) == 20
     assert len(nvidia) == 9  # 9 since S3e: the NVIDIA Jetson Orin / Thor SKUs
 
 

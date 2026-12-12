@@ -1,9 +1,12 @@
 """KPU-T64 module concept (branes-ai/embodied-ai-schemas#125).
 
-Three module entries, one per T64 process-node SKU (16 nm default, 7 nm and
-12 nm variants for the sweep). Each contains its SKU, mirrors its power and
-performance, lists a memory package matching the SKU's memory, and states no
-PCB, placement, size, mass or cost: graphs derives those.
+Three module entries per memory width, one per T64 process-node SKU (16 nm
+default, 7 nm and 12 nm variants for the sweep), at 64 bits (lp5x4, one
+memory package), 128 bits (lp5x8, two) and 256 bits (lp5x16, four). Each
+contains its SKU, mirrors its power and performance, lists memory packages
+matching the SKU's memory, and states no PCB, placement, size, mass or cost:
+graphs derives those. The wider SKUs are the lp5x4 SKU with only the memory
+interface (and so the die area, transistors and idle power) changed.
 """
 
 from __future__ import annotations
@@ -13,6 +16,13 @@ import pytest
 from embodied_schemas import check_board_layout, load_board_components, load_compute_products
 
 NODES = ("16nm_tsmc_ffp", "7nm_tsmc_hpc", "12nm_gf_fdx")
+#: x16 channels of the memory-width sweep; 4 is the original 64-bit concept.
+CHANNELS = (4, 8, 16)
+VARIANTS = [(n, c) for n in NODES for c in CHANNELS]
+
+
+def _module_id(node, ch):
+    return f"branes_kpu_t64_module_{node}" if ch == 4 else f"branes_kpu_t64_lp5x{ch}_module_{node}"
 
 
 @pytest.fixture(scope="module")
@@ -25,24 +35,24 @@ def components():
     return load_board_components()
 
 
-def _pair(products, node):
+def _pair(products, node, ch=4):
     return (
-        products[f"branes_kpu_t64_module_{node}"],
-        products[f"kpu_t64_32x32_lp5x4_{node}"],
+        products[_module_id(node, ch)],
+        products[f"kpu_t64_32x32_lp5x{ch}_{node}"],
     )
 
 
-@pytest.mark.parametrize("node", NODES)
-def test_module_contains_its_sku(products, node):
-    module, chip = _pair(products, node)
+@pytest.mark.parametrize("node, ch", VARIANTS)
+def test_module_contains_its_sku(products, node, ch):
+    module, chip = _pair(products, node, ch)
     assert module.kind.value == "module"
     assert [(r.id, r.count) for r in module.contains] == [(chip.id, 1)]
     assert not module.dies
 
 
-@pytest.mark.parametrize("node", NODES)
-def test_power_and_performance_mirror_the_sku(products, node):
-    module, chip = _pair(products, node)
+@pytest.mark.parametrize("node, ch", VARIANTS)
+def test_power_and_performance_mirror_the_sku(products, node, ch):
+    module, chip = _pair(products, node, ch)
     assert module.performance == chip.performance
     mp, cp = module.power, chip.power
     assert (mp.tdp_watts, mp.max_power_watts, mp.min_power_watts) == (
@@ -57,9 +67,9 @@ def test_power_and_performance_mirror_the_sku(products, node):
     ] == [(t.name, t.tdp_watts, t.clock_mhz, t.cooling_solution_id) for t in cp.thermal_profiles]
 
 
-@pytest.mark.parametrize("node", NODES)
-def test_memory_package_matches_the_sku(products, components, node):
-    module, chip = _pair(products, node)
+@pytest.mark.parametrize("node, ch", VARIANTS)
+def test_memory_package_matches_the_sku(products, components, node, ch):
+    module, chip = _pair(products, node, ch)
     mem = chip.dies[0].blocks[0].memory
     parts = [
         (components[r.component_id], r.count)
@@ -79,9 +89,9 @@ def test_memory_package_matches_the_sku(products, components, node):
             assert ref.notes.startswith("Stand-in"), (module.id, comp.id)
 
 
-@pytest.mark.parametrize("node", NODES)
-def test_board_is_left_to_graphs(products, components, node):
-    module, _ = _pair(products, node)
+@pytest.mark.parametrize("node, ch", VARIANTS)
+def test_board_is_left_to_graphs(products, components, node, ch):
+    module, _ = _pair(products, node, ch)
     assert module.board.pcb is None and not module.board.placements
     assert module.swapc2 is None  # size, mass and cost are derived in graphs (G2)
     errors, warnings = check_board_layout(products, components)
@@ -90,11 +100,52 @@ def test_board_is_left_to_graphs(products, components, node):
 
 
 def test_io_list_is_the_same_across_variants(products):
-    modules = [products[f"branes_kpu_t64_module_{n}"] for n in NODES]
+    """The I/O and the parts are the same on every variant; only the number of
+    memory packages follows the width."""
+    modules = [products[_module_id(n, c)] for n, c in VARIANTS]
     assert all(m.interfaces == modules[0].interfaces for m in modules)
 
     def parts(m):
-        return [(r.component_id, r.count, r.role) for r in m.board.components]
+        return [
+            (r.component_id, r.count if r.role != "main memory" else None, r.role)
+            for r in m.board.components
+        ]
 
     assert all(parts(m) == parts(modules[0]) for m in modules)
     assert modules[0].interfaces.camera_csi > 0
+
+
+@pytest.mark.parametrize("node, ch", [(n, c) for n, c in VARIANTS if c != 4])
+def test_wide_sku_changes_only_the_memory_interface(products, node, ch):
+    """The 128- and 256-bit SKUs are the lp5x4 SKU with a wider memory
+    interface: the same architecture, clocks, profiles, TDPs and performance;
+    memory scaled by the width; a larger die for the extra PHYs."""
+    base = products[f"kpu_t64_32x32_lp5x4_{node}"]
+    wide = products[f"kpu_t64_32x32_lp5x{ch}_{node}"]
+    f = ch // 4
+    bm, wm = base.dies[0].blocks[0].memory, wide.dies[0].blocks[0].memory
+    assert wm.memory_bus_bits == bm.memory_bus_bits * f == 16 * ch
+    assert wm.memory_controllers == bm.memory_controllers * f == ch
+    assert wm.memory_size_gb == bm.memory_size_gb * f
+    assert wm.memory_bandwidth_gbps == bm.memory_bandwidth_gbps * f
+    assert wm.memory_type == bm.memory_type
+    memory = {"memory_bus_bits", "memory_controllers", "memory_size_gb", "memory_bandwidth_gbps"}
+    assert wm.model_dump(exclude=memory) == bm.model_dump(exclude=memory)
+    assert wide.performance == base.performance
+    power = {"idle_power_watts"}
+    assert wide.power.model_dump(exclude=power) == base.power.model_dump(exclude=power)
+    assert wide.power.idle_power_watts >= base.power.idle_power_watts
+    bd, wd = base.dies[0], wide.dies[0]
+    assert wd.die_size_mm2 > bd.die_size_mm2
+    assert wd.transistors_billion > bd.transistors_billion
+    assert wd.silicon_bin == bd.silicon_bin and wd.clocks == bd.clocks
+    die = {"die_size_mm2", "transistors_billion", "blocks", "silicon_bin"}
+    assert wd.model_dump(exclude=die) == bd.model_dump(exclude=die)
+    block = {"memory"}
+    assert wd.blocks[0].model_dump(exclude=block) == bd.blocks[0].model_dump(exclude=block)
+
+
+@pytest.mark.parametrize("node", NODES)
+def test_die_grows_with_the_memory_width(products, node):
+    sizes = [products[f"kpu_t64_32x32_lp5x{c}_{node}"].dies[0].die_size_mm2 for c in CHANNELS]
+    assert sizes == sorted(sizes) and len(set(sizes)) == len(sizes)
