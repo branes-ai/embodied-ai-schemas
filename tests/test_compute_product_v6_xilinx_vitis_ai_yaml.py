@@ -97,7 +97,7 @@ def test_other_vendors_unaffected_by_xilinx_addition(all_products):
         if not cp.dies:  # modules / boards (v14) contain chips; count chip SKUs
             continue
         counts_by_vendor[cp.vendor] = counts_by_vendor.get(cp.vendor, 0) + 1
-    assert counts_by_vendor.get("stillwater") == 14
+    assert counts_by_vendor.get("stillwater") == 20
     assert counts_by_vendor.get("nvidia") == 9  # 9 since S3e: the NVIDIA Jetson Orin / Thor SKUs
     assert counts_by_vendor.get("intel") == 4  # i7-12700k + 3 Xeons: 8490H + 8592+ + 6980P (sprint #68 PR 1-3)
     assert counts_by_vendor.get("hailo") == 2

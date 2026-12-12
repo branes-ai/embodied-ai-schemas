@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.36.0] - 2026-12-11
+
+A T64 memory-width sweep: 128- and 256-bit versions of the T64 SKUs and module concepts, for the memory-bound (transformer) comparison (graphs#360).
+
+### Data
+- **Six KPU SKUs, `kpu_t64_32x32_lp5x8_*` (128-bit) and `kpu_t64_32x32_lp5x16_*` (256-bit),** at 7 nm, 12 nm and 16 nm.
+  - **What changes:** each is the lp5x4 SKU with only its memory interface widened. Channels, controllers, capacity and bandwidth scale by 2 or 4, so 7 nm reaches 136 or 272 GB/s and 16 or 32 GB.
+  - **Derived figures:** graphs' KPU SKU generator derives the die area, transistors and idle power. The extra memory PHYs grow the 7 nm die from 17.9 to 21.0 and 27.0 mm2.
+  - **TDP:** unchanged, because the power model sizes DRAM PHY power from the default workload's traffic, not from the width.
+  - **Die cost:** `silicon_cost_v1` fills it at 7 nm, as on the lp5x4 SKUs.
+- **Six module concepts, `branes_kpu_t64_lp5x8_module_*` and `branes_kpu_t64_lp5x16_module_*`:** the T64 module with 2 or 4 of the stand-in x64 memory packages, one per 64 bits. Everything else is the same.
+
+### Tests
+- The catalog-size pins go from 14 to 20 KPU SKUs, and the expected-id and engineering-sample sets list the new entries.
+- The T64 module tests run over all nine node and width variants.
+- A new test checks that a wide SKU changes only its memory interface, die area, transistors and idle power.
+
 ## [0.35.0] - 2026-12-11
 
 The first part masses in the catalog (graphs#360 G2 calibration data).

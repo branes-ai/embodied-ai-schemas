@@ -49,6 +49,13 @@ EXPECTED_SKU_IDS = {
     # The heterogeneous reference design (graphs#268 E1), at both nodes.
     "kpu_h64_auto1_lp5x4_16nm_tsmc_ffp",
     "kpu_h64_auto1_lp5x4_7nm_tsmc_hpc",
+    # The T64 memory-width sweep: 128-bit (lp5x8) and 256-bit (lp5x16).
+    "kpu_t64_32x32_lp5x8_12nm_gf_fdx",
+    "kpu_t64_32x32_lp5x8_16nm_tsmc_ffp",
+    "kpu_t64_32x32_lp5x8_7nm_tsmc_hpc",
+    "kpu_t64_32x32_lp5x16_12nm_gf_fdx",
+    "kpu_t64_32x32_lp5x16_16nm_tsmc_ffp",
+    "kpu_t64_32x32_lp5x16_7nm_tsmc_hpc",
 }
 
 
@@ -66,11 +73,12 @@ def kpus():
 # Catalog completeness
 # ---------------------------------------------------------------------------
 
-def test_catalog_has_all_14_kpu_skus(cps):
+def test_catalog_has_all_20_kpu_skus(cps):
     """Every expected KPU SKU has a ComputeProduct YAML. (Originally
     asserted "no extra SKUs", but v2 added a Jetson AGX Orin GPU SKU
     so the assertion now scopes to the KPU subset. graphs#268 E1 added
-    the two kpu_h64_auto1 reference designs, taking the set to 14.)"""
+    the two kpu_h64_auto1 reference designs, taking the set to 14; the
+    T64 memory-width sweep added six, taking it to 20.)"""
     kpu_ids = {sku for sku, cp in cps.items() if cp.vendor == "stillwater"}
     missing = EXPECTED_SKU_IDS - kpu_ids
     extra = kpu_ids - EXPECTED_SKU_IDS
