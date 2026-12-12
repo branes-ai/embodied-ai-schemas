@@ -31,15 +31,18 @@ densities:
     source: "Estimated from 16FFC LP scaling"
   sram_hd:
     circuit_class: sram_hd
-    mtx_per_mm2: 70.0
+    mtx_per_mm2: 81.0
+    bitcell_um2: 0.074
     library_name: "12FFC HD-SRAM"
     confidence: theoretical
-    source: "Estimated 17% uplift over 16FF+ HD-SRAM"
+    source: "12FFC is a 16FF+ derivative; tsmc_n16's 0.074 um^2 bitcell (TSMC ISSCC 2014)"
+    notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371)."
   sram_hc:
     circuit_class: sram_hc
-    mtx_per_mm2: 58.0
+    mtx_per_mm2: 67.1
     confidence: theoretical
     source: "Estimated"
+    notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371). Scaled with this node's sram_hd, keeping its earlier ratio to it (58.0 / 70.0)."
   analog:
     circuit_class: analog
     mtx_per_mm2: 4.5

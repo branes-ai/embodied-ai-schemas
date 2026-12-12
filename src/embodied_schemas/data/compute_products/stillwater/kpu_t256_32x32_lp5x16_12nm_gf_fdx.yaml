@@ -11,7 +11,7 @@ dies:
 - die_id: kpu_compute
   die_role: compute
   process_node_id: gf_12fdx
-  die_size_mm2: 225.9
+  die_size_mm2: 330.6
   transistors_billion: 6.42
   silicon_bin:
     blocks:

@@ -31,15 +31,18 @@ densities:
     source: "GF 12LP mobile reference flow"
   sram_hd:
     circuit_class: sram_hd
-    mtx_per_mm2: 65.0
+    mtx_per_mm2: 93.7
+    bitcell_um2: 0.064
     library_name: "12LP HD-SRAM"
     confidence: theoretical
-    source: "Estimated from 14LPP HD-SRAM scaling"
+    source: "12LP derives from 14LPP; the 14LPP HD 6T bitcell, 0.064 um^2 (Samsung 14 nm, ISSCC 2015)"
+    notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371)."
   sram_hc:
     circuit_class: sram_hc
-    mtx_per_mm2: 54.0
+    mtx_per_mm2: 77.8
     confidence: theoretical
     source: "Estimated"
+    notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371). Scaled with this node's sram_hd, keeping its earlier ratio to it (54.0 / 65.0)."
   analog:
     circuit_class: analog
     mtx_per_mm2: 4.2

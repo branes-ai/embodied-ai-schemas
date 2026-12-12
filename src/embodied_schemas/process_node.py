@@ -129,8 +129,59 @@ class LibraryDensity(BaseModel):
         description="Citation: 'TSMC ISSCC 2018', 'PDK rev 2024Q1', 'Wikichip'",
     )
     notes: str | None = Field(None, description="Additional caveats or context")
+    bitcell_um2: float | None = Field(
+        None,
+        gt=0,
+        description=(
+            "SRAM only: the bitcell's area in um^2. An SRAM density is the "
+            "bitcell array's own density, bitcell_transistors / bitcell_um2, "
+            "with no macro periphery (decoders, sense amps, I/O); consumers "
+            "apply an array efficiency for that (graphs#371)."
+        ),
+    )
+    bitcell_transistors: int | None = Field(
+        None,
+        gt=0,
+        description=(
+            "SRAM only: transistors per bitcell (6 for 6T, 8 for an 8T dual-port "
+            "cell). Unset means 6T; ``transistors_per_bitcell`` resolves it."
+        ),
+    )
 
     model_config = {"extra": "forbid"}
+
+    @property
+    def transistors_per_bitcell(self) -> int:
+        """``bitcell_transistors``, or 6 (a 6T cell) when unset."""
+        return 6 if self.bitcell_transistors is None else self.bitcell_transistors
+
+    @model_validator(mode="after")
+    def _sram_density_within_its_bitcell(self) -> "LibraryDensity":
+        """An array of bitcells alone reaches bitcell_transistors / bitcell_um2:
+        no SRAM density can exceed its own bitcell's (graphs#371)."""
+        is_sram = self.circuit_class in (
+            CircuitClass.SRAM_HD, CircuitClass.SRAM_HC, CircuitClass.SRAM_HP
+        )
+        if not is_sram:
+            given = {
+                name for name in ("bitcell_um2", "bitcell_transistors")
+                if getattr(self, name) is not None
+            }
+            if given:
+                raise ValueError(
+                    f"{self.circuit_class.value}: {', '.join(sorted(given))} "
+                    "is for SRAM libraries only"
+                )
+            return self
+        if self.bitcell_um2 is None:
+            return self
+        limit = self.transistors_per_bitcell / self.bitcell_um2
+        if self.mtx_per_mm2 > limit * (1 + 1e-6):
+            raise ValueError(
+                f"{self.circuit_class.value}: {self.mtx_per_mm2} Mtx/mm^2 exceeds its "
+                f"{self.bitcell_um2} um^2 bitcell's {limit:.1f} Mtx/mm^2"
+            )
+        return self
 
 
 class ProcessNodeEntry(BaseModel):

@@ -37,16 +37,20 @@ densities:
     source: "TSMC 16FFC Compact disclosure 2016"
   sram_hd:
     circuit_class: sram_hd
-    mtx_per_mm2: 60.0
+    mtx_per_mm2: 81.0
+    bitcell_um2: 0.074
     library_name: "16FF+ HD-SRAM (0.074 um^2 bitcell)"
     confidence: theoretical
     source: "TSMC ISSCC 2014 -- 0.074 um^2 6T bitcell"
+    notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371)."
   sram_hc:
     circuit_class: sram_hc
-    mtx_per_mm2: 50.0
+    mtx_per_mm2: 68.1
+    bitcell_um2: 0.088
     library_name: "16FF+ HC-SRAM (0.088 um^2 bitcell)"
     confidence: theoretical
     source: "TSMC ISSCC 2014"
+    notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371)."
   analog:
     circuit_class: analog
     mtx_per_mm2: 4.0

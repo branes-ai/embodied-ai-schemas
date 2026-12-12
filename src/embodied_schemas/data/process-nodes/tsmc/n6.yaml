@@ -36,22 +36,26 @@ densities:
     source: "TSMC N6 mobile reference flow"
   sram_hd:
     circuit_class: sram_hd
-    mtx_per_mm2: 310.0          # ~11% over N7's 280
+    mtx_per_mm2: 222.2
+    bitcell_um2: 0.027
     library_name: "N6 HD-SRAM"
     confidence: theoretical
-    source: "TSMC N6 SRAM density estimate"
+    source: "N6 keeps N7's design rules and SRAM; tsmc_n7's 0.027 um^2 bitcell (TSMC ISSCC 2018)"
+    notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371)."
   sram_hc:
     circuit_class: sram_hc
-    mtx_per_mm2: 255.0
+    mtx_per_mm2: 182.8
     library_name: "N6 HC-SRAM"
     confidence: theoretical
     source: "Scaled from N7 HC SRAM"
+    notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371). Scaled with this node's sram_hd, keeping its earlier ratio to it (255.0 / 310.0)."
   sram_hp:
     circuit_class: sram_hp
-    mtx_per_mm2: 200.0
+    mtx_per_mm2: 143.4
     library_name: "N6 HP-SRAM"
     confidence: theoretical
     source: "Scaled from N7 HP SRAM"
+    notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371). Scaled with this node's sram_hd, keeping its earlier ratio to it (200.0 / 310.0)."
   analog:
     circuit_class: analog
     mtx_per_mm2: 8.5

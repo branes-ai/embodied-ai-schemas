@@ -23,7 +23,7 @@ power:
   tdp_watts: 4.3
   max_power_watts: 7.1
   min_power_watts: 2.2
-  idle_power_watts: 0.47
+  idle_power_watts: 0.46
   default_thermal_profile: 6W
   thermal_profiles:
   - name: 3W

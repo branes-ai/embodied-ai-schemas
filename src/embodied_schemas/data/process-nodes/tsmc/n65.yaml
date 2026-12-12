@@ -49,20 +49,24 @@ densities:
     source: "Derived: balanced_logic x 1.15 (as n28hpm lp/balanced)"
   sram_hd:
     circuit_class: sram_hd
-    mtx_per_mm2: 5.5
+    mtx_per_mm2: 12.0
+    bitcell_um2: 0.5
     library_name: "65 nm 6T SRAM (~0.5 um^2 bitcell)"
     confidence: theoretical
-    source: "Derived: ~0.9 Mbit/mm^2 large-macro density x 6T (banked designs are lower)"
+    source: "Derived: 6 transistors / the typical 65 nm 6T bitcell of ~0.5 um^2 = 12 Mtx/mm^2 (graphs#371; it was a ~0.9 Mbit/mm^2 macro density x 6T)"
+    notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371)."
   sram_hc:
     circuit_class: sram_hc
-    mtx_per_mm2: 4.5
+    mtx_per_mm2: 9.8
     confidence: theoretical
     source: "Derived: sram_hd x 0.8"
+    notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371). Scaled with this node's sram_hd, keeping its earlier ratio to it (4.5 / 5.5)."
   sram_hp:
     circuit_class: sram_hp
-    mtx_per_mm2: 3.3
+    mtx_per_mm2: 7.2
     confidence: theoretical
     source: "Derived: sram_hd x 0.6 (dual-port)"
+    notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371). Scaled with this node's sram_hd, keeping its earlier ratio to it (3.3 / 5.5)."
   analog:
     circuit_class: analog
     mtx_per_mm2: 1.0

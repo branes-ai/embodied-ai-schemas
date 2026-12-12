@@ -48,20 +48,24 @@ densities:
     source: "Derived: tsmc_n65 x 2.64"
   sram_hd:
     circuit_class: sram_hd
-    mtx_per_mm2: 14.5
+    mtx_per_mm2: 25.0
+    bitcell_um2: 0.24
     library_name: "40 nm 6T SRAM (~0.24 um^2 bitcell)"
     confidence: theoretical
-    source: "Derived: tsmc_n65 x 2.64"
+    source: "Derived: 6 transistors / the typical 40 nm 6T bitcell of ~0.24 um^2 = 25 Mtx/mm^2 (graphs#371; it was tsmc_n65 x 2.64)"
+    notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371)."
   sram_hc:
     circuit_class: sram_hc
-    mtx_per_mm2: 11.9
+    mtx_per_mm2: 20.5
     confidence: theoretical
-    source: "Derived: tsmc_n65 x 2.64"
+    source: "Derived: this node's sram_hd, at the ratio tsmc_n65 x 2.64 gave it"
+    notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371). Scaled with this node's sram_hd, keeping its earlier ratio to it (11.9 / 14.5)."
   sram_hp:
     circuit_class: sram_hp
-    mtx_per_mm2: 8.7
+    mtx_per_mm2: 15.0
     confidence: theoretical
-    source: "Derived: tsmc_n65 x 2.64"
+    source: "Derived: this node's sram_hd, at the ratio tsmc_n65 x 2.64 gave it"
+    notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371). Scaled with this node's sram_hd, keeping its earlier ratio to it (8.7 / 14.5)."
   analog:
     circuit_class: analog
     mtx_per_mm2: 2.0
