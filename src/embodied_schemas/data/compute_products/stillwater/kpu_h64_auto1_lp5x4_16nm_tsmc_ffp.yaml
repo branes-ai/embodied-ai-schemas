@@ -11,7 +11,7 @@ dies:
 - die_id: kpu_compute
   die_role: compute
   process_node_id: tsmc_n16
-  die_size_mm2: 37.8
+  die_size_mm2: 38.8
   transistors_billion: 1.21
   silicon_bin:
     blocks:

@@ -11,7 +11,7 @@ dies:
 - die_id: kpu_compute
   die_role: compute
   process_node_id: gf_12fdx
-  die_size_mm2: 110.0
+  die_size_mm2: 116.1
   transistors_billion: 3.226
   silicon_bin:
     blocks:
@@ -220,7 +220,7 @@ power:
   tdp_watts: 8.0
   max_power_watts: 12.1
   min_power_watts: 3.9
-  idle_power_watts: 0.58
+  idle_power_watts: 0.59
   default_thermal_profile: default
   thermal_profiles:
   - name: lp

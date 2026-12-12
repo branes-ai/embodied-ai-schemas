@@ -23,7 +23,7 @@ power:
   tdp_watts: 2.0
   max_power_watts: 2.9
   min_power_watts: 0.9
-  idle_power_watts: 0.22
+  idle_power_watts: 0.24
   default_thermal_profile: default
   thermal_profiles:
   - name: lp

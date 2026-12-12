@@ -11,7 +11,7 @@ dies:
 - die_id: kpu_compute
   die_role: compute
   process_node_id: tsmc_n7
-  die_size_mm2: 330.0
+  die_size_mm2: 190.4
   transistors_billion: 13.14
   silicon_bin:
     blocks:
@@ -516,14 +516,14 @@ performance:
       bf16: 433664000000000.0
       fp16: 433664000000000.0
 power:
-  tdp_watts: 41.5
-  max_power_watts: 68.3
-  min_power_watts: 21.1
-  idle_power_watts: 3.35
+  tdp_watts: 41.3
+  max_power_watts: 67.8
+  min_power_watts: 21.0
+  idle_power_watts: 3.07
   default_thermal_profile: 60W
   thermal_profiles:
   - name: 30W
-    tdp_watts: 21.1
+    tdp_watts: 21.0
     clock_mhz: 1075.0
     cooling_solution_id: active_fan
     efficiency_factor_by_precision:
@@ -536,7 +536,7 @@ power:
       int4: 0.96
     vdd_v: 0.572
   - name: 60W
-    tdp_watts: 41.5
+    tdp_watts: 41.3
     clock_mhz: 1375.0
     cooling_solution_id: active_fan
     efficiency_factor_by_precision:
@@ -549,7 +549,7 @@ power:
       int4: 0.97
     vdd_v: 0.704
   - name: 100W
-    tdp_watts: 68.3
+    tdp_watts: 67.8
     clock_mhz: 1550.0
     cooling_solution_id: liquid_cooled
     efficiency_factor_by_precision:
@@ -570,13 +570,13 @@ market:
 swapc2:
   cost:
     die_cost_usd:
-      value: 70.54
+      value: 34.37
       basis: estimated
       confidence: theoretical
       source: 'silicon_cost_v1: wafer_cost_usd / (gross dies x Murphy yield), tsmc_n7 (source DB (data/sources/):
         wafer_cost_usd = tsmc_n7.wafer_price@cset_2020_ai_chips (model_estimate, 2020 USD); defect_density_per_cm2
         = tsmc_n7.defect_density@anandtech_2020_08_25_tsmc_d0 (HVM+3Q))'
-      notes: 177 gross dies, yield 0.749; die only, no package or test
+      notes: 322 gross dies, yield 0.845; die only, no package or test
 confidence: theoretical
 notes: 'Datacenter-class KPU SKU for AI inference at scale. 768 heterogeneous
 

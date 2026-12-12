@@ -11,7 +11,7 @@ dies:
 - die_id: kpu_compute
   die_role: compute
   process_node_id: tsmc_n7
-  die_size_mm2: 113.2
+  die_size_mm2: 136.2
   transistors_billion: 12.813
   silicon_bin:
     blocks:
@@ -364,7 +364,7 @@ power:
   tdp_watts: 15.4
   max_power_watts: 23.3
   min_power_watts: 7.5
-  idle_power_watts: 1.66
+  idle_power_watts: 1.71
   default_thermal_profile: default
   thermal_profiles:
   - name: lp
@@ -414,13 +414,13 @@ market:
 swapc2:
   cost:
     die_cost_usd:
-      value: 18.43
+      value: 22.89
       basis: estimated
       confidence: theoretical
       source: 'silicon_cost_v1: wafer_cost_usd / (gross dies x Murphy yield), tsmc_n7 (source DB (data/sources/):
         wafer_cost_usd = tsmc_n7.wafer_price@cset_2020_ai_chips (model_estimate, 2020 USD); defect_density_per_cm2
         = tsmc_n7.defect_density@anandtech_2020_08_25_tsmc_d0 (HVM+3Q))'
-      notes: 561 gross dies, yield 0.904; die only, no package or test
+      notes: 461 gross dies, yield 0.886; die only, no package or test
 confidence: theoretical
 notes: Tile-count sweep at TSMC N7 HPC, lpddr5x x32, 32x32 PE arrays. Identical architecture
   and (clock, Vdd) operating points to the 12nm_gf_fdx sweep -- only the process node varies

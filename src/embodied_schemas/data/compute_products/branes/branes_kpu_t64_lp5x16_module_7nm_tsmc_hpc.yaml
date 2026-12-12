@@ -21,13 +21,13 @@ performance:
   int4_tops: 108.1
 power:
   tdp_watts: 2.0
-  max_power_watts: 2.9
-  min_power_watts: 0.9
-  idle_power_watts: 0.24
+  max_power_watts: 3.0
+  min_power_watts: 1.0
+  idle_power_watts: 0.26
   default_thermal_profile: default
   thermal_profiles:
   - name: lp
-    tdp_watts: 0.9
+    tdp_watts: 1.0
     clock_mhz: 450.0
     cooling_solution_id: passive_heatsink_large
   - name: default
@@ -35,7 +35,7 @@ power:
     clock_mhz: 600.0
     cooling_solution_id: active_fan
   - name: boost
-    tdp_watts: 2.9
+    tdp_watts: 3.0
     clock_mhz: 700.0
     cooling_solution_id: active_fan
 memory:
