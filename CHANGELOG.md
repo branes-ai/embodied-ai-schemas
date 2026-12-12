@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.41.0] - 2026-12-12
+
+### Added
+- **`PowerSource.INA232`** (`"ina232"`): an INA232 monitor on a board's supply input, as on the Arduino Ventuno Q (its 20 V USB-C input), for embodied-ai-workloads' board-level energy numbers there.
+
 ## [0.40.0] - 2026-12-12
 
 SRAM densities become bitcell densities, and the KPU SKUs' derived figures follow graphs' placed-density model (graphs#371): a library's recorded density is what its cells pack, and the tools apply the utilization and macro efficiency that placed silicon reaches.
