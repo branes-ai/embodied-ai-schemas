@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.38.0] - 2026-12-12
+
+DRAM device power data for a memory energy model (graphs#373): the rails and the JEDEC IDD currents, as the datasheet states them.
+
+### Added
+- **`embodied_schemas.dram_power`:**
+  - `DramRail`: VDD1, VDD2, VDD2H, VDD2L and VDDQ, covering LPDDR4X and LPDDR5.
+  - `RailVoltage`: nominal voltage with a min/max range.
+  - `IddState`: the LPDDR IDD states, from IDD0 through IDD6DS.
+  - `IddCurrent`: per die, in mA, `max` or `typical`, with a case temperature for self refresh.
+  - `DramPowerSpec`: speed bin, temperature grade, rails, currents, test conditions and source. Its validators reject a duplicate rail, a current on an unlisted rail, a duplicate (state, rail, temperature) and an inverted voltage range. Lookups: `rail_voltage()` and `current()`.
+- **`MemoryDeviceSpec`:** `dies`, `ranks` (per channel) and `power`. All three are DRAM-only.
+
+### Data
+- **Micron MT62F1G64D8EK and MT62F512M64D4EK (LPDDR5, 6400 Mb/s, AIT):**
+  - Die and rank counts: 8 dies in 2 ranks, and 4 dies in 1 rank. Each die is one x16 channel.
+  - Rail voltages from the datasheet's Features.
+  - 88 per-die IDD currents: Table 7 (Single Die, AIT column) and Table 8 (self refresh and deep sleep at 25, 95, 105 and 125 C).
+  - Source: Micron 441b x64 Automotive LPDDR5 datasheet, Rev. G 10/2023.
+  - The values are maxima over process, voltage and temperature. The one exception is IDD4RQ, read I/O on VDDQ, which is a typical value at 5 pF and 25 C.
+
 ## [0.37.0] - 2026-12-12
 
 The KPU SKUs' derived figures under graphs' new memory-PHY area (graphs#370): a PHY's area is set by its bump pads and barely shrinks with the node.

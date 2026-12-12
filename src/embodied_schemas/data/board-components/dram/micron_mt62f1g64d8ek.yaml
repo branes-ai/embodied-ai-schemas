@@ -26,6 +26,116 @@ memory:
   bus_width_bits: 64
   channels: 4
   max_data_rate_mtps: 6400
+  dies: 8  # x16 dies, one channel each (datasheet Table 2)
+  ranks: 2
+  power:
+    scope: die
+    data_rate_mtps: 6400
+    temperature_grade: AIT
+    rails:
+      - {rail: vdd1, nominal_v: 1.8, min_v: 1.70, max_v: 1.95}
+      - {rail: vdd2h, nominal_v: 1.05, min_v: 1.01, max_v: 1.12}
+      - {rail: vdd2l, nominal_v: 0.9, min_v: 0.87, max_v: 0.97}
+      - {rail: vddq, nominal_v: 0.5, min_v: 0.47, max_v: 0.57}
+    conditions: >-
+      BG mode, DVFSC and DVFSQ disabled; IDD4R/IDD4W at BL = 16, DBI
+      disabled. Values are maxima over process, temperature and voltage,
+      except IDD4RQ: typical, 5 pF output load, RON = 40 ohms, TC = 25 C.
+      Self refresh (idd6, idd6ds) is per case temperature.
+    source: >-
+      Micron 441b x64 Automotive LPDDR5 SDRAM datasheet, Rev. G 10/2023:
+      Features (rail voltages); Table 7, IDD Parameters - Single Die, 6400
+      Mb/s, AIT column; Table 8, Full-Array Power-Down Self Refresh /
+      Deep-Sleep Mode Current - Single Die
+    currents:
+      - {state: idd0, rail: vdd1, current_ma: 2.9}
+      - {state: idd0, rail: vdd2h, current_ma: 45}
+      - {state: idd0, rail: vdd2l, current_ma: 0.25}
+      - {state: idd0, rail: vddq, current_ma: 0.75}
+      - {state: idd2p, rail: vdd1, current_ma: 1.3}
+      - {state: idd2p, rail: vdd2h, current_ma: 2.5}
+      - {state: idd2p, rail: vdd2l, current_ma: 0.25}
+      - {state: idd2p, rail: vddq, current_ma: 0.75}
+      - {state: idd2ps, rail: vdd1, current_ma: 1.3}
+      - {state: idd2ps, rail: vdd2h, current_ma: 2.5}
+      - {state: idd2ps, rail: vdd2l, current_ma: 0.25}
+      - {state: idd2ps, rail: vddq, current_ma: 0.75}
+      - {state: idd2n, rail: vdd1, current_ma: 1.3}
+      - {state: idd2n, rail: vdd2h, current_ma: 30}
+      - {state: idd2n, rail: vdd2l, current_ma: 0.25}
+      - {state: idd2n, rail: vddq, current_ma: 0.75}
+      - {state: idd2ns, rail: vdd1, current_ma: 1.3}
+      - {state: idd2ns, rail: vdd2h, current_ma: 30}
+      - {state: idd2ns, rail: vdd2l, current_ma: 0.25}
+      - {state: idd2ns, rail: vddq, current_ma: 0.75}
+      - {state: idd3p, rail: vdd1, current_ma: 1.5}
+      - {state: idd3p, rail: vdd2h, current_ma: 8.4}
+      - {state: idd3p, rail: vdd2l, current_ma: 0.25}
+      - {state: idd3p, rail: vddq, current_ma: 0.75}
+      - {state: idd3ps, rail: vdd1, current_ma: 1.5}
+      - {state: idd3ps, rail: vdd2h, current_ma: 8.4}
+      - {state: idd3ps, rail: vdd2l, current_ma: 0.25}
+      - {state: idd3ps, rail: vddq, current_ma: 0.75}
+      - {state: idd3n, rail: vdd1, current_ma: 1.9}
+      - {state: idd3n, rail: vdd2h, current_ma: 39}
+      - {state: idd3n, rail: vdd2l, current_ma: 0.25}
+      - {state: idd3n, rail: vddq, current_ma: 0.75}
+      - {state: idd3ns, rail: vdd1, current_ma: 1.9}
+      - {state: idd3ns, rail: vdd2h, current_ma: 39}
+      - {state: idd3ns, rail: vdd2l, current_ma: 0.25}
+      - {state: idd3ns, rail: vddq, current_ma: 0.75}
+      - {state: idd4r, rail: vdd1, current_ma: 7.2}
+      - {state: idd4r, rail: vdd2h, current_ma: 372}
+      - {state: idd4r, rail: vdd2l, current_ma: 0.25}
+      - {state: idd4r, rail: vddq, current_ma: 106, statistic: typical}
+      - {state: idd4w, rail: vdd1, current_ma: 6.2}
+      - {state: idd4w, rail: vdd2h, current_ma: 310}
+      - {state: idd4w, rail: vdd2l, current_ma: 0.25}
+      - {state: idd4w, rail: vddq, current_ma: 0.75}
+      - {state: idd5, rail: vdd1, current_ma: 23}
+      - {state: idd5, rail: vdd2h, current_ma: 170}
+      - {state: idd5, rail: vdd2l, current_ma: 0.25}
+      - {state: idd5, rail: vddq, current_ma: 0.75}
+      - {state: idd5ab, rail: vdd1, current_ma: 2.2}
+      - {state: idd5ab, rail: vdd2h, current_ma: 35}
+      - {state: idd5ab, rail: vdd2l, current_ma: 0.25}
+      - {state: idd5ab, rail: vddq, current_ma: 0.75}
+      - {state: idd5pb, rail: vdd1, current_ma: 2.2}
+      - {state: idd5pb, rail: vdd2h, current_ma: 35}
+      - {state: idd5pb, rail: vdd2l, current_ma: 0.25}
+      - {state: idd5pb, rail: vddq, current_ma: 0.75}
+      - {state: idd6, rail: vdd1, current_ma: 0.25, temperature_c: 25}
+      - {state: idd6, rail: vdd2h, current_ma: 0.6, temperature_c: 25}
+      - {state: idd6, rail: vdd2l, current_ma: 0.01, temperature_c: 25}
+      - {state: idd6, rail: vddq, current_ma: 0.01, temperature_c: 25}
+      - {state: idd6ds, rail: vdd1, current_ma: 0.25, temperature_c: 25}
+      - {state: idd6ds, rail: vdd2h, current_ma: 0.6, temperature_c: 25}
+      - {state: idd6ds, rail: vdd2l, current_ma: 0.01, temperature_c: 25}
+      - {state: idd6ds, rail: vddq, current_ma: 0.01, temperature_c: 25}
+      - {state: idd6, rail: vdd1, current_ma: 3.6, temperature_c: 95}
+      - {state: idd6, rail: vdd2h, current_ma: 14.5, temperature_c: 95}
+      - {state: idd6, rail: vdd2l, current_ma: 0.25, temperature_c: 95}
+      - {state: idd6, rail: vddq, current_ma: 0.75, temperature_c: 95}
+      - {state: idd6ds, rail: vdd1, current_ma: 3.6, temperature_c: 95}
+      - {state: idd6ds, rail: vdd2h, current_ma: 14.5, temperature_c: 95}
+      - {state: idd6ds, rail: vdd2l, current_ma: 0.25, temperature_c: 95}
+      - {state: idd6ds, rail: vddq, current_ma: 0.75, temperature_c: 95}
+      - {state: idd6, rail: vdd1, current_ma: 3.6, temperature_c: 105}
+      - {state: idd6, rail: vdd2h, current_ma: 14.5, temperature_c: 105}
+      - {state: idd6, rail: vdd2l, current_ma: 0.25, temperature_c: 105}
+      - {state: idd6, rail: vddq, current_ma: 0.75, temperature_c: 105}
+      - {state: idd6ds, rail: vdd1, current_ma: 3.6, temperature_c: 105}
+      - {state: idd6ds, rail: vdd2h, current_ma: 14.5, temperature_c: 105}
+      - {state: idd6ds, rail: vdd2l, current_ma: 0.25, temperature_c: 105}
+      - {state: idd6ds, rail: vddq, current_ma: 0.75, temperature_c: 105}
+      - {state: idd6, rail: vdd1, current_ma: 5.6, temperature_c: 125}
+      - {state: idd6, rail: vdd2h, current_ma: 30, temperature_c: 125}
+      - {state: idd6, rail: vdd2l, current_ma: 0.25, temperature_c: 125}
+      - {state: idd6, rail: vddq, current_ma: 0.75, temperature_c: 125}
+      - {state: idd6ds, rail: vdd1, current_ma: 5.6, temperature_c: 125}
+      - {state: idd6ds, rail: vdd2h, current_ma: 30, temperature_c: 125}
+      - {state: idd6ds, rail: vdd2l, current_ma: 0.25, temperature_c: 125}
+      - {state: idd6ds, rail: vddq, current_ma: 0.75, temperature_c: 125}
 datasheet_url: https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/8885/441b-y31m-qdp-8dp-auto-lpddr5.pdf
 source: >-
   Micron 441b x64 Automotive LPDDR5 SDRAM datasheet (MT62F512M64D4 /
