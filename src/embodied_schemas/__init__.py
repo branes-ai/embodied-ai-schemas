@@ -162,6 +162,14 @@ from embodied_schemas.cooling_solution import (
     CoolingSolutionEntry,
     CoolingMechanism,
 )
+from embodied_schemas.dram_power import (
+    DramPowerSpec,
+    DramRail,
+    IddCurrent,
+    IddState,
+    IddStatistic,
+    RailVoltage,
+)
 from embodied_schemas.thermal import (
     AirflowResistancePoint,
     HeatsinkMaterial,
@@ -602,6 +610,13 @@ __all__ = [
     "ConverterSpec",
     "ComponentPowerSpec",
     "check_board_component_references",
+    # DRAM device power: rails and IDD currents (graphs#373)
+    "DramPowerSpec",
+    "DramRail",
+    "IddCurrent",
+    "IddState",
+    "IddStatistic",
+    "RailVoltage",
     # Thermal network (compute module SWaP)
     "AirflowResistancePoint",
     "HeatsinkMaterial",
