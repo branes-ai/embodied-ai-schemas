@@ -41,10 +41,17 @@ from embodied_schemas.usecases import (
 )
 from embodied_schemas.benchmarks import (
     BenchmarkResult,
+    BenchmarkConditions,
     LatencyMetrics,
     PowerMetrics,
     MemoryMetrics,
     ThermalMetrics,
+    PrecisionMetrics,
+    Reproducibility,
+    Backend,
+    MemorySpace,
+    PowerSource,
+    PowerScope,
     Verdict,
     Confidence,
 )
@@ -452,7 +459,7 @@ from embodied_schemas.loaders import (
 # It drifted before that test existed: 0.10.0 and 0.11.0 both shipped
 # reporting "0.9.0", because a release bumps pyproject and nothing pointed
 # back here.
-__version__ = "0.39.0"
+__version__ = "0.40.0"
 
 __all__ = [
     # Hardware
@@ -490,6 +497,13 @@ __all__ = [
     "PowerMetrics",
     "MemoryMetrics",
     "ThermalMetrics",
+    "BenchmarkConditions",
+    "PrecisionMetrics",
+    "Reproducibility",
+    "Backend",
+    "MemorySpace",
+    "PowerSource",
+    "PowerScope",
     "Verdict",
     "Confidence",
     # Analysis (Graph Analysis)

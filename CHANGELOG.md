@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.39.0] - 2026-12-12
+## [0.40.0] - 2026-12-12
 
 SRAM densities become bitcell densities, and the KPU SKUs' derived figures follow graphs' placed-density model (graphs#371): a library's recorded density is what its cells pack, and the tools apply the utilization and macro efficiency that placed silicon reaches.
 
@@ -29,6 +29,22 @@ SRAM densities become bitcell densities, and the KPU SKUs' derived figures follo
 
 ### Tests
 - `tests/test_sram_bitcell.py`: every SRAM library with a bitcell is within its limit, and every SRAM HD library has one (GF 12FDX excepted). Pinned SRAM densities in four product tests move to the bitcell values.
+
+## [0.39.0] - 2026-12-12
+
+Operator-workload results in `BenchmarkResult`, for branes-ai/embodied-ai-workloads: linear algebra workloads (state estimation, MPC, a transformer stage) measured on each machine, backend and memory space. Every new field is optional, so existing results still validate.
+
+### Added
+- **`Backend`:** `cpu`, `cuda`, `hip`, `metal`, `vulkan`, `kpu`, as MTL5's build options name them. A vendor library under a backend (cuBLAS, MPS) goes in `runtime_version`.
+- **`MemorySpace`:** `host`, `device`, `shared`, `copy`, the four spaces of MTL5's `mtl5_bench`. The space says what a time includes (for `copy`, the transfers both ways).
+- **`PrecisionMetrics`:** the error of one run against a reference in a higher precision. It has the number format and the reference's, absolute, relative and RMS errors with the norm they use, and a tolerance. For a quantized model it has cosine similarity and KL divergence against the F32 model. `AccuracyMetrics` stays the dataset accuracy of a model. `BenchmarkResult.precision` holds it.
+- **`BenchmarkConditions`:** `backend`, `memory_space`, `parameters` (the workload's sizes by name), `compiler`, `compiler_flags`, `threads`, `cpu_governor` and `clocks`.
+- **`PowerMetrics`:** `source` (`PowerSource`: INA3221, RAPL, powermetrics, an external meter or an estimate), `scope` (`PowerScope`: board, module, package or one rail), `rail`, and `idle_subtracted`, so each energy number says where it came from and what it covers.
+- **`Reproducibility.dependencies`:** the libraries measured, each with its commit or version, such as MTL5 and synapse.
+- **Package exports:** these, plus `BenchmarkConditions` and `Reproducibility`, from `embodied_schemas`.
+
+### Changed
+- `BenchmarkResult.model_id` and `variant` descriptions: an operator workload puts its workload id in `model_id`, and its number format in `variant`.
 
 ## [0.38.0] - 2026-12-12
 
