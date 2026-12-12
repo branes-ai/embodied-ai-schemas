@@ -40,6 +40,7 @@ from pathlib import Path
 import yaml
 from pydantic import BaseModel, Field, model_validator
 
+from embodied_schemas.dram_power import DramPowerSpec
 from embodied_schemas.gpu import MemoryType
 from embodied_schemas.swapc2 import CostSpec, SourcedDimensions, SourcedValue
 
@@ -129,6 +130,11 @@ class MemoryDeviceSpec(BaseModel):
     package_on_package: bool = Field(
         False, description="Stacked on the SoC (PoP): adds height and mass, no board area"
     )
+    dies: int | None = Field(None, gt=0, description="DRAM dies in the package")
+    ranks: int | None = Field(None, gt=0, description="Ranks per channel")
+    power: DramPowerSpec | None = Field(
+        None, description="Rail voltages and per-die IDD currents (DRAM only; graphs#373)"
+    )
 
     model_config = {"extra": "forbid"}
 
@@ -136,6 +142,8 @@ class MemoryDeviceSpec(BaseModel):
     def _one_technology(self) -> MemoryDeviceSpec:
         if (self.dram_type is None) == (self.flash_type is None):
             raise ValueError("memory: set exactly one of dram_type and flash_type")
+        if self.dram_type is None and (self.power or self.dies or self.ranks):
+            raise ValueError("memory: dies, ranks and power are DRAM fields")
         return self
 
 

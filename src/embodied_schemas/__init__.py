@@ -162,6 +162,14 @@ from embodied_schemas.cooling_solution import (
     CoolingSolutionEntry,
     CoolingMechanism,
 )
+from embodied_schemas.dram_power import (
+    DramPowerSpec,
+    DramRail,
+    IddCurrent,
+    IddState,
+    IddStatistic,
+    RailVoltage,
+)
 from embodied_schemas.thermal import (
     AirflowResistancePoint,
     HeatsinkMaterial,
@@ -444,7 +452,7 @@ from embodied_schemas.loaders import (
 # It drifted before that test existed: 0.10.0 and 0.11.0 both shipped
 # reporting "0.9.0", because a release bumps pyproject and nothing pointed
 # back here.
-__version__ = "0.37.0"
+__version__ = "0.38.0"
 
 __all__ = [
     # Hardware
@@ -602,6 +610,13 @@ __all__ = [
     "ConverterSpec",
     "ComponentPowerSpec",
     "check_board_component_references",
+    # DRAM device power: rails and IDD currents (graphs#373)
+    "DramPowerSpec",
+    "DramRail",
+    "IddCurrent",
+    "IddState",
+    "IddStatistic",
+    "RailVoltage",
     # Thermal network (compute module SWaP)
     "AirflowResistancePoint",
     "HeatsinkMaterial",
