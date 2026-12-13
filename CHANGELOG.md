@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.44.0] - 2026-12-13
+
+An LPDDR5X part with datasheet power, so the KPU T64 modules' memory power can be computed (branes-ai/graphs#373).
+
+### Added
+- **Micron MT62F1G64D4EK-023 WT:C** (`micron_mt62f1g64d4ek`): 8 GB x64 LPDDR5X at 8533 MT/s, four 16 Gb x16 dies, one channel each, one rank, 441-ball TFBGA (14 x 14 mm).
+  - **Source:** Micron Y52P LPDDR5X datasheet, Rev. H 03/2025.
+  - **Currents:** 88 from Table 18 (WT, x16 mode, 8533 Mb/s) and Table 20 (self refresh at 25, 45, 65 and 85 C). Table 20 gives VDD2L and VDDQ in uA below 85 C; they are stored in mA.
+  - **Typical values:** IDD4RQ, and self refresh at 25, 45 and 65 C (Table 20, note 1). Everything else is the maximum.
+  - **Caveat:** Micron's IDD4R/IDD4W pattern is more stringent than JEDEC's, so those values run slightly high (note 6).
+
+### Changed
+- **The KPU T64 modules that state LPDDR5X** (7 nm and 12 nm, at 64, 128 and 256 bits) list the new part as their stand-in, in place of the 6400 MT/s LPDDR5 package, which they ran faster than its IDD table.
+- **The 16 nm modules keep the LPDDR5 stand-in:** they state LPDDR5 at 64 GB/s per 64 bits, 8000 MT/s, which is above that part's 6400 MT/s, so their memory power stays a gap.
+- **Tests:** the variants' parts are compared without the memory part, since it follows the module's memory type. A module stating LPDDR5X must list LPDDR5X packages rated at its rate, with power data.
+
 ## [0.43.0] - 2026-12-13
 
 The published high-current bitcells (#142). Version 0.42.0 deferred them because each one revises its library's density.

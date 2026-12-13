@@ -1,0 +1,150 @@
+# Micron 8 GB (64 Gb) x64 LPDDR5X, 441-ball TFBGA, 8533 Mb/s.
+#
+# Representative x64 LPDDR5X package for the KPU T64 modules that state
+# LPDDR5X (8000-8533 MT/s on a 64-bit bus per package). The T64 has no
+# board yet, so this is a stand-in, not a selected part.
+
+id: micron_mt62f1g64d4ek
+name: "Micron MT62F1G64D4EK 8GB x64 LPDDR5X (441-ball TFBGA)"
+category: dram
+vendor: micron
+part_number: "MT62F1G64D4EK-023 WT:C"
+package: "441-ball TFBGA (EK)"
+pin_count: 441
+dimensions_mm:
+  length_mm: 14.0
+  width_mm: 14.0
+  height_mm: 1.1          # seated height, max
+  basis: datasheet
+  confidence: theoretical
+  source: >-
+    Micron Y52P LPDDR5X SDRAM datasheet, Figure 18: "441-Ball TFBGA -
+    14.0mm (TYP) x 14.0mm (TYP) x 1.1mm (MAX) (Package Code: EK)"
+memory:
+  dram_type: lpddr5x
+  capacity_gbit: 64
+  bus_width_bits: 64
+  channels: 4
+  max_data_rate_mtps: 8533
+  dies: 4  # 1Gb x16 dies, one x16 channel each (Features; Figure 9)
+  ranks: 1
+  power:
+    scope: die
+    data_rate_mtps: 8533
+    temperature_grade: WT
+    rails:
+      - {rail: vdd1, nominal_v: 1.8, min_v: 1.70, max_v: 1.95}
+      - {rail: vdd2h, nominal_v: 1.05, min_v: 1.01, max_v: 1.12}
+      - {rail: vdd2l, nominal_v: 0.9, min_v: 0.87, max_v: 0.97}
+      - {rail: vddq, nominal_v: 0.5, min_v: 0.47, max_v: 0.57}
+    conditions: >-
+      x16 mode, BG mode, DVFSC and DVFSQ disabled; IDD4R/IDD4W at BL = 16,
+      DBI disabled, with a pattern more stringent than JEDEC's (note 6), so
+      slightly high. Values are maxima over process, temperature and voltage,
+      except two: IDD4RQ is typical (5 pF output load, RON = 40 ohms,
+      TC = 25 C), and self refresh (idd6, idd6ds) at 25, 45 and 65 C is
+      typical at nominal VDD, reference only (Table 20, note 1). Self refresh
+      at 85 C is the guaranteed maximum.
+    source: >-
+      Micron Y52P LPDDR5X SDRAM datasheet (315b, 441b, 561b, 563b), Rev. H
+      03/2025: Features (rail voltages); Table 18, WT IDD Parameters - Single
+      Die, x16 Mode, 8533 Mb/s column; Table 20, WT Full-Array Power-Down
+      Self Refresh Current - Single Die (VDD2L and VDDQ at 25-65 C in uA)
+    currents:
+      - {state: idd0, rail: vdd1, current_ma: 3.8}
+      - {state: idd0, rail: vdd2h, current_ma: 53}
+      - {state: idd0, rail: vdd2l, current_ma: 0.2}
+      - {state: idd0, rail: vddq, current_ma: 0.6}
+      - {state: idd2p, rail: vdd1, current_ma: 1.5}
+      - {state: idd2p, rail: vdd2h, current_ma: 3.9}
+      - {state: idd2p, rail: vdd2l, current_ma: 0.2}
+      - {state: idd2p, rail: vddq, current_ma: 0.6}
+      - {state: idd2ps, rail: vdd1, current_ma: 1.5}
+      - {state: idd2ps, rail: vdd2h, current_ma: 3.9}
+      - {state: idd2ps, rail: vdd2l, current_ma: 0.2}
+      - {state: idd2ps, rail: vddq, current_ma: 0.6}
+      - {state: idd2n, rail: vdd1, current_ma: 1.5}
+      - {state: idd2n, rail: vdd2h, current_ma: 32.5}
+      - {state: idd2n, rail: vdd2l, current_ma: 0.2}
+      - {state: idd2n, rail: vddq, current_ma: 0.6}
+      - {state: idd2ns, rail: vdd1, current_ma: 1.5}
+      - {state: idd2ns, rail: vdd2h, current_ma: 32.5}
+      - {state: idd2ns, rail: vdd2l, current_ma: 0.2}
+      - {state: idd2ns, rail: vddq, current_ma: 0.6}
+      - {state: idd3p, rail: vdd1, current_ma: 2.5}
+      - {state: idd3p, rail: vdd2h, current_ma: 12.5}
+      - {state: idd3p, rail: vdd2l, current_ma: 0.2}
+      - {state: idd3p, rail: vddq, current_ma: 0.6}
+      - {state: idd3ps, rail: vdd1, current_ma: 2.5}
+      - {state: idd3ps, rail: vdd2h, current_ma: 12.5}
+      - {state: idd3ps, rail: vdd2l, current_ma: 0.2}
+      - {state: idd3ps, rail: vddq, current_ma: 0.6}
+      - {state: idd3n, rail: vdd1, current_ma: 2.8}
+      - {state: idd3n, rail: vdd2h, current_ma: 40}
+      - {state: idd3n, rail: vdd2l, current_ma: 0.2}
+      - {state: idd3n, rail: vddq, current_ma: 0.6}
+      - {state: idd3ns, rail: vdd1, current_ma: 2.8}
+      - {state: idd3ns, rail: vdd2h, current_ma: 40}
+      - {state: idd3ns, rail: vdd2l, current_ma: 0.2}
+      - {state: idd3ns, rail: vddq, current_ma: 0.6}
+      - {state: idd4r, rail: vdd1, current_ma: 20.5}
+      - {state: idd4r, rail: vdd2h, current_ma: 430}
+      - {state: idd4r, rail: vdd2l, current_ma: 0.2}
+      - {state: idd4r, rail: vddq, current_ma: 121, statistic: typical}
+      - {state: idd4w, rail: vdd1, current_ma: 18.5}
+      - {state: idd4w, rail: vdd2h, current_ma: 280}
+      - {state: idd4w, rail: vdd2l, current_ma: 0.2}
+      - {state: idd4w, rail: vddq, current_ma: 0.6}
+      - {state: idd5, rail: vdd1, current_ma: 24}
+      - {state: idd5, rail: vdd2h, current_ma: 205}
+      - {state: idd5, rail: vdd2l, current_ma: 0.2}
+      - {state: idd5, rail: vddq, current_ma: 0.6}
+      - {state: idd5ab, rail: vdd1, current_ma: 3.6}
+      - {state: idd5ab, rail: vdd2h, current_ma: 47}
+      - {state: idd5ab, rail: vdd2l, current_ma: 0.2}
+      - {state: idd5ab, rail: vddq, current_ma: 0.6}
+      - {state: idd5pb, rail: vdd1, current_ma: 3.6}
+      - {state: idd5pb, rail: vdd2h, current_ma: 47}
+      - {state: idd5pb, rail: vdd2l, current_ma: 0.2}
+      - {state: idd5pb, rail: vddq, current_ma: 0.6}
+      - {state: idd6, rail: vdd1, current_ma: 0.27, statistic: typical, temperature_c: 25}
+      - {state: idd6, rail: vdd2h, current_ma: 1, statistic: typical, temperature_c: 25}
+      - {state: idd6, rail: vdd2l, current_ma: 0.002, statistic: typical, temperature_c: 25}
+      - {state: idd6, rail: vddq, current_ma: 0.03, statistic: typical, temperature_c: 25}
+      - {state: idd6ds, rail: vdd1, current_ma: 0.27, statistic: typical, temperature_c: 25}
+      - {state: idd6ds, rail: vdd2h, current_ma: 1, statistic: typical, temperature_c: 25}
+      - {state: idd6ds, rail: vdd2l, current_ma: 0.002, statistic: typical, temperature_c: 25}
+      - {state: idd6ds, rail: vddq, current_ma: 0.03, statistic: typical, temperature_c: 25}
+      - {state: idd6, rail: vdd1, current_ma: 0.4, statistic: typical, temperature_c: 45}
+      - {state: idd6, rail: vdd2h, current_ma: 1.4, statistic: typical, temperature_c: 45}
+      - {state: idd6, rail: vdd2l, current_ma: 0.002, statistic: typical, temperature_c: 45}
+      - {state: idd6, rail: vddq, current_ma: 0.03, statistic: typical, temperature_c: 45}
+      - {state: idd6ds, rail: vdd1, current_ma: 0.4, statistic: typical, temperature_c: 45}
+      - {state: idd6ds, rail: vdd2h, current_ma: 1.4, statistic: typical, temperature_c: 45}
+      - {state: idd6ds, rail: vdd2l, current_ma: 0.002, statistic: typical, temperature_c: 45}
+      - {state: idd6ds, rail: vddq, current_ma: 0.03, statistic: typical, temperature_c: 45}
+      - {state: idd6, rail: vdd1, current_ma: 0.85, statistic: typical, temperature_c: 65}
+      - {state: idd6, rail: vdd2h, current_ma: 3.2, statistic: typical, temperature_c: 65}
+      - {state: idd6, rail: vdd2l, current_ma: 0.002, statistic: typical, temperature_c: 65}
+      - {state: idd6, rail: vddq, current_ma: 0.03, statistic: typical, temperature_c: 65}
+      - {state: idd6ds, rail: vdd1, current_ma: 0.85, statistic: typical, temperature_c: 65}
+      - {state: idd6ds, rail: vdd2h, current_ma: 3.2, statistic: typical, temperature_c: 65}
+      - {state: idd6ds, rail: vdd2l, current_ma: 0.002, statistic: typical, temperature_c: 65}
+      - {state: idd6ds, rail: vddq, current_ma: 0.03, statistic: typical, temperature_c: 65}
+      - {state: idd6, rail: vdd1, current_ma: 3.7, temperature_c: 85}
+      - {state: idd6, rail: vdd2h, current_ma: 21, temperature_c: 85}
+      - {state: idd6, rail: vdd2l, current_ma: 0.2, temperature_c: 85}
+      - {state: idd6, rail: vddq, current_ma: 0.6, temperature_c: 85}
+      - {state: idd6ds, rail: vdd1, current_ma: 3.7, temperature_c: 85}
+      - {state: idd6ds, rail: vdd2h, current_ma: 21, temperature_c: 85}
+      - {state: idd6ds, rail: vdd2l, current_ma: 0.2, temperature_c: 85}
+      - {state: idd6ds, rail: vddq, current_ma: 0.6, temperature_c: 85}
+datasheet_url: https://www.farnell.com/datasheets/4530575.pdf
+source: >-
+  Micron Y52P LPDDR5X SDRAM datasheet, Rev. H 03/2025: Array Configuration
+  "1Gb x 64 (1Gbx16 x 1 Die x 4Ch x 1R)"; Table 1, Part Number List row
+  "MT62F1G64D4EK-023 WT:C 8GB (64Gb) 8533 Mb/s"
+last_updated: "2026-12-13"
+notes: |
+  mass_g and cost are not set: no source found states them.
+  WT grade: -25 C <= TC <= +85 C.

@@ -1,6 +1,6 @@
 # Branes KPU-T64 module concept, 256-bit memory, 7 nm TSMC HPC (a process-node variant).
 #
-# branes-ai/embodied-ai-schemas#125: a module containing the T64 SKU, its LPDDR5 and an I/O
+# branes-ai/embodied-ai-schemas#125: a module containing the T64 SKU, its LPDDR5X and an I/O
 # list, with no PCB or placement (graphs derives those). See notes for the assumptions.
 
 id: branes_kpu_t64_lp5x16_module_7nm_tsmc_hpc
@@ -48,12 +48,12 @@ interfaces:
   ethernet: 1gbps
 board:
   components:
-  - component_id: micron_mt62f1g64d8ek
+  - component_id: micron_mt62f1g64d4ek
     count: 4
     role: main memory
-    notes: 'Stand-in: 4 x 8 GB x64 LPDDR5 packages for the SKU memory (32 GB of LPDDR5X on a
+    notes: 'Stand-in: 4 x 8 GB x64 LPDDR5X packages (8533 MT/s) for the SKU memory (32 GB of LPDDR5X on a
       256-bit bus, 16 x16 controllers), one x64 package per 64 bits; their footprint, mass and
-      cost stand in for the SKU''s.'
+      cost and power stand in for the SKU''s.'
   - component_id: hirose_df40c_60dp_0_4v_51
     count: 2
     role: carrier connector
