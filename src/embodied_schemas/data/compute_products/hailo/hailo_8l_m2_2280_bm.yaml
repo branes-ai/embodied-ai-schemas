@@ -1,0 +1,96 @@
+# Hailo-8L M.2 2280 Key B+M AI acceleration module (HM21LB1C2LAE).
+#
+# RFC 0001 S3: a `module` containing the Hailo-8L chip (hailo_hailo_8l).
+# Every SWaP-C² value is a source-DB figure (data/sources/observations/
+# m2_modules.yaml, recorded in 0.20.0); tests/test_compute_product_v14_hailo_m2_yaml.py
+# holds this file to them.
+#
+# No source gives a module mass, so `swapc2.weight` is unset and the
+# resolved mass is unset too, as for the Hailo-10H module. The legacy
+# HardwareEntry `hailo_8l_m2` holds the same figures since 0.20.0.
+
+id: hailo_8l_m2_2280_bm
+name: Hailo-8L M.2 2280 Key B+M module
+vendor: hailo
+kind: module
+packaging:
+  kind: board
+  form_factor: m2
+
+lifecycle: production
+
+dies: []
+contains:
+- id: hailo_hailo_8l
+  role: compute
+
+performance:                            # headline, as the contained chip
+  int8_tops: 13.0
+  bf16_tflops: 0.0
+  fp32_tflops: 0.0
+
+power:
+  tdp_watts: 6.6                        # "Thermal design power (TDP) 6.6W"
+  max_power_watts: 6.6                  # "Maximum power consumption is 6.6W"
+  min_power_watts: 1.4
+  default_thermal_profile: '6.6W'
+  thermal_profiles:                     # module power at the 3.3 V pins
+  # clock_mhz is required but Hailo publishes no clock: 1600 MHz is an
+  # estimate, the Hailo-8's (see hailo_8l.yaml).
+  - name: '1.4W'                        # MobileNet-SSD 300x300 @ 500 FPS, 25 C
+    tdp_watts: 1.4
+    clock_mhz: 1600.0
+    cooling_solution_id: passive_heatsink_small
+  - name: '1.9W'                        # ResNet-50 224x224 @ 433 FPS, 25 C
+    tdp_watts: 1.9
+    clock_mhz: 1600.0
+    cooling_solution_id: passive_heatsink_small
+  - name: '6.6W'                        # datasheet TDP
+    tdp_watts: 6.6
+    clock_mhz: 1600.0
+    cooling_solution_id: passive_heatsink_small
+
+swapc2:
+  size:
+    dimensions_mm:
+      length_mm: 80.0
+      width_mm: 22.0
+      height_mm: 2.626
+      basis: datasheet
+      confidence: calibrated
+      source: >-
+        hailo_8l_m2_2280_bm.length@hailo_8l_m2_key_bm_datasheet,
+        hailo_8l_m2_2280_bm.width@hailo_8l_m2_key_bm_datasheet,
+        hailo_8l_m2_2280_bm.height@hailo_8l_m2_key_bm_datasheet
+      notes: Height tolerance +/-0.2 mm. The card may come with removable tabs.
+  power:
+    input_voltage_v: [3.135, 3.465]     # "3.3V ± 5%"
+  cost:
+    unit_price_1_usd:
+      value: 89.0
+      basis: datasheet
+      confidence: calibrated
+      source: hailo_8l_m2_2280_bm.unit_price.qty_1@upshop_hailo_8_m2
+      notes: UP Shop, without heatsink.
+
+environmental:
+  operating_temp_c: [-40.0, 85.0]
+
+interfaces:
+  pcie_lanes: 2                         # "PCIe Gen-3.0, 2-lanes"
+  pcie_gen: 3
+
+market:
+  target_market: edge
+  product_family: Hailo-8
+  model_tier: entry
+  is_available: true
+
+confidence: theoretical
+notes: >
+  Hailo publishes no heatsink with the module; all profiles bind
+  passive_heatsink_small, sized per W by cooling_sizing_v1. Also sold as
+  M.2 2230 Key A+E; this entry is the 2280 Key B+M configuration.
+datasheet_url: https://hailo.ai/hailo-files/hailo-8l-m-2-key-b-m-et-datasheet-en/
+product_url: https://hailo.ai/products/ai-accelerators/hailo-8l-m-2-ai-acceleration-module-for-ai-light-applications/
+last_updated: '2026-12-13'

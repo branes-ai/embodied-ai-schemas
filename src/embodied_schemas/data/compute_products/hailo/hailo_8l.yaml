@@ -1,0 +1,114 @@
+# Hailo-8L -- entry-level edge AI accelerator chip, 13 TOPS.
+#
+# RFC 0001 S3: the chip that hailo_8l_m2_2280_bm contains.
+#
+# Sources (read 2026-12-13):
+#   - Hailo-8L product page, "Hailo-8L AI Accelerator | Low-Cost DRAM-Free
+#     Edge AI Chip",
+#     https://hailo.ai/products/ai-accelerators/hailo-8l-ai-accelerator-for-ai-light-applications/
+#   - Hailo-8L M.2 module page,
+#     https://hailo.ai/products/ai-accelerators/hailo-8l-m-2-ai-acceleration-module-for-ai-light-applications/
+#
+# Stated by Hailo:
+#   - "featuring up to 13 tera-operations per second (TOPS)". The precision
+#     is not stated; it is recorded as INT8, the precision of Hailo's other
+#     TOPS figures ("Peak Performance (INT8) 26 TOPS" for the Hailo-8).
+#   - "No External DRAM Required"; "Fully Integrated Memory".
+#   - "typical power consumption of 1.5W" (no workload, TDP or maximum given).
+#   - "Industrial grade, supporting -40°C to 85°C".
+#   - Software-compatible with the Hailo-8 ("software compatibility when
+#     migrating to Hailo-8"). The pages do not say it is the same die or
+#     architecture.
+#
+# GAPS, NOT PUBLISHED BY HAILO (left unset, as #134 allows):
+#   - process node, die size, transistor count, transistor breakdown, clocks;
+#   - the package;
+#   - a power envelope: 1.5 W typical is stated but no TDP or maximum, so
+#     there is no `power` here. The module (hailo_8l_m2_2280_bm) carries the
+#     datasheet envelope;
+#   - INT4 support, launch date, price.
+#   The legacy chip entry (chips/hailo/hailo_8l_chip.yaml) gives 7 nm and an
+#   announcement date of 2022-01-01; neither has a source and neither is used.
+#
+# ESTIMATES THE NPU BLOCK SCHEMA STILL REQUIRES (each marked "estimate"):
+# the block is the Hailo-8's (hailo_hailo_8) with half its dataflow units,
+# 16 x 500 INT8 ops/clock at the Hailo-8's 1.6 GHz = 12.8 TOPS, which is
+# consistent with the stated 13. Unit count, per-unit SRAM, NoC shape and
+# energies are all carried over from the Hailo-8 entry, itself an estimate.
+# The block has no theoretical_performance, so the D4 roll-up uses the
+# stated 13 TOPS headline.
+
+id: hailo_hailo_8l
+name: Hailo-8L
+vendor: hailo
+kind: chip
+packaging:
+  kind: monolithic
+  num_dies: 1
+  # package: not published
+
+lifecycle: production
+
+dies:
+- die_id: hailo_8l_die
+  die_role: compute
+  # process node, die size, transistors, silicon bin and clocks: not published
+  blocks:
+  - kind: npu
+    num_dataflow_units: 16              # estimate: half the Hailo-8's 32
+    lanes_per_unit: 1
+    multi_precision_alu:
+    - int8                              # INT4 not stated for the Hailo-8L
+    compute_fabrics:
+    - dataflow_kind: structure_driven
+      circuit_class: balanced_logic
+      ops_per_unit_per_clock:
+        int8: 500                       # estimate: as the Hailo-8
+      energy_per_op_int8_pj: 0.34       # estimate: as the Hailo-8
+    memory:
+      on_chip_bandwidth_gbps: 100.0     # estimate: half the Hailo-8's 200
+      sram_kib_per_unit: 512            # estimate: as the Hailo-8
+      shared_sram_kib: 4096             # estimate: half the Hailo-8's 8 MiB
+      shared_sram_layout: shared
+      has_external_dram: false          # stated: "No External DRAM Required"
+      sram_access_energy_pj_per_byte: 2.0   # estimate: as the Hailo-8
+      coherence_protocol: none
+    noc:
+      topology: mesh_2d
+      bisection_bandwidth_gbps: 32.0    # estimate: half the Hailo-8's 64
+      unit_count: 16
+      flit_size_bytes: 16
+      mesh_rows: 4                      # estimate
+      mesh_cols: 4
+      hop_latency_ns: 1.5
+      pj_per_flit_per_hop: 1.5
+      routing_distance_factor: 1.1
+      confidence: theoretical
+    min_occupancy: 0.85
+    max_concurrent_models: 1
+    wave_quantization: 1
+  interconnects: []
+
+performance:
+  int8_tops: 13.0                       # stated: "up to 13 ... TOPS" (precision assumed INT8)
+  bf16_tflops: 0.0                      # no floating point, as the Hailo-8
+  fp32_tflops: 0.0
+
+environmental:
+  operating_temp_c: [-40.0, 85.0]       # "Industrial grade, supporting -40°C to 85°C"
+
+market:
+  target_market: edge
+  product_family: Hailo-8
+  model_tier: entry
+  is_available: true
+
+confidence: theoretical
+notes: >
+  Stated by Hailo: 13 TOPS, no external DRAM, 1.5 W typical, -40 to 85 C.
+  Everything about the die is unpublished and left unset; the NPU block is
+  an estimate scaled from the Hailo-8 entry so that the schema validates
+  (see the header). Use the headline, not the block structure.
+datasheet_url: https://hailo.ai/hailo-files/hailo-8l-m-2-key-b-m-et-datasheet-en/
+product_url: https://hailo.ai/products/ai-accelerators/hailo-8l-ai-accelerator-for-ai-light-applications/
+last_updated: '2026-12-13'
