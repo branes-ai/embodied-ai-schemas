@@ -90,6 +90,24 @@ def test_memory_package_matches_the_sku(products, components, node, ch):
 
 
 @pytest.mark.parametrize("node, ch", VARIANTS)
+def test_an_lpddr5x_module_has_lpddr5x_packages_fast_enough(products, components, node, ch):
+    """A module stating LPDDR5X lists LPDDR5X packages rated at least at its
+    stated per-pin rate, so its memory power can be computed (graphs#373)."""
+    module, chip = _pair(products, node, ch)
+    mem = chip.dies[0].blocks[0].memory
+    if mem.memory_type.value != "lpddr5x":
+        pytest.skip("the module states another memory type")
+    rate_mtps = mem.memory_bandwidth_gbps * 8 * 1000 / mem.memory_bus_bits
+    for r in module.board.components:
+        comp = components[r.component_id]
+        if comp.memory is None:
+            continue
+        assert comp.memory.dram_type.value == "lpddr5x", (module.id, comp.id)
+        assert comp.memory.max_data_rate_mtps >= rate_mtps, (module.id, comp.id)
+        assert comp.memory.power is not None, (module.id, comp.id)
+
+
+@pytest.mark.parametrize("node, ch", VARIANTS)
 def test_board_is_left_to_graphs(products, components, node, ch):
     module, _ = _pair(products, node, ch)
     assert module.board.pcb is None and not module.board.placements
@@ -100,14 +118,15 @@ def test_board_is_left_to_graphs(products, components, node, ch):
 
 
 def test_io_list_is_the_same_across_variants(products):
-    """The I/O and the parts are the same on every variant; only the number of
-    memory packages follows the width."""
+    """The I/O and the parts are the same on every variant; only the memory
+    packages differ: their number follows the width, and their part the
+    module's memory type."""
     modules = [products[_module_id(n, c)] for n, c in VARIANTS]
     assert all(m.interfaces == modules[0].interfaces for m in modules)
 
     def parts(m):
         return [
-            (r.component_id, r.count if r.role != "main memory" else None, r.role)
+            (r.component_id, r.count, r.role) if r.role != "main memory" else (None, None, r.role)
             for r in m.board.components
         ]
 

@@ -278,6 +278,7 @@ def test_catalog_components_are_valid():
 SEED_IDS = {
     "micron_mt62f512m64d4ek",
     "micron_mt62f1g64d8ek",
+    "micron_mt62f1g64d4ek",
     "micron_mtfc64gbcaqtc",
     "te_2309413_1",
     "samtec_qsh_030_01_l_d_k_tr",
@@ -304,6 +305,17 @@ def test_lpddr5_x64_packages(catalog, cid, gbit):
     assert e.memory.dram_type.value == "lpddr5"
     assert e.memory.capacity_gbit == gbit
     assert e.memory.bus_width_bits == 64
+    assert e.footprint_mm2 == pytest.approx(196.0)  # 14 x 14 mm TFBGA-441
+    assert e.dimensions_mm.basis.value == "datasheet"
+
+
+def test_lpddr5x_x64_package(catalog):
+    e = catalog["micron_mt62f1g64d4ek"]
+    assert e.memory.dram_type.value == "lpddr5x"
+    assert e.memory.capacity_gbit == 64
+    assert e.memory.bus_width_bits == 64
+    assert (e.memory.channels, e.memory.dies, e.memory.ranks) == (4, 4, 1)
+    assert e.memory.max_data_rate_mtps == 8533
     assert e.footprint_mm2 == pytest.approx(196.0)  # 14 x 14 mm TFBGA-441
     assert e.dimensions_mm.basis.value == "datasheet"
 

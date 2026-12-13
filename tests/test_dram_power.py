@@ -160,3 +160,66 @@ def test_micron_package_organization(components, cid, dies, ranks):
     assert (m.dies, m.ranks) == (dies, ranks)
     assert m.dies == m.channels * m.ranks
     assert m.capacity_gbit / m.dies == 8
+
+
+# ---------------------------------------------------------------------------
+# Micron Y52P LPDDR5X (MT62F1G64D4EK-023 WT:C), the T64 modules' stand-in
+# ---------------------------------------------------------------------------
+
+LPDDR5X = "micron_mt62f1g64d4ek"
+
+
+def test_micron_lpddr5x_has_every_state_on_every_rail(components):
+    m = components[LPDDR5X].memory
+    p = m.power
+    assert p is not None and p.data_rate_mtps == m.max_data_rate_mtps == 8533
+    assert p.temperature_grade == "WT"
+    assert {r.rail for r in p.rails} == LPDDR5_RAILS
+    # Table 18: every state but self refresh on all four rails, once each.
+    for state in IddState:
+        if state in (IddState.IDD6, IddState.IDD6DS):
+            continue
+        for rail in LPDDR5_RAILS:
+            assert p.current(state, rail) is not None, (state, rail)
+    # Table 20: self refresh at 25, 45, 65 and 85 C.
+    for state in (IddState.IDD6, IddState.IDD6DS):
+        for t in (25, 45, 65, 85):
+            for rail in LPDDR5_RAILS:
+                assert p.current(state, rail, t) is not None, (state, rail, t)
+    assert len(p.currents) == 14 * 4 + 2 * 4 * 4
+
+
+def test_micron_lpddr5x_spot_values(components):
+    """Spot checks against the Y52P datasheet (Rev. H 03/2025): Table 18's
+    x16 Mode, 8533 Mb/s column, and Table 20."""
+    p = components[LPDDR5X].memory.power
+    v = lambda s, r, t=None: p.current(s, r, t).current_ma  # noqa: E731
+    assert v(IddState.IDD0, DramRail.VDD2H) == 53.0
+    assert v(IddState.IDD2N, DramRail.VDD2H) == 32.5
+    assert v(IddState.IDD3N, DramRail.VDD2H) == 40.0
+    assert v(IddState.IDD4R, DramRail.VDD2H) == 430.0
+    assert v(IddState.IDD4R, DramRail.VDD1) == 20.5
+    assert v(IddState.IDD4W, DramRail.VDD2H) == 280.0
+    assert v(IddState.IDD5, DramRail.VDD2H) == 205.0
+    assert v(IddState.IDD5AB, DramRail.VDD2H) == 47.0
+    # Table 20 states VDD2L and VDDQ below 85 C in uA: 2 uA and 30 uA.
+    assert v(IddState.IDD6, DramRail.VDD2L, 25) == 0.002
+    assert v(IddState.IDD6, DramRail.VDDQ, 65) == 0.03
+    assert v(IddState.IDD6, DramRail.VDD2H, 85) == 21.0
+    rq = p.current(IddState.IDD4R, DramRail.VDDQ)
+    assert rq.current_ma == 121.0 and rq.statistic == IddStatistic.TYPICAL
+    # Table 20, note 1: 25, 45 and 65 C are typical; 85 C is the maximum.
+    cool = [c for c in p.currents if c.temperature_c is not None and c.temperature_c < 85]
+    assert len(cool) == 24
+    typical = [c for c in p.currents if c.statistic == IddStatistic.TYPICAL]
+    assert typical == [rq, *cool]
+    hot = [c for c in p.currents if c.temperature_c == 85]
+    assert len(hot) == 8 and all(c.statistic == IddStatistic.MAX for c in hot)
+
+
+def test_micron_lpddr5x_package_organization(components):
+    """Array configuration "1Gb x 64 (1Gbx16 x 1 Die x 4Ch x 1R)": one x16 die
+    per channel, 16 Gb per die."""
+    m = components[LPDDR5X].memory
+    assert (m.dies, m.channels, m.ranks) == (4, 4, 1)
+    assert m.capacity_gbit / m.dies == 16
