@@ -89,21 +89,34 @@ def test_memory_package_matches_the_sku(products, components, node, ch):
             assert ref.notes.startswith("Stand-in"), (module.id, comp.id)
 
 
+# The JEDEC maximum data rate of each memory type a T64 module states:
+# JESD209-5 (LPDDR5) tops out at 6400 MT/s, JESD209-5B (LPDDR5X) at 8533.
+JEDEC_MAX_MTPS = {"lpddr5": 6400, "lpddr5x": 8533}
+
+
 @pytest.mark.parametrize("node, ch", VARIANTS)
-def test_an_lpddr5x_module_has_lpddr5x_packages_fast_enough(products, components, node, ch):
-    """A module stating LPDDR5X lists LPDDR5X packages rated at least at its
+def test_the_stated_rate_is_within_the_memory_types_maximum(products, node, ch):
+    """The per-pin rate the SKU's bandwidth implies does not exceed what its
+    memory type allows: the 16 nm modules once stated LPDDR5 at 8000 MT/s."""
+    _, chip = _pair(products, node, ch)
+    mem = chip.dies[0].blocks[0].memory
+    rate_mtps = mem.memory_bandwidth_gbps * 8 * 1000 / mem.memory_bus_bits
+    assert rate_mtps <= JEDEC_MAX_MTPS[mem.memory_type.value] + 0.5, (chip.id, rate_mtps)
+
+
+@pytest.mark.parametrize("node, ch", VARIANTS)
+def test_a_module_has_packages_of_its_type_fast_enough(products, components, node, ch):
+    """A module lists packages of its stated memory type, rated at least at its
     stated per-pin rate, so its memory power can be computed (graphs#373)."""
     module, chip = _pair(products, node, ch)
     mem = chip.dies[0].blocks[0].memory
-    if mem.memory_type.value != "lpddr5x":
-        pytest.skip("the module states another memory type")
     rate_mtps = mem.memory_bandwidth_gbps * 8 * 1000 / mem.memory_bus_bits
     for r in module.board.components:
         comp = components[r.component_id]
         if comp.memory is None:
             continue
-        assert comp.memory.dram_type.value == "lpddr5x", (module.id, comp.id)
-        assert comp.memory.max_data_rate_mtps >= rate_mtps, (module.id, comp.id)
+        assert comp.memory.dram_type.value == mem.memory_type.value, (module.id, comp.id)
+        assert comp.memory.max_data_rate_mtps >= rate_mtps - 0.5, (module.id, comp.id)
         assert comp.memory.power is not None, (module.id, comp.id)
 
 

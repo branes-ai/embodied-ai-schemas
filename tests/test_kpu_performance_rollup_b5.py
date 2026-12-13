@@ -277,8 +277,10 @@ def test_legacy_only_performance_is_not_checked_against_tiles():
 
 def _product_without_a_kpu_block():
     # By what the product is, not by list membership: "not a legacy SKU"
-    # also matches the heterogeneous and migrated KPUs.
-    return next(c for c in CATALOG.values() if not _kpu_tiles(c))
+    # also matches the heterogeneous and migrated KPUs. It must carry a
+    # power block, which the default-profile test edits: some products
+    # (broadcom_bcm2712, 0.46.0) state none.
+    return next(c for c in CATALOG.values() if not _kpu_tiles(c) and c.power is not None)
 
 
 def test_products_without_a_kpu_block_are_not_checked_against_tiles():
