@@ -460,7 +460,7 @@ def test_v5_does_not_break_existing_catalog():
         counts[kind] = counts.get(kind, 0) + 1
 
     assert counts["kpu"] == 20
-    assert counts["gpu"] == 9  # 9 since S3e: the NVIDIA Jetson Orin / Thor SKUs
+    assert counts["gpu"] == 10  # 9 Orin / Thor SKUs (S3e) + the Jetson TX2 (S3)
     assert counts["cpu"] == 11  # ... + Xeons (sprint #68) + BCM2711 / BCM2712 (S3)
     assert counts["npu"] == 4  # + Hailo-8L (S3, 0.45.0)
     # cgra_count was 0 at the v5 schema PR baseline; the Plasticine v2

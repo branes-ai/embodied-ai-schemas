@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.47.0] - 2026-12-13
+
+The NVIDIA Jetson TX2 8GB module (RFC 0001 S3, item 3), from NVIDIA's product page only: the module data sheet (DS-08435) is behind NVIDIA's developer login and was not read.
+
+### Added
+- **`nvidia_jetson_tx2_8gb`** (`kind: module`), hand-written (the Jetson generator has Orin and Thor templates only), with the GPU block inline and no CPU block, as the Orin / Thor modules.
+  - **Stated:** 256-core Pascal GPU at up to 1.3 GHz, 8GB 128-bit LPDDR4 at 59.7 GB/s, 7.5-15 W.
+  - **Headline:** FP32 0.666 TFLOPS, derived as 256 x 2 x 1.3 GHz; FP16 at twice that is NVIDIA's "1.33 TFLOPS". No INT8 figure is published, so `int8_tops` is 0.
+  - **Unset:** mass, height (so no `swapc2.size`), operating temperature, input voltage, price, process node, die size, transistors, per-mode clocks.
+  - **Estimated, because the GPU block schema requires them:** 2 SMs of 128 cores, L1 / L2, energies, controllers, fabric. The single 15W profile runs at the stated maximum GPU clock.
+- **Source DB:** document `nvidia_jetson_tx2_page` and 12 `jetson_som` observations.
+
+### Fixed
+- **Legacy `nvidia_jetson_tx2_8gb`** (`HardwareEntry`): the mass (85 g), height (16 mm), per-mode clocks, typical power, INT8 estimate (1.3 TOPS) and price ($399) had no source and are removed. Temperature and input voltage are kept, marked as unverified.
+
+### Tests
+- `test_compute_product_v14_jetson_tx2.py`: figures held to the source DB, headline derivation, unpublished figures unset, legacy agreement.
+- `test_sources.py`: 10 Jetson modules in the source DB. The TX2 is exempt from the named-power-mode check, since NVIDIA's page gives only a range.
+
 ## [0.46.0] - 2026-12-13
 
 The Raspberry Pi 4 and 5 and their Broadcom SoCs (RFC 0001 S3, item 2). Both chips carry a CPU block only: a D1 decision (2026-12-13), since neither Broadcom nor Raspberry Pi publishes a VideoCore GPU structure or peak.

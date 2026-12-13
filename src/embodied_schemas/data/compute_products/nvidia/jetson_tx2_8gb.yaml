@@ -1,0 +1,127 @@
+# NVIDIA Jetson TX2 (8GB) -- Pascal-generation Jetson module.
+#
+# RFC 0001 S3: hand-written, not generated (scripts/generate_jetson_skus.py
+# has Orin and Thor family templates only). Like those modules, it carries
+# the GPU block inline and models no CPU block.
+#
+# Source: NVIDIA's Jetson TX2 product page only (source DB document
+# nvidia_jetson_tx2_page; observations in data/sources/observations/
+# jetson_modules.yaml). tests/test_compute_product_v14_jetson_tx2.py holds
+# this file to them. The module data sheet (DS-08435) is in NVIDIA's
+# developer secure area and was not read (decided 2026-12-13).
+#
+# Stated: 256-core Pascal GPU at up to 1.3 GHz; "AI Performance 1.33 TFLOPS";
+# 2 x Denver 2 + 4 x Cortex-A57 at up to 2 GHz; 8GB 128-bit LPDDR4 at
+# 59.7 GB/s; 7.5 W - 15 W; 87 x 50 mm with an integrated thermal transfer
+# plate.
+#
+# Not published on the page, so unset: module mass, height (so no
+# swapc2.size), operating temperature, input voltage, price, process node,
+# die size, transistors, and the GPU clock of each power mode.
+#
+# ESTIMATES THE GPU BLOCK SCHEMA STILL REQUIRES (each marked "estimate"):
+# 2 SMs of 128 cores (the page states 256 cores only), L1 / L2 sizes,
+# energies, the memory controller count and the fabric. The 15W profile's
+# clock is the stated maximum GPU frequency; whether 15 W sustains it is not
+# stated.
+#
+# Headline: FP32 = 256 cores x 2 (FMA) x 1.3 GHz = 0.666 TFLOPS. FP16 at
+# twice that, 1.33 TFLOPS, is the page's "AI Performance" figure. No INT8
+# figure is published, so int8_tops is 0 (not stated, not "unsupported").
+
+id: nvidia_jetson_tx2_8gb
+name: NVIDIA Jetson TX2 8GB
+vendor: nvidia
+kind: module
+packaging:
+  kind: board
+  num_dies: 1
+  form_factor: som
+lifecycle: mature
+
+dies:
+- die_id: tegra_x2_gpu
+  die_role: compute
+  # process node, die size, transistors, silicon bin and clocks: not published
+  blocks:
+  - kind: gpu
+    num_sms: 2                          # estimate: 256 stated cores / 128 per SM
+    cuda_cores_per_sm: 128              # estimate
+    threads_per_sm: 2048                # estimate
+    warps_per_sm: 64                    # estimate
+    warp_size: 32
+    multi_precision_alu:
+    - fp32
+    - fp16
+    compute_fabrics:
+    - fabric_kind: cuda_core
+      circuit_class: hp_logic
+      units_per_sm: 128
+      ops_per_unit_per_clock:
+        fp32: 2                         # FMA
+        fp16: 4                         # 2 x FP32, consistent with the stated 1.33 TFLOPS
+      energy_per_flop_fp32_pj: 5.0      # estimate
+      energy_scaling:
+        fp32: 1.0
+        fp16: 0.5
+    memory:
+      memory_type: lpddr4               # stated
+      memory_size_gb: 8.0               # stated
+      memory_bus_bits: 128              # stated
+      memory_bandwidth_gbps: 59.7       # stated
+      memory_controllers: 4             # estimate
+      l1_kib_per_sm: 48                 # estimate
+      l2_total_kib: 512                 # estimate
+      l3_present: false
+      coherence_protocol: none
+    noc:
+      topology: crossbar
+      bisection_bandwidth_gbps: 128.0   # estimate
+      unit_count: 2
+      flit_size_bytes: 32
+      hop_latency_ns: 2.0
+      pj_per_flit_per_hop: 8.0
+      routing_distance_factor: 1.0
+    min_occupancy: 0.3
+    max_concurrent_kernels: 8
+    wave_quantization: 1
+  interconnects: []
+
+performance:
+  fp32_tflops: 0.6656                   # derived: 256 x 2 x 1.3e9
+  bf16_tflops: 0.0                      # Pascal has no BF16
+  int8_tops: 0.0                        # not stated (see the header)
+
+power:
+  tdp_watts: 15.0                       # stated: "7.5W - 15W"
+  max_power_watts: 15.0
+  min_power_watts: 7.5
+  default_thermal_profile: 15W
+  thermal_profiles:
+  - name: 15W
+    tdp_watts: 15.0
+    clock_mhz: 1300.0                   # stated maximum GPU frequency (see the header)
+    cooling_solution_id: passive_heatsink_small   # as the generated Jetson modules at <= 15 W
+
+interfaces:
+  pcie_gen: 2                           # "(PCIe Gen2)"
+
+memory:
+  memory_gb: 8.0
+  memory_type: LPDDR4
+
+market:
+  target_market: embedded
+  product_family: NVIDIA Jetson TX2
+  model_tier: mid
+  is_available: true
+
+confidence: theoretical
+notes: >
+  From NVIDIA's product page only; the module data sheet was not read. 256-core
+  Pascal GPU at up to 1.3 GHz (1.33 TFLOPS FP16), 2 x Denver 2 + 4 x Cortex-A57
+  at 2 GHz (no CPU block, as the Orin modules), 8GB 128-bit LPDDR4 at
+  59.7 GB/s, 7.5-15 W, 87 x 50 mm with an integrated thermal transfer plate.
+  Mass, height, temperature, input voltage and price are not recorded.
+product_url: https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-tx2/
+last_updated: '2026-12-13'

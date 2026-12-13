@@ -422,7 +422,8 @@ def _v(db, subject, quantity, variant=None):
 
 class TestJetsonFigures:
     def test_all_nine_skus_recorded(self, db):
-        assert len(db.subjects("cuda_cores", category=JETSON)) == 9
+        """The nine generated Orin / Thor SKUs, plus the hand-written TX2 (S3)."""
+        assert len(db.subjects("cuda_cores", category=JETSON)) == 10
 
     def test_floorsweep_tpc_times_sms_times_cores(self, db):
         """CUDA cores = TPC x SMs-per-TPC x cores-per-SM, per family."""
@@ -463,12 +464,14 @@ class TestJetsonFigures:
                     assert dense == pytest.approx(sparse / 2, abs=1.0), (sku, sparse_v)
 
     def test_power_modes_within_module_max(self, db):
+        no_named_modes = {"nvidia_jetson_tx2_8gb"}  # NVIDIA's TX2 page gives a range only
         for sku in db.subjects("power", category=JETSON):
             maximum = _v(db, sku, "power", "max")
             modes = [
                 o.value for o in db.find("power", sku) if (o.variant or "").startswith("mode_")
             ]
-            assert modes and all(m <= maximum for m in modes), sku
+            assert all(m <= maximum for m in modes), sku
+            assert modes or sku in no_named_modes, sku
 
     def test_super_mode_never_below_base(self, db):
         for sku in db.subjects("frequency", category=JETSON):

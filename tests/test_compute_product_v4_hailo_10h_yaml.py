@@ -89,7 +89,7 @@ def test_other_vendors_unaffected_by_hailo10h_addition(all_products):
     nvidia = [s for s, cp in all_products.items() if cp.vendor == "nvidia"]
     intel = [s for s, cp in all_products.items() if cp.vendor == "intel"]
     assert len(stillwater) == 20
-    assert len(nvidia) == 9  # 9 since S3e: the NVIDIA Jetson Orin / Thor SKUs
+    assert len(nvidia) == 10  # 9 Orin / Thor SKUs (S3e) + the Jetson TX2 (S3)
     assert len(intel) == 4  # i7-12700k + 3 Xeons: 8490H + 8592+ + 6980P (sprint #68 PR 1-3)
 
 
