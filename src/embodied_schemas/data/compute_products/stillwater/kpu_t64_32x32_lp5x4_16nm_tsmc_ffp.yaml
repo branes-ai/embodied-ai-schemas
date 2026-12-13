@@ -70,7 +70,7 @@ dies:
         kind: per_controller
         per_unit_mtx: 6.0
         count_ref: memory
-      notes: LPDDR5 PHY per controller
+      notes: LPDDR5 PHY per controller, 6400 MT/s (the LPDDR5 maximum)
     - name: io_pads
       circuit_class: io
       transistor_source:
@@ -147,7 +147,7 @@ dies:
       memory_type: lpddr5
       memory_size_gb: 8.0
       memory_bus_bits: 64
-      memory_bandwidth_gbps: 64.0
+      memory_bandwidth_gbps: 51.2
       memory_controllers: 4
       l3_kib_per_tile: 256
       l2_kib_per_tile: 32

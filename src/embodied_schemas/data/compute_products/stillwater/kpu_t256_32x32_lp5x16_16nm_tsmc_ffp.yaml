@@ -147,7 +147,7 @@ dies:
       memory_type: lpddr5
       memory_size_gb: 32.0
       memory_bus_bits: 256
-      memory_bandwidth_gbps: 256.0
+      memory_bandwidth_gbps: 204.8
       memory_controllers: 16
       l3_kib_per_tile: 256
       l2_kib_per_tile: 32
