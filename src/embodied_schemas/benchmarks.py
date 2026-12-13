@@ -5,7 +5,7 @@ from model execution on various hardware platforms.
 """
 
 from enum import Enum
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 class Verdict(str, Enum):
@@ -258,8 +258,11 @@ class UtilizationMetrics(BaseModel):
         ..., ge=0, description="The operator's work in one update, in flops (an FMA counts two)"
     )
     server: Server = Field(..., description="The resource that executes the operator")
-    server_units: int = Field(
-        1, ge=1, description="Units of the server the busy time is counted in: CPU cores, 1 for a GPU"
+    server_units: int | None = Field(
+        None,
+        ge=1,
+        description="Units of the server the busy time is counted in: the machine's CPU cores, "
+        "required for a CPU; 1 for any other server when not given",
     )
     window_s: float = Field(..., gt=0, description="The timed window, in seconds")
     busy_s: float = Field(
@@ -268,11 +271,29 @@ class UtilizationMetrics(BaseModel):
     utilization: float = Field(
         ...,
         ge=0,
-        description="U = busy_s / (window_s * server_units); nominally at most 1, measured as read",
+        description="U = busy_s / (window_s * server_units), to a relative 1e-6: a sampled "
+        "source gives busy_s as its mean busy fraction times window_s. Nominally at most 1, "
+        "but stored as read",
     )
     source: UtilizationSource = Field(..., description="Where the busy time was read from")
 
     model_config = {"extra": "forbid"}
+
+    @model_validator(mode="after")
+    def _units_and_quotient(self) -> "UtilizationMetrics":
+        if self.server_units is None:
+            if self.server is Server.CPU:
+                # A CPU's server is all of the machine's cores: a default of one
+                # would let a 1-core run on 12 cores claim U = 100%.
+                raise ValueError("server_units is required for a CPU: the machine's cores")
+            self.server_units = 1
+        quotient = self.busy_s / (self.window_s * self.server_units)
+        if abs(self.utilization - quotient) > 1e-6 * max(1.0, quotient):
+            raise ValueError(
+                "utilization %r is not busy_s / (window_s * server_units) = %r"
+                % (self.utilization, quotient)
+            )
+        return self
 
 
 class BenchmarkConditions(BaseModel):

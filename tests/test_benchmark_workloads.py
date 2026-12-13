@@ -177,11 +177,29 @@ def test_gpu_utilization_from_the_drivers_counters():
     assert u.server_units == 1 and u.source is UtilizationSource.DRM_FDINFO
 
 
+def test_a_gpu_counts_one_unit_by_default_and_a_cpu_must_name_its_cores():
+    u = UtilizationMetrics(operator="fma", work_per_update=1.0, server=Server.GPU, window_s=10.0,
+                           busy_s=9.5, utilization=0.95, source=UtilizationSource.KGSL_GPUBUSY)
+    assert u.server_units == 1
+    # A 1-core run on a 12-core machine must not claim U = 100% by leaving the cores out.
+    with pytest.raises(ValidationError, match="server_units is required for a CPU"):
+        UtilizationMetrics(operator="fma", work_per_update=1.0, server=Server.CPU, window_s=10.0,
+                           busy_s=10.0, utilization=1.0,
+                           source=UtilizationSource.PROCESS_CPU_TIME)
+
+
+def test_utilization_must_be_the_quotient_of_its_inputs():
+    with pytest.raises(ValidationError, match="is not busy_s"):
+        _utilization(utilization=0.2)             # 118 / (10 * 12) = 0.983
+    # A sampled reading stores busy_s as its fraction times the window: within 1e-6.
+    _utilization(utilization=118.0 / 120.0 * (1 + 5e-7))
+
+
 @pytest.mark.parametrize("bad", [
     dict(work_per_update=-1.0),
     dict(window_s=0.0),
-    dict(busy_s=-0.1),
-    dict(utilization=-0.01),
+    dict(busy_s=-0.1, utilization=-0.1 / 120),
+    dict(utilization=-0.01, busy_s=-1.2),
     dict(server_units=0),
     dict(server="dsp"),
     dict(source="guess"),
