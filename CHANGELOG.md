@@ -50,6 +50,7 @@ What a throughput, utilization and efficiency (XUE) analysis needs from an opera
   - `powermetrics`: the GPU's active residency.
 
   `counters` and `estimate` are also accepted.
+
 The Hailo-8L chip and its M.2 module, the first of the remaining RFC 0001 S3 hardware conversions.
 
 ### Added
