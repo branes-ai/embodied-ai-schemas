@@ -164,6 +164,13 @@ from embodied_schemas.process_node import (
     CircuitClass,
     TransistorTopology,
     DataConfidence,
+    MetalStack,
+    BacksidePower,
+    IOPad,
+    PadArrangement,
+    GateDelays,
+    CornerDelay,
+    Corner,
 )
 from embodied_schemas.cooling_solution import (
     CoolingSolutionEntry,
@@ -459,7 +466,7 @@ from embodied_schemas.loaders import (
 # It drifted before that test existed: 0.10.0 and 0.11.0 both shipped
 # reporting "0.9.0", because a release bumps pyproject and nothing pointed
 # back here.
-__version__ = "0.41.0"
+__version__ = "0.42.0"
 
 __all__ = [
     # Hardware
@@ -606,6 +613,13 @@ __all__ = [
     "OperatingTemperatureRange",
     # Process Node (silicon fabrication catalog)
     "ProcessNodeEntry",
+    "MetalStack",
+    "BacksidePower",
+    "IOPad",
+    "PadArrangement",
+    "GateDelays",
+    "CornerDelay",
+    "Corner",
     "LibraryDensity",
     "CircuitClass",
     "TransistorTopology",

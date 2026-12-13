@@ -131,6 +131,15 @@ cooling_compatible:
 wafer_cost_usd: 1937.0
 wafer_diameter_mm: 300.0
 wafer_cost_source: "source DB (data/sources/): wafer_cost_usd = tsmc_n65.wafer_price@cset_2020_ai_chips (model_estimate, 2020 USD); no sourced D0"
+# The interconnect (embodied-ai-schemas#142): public sources only; a value
+# none of them gives stays unset.
+metal_stack:
+  layers: 9
+  backside_power: none
+  confidence: theoretical
+  source: "TSMC, '65-nanometer process moves to volume production' (design-reuse.com/news/13376); Front-side power: TSMC's first backside power delivery (Super Power Rail) is A16, announced at its 2024 North America Technology Symposium"
+  notes: "The count TSMC gave for its 65 nm Nexsys process; the MTP-NVM variant offers up to 10."
+
 source: >-
   Derived from tsmc_n28hpm / tsmc_n16 by C x V^2 and area scaling;
   cross-checked against Navion (Suleiman et al., "Navion: A 2mW Fully

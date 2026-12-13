@@ -20,9 +20,11 @@ densities:
   balanced_logic:
     circuit_class: balanced_logic
     mtx_per_mm2: 33.0
+    track_height: 6.0
     library_name: "12FFC Balanced"
     confidence: theoretical
     source: "Estimated 15% uplift over 16FF+ balanced"
+    notes: "Track height: TSMC's 12FFC 6-track library, about 1.2x the density of 16FFC's 7.5-track (Cadence Breakfast Bytes, 'TSMC 12nm')."
   lp_logic:
     circuit_class: lp_logic
     mtx_per_mm2: 38.0
@@ -104,6 +106,13 @@ cooling_compatible:
 wafer_cost_usd: 3984.0
 wafer_diameter_mm: 300.0
 wafer_cost_source: "source DB (data/sources/): wafer_cost_usd = tsmc_n12.wafer_price@cset_2020_ai_chips (model_estimate, 2020 USD); no sourced D0"
+# The interconnect (embodied-ai-schemas#142): public sources only; a value
+# none of them gives stays unset.
+metal_stack:
+  backside_power: none
+  confidence: theoretical
+  source: "Front-side power: TSMC's first backside power delivery (Super Power Rail) is A16, announced at its 2024 North America Technology Symposium"
+
 source: "TSMC 12FFC announcement 2017; Wikichip"
 confidence: theoretical
 last_updated: "2026-05-09"

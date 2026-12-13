@@ -36,7 +36,7 @@ def test_a_density_at_its_bitcell_is_accepted():
 
 
 def test_a_bitcell_is_for_sram_only():
-    with pytest.raises(ValidationError, match="for SRAM libraries only"):
+    with pytest.raises(ValidationError, match="for SRAM and register-file libraries only"):
         _sram(90.0, 0.027, cls=CircuitClass.BALANCED_LOGIC)
 
 

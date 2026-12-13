@@ -137,6 +137,13 @@ cooling_compatible:
 # SWaP-C² silicon-cost inputs (RFC 0001 R1, S2). Variable cost only (D9).
 defect_density_per_cm2: 0.09
 wafer_cost_source: "source DB (data/sources/): no sourced wafer price; defect_density_per_cm2 = tsmc_n6.defect_density@tomshw_2020_08_24_tsmc_symposium (same as N7, derived from tsmc_n7.defect_density@anandtech_2020_08_25_tsmc_d0)"
+# The interconnect (embodied-ai-schemas#142): public sources only; a value
+# none of them gives stays unset.
+metal_stack:
+  backside_power: none
+  confidence: theoretical
+  source: "Front-side power: TSMC's first backside power delivery (Super Power Rail) is A16, announced at its 2024 North America Technology Symposium"
+
 source: "TSMC N6 design rule scaling vs N7; widely reported mobile-SoC characteristics"
 confidence: theoretical
 last_updated: "2026-05-18"

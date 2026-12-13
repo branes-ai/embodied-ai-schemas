@@ -135,6 +135,15 @@ cooling_compatible:
   - liquid_cooled
   - datacenter_direct_to_chip
 
+# The interconnect (embodied-ai-schemas#142): public sources only; a value
+# none of them gives stays unset.
+metal_stack:
+  layers: 21
+  backside_power: none
+  confidence: theoretical
+  source: "EE Times Asia, 'Intel 3: A Major Step in Intel Foundry's Strategy'; Intel, VLSI 2024, 'An Intel 3 advanced FinFET platform technology for HPC and SOC'; Front-side power: Intel's PowerVia backside power arrives with Intel 20A/18A (EE Times Asia, 'Intel 3: A Major Step in Intel Foundry's Strategy')"
+  notes: "The maximum: Intel offers 14, 18 and 21 layer stacks."
+
 source: "Intel 3 process brief (2024); Intel HC36 Granite Rapids deep dive; Intel ISSCC 2024 SRAM bitcell disclosure"
 confidence: theoretical
 last_updated: "2026-05-21"

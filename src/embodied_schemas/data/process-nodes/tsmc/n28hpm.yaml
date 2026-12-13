@@ -139,6 +139,13 @@ cooling_compatible:
 wafer_cost_usd: 2891.0
 wafer_diameter_mm: 300.0
 wafer_cost_source: "source DB (data/sources/): wafer_cost_usd = tsmc_n28hpm.wafer_price@cset_2020_ai_chips (model_estimate, 2020 USD); no sourced D0"
+# The interconnect (embodied-ai-schemas#142): public sources only; a value
+# none of them gives stays unset.
+metal_stack:
+  backside_power: none
+  confidence: theoretical
+  source: "Front-side power: TSMC's first backside power delivery (Super Power Rail) is A16, announced at its 2024 North America Technology Symposium"
+
 source: "TSMC 28HPM process brief; Wikichip 28nm; NVIDIA Kepler die-shot analyses; Jouppi et al. ISCA 2017 (TPU v1 paper)"
 confidence: theoretical
 last_updated: "2026-05-21"
