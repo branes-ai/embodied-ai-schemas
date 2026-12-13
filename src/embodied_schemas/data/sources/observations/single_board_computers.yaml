@@ -1,0 +1,63 @@
+# Single-board computers (RFC 0001 S3): size, price, supply and typical
+# current, quoted from Raspberry Pi product briefs, datasheets, the Pi 5 STEP
+# model and the Raspberry Pi documentation. The catalog's board YAMLs are held
+# to these figures by tests/test_compute_product_v14_raspberry_pi.py.
+#
+# No Raspberry Pi source gives a board mass, or a height for the Pi 4 (its
+# drawing gives component heights above the board, not the PCB thickness or
+# the underside), so neither is recorded.
+
+# --- Raspberry Pi 4 Model B 8GB ----------------------------------------------
+- {subject: raspberry_pi_4_8gb, category: sbc, quantity: length, value: 85, unit: mm, as_of: "2024-03",
+   basis: datasheet, source_id: rpi4_datasheet, quote: "Figure 1: Mechanical Dimensions ... 85"}
+- {subject: raspberry_pi_4_8gb, category: sbc, quantity: width, value: 56, unit: mm, as_of: "2024-03",
+   basis: datasheet, source_id: rpi4_datasheet, quote: "Figure 1: Mechanical Dimensions ... 56"}
+- {subject: raspberry_pi_4_8gb, category: sbc, quantity: frequency, variant: cpu, value: 1800, unit: mhz,
+   as_of: "2026-10", basis: datasheet, source_id: rpi4_product_brief,
+   quote: "Broadcom BCM2711, quad-core Cortex-A72 (Arm v8) 64-bit SoC @ 1.8GHz",
+   notes: "The 2024 datasheet and the BCM2711 documentation give 1.5GHz."}
+- {subject: raspberry_pi_4_8gb, category: sbc, quantity: temperature, variant: operating_min, value: 0, unit: c,
+   as_of: "2026-10", basis: datasheet, source_id: rpi4_product_brief, quote: "Operating temperature 0ºC to 50ºC"}
+- {subject: raspberry_pi_4_8gb, category: sbc, quantity: temperature, variant: operating_max, value: 50, unit: c,
+   as_of: "2026-10", basis: datasheet, source_id: rpi4_product_brief, quote: "Operating temperature 0ºC to 50ºC"}
+- {subject: raspberry_pi_4_8gb, category: sbc, quantity: unit_price, variant: qty_1, value: 165.0, unit: usd,
+   as_of: "2026-10", basis: list_price, source_id: rpi4_product_brief, quote: "List price ... 8GB $165"}
+- {subject: raspberry_pi_4_8gb, category: sbc, quantity: current, variant: psu_recommended, value: 3.0, unit: a,
+   as_of: "2026-10", basis: datasheet, source_id: rpi_docs_power_supplies,
+   quote: "| Raspberry Pi 4 Model B | 3.0A | 1.2A | 600mA",
+   notes: "Recommended PSU current capacity; includes 1.2A of downstream USB."}
+- {subject: raspberry_pi_4_8gb, category: sbc, quantity: current, variant: typ_bare_board, value: 0.6, unit: a,
+   as_of: "2026-10", basis: datasheet, source_id: rpi_docs_power_supplies,
+   quote: "| Raspberry Pi 4 Model B | 3.0A | 1.2A | 600mA",
+   notes: "Typical bare-board active current consumption."}
+
+# --- Raspberry Pi 5 8GB --------------------------------------------------------
+- {subject: raspberry_pi_5_8gb, category: sbc, quantity: length, value: 85, unit: mm, as_of: "2026-11",
+   basis: datasheet, source_id: rpi5_product_brief, quote: "Physical specification ... 85"}
+- {subject: raspberry_pi_5_8gb, category: sbc, quantity: width, value: 56, unit: mm, as_of: "2026-11",
+   basis: datasheet, source_id: rpi5_product_brief, quote: "Physical specification ... 56"}
+- {subject: raspberry_pi_5_8gb, category: sbc, quantity: height, value: 18.976, unit: mm, as_of: "2026-05",
+   basis: datasheet, source_id: rpi5_step_model, quote: "assembly z extent -1.450 to 17.526 mm",
+   notes: "Read from the vendor CAD model with OpenCascade; see the document notes."}
+- {subject: raspberry_pi_5_8gb, category: sbc, quantity: frequency, variant: cpu, value: 2400, unit: mhz,
+   as_of: "2026-11", basis: datasheet, source_id: rpi5_product_brief,
+   quote: "Broadcom BCM2712 2.4GHz quad-core 64-bit Arm Cortex-A76 CPU"}
+- {subject: raspberry_pi_5_8gb, category: sbc, quantity: temperature, variant: operating_min, value: 0, unit: c,
+   as_of: "2026-11", basis: datasheet, source_id: rpi5_product_brief, quote: "Operating temperature 0°C to 70°C"}
+- {subject: raspberry_pi_5_8gb, category: sbc, quantity: temperature, variant: operating_max, value: 70, unit: c,
+   as_of: "2026-11", basis: datasheet, source_id: rpi5_product_brief, quote: "Operating temperature 0°C to 70°C"}
+- {subject: raspberry_pi_5_8gb, category: sbc, quantity: unit_price, variant: qty_1, value: 175.0, unit: usd,
+   as_of: "2026-11", basis: list_price, source_id: rpi5_product_brief, quote: "List price ... 8GB $175"}
+- {subject: raspberry_pi_5_8gb, category: sbc, quantity: current, variant: psu_recommended, value: 5.0, unit: a,
+   as_of: "2026-10", basis: datasheet, source_id: rpi_docs_power_supplies,
+   quote: "| Raspberry Pi 5 | 5.0A | 1.6A (600mA if using a 3A power supply) | 800mA",
+   notes: "Recommended PSU current capacity; includes 1.6A of downstream USB."}
+- {subject: raspberry_pi_5_8gb, category: sbc, quantity: current, variant: typ_bare_board, value: 0.8, unit: a,
+   as_of: "2026-10", basis: datasheet, source_id: rpi_docs_power_supplies,
+   quote: "| Raspberry Pi 5 | 5.0A | 1.6A (600mA if using a 3A power supply) | 800mA",
+   notes: "Typical bare-board active current consumption."}
+
+# --- Supply voltage (all models) -------------------------------------------------
+- {subject: raspberry_pi, category: sbc, quantity: input_voltage, variant: supply, value: 5.1, unit: v,
+   as_of: "2026-10", basis: datasheet, source_id: rpi_docs_power_supplies,
+   quote: "All models require a 5.1V supply"}

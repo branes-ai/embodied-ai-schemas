@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.46.0] - 2026-12-13
+
+The Raspberry Pi 4 and 5 and their Broadcom SoCs (RFC 0001 S3, item 2). Both chips carry a CPU block only: a D1 decision (2026-12-13), since neither Broadcom nor Raspberry Pi publishes a VideoCore GPU structure or peak.
+
+### Added
+- **`broadcom_bcm2711`** and **`broadcom_bcm2712`** (`kind: chip`), each one die with one CPU block (4 x Cortex-A72 / Cortex-A76).
+  - **Stated:** core count and clock (1.8 GHz from the October 2026 Pi 4 brief, where the 2024 datasheet says 1.5 GHz; 2.4 GHz), caches, memory type and size; for the BCM2712 also 16 nm, a 32-bit LPDDR4X bus and 17 GB/s.
+  - **Unset, unpublished (#134):** process node id (the BCM2712's foundry is not stated), die size, transistors, silicon bin, die clocks, package, power envelope.
+  - **Estimated, because the CPU block schema requires them:** per-core ops per clock (Arm's optimization guides could not be read), energies, the BCM2711's bus width and the cluster fabric. The headline is derived from them at the stated clock: BCM2711 57.6 GFLOPS FP32 / 115 GOPS INT8, BCM2712 154 GFLOPS / 614 GOPS.
+- **`raspberry_pi_4_8gb`** and **`raspberry_pi_5_8gb`** (`kind: board`), containing them, with list price ($165 / $175, 8GB), operating temperature, supply voltage and the Pi 5 size (85 x 56 mm board from the brief, 18.976 mm high from the STEP model's z extent).
+  - **Unset:** board mass (no source gives one), the Pi 4 height (the drawing gives component heights, not the PCB thickness or underside, and there is no Pi 4 STEP model), and power envelopes. Raspberry Pi states only a typical bare-board current, so `resolve_swapc2` cannot run on these boards, as for the Arduino Ventuno Q.
+- **Source DB:** five Raspberry Pi documents and `observations/single_board_computers.yaml` (category `sbc`, 18 observations), and a `current` quantity (`a`) for the documented typical and recommended-supply currents.
+
+### Fixed
+- **Legacy `raspberry_pi_4_8gb` and `raspberry_pi_5_8gb`** (`HardwareEntry`) corrected against the same sources:
+  - price $75 / $80 -> $165 / $175 (list, 8GB);
+  - Pi 5 operating temperature 0-50 -> 0-70 C; Pi 5 memory bandwidth 34.1 -> 17 GB/s; Pi 5 height 17 -> 18.976 mm;
+  - mass (46 g), Pi 4 dimensions, TDP (7.5 / 12 W), storage temperature and the Idle / Active power modes had no source and are removed. The one power mode left, Typical, is the documented bare-board current at 5.1 V (3.06 / 4.08 W);
+  - FP32 peak set to the chips' derived estimate.
+
+### Tests
+- `test_compute_product_v14_raspberry_pi.py`: structure (CPU block only), headline = cores x ops x the brief's clock, every SWaP-C² value held to the source DB, unpublished figures unset, legacy entries agree with the products.
+- Catalog-count tests: CPU products 9 -> 11.
+
 ## [0.45.0] - 2026-12-13
 
 What a throughput, utilization and efficiency (XUE) analysis needs from an operator-workload run (branes-ai/embodied-ai-workloads#4).
@@ -26,6 +50,7 @@ What a throughput, utilization and efficiency (XUE) analysis needs from an opera
   - `powermetrics`: the GPU's active residency.
 
   `counters` and `estimate` are also accepted.
+
 The Hailo-8L chip and its M.2 module, the first of the remaining RFC 0001 S3 hardware conversions.
 
 ### Added

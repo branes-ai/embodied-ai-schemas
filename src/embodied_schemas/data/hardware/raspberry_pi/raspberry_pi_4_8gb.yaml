@@ -14,10 +14,10 @@ optimized_for:
 capabilities:
   peak_tops_int8: 0.0
   peak_tflops_fp16: 0.0
-  peak_tflops_fp32: 0.02  # Estimated from CPU
+  peak_tflops_fp32: 0.0576  # estimate: 4 x A72 x 8 FLOP/clk x 1.8 GHz, as broadcom_bcm2711
   memory_gb: 8.0
   memory_type: LPDDR4
-  memory_bandwidth_gbps: 25.6  # LPDDR4-3200
+  memory_bandwidth_gbps: 9.6  # estimate: 32-bit x LPDDR4-2400 (bus width not published), as broadcom_bcm2711
   compute_units: 4  # CPU cores
   tensor_cores: 0
   frameworks:
@@ -33,28 +33,22 @@ capabilities:
     - NCNN
 
 physical:
-  weight_grams: 46.0
-  dimensions_mm: [85.0, 56.0, 17.0]
+  weight_grams: null                # no source gives a board mass
+  dimensions_mm: null               # 85 x 56 mm board (datasheet); no height is published
   form_factor: standalone
   mounting: direct
 
 environmental:
-  operating_temp_c: [0, 50]
-  storage_temp_c: [-20, 70]
+  operating_temp_c: [0, 50]         # product brief: "Operating temperature 0ºC to 50ºC"
 
 power:
-  input_voltage_v: [5.0, 5.0]
+  input_voltage_v: [5.0, 5.1]       # "5V DC via USB-C"; docs: "All models require a 5.1V supply"
   power_modes:
-    - name: "Idle"
-      power_watts: 2.0
-      cpu_freq_mhz: 600
-      description: Idle power consumption
-    - name: "Active"
-      power_watts: 6.0
-      cpu_freq_mhz: 1500
-      description: Full CPU load
-  tdp_watts: 7.5
-  typical_power_watts: 4.0
+    - name: "Typical"
+      power_watts: 3.06
+      description: "Typical bare-board active current 600 mA at the 5.1 V supply (Raspberry Pi docs)"
+  tdp_watts: null                   # not published
+  typical_power_watts: 3.06
   battery_compatible: true
 
 interfaces:
@@ -105,17 +99,20 @@ target_applications:
   - iot
   - automation
 
-cost_usd: 75.0
+cost_usd: 165.0                     # list price, 8GB, product brief October 2026
 availability: widely_available
 lifecycle_status: mature
 
 notes: |
   Raspberry Pi 4 with Broadcom BCM2711 SoC.
-  Quad-core Arm Cortex-A72 @ 1.5 GHz (1.8 GHz with cooling).
-  VideoCore VI GPU @ 500 MHz (OpenGL ES 3.1, Vulkan 1.0).
-  Dual 4Kp30 or single 4Kp60 HDMI output.
-  No PCIe interface - USB-based AI accelerators only.
-  Requires heatsink for sustained loads.
+  Quad-core Arm Cortex-A72 @ 1.8 GHz (October 2026 product brief; the 2024
+  datasheet says 1.5 GHz).
+  VideoCore VI GPU @ 500 MHz.
+  2 x micro-HDMI, up to 4Kp60.
+  No PCIe connector - USB-based AI accelerators only.
+  Corrected 2026-12-13 (RFC 0001 S3) against the product brief, datasheet and
+  Raspberry Pi docs: previously $75, 46 g, 85 x 56 x 17 mm, 7.5 W TDP with
+  2 / 6 W modes; the mass, height and power figures had no source.
 datasheet_url: https://datasheets.raspberrypi.com/rpi4/raspberry-pi-4-datasheet.pdf
 product_url: https://www.raspberrypi.com/products/raspberry-pi-4-model-b/
 last_updated: "2025-12-31"

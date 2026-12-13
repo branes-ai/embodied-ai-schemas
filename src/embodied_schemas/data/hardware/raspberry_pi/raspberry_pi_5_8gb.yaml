@@ -14,10 +14,10 @@ optimized_for:
 capabilities:
   peak_tops_int8: 0.0  # No dedicated AI accelerator
   peak_tflops_fp16: 0.0
-  peak_tflops_fp32: 0.05  # Estimated from CPU GFLOPS
+  peak_tflops_fp32: 0.1536  # estimate: 4 x A76 x 16 FLOP/clk x 2.4 GHz, as broadcom_bcm2712
   memory_gb: 8.0
   memory_type: LPDDR4X
-  memory_bandwidth_gbps: 34.1  # LPDDR4X-4267
+  memory_bandwidth_gbps: 17.0  # "A 32-bit LPDDR4X memory interface provides up to 17 GB/s"
   compute_units: 4  # CPU cores
   tensor_cores: 0
   frameworks:
@@ -34,28 +34,22 @@ capabilities:
     - NCNN
 
 physical:
-  weight_grams: 46.0
-  dimensions_mm: [85.0, 56.0, 17.0]
+  weight_grams: null                # no source gives a board mass
+  dimensions_mm: [85.0, 56.0, 18.976]  # brief drawing 85 x 56; height from the STEP model
   form_factor: standalone
   mounting: direct
 
 environmental:
-  operating_temp_c: [0, 50]
-  storage_temp_c: [-20, 70]
+  operating_temp_c: [0, 70]         # product brief: "Operating temperature 0°C to 70°C"
 
 power:
-  input_voltage_v: [5.0, 5.0]
+  input_voltage_v: [5.0, 5.1]       # "5V/5A DC power via USB-C"; docs: "All models require a 5.1V supply"
   power_modes:
-    - name: "Idle"
-      power_watts: 2.5
-      cpu_freq_mhz: 1000
-      description: Idle power consumption
-    - name: "Active"
-      power_watts: 8.0
-      cpu_freq_mhz: 2400
-      description: Full CPU load
-  tdp_watts: 12.0
-  typical_power_watts: 5.0
+    - name: "Typical"
+      power_watts: 4.08
+      description: "Typical bare-board active current 800 mA at the 5.1 V supply (Raspberry Pi docs)"
+  tdp_watts: null                   # not published
+  typical_power_watts: 4.08
   battery_compatible: true
 
 interfaces:
@@ -107,7 +101,7 @@ target_applications:
   - iot
   - automation
 
-cost_usd: 80.0
+cost_usd: 175.0                     # list price, 8GB, product brief November 2026
 availability: widely_available
 lifecycle_status: new
 
@@ -118,7 +112,9 @@ notes: |
   Dual 4Kp60 HDMI output.
   PCIe 2.0 x1 for NVMe or AI accelerators (e.g., Hailo-8).
   First Pi with dedicated power button.
-  Requires active cooling for sustained performance.
+  Corrected 2026-12-13 (RFC 0001 S3) against the product brief, STEP model and
+  Raspberry Pi docs: previously $80, 46 g, 17 mm high, 0-50 C, 12 W TDP with
+  2.5 / 8 W modes; the mass and power figures had no source.
 datasheet_url: https://datasheets.raspberrypi.com/rpi5/raspberry-pi-5-product-brief.pdf
 product_url: https://www.raspberrypi.com/products/raspberry-pi-5/
 last_updated: "2025-12-31"

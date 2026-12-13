@@ -1,0 +1,127 @@
+# Broadcom BCM2711 -- the Raspberry Pi 4 Model B SoC (quad Cortex-A72).
+#
+# RFC 0001 S3: the chip that raspberry_pi_4_8gb contains.
+#
+# Sources (read 2026-12-13):
+#   - Raspberry Pi documentation, processors/bcm2711.adoc (github.com/
+#     raspberrypi/documentation; www.raspberrypi.com/documentation/computers/
+#     processors.html)
+#   - Raspberry Pi 4 Model B Product Brief RP-008344-DS-7 (October 2026)
+#   - Raspberry Pi 4 Model B Datasheet, Release 1.1 (March 2024)
+#
+# Stated:
+#   - "Quad-core Cortex-A72 (Armv8-A) 64-bit SoC". Clock: 1.8GHz in the
+#     2026 product brief; "up to 1.5 GHz" in the BCM2711 documentation and
+#     the 2024 datasheet. The product brief is the current Pi 4 statement and
+#     is used here.
+#   - "32 kB data + 48 kB instruction L1 cache per core. 1 MB L2 cache."
+#   - Memory: "up to 8 GB LPDDR4-2400 SDRAM" (documentation); the product
+#     page says LPDDR4-3200, the product brief only "LPDDR4 ... with on-die
+#     ECC".
+#   - GPU: VideoCore VI "runs at up to 500 MHz".
+#
+# D1 (RFC 0001): only the CPU block is modeled. The VideoCore VI GPU is not:
+# no Broadcom or Raspberry Pi source gives its structure or a peak, and the
+# GPU block schema (SMs, CUDA cores per SM, warps) would be estimates
+# throughout. Decided 2026-12-13; the first D1 product will be one whose
+# vendor states per-engine peaks (AMD Hawk Point).
+#
+# GAPS, NOT PUBLISHED (left unset, as #134 allows): process node, die size,
+# transistors, silicon bin, die clocks (no base clock is stated), package,
+# power envelope, memory bus width.
+#
+# ESTIMATES THE CPU BLOCK SCHEMA STILL REQUIRES (each marked "estimate"):
+# per-core ops per clock (Arm's Cortex-A72 optimization guide could not be
+# read; one 128-bit FMA per clock is assumed, and no FP16 or BF16 arithmetic,
+# as Armv8.0-A has none), energies, the 32-bit memory bus and the cluster
+# fabric. The performance headline is derived from them at the stated clock,
+# so it is an estimate too.
+
+id: broadcom_bcm2711
+name: Broadcom BCM2711
+vendor: broadcom
+kind: chip
+packaging:
+  kind: monolithic
+  num_dies: 1
+
+lifecycle: production
+
+dies:
+- die_id: bcm2711_die
+  die_role: compute
+  # process node, die size, transistors, silicon bin and clocks: not published
+  blocks:
+  - kind: cpu
+    total_effective_cores: 4            # stated: quad-core
+    simd_width_lanes: 4                 # NEON 128-bit = 4 FP32 lanes
+    multi_precision_alu:
+    - fp64
+    - fp32
+    - int8
+    core_clusters:
+    - cluster_kind: homogeneous
+      num_cores: 4
+      smt_threads: 1
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: neon
+        circuit_class: balanced_logic
+        ops_per_core_per_clock:
+          fp64: 4                       # estimate: 1 x 128-bit FMA = 2 lanes x 2
+          fp32: 8                       # estimate: 1 x 128-bit FMA = 4 lanes x 2
+          int8: 16                      # estimate: 128-bit MLA, no dot product (Armv8.0)
+        energy_per_flop_fp32_pj: 4.0    # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.5
+      l1_kib_per_core: 32               # stated: 32 kB data (+ 48 kB instruction)
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 1024               # stated: "1 MB L2 cache"
+    memory:
+      memory_type: lpddr4               # stated
+      memory_size_gb: 8.0               # stated: "up to 8 GB"
+      memory_bus_bits: 32               # estimate: not published
+      memory_bandwidth_gbps: 9.6        # derived: 32 bit x 2400 MT/s (documentation's LPDDR4-2400)
+      memory_controllers: 1             # estimate
+      l3_present: false
+      coherence_protocol: snoopy_moesi  # estimate
+    noc:
+      topology: ring                    # estimate: a 4-core cluster; no fabric is published
+      bisection_bandwidth_gbps: 32.0    # estimate
+      unit_count: 4
+      flit_size_bytes: 16
+      hop_latency_ns: 2.0
+      pj_per_flit_per_hop: 2.0
+    simd_efficiency_by_op_kind:
+      elementwise: 0.80
+      matrix: 0.60
+      default: 0.50
+    min_occupancy: 0.5
+    max_concurrent_threads: 4
+    wave_quantization: 1
+  interconnects: []
+
+performance:                            # estimate: derived at the stated 1.8 GHz
+  fp32_tflops: 0.0576                   # 4 cores x 8 x 1.8e9
+  bf16_tflops: 0.0                      # no BF16 arithmetic (Armv8.0-A)
+  int8_tops: 0.1152                     # 4 cores x 16 x 1.8e9
+
+market:
+  target_market: embedded
+  product_family: BCM27xx
+  model_tier: entry
+  is_available: true
+
+confidence: theoretical
+notes: >
+  CPU block only (D1, decided 2026-12-13): the VideoCore VI GPU is not
+  modeled. Stated: four Cortex-A72 cores at 1.8 GHz (2026 product brief;
+  1.5 GHz in the documentation and 2024 datasheet), 32 kB L1D + 48 kB L1I
+  per core, 1 MB L2, up to 8 GB LPDDR4. The headline is derived from
+  estimated per-core throughput and is not a vendor figure.
+datasheet_url: https://pip.raspberrypi.com/documents/RP-008248-DS
+product_url: https://www.raspberrypi.com/documentation/computers/processors.html
+last_updated: '2026-12-13'

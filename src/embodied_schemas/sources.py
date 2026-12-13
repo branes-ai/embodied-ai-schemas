@@ -88,6 +88,7 @@ QUANTITY_UNITS: dict[str, str] = {
     "fp32_throughput": "tflops",
     "input_voltage": "v",
     "temperature": "c",
+    "current": "a",
 }
 
 
@@ -107,6 +108,7 @@ QUANTITY_BOUNDS: dict[str, tuple[str, float]] = {
     "airflow": ("gt", 0.0),
     "input_voltage": ("gt", 0.0),
     "temperature": ("ge", -273.15),
+    "current": ("gt", 0.0),
     "cuda_cores": ("gt", 0.0),
     "tensor_cores": ("gt", 0.0),
     "cpu_cores": ("gt", 0.0),
