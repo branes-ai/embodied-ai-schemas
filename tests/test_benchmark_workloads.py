@@ -10,6 +10,8 @@ and the commits of the libraries measured.
 
 from __future__ import annotations
 
+import json
+
 import pytest
 from pydantic import ValidationError
 
@@ -24,6 +26,9 @@ from embodied_schemas import (
     PowerSource,
     PrecisionMetrics,
     Reproducibility,
+    Server,
+    UtilizationMetrics,
+    UtilizationSource,
 )
 
 
@@ -138,3 +143,61 @@ def test_new_fields_are_optional():
 def test_ina232_board_power():
     p = PowerMetrics(mean_watts=12.0, source="ina232", scope="board")
     assert p.source is PowerSource.INA232 and p.scope is PowerScope.BOARD
+
+
+def _utilization(**over) -> UtilizationMetrics:
+    fields = dict(
+        operator="fma",
+        work_per_update=2 * 512**3,
+        server=Server.CPU,
+        server_units=12,
+        window_s=10.0,
+        busy_s=118.0,
+        utilization=118.0 / (10.0 * 12),
+        source=UtilizationSource.PROCESS_CPU_TIME,
+    )
+    fields.update(over)
+    return UtilizationMetrics(**fields)
+
+
+def test_utilization_round_trips_and_serializes_enums_as_values():
+    """A run records its bottleneck operator's work and its server's busy time (0.45.0)."""
+    result = _workload_result()
+    result.utilization = _utilization()
+    data = json.loads(result.model_dump_json())
+    assert data["utilization"]["server"] == "cpu"
+    assert data["utilization"]["source"] == "process_cpu_time"
+    again = BenchmarkResult.model_validate(data)
+    assert again.utilization == result.utilization
+
+
+def test_gpu_utilization_from_the_drivers_counters():
+    u = _utilization(server=Server.GPU, server_units=1, busy_s=9.5, utilization=0.95,
+                     source=UtilizationSource.DRM_FDINFO)
+    assert u.server_units == 1 and u.source is UtilizationSource.DRM_FDINFO
+
+
+@pytest.mark.parametrize("bad", [
+    dict(work_per_update=-1.0),
+    dict(window_s=0.0),
+    dict(busy_s=-0.1),
+    dict(utilization=-0.01),
+    dict(server_units=0),
+    dict(server="dsp"),
+    dict(source="guess"),
+])
+def test_utilization_rejects_impossible_values(bad):
+    with pytest.raises(ValidationError):
+        _utilization(**bad)
+
+
+def test_utilization_forbids_extras_and_needs_its_measurements():
+    with pytest.raises(ValidationError):
+        _utilization(efficiency=0.5)   # E needs the hardware's peak: not a run's field
+    with pytest.raises(ValidationError):
+        UtilizationMetrics(operator="fma", work_per_update=1.0, server=Server.GPU,
+                           window_s=1.0, utilization=0.5, source=UtilizationSource.COUNTERS)
+
+
+def test_a_result_without_utilization_still_validates():
+    assert _workload_result().utilization is None

@@ -87,6 +87,38 @@ class PowerScope(str, Enum):
     """One named rail, such as a GPU or CPU rail; `PowerMetrics.rail` names it."""
 
 
+class Server(str, Enum):
+    """The resource that executes a workload's bottleneck operator."""
+
+    CPU = "cpu"
+    """All of the machine's CPU cores, whatever number the run used."""
+    GPU = "gpu"
+    """The GPU."""
+    NPU = "npu"
+    """A neural processing unit."""
+    KPU = "kpu"
+    """A knowledge processing unit (domain-flow array)."""
+
+
+class UtilizationSource(str, Enum):
+    """Where a utilization number was read from."""
+
+    PROCESS_CPU_TIME = "process_cpu_time"
+    """The process's CPU time (user and system) over the timed window."""
+    DRM_FDINFO = "drm_fdinfo"
+    """The process's GPU engine time in its DRM file's fdinfo (drm-engine-*), Linux."""
+    KGSL_GPUBUSY = "kgsl_gpubusy"
+    """The Qualcomm KGSL driver's busy and total counters (gpubusy), device-wide."""
+    TEGRA_GPU_LOAD = "tegra_gpu_load"
+    """The Jetson GPU's load in sysfs, sampled, device-wide."""
+    POWERMETRICS = "powermetrics"
+    """macOS powermetrics: the GPU's active residency, sampled, device-wide."""
+    COUNTERS = "counters"
+    """The device's own busy counters, read by the workload."""
+    ESTIMATE = "estimate"
+    """A model's estimate, not a measurement."""
+
+
 class LatencyMetrics(BaseModel):
     """Latency measurement results."""
 
@@ -210,6 +242,39 @@ class PrecisionMetrics(BaseModel):
     model_config = {"extra": "forbid"}
 
 
+class UtilizationMetrics(BaseModel):
+    """What a throughput, utilization and efficiency (XUE) analysis needs from one run.
+
+    The server is the resource that executes the workload's bottleneck
+    operator, such as the FMA units of the CPU or the GPU. Over the timed
+    window, X = work_per_update times the updates, divided by window_s, and
+    U = busy_s / (window_s * server_units). The efficiency E = X / the
+    server's peak throughput at 100% utilization; the peak is a property of
+    the hardware, not of the run, so it is not recorded here.
+    """
+
+    operator: str = Field(..., description="The bottleneck operator: fma, mac, ...")
+    work_per_update: float = Field(
+        ..., ge=0, description="The operator's work in one update, in flops (an FMA counts two)"
+    )
+    server: Server = Field(..., description="The resource that executes the operator")
+    server_units: int = Field(
+        1, ge=1, description="Units of the server the busy time is counted in: CPU cores, 1 for a GPU"
+    )
+    window_s: float = Field(..., gt=0, description="The timed window, in seconds")
+    busy_s: float = Field(
+        ..., ge=0, description="Busy time of the server over the window, in unit-seconds"
+    )
+    utilization: float = Field(
+        ...,
+        ge=0,
+        description="U = busy_s / (window_s * server_units); nominally at most 1, measured as read",
+    )
+    source: UtilizationSource = Field(..., description="Where the busy time was read from")
+
+    model_config = {"extra": "forbid"}
+
+
 class BenchmarkConditions(BaseModel):
     """Conditions under which benchmark was run."""
 
@@ -280,6 +345,9 @@ class BenchmarkResult(BaseModel):
     accuracy: AccuracyMetrics | None = Field(None, description="Accuracy verification")
     precision: PrecisionMetrics | None = Field(
         None, description="Numerical error against a higher-precision reference"
+    )
+    utilization: UtilizationMetrics | None = Field(
+        None, description="The bottleneck operator's work and its server's busy time (XUE)"
     )
 
     # Verdict (for use case matching)

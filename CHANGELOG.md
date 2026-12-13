@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.45.0] - 2026-12-13
+
+What a throughput, utilization and efficiency (XUE) analysis needs from an operator-workload run (branes-ai/embodied-ai-workloads#4).
+
+### Added
+- **`BenchmarkResult.utilization`** (`UtilizationMetrics`): the bottleneck operator (`fma`), its work per update in flops (an FMA counts two), the server that executes it, and that server's busy time over the timed window.
+  - **X:** throughput, `work_per_update` times the updates, divided by `window_s`.
+  - **U:** utilization, `busy_s / (window_s * server_units)`. It is stored as read: nominally at most 1, but a sampled counter can read slightly above.
+  - **E:** efficiency, X over the server's peak at 100% utilization. The peak is a property of the hardware, not of the run, so it is not a result field.
+- **`Server`:** `cpu`, `gpu`, `npu` or `kpu`. `cpu` means all of the machine's CPU cores, whatever number the run used, so builds on one core and on all cores are measured on one scale.
+- **`UtilizationSource`:** where the busy time came from. The workloads read:
+  - `process_cpu_time`;
+  - `drm_fdinfo`: the process's `drm-engine-*` time;
+  - `kgsl_gpubusy`: Qualcomm's busy counters;
+  - `tegra_gpu_load`: Jetson sysfs, sampled;
+  - `powermetrics`: the GPU's active residency.
+
+  `counters` and `estimate` are also accepted.
+
 ## [0.44.0] - 2026-12-13
 
 An LPDDR5X part with datasheet power, so the KPU T64 modules' memory power can be computed (branes-ai/graphs#373).
