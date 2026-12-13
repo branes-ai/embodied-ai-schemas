@@ -23,6 +23,42 @@ Six KPU SKUs and three modules stated LPDDR5 at 8000 MT/s, above LPDDR5's 6400 M
 - `test_memory_rate_limits.py` (new): no compute product's memory block implies a per-pin rate above its type's JEDEC maximum (LPDDR4 / 4X 4266, LPDDR5 6400). LPDDR5X is left out: it is checked against the rating of the packages a module lists.
 - `test_kpu_t64_module.py`: every T64 module, not only the LPDDR5X ones, lists packages of its own memory type rated at its stated rate.
 - `test_kpu_performance_rollup_b5.py`: the default-profile test picks a product with a power block. It had failed on main since 0.46.0, when `broadcom_bcm2712` (no power block) became the first product without a KPU block.
+The Elma-listed legacy entries (RFC 0001 S3, item 5). Two of them turned out to be other vendors' products: the VPX3-TL card is ADLINK's, which Elma resold, and the Raptor-X5 / R7x systems are Trident Infosol's. Trident's page doesn't mention Elma.
+
+### Added
+- **`intel_xeon_w_11865mre`** and **`intel_core_i7_1185gre`** (`chip`), from Intel ARK, CPU block only (D1).
+  - **Stated:** cores, threads, (configurable) TDPs and their base clocks, caches, memory types and channels, AVX-512, and the recommended price ($480, $490).
+  - **Headline, derived at the default base clock:** 0.666 / 0.230 TFLOPS FP32. Per-core ops (one AVX-512 FMA unit, VNNI) are estimates.
+- **`adlink_vpx3_tl_w11865mre_m32`** (`board`, 3U VPX), from ADLINK's datasheet. It contains the Xeon.
+  - **Stated:** temperature (-40 to 85 C at the wedge locks), storage, shock, altitude, interfaces, 32 GB DDR4 ECC, conduction cooling.
+  - **Unset:** mass, outline, blade power, price.
+- **`trident_raptor_x5`** and **`trident_raptor_r7x`** (`system`, VNX+), from Trident's page. Each contains the i7-1185GRE.
+  - **Stated:** size, mass (standard configuration), 28 VDC, -40 to 71 C, MIL-STD-810H / 461G / 704F / 1275F.
+  - The Orin NX "GPGPU Option" isn't in `contains`.
+  - **Unset:** power draw, price.
+- **Source DB:**
+  - Documents: `intel_ark_xeon_w_11865mre`, `intel_ark_core_i7_1185gre`, `adlink_vpx3_tl_ds`, `trident_raptor_page`.
+  - New `observations/embedded_cpus.yaml` (12 observations).
+  - 18 observations added to `rugged_systems.yaml`.
+
+### Fixed
+- **Legacy `elma_vpx3_tl_xeon_w`:**
+  - Vendor is now `adlink`.
+  - Removed as unsourced: the mass (400 g), size, power modes and typical power.
+  - FP32 corrected from 0.9 to 0.666 TFLOPS: Intel gives 2.6 GHz at 45 W, not 2.8 GHz.
+  - PCIe lanes corrected from 8 to 16: the XMC x8 plus the P1 Dataplane x4 and Expansion Plane x4.
+  - The SOSA module profile and the ADLINK datasheet are now recorded.
+- **Legacy `elma_raptor_x5_vnxplus` / `elma_raptor_r7x_vnxplus`:**
+  - Vendor is now `trident`.
+  - Removed as unsourced: the power modes, TDP, typical power, storage temperature and interfaces.
+  - FP32 corrected from 0.15 to 0.230 TFLOPS; memory bandwidth corrected from 34.1 to 68.3 GB/s.
+
+### Removed
+- **Legacy `elma_flexvnx_8slot` and `elma_compacframe_7slot_ai`** (`HardwareEntry`), the two Elma development chassis. They hold no compute, so they can't be a `ComputeProduct` (a `system` needs dies or `contains`), and their mass, size, temperature and power figures had no source. `load_hardware()` now returns 18 entries.
+
+### Tests
+- `test_compute_product_v14_elma_conversions.py`: structure, the chips held to ARK observations, the SWaP-C² figures held to the source DB, unpublished values unset, agreement with the legacy entries, and the dropped chassis.
+- Catalog counts: CPU products 11 -> 13, Intel 4 -> 6.
 
 ## [0.47.0] - 2026-12-13
 

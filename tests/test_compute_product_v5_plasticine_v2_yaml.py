@@ -96,7 +96,7 @@ def test_other_vendors_unaffected_by_plasticine_addition(all_products):
     google = [s for s, cp in all_products.items() if cp.vendor == "google"]
     assert len(stillwater) == 20
     assert len(nvidia) == 10  # 9 Orin / Thor SKUs (S3e) + the Jetson TX2 (S3)
-    assert len(intel) == 4  # i7-12700k + 3 Xeons: 8490H + 8592+ + 6980P (sprint #68 PR 1-3)
+    assert len(intel) == 6  # 12700k, 3 Xeons (#68), W-11865MRE, i7-1185GRE (S3)
     assert len(hailo) == 3  # Hailo-8, Hailo-10H, Hailo-8L (S3, 0.45.0)
     assert len(google) >= 1
 
