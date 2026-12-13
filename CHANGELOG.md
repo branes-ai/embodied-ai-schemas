@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.49.0] - 2026-12-13
+
+A CPU's matrix units are a server of their own in the XUE analysis. Apple's AMX units, which run Accelerate's BLAS, sit beside the cores' FP and vector pipes, with their own peak: an M2's two units reach 1758 GFLOP/s FP32, against 604 for its cores' NEON pipes. Measured against the pipes, an Accelerate gemm showed an efficiency of 226%.
+
+### Added
+- **`Server.MATRIX` (`"matrix"`):** a CPU's matrix units (Apple AMX, Arm SME, Intel AMX). Like a CPU, it requires `server_units`: its units, one per CPU cluster on Apple silicon.
+
+### Changed
+- **`Server.CPU`:** its description says what it covers: the FP and vector pipes of all the cores, which execute scalar and SIMD floating point alike.
+
 ## [0.48.0] - 2026-12-13
 
 Six KPU SKUs and three modules stated LPDDR5 at 8000 MT/s, above LPDDR5's 6400 MT/s maximum (JESD209-5): the three 16 nm T64s, the 16 nm T256 and both H64 auto1 SKUs. Their bandwidth is brought down to 6400 MT/s. The 16 nm T64 modules can then compute their DRAM power on the LPDDR5 part they already list (graphs#373).
