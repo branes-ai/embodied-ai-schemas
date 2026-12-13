@@ -137,3 +137,16 @@ def test_a_measurement_must_be_finite(bad):
     ):
         with pytest.raises(ValidationError):
             make()
+
+
+@pytest.mark.parametrize(
+    ("node_id", "bitcell_um2"),
+    [("intel_7", 0.0441), ("tsmc_n5", 0.025), ("gf_12lp", 0.080)],
+)
+def test_a_published_high_current_bitcell_sets_its_density(node_id, bitcell_um2):
+    """Where a node's single-port high-current 6T cell is published, the family's density
+    is that cell's own (6 / area, rounded down as the HD entries are), not a ratio to HD."""
+    lib = load_process_nodes(include_overlay=False)[node_id].density_for(CircuitClass.SRAM_HC)
+    assert lib.bitcell_um2 == bitcell_um2
+    assert 0 <= 6 / bitcell_um2 - lib.mtx_per_mm2 < 0.1
+    assert "scaled from the HD cell" in lib.notes  # the earlier value, kept on record

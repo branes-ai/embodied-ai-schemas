@@ -43,10 +43,12 @@ densities:
     notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371)."
   sram_hc:
     circuit_class: sram_hc
-    mtx_per_mm2: 77.8
+    mtx_per_mm2: 75.0
+    bitcell_um2: 0.080
+    library_name: "12LP HC-SRAM (0.080 um^2 bitcell, from 14LPP)"
     confidence: theoretical
-    source: "Estimated"
-    notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371). Scaled with this node's sram_hd, keeping its earlier ratio to it (54.0 / 65.0)."
+    source: "12LP reuses 14LPP's bitcells (WikiChip, 'VLSI 2018: GlobalFoundries 12nm Leading-Performance, 12LP'); the 14 nm 1:2:2 6T cell, 0.080 um^2, in WikiChip's IEDM 2017 table (fuse.wikichip.org/news/641/iedm-2017-globalfoundries-7nm-process-cobalt-euv/4)"
+    notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371). The table labels the 1:2:2 cell high-performance; it is single-port, so it is this schema's high-current family. Before embodied-ai-schemas#142 this was 77.8, scaled from the HD cell."
   analog:
     circuit_class: analog
     mtx_per_mm2: 4.2
