@@ -444,3 +444,32 @@
   url: https://trident-sff.com/integratedsystem.html
   accessed: "2026-12-13"
   notes: The page names Trident Infosol only; it does not mention Elma.
+
+# --- Silicon IP availability (data/silicon-ip/, #160) ----------------------
+- id: dolphin_12nm_ddr_phy_page
+  title: Dolphin Technology - Hardened Combo DDR4/3/2 PHY and LPDDR5/4x/4/3/2 PHY (12nm DDR PHY)
+  publisher: Dolphin Technology
+  kind: product_page
+  url: https://www.dolphin-ic.com/products/ddr-phy/list_12nm_ddr.html
+  accessed: "2026-12-13"
+  notes: >-
+    The technology level listed is 12FFC (TSMC). One rate is given for the combo PHY family; the
+    page does not give a rate per protocol.
+- id: t2m_lpddr5_combo_phy_12ffc_page
+  title: DDR5/DDR4/LPDDR5 Combo PHY IP (TSMC 12FFC)
+  publisher: T2M (Semiconductor IP)
+  kind: product_page
+  url: https://t-2-m.com/semiconductor-ip-core/interface-ddr5-ddr4-lpddr5-combo-phy-silicon-proven-ip-tsmc-12ffc
+  accessed: "2026-12-13"
+  notes: >-
+    Gives the maximum DRAM data rate per protocol. Only the URL says "silicon proven"; the page text
+    makes no silicon claim, so the catalog lists it as listed.
+- id: openedges_ddr_phy_page
+  title: OPENEDGES DDR PHY (OPHY)
+  publisher: OPENEDGES Technology
+  kind: product_page
+  url: https://www.openedges.com/ddr-phy-1
+  accessed: "2026-12-13"
+  notes: >-
+    Lists available process nodes per PHY family by feature size only ("16nm"), with no foundry, and
+    gives maximum data rates per protocol, not per node.

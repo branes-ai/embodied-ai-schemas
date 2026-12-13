@@ -13,9 +13,13 @@ import pytest
 
 from embodied_schemas import load_compute_products
 
-#: JEDEC maximum data rate, MT/s: JESD209-4 (LPDDR4 / LPDDR4X) and
-#: JESD209-5 (LPDDR5).
-JEDEC_MAX_MTPS = {"lpddr4": 4266, "lpddr4x": 4266, "lpddr5": 6400}
+#: JEDEC maximum data rate, MT/s: JESD209-4 (LPDDR4 / LPDDR4X, 4266.67,
+#: written 4266 or 4267) and JESD209-5 (LPDDR5).
+JEDEC_MAX_MTPS = {"lpddr4": 4267, "lpddr4x": 4267, "lpddr5": 6400}
+
+#: A stated bandwidth is rounded (68.3 GB/s for LPDDR4X-4267 on 128 bits
+#: works back to 4269 MT/s), so a rate within 0.1 % of the maximum passes.
+TOLERANCE = 1e-3
 
 
 def _memory_blocks():
@@ -37,6 +41,6 @@ def test_no_product_states_a_rate_above_its_memory_types_maximum():
     for pid, mem in _memory_blocks():
         kind = mem.memory_type.value
         rate = mem.memory_bandwidth_gbps * 8000 / mem.memory_bus_bits
-        if kind in JEDEC_MAX_MTPS and rate > JEDEC_MAX_MTPS[kind] + 0.5:
+        if kind in JEDEC_MAX_MTPS and rate > JEDEC_MAX_MTPS[kind] * (1 + TOLERANCE):
             over.append(f"{pid}: {kind} at {rate:.0f} MT/s")
     assert not over, over

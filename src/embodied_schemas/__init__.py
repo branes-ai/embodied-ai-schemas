@@ -441,6 +441,18 @@ from embodied_schemas.hardware_shim import (
     compute_product_to_hardware_entry,
     resolve_hardware_id,
 )
+from embodied_schemas.silicon_ip import (
+    IPFinding,
+    IPFindingKind,
+    IPKind,
+    IPProtocol,
+    IPStatus,
+    NodeAvailability,
+    SiliconIPEntry,
+    check_interface,
+    check_ip_availability,
+    check_silicon_ip_references,
+)
 from embodied_schemas.loaders import (
     load_gpus,
     load_gpu_architectures,
@@ -461,6 +473,7 @@ from embodied_schemas.loaders import (
     load_process_nodes,
     load_cooling_solutions,
     load_board_components,
+    load_silicon_ip,
     load_kpus,
     load_kpu_tile_classes,
     load_compute_products,
@@ -475,7 +488,7 @@ from embodied_schemas.loaders import (
 # It drifted before that test existed: 0.10.0 and 0.11.0 both shipped
 # reporting "0.9.0", because a release bumps pyproject and nothing pointed
 # back here.
-__version__ = "0.50.0"
+__version__ = "0.51.0"
 
 __all__ = [
     # Hardware
@@ -696,6 +709,18 @@ __all__ = [
     "load_process_nodes",
     "load_cooling_solutions",
     "load_board_components",
+    "load_silicon_ip",
+    # Silicon IP availability (#160)
+    "SiliconIPEntry",
+    "NodeAvailability",
+    "IPProtocol",
+    "IPKind",
+    "IPStatus",
+    "IPFinding",
+    "IPFindingKind",
+    "check_ip_availability",
+    "check_interface",
+    "check_silicon_ip_references",
     "load_kpus",
     "load_compute_products",
     # KPU SKU
