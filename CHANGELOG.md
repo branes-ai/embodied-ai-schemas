@@ -20,11 +20,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `Registry` loads the same entries without the warning.
 - **Six renamed platforms** answer to their old ids in `Registry.hardware` (`get`, `[]`, `in`), `Registry.get_compatible_models()` and `Registry.is_compatible()`; a model citing an old id is found by the current one too. The old ids are `hailo_8_m2`, `hailo_8l_m2`, `hailo_10h_m2`, `elma_vpx3_tl_xeon_w`, `elma_raptor_x5_vnxplus` and `elma_raptor_r7x_vnxplus`; `resolve_hardware_id()` maps them. The dict `load_hardware()` returns has current ids only.
 - **Model and use-case data** cite the Hailo M.2 modules by their current ids.
+- **Software versions:**
+  - The Hailo-8 and Hailo-8L M.2 modules' Dataflow Compiler version is 3.28; the retired records gave 4.18, the paired HailoRT version (Hailo Model Zoo v2.12 getting-started guide).
+  - The Jetson T4000 needs JetPack 7.1, the first release to support it, not the Thor template's 7.0. The generator takes a per-SKU `sdk_version`.
 
 ### Added
 - **`hardware_shim`:** `compute_product_to_hardware_entry()`, `resolve_hardware_id()`, `LEGACY_HARDWARE_IDS`, exported from the package.
   - `LEGACY_HARDWARE_LINKS` carries the 13 retired records' `chip_id` / `gpu_id` links, so `Registry.get_gpu_for_hardware()` still finds the Jetson GPUs.
-  - Lifecycle: last-time-buy maps to `legacy`. Memory: a system without its own summary reports its contained module's before any block memory.
+  - Lifecycle: last-time-buy maps to `legacy`. Memory: a system without its own summary reports a contained product's summary, at any depth, before any block memory.
   - It reports the product's peaks (an unpublished zero becomes `None`), memory, mass, size, TDP and one power mode per thermal profile, software, suitability and price.
   - It derives the hardware type and paradigm from the compute blocks, an accelerator ahead of the CPU. It derives quantization support from the precisions the blocks run.
 - **Products:** `software` (OS, SDK, frameworks, runtimes) and `market.suitable_for`, carried over from the retired `HardwareEntry` files for the 16 converted platforms. For the Jetson SKUs they come from the generator: `software` per family template, `suitable_for` per SKU. The Raptors' runtimes drop TensorRT, which applies only to the Orin NX option.
@@ -34,7 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Their tests:** `test_legacy_hardware_hailo.py`, `test_legacy_hardware_jetson.py`, and the legacy-agreement tests in the v14 product tests. The products are held to the source DB by their own tests.
 
 ### Tests
-- New `test_hardware_shim.py` (45 tests): scope, renamed ids, adapter fields, retired chip / GPU links, lifecycle and contained memory, the deprecation warning, compatibility queries by former ids, and that every hardware id the data cites resolves.
+- New `test_hardware_shim.py` (46 tests): scope, renamed ids, adapter fields, retired chip / GPU links, lifecycle and contained memory, the deprecation warning, compatibility queries by former ids, and that every hardware id the data cites resolves.
 
 ## [0.48.0] - 2026-12-13
 

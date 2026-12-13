@@ -68,6 +68,9 @@ class SKU:
     # market.suitable_for: carried over from the retired HardwareEntry files (S3).
     suitable_for: tuple[str, ...] = ()
     flagship: bool = False
+    # The SKU's minimum JetPack when it is later than the family template's
+    # (the T4000 arrived with JetPack 7.1).
+    sdk_version: str | None = None
 
 
 FAMILIES = {
@@ -173,6 +176,9 @@ SKUS = [
             "industrial",
             "datacenter_edge",
         ),
+        # NVIDIA: "NVIDIA Jetson T4000 and NVIDIA JetPack 7.1 now available"
+        # (developer forums, 2026-01); JetPack 7.0 does not support it.
+        sdk_version="7.1",
     ),
 ]
 
@@ -184,6 +190,15 @@ BOARDS: dict[str, dict] = yaml.safe_load(BOARDS_FILE.read_text(encoding="utf-8")
 # ---------------------------------------------------------------------------
 # Source-DB access
 # ---------------------------------------------------------------------------
+
+
+def _software(t: dict, sku: SKU) -> dict:
+    """The family template's software block, with the SKU's own minimum
+    JetPack version when it sets one."""
+    software = dict(t["software"])
+    if sku.sdk_version is not None:
+        software["sdk_version"] = sku.sdk_version
+    return software
 
 
 def _obs(db: SourceDB, subject: str, quantity: str, variant: str | None = None, **cond):
@@ -426,7 +441,7 @@ def build(sku: SKU, db: SourceDB) -> dict:
         "performance": t["performance"],
         "power": t["power"],
         "market": market,
-        **({"software": t["software"]} if "software" in t else {}),
+        **({"software": _software(t, sku)} if "software" in t else {}),
         "memory": {
             "memory_gb": cap.value,
             "memory_type": mem["memory_type"].upper(),

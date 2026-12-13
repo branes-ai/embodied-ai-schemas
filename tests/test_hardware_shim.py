@@ -174,6 +174,22 @@ class TestLifecycleAndMemory:
         entry = compute_product_to_hardware_entry(outer, catalog)
         assert entry.capabilities.memory_gb == inner.memory.memory_gb > 0
 
+    def test_block_memory_is_found_at_any_depth(self, products):
+        """System -> module -> chip, with no memory summary anywhere: the
+        chip's block memory is reported. (A containment cycle is refused
+        before this, by the catalog and the adapter.)"""
+        chip_id = "kpu_t64_32x32_lp5x4_16nm_tsmc_ffp"
+        outer = products["elma_jetsys_5330_orin"]
+        ref = outer.contains[0]
+        module = products[ref.id].model_copy(
+            update={"memory": None, "dies": [],
+                    "contains": [ref.model_copy(update={"id": chip_id})]}
+        )
+        outer = outer.model_copy(update={"memory": None, "dies": []})
+        catalog = {**products, outer.id: outer, module.id: module}
+        entry = compute_product_to_hardware_entry(outer, catalog)
+        assert entry.capabilities.memory_gb == 8.0  # the T64's 8 GB
+
     def test_the_products_own_summary_comes_first(self, products, hw):
         """The IQ-8275 EVK states 12 GB; the SoC it contains states 32 GB."""
         assert hw["qualcomm_iq8275_evk"].capabilities.memory_gb == 12.0

@@ -131,8 +131,19 @@ def _block_kinds(
 
 def _memory(cp: ComputeProduct, products: Mapping[str, ComputeProduct]):
     """(GB, type, GB/s): the product's memory summary, else a contained
-    product's summary, else the first block memory."""
-    candidates = [cp] + [products[r.id] for r in cp.contains if r.id in products]
+    product's summary, else the first block memory. Contained products are
+    searched at any depth, nearest first, each once (a part reached by two
+    paths is read once)."""
+    candidates, seen, frontier = [], set(), [cp]
+    while frontier:  # breadth first: the product, its children, theirs
+        level = []
+        for p in frontier:
+            if p.id in seen:
+                continue
+            seen.add(p.id)
+            candidates.append(p)
+            level += [products[r.id] for r in p.contains if r.id in products]
+        frontier = level
     for p in candidates:  # the product's own summary first
         if p.memory is not None:
             m = p.memory

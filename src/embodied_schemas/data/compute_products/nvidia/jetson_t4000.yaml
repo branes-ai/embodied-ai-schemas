@@ -184,7 +184,7 @@ software:
   os:
   - Ubuntu 24.04 (JetPack 7.x)
   sdk: JetPack
-  sdk_version: '7.0'
+  sdk_version: '7.1'
   frameworks:
   - PyTorch
   - TensorFlow
