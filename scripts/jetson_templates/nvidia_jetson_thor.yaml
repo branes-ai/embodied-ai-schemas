@@ -307,6 +307,15 @@ market:
   model_tier: high
   is_available: true
 
+software:                               # carried over from the retired HardwareEntry files (S3)
+  os:
+  - Ubuntu 24.04 (JetPack 7.x)
+  sdk: JetPack
+  sdk_version: '7.0'
+  frameworks: [PyTorch, TensorFlow, ONNX Runtime, JAX, Transformers]
+  inference_runtimes: [TensorRT, DeepStream, Triton Inference Server, Isaac ROS, vLLM]
+  container_support: true
+
 confidence: theoretical
 notes: >
   NVIDIA Jetson AGX Thor 128GB module. Second GPU SKU migrated to the

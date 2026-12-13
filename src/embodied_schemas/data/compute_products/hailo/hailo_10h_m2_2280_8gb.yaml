@@ -88,6 +88,18 @@ market:
   product_family: Hailo-10
   model_tier: high
   is_available: true
+  suitable_for: [edge, embedded, robotics, automotive, retail, telecommunications]
+
+software:                               # carried over from the retired HardwareEntry (S3)
+  os:
+  - Linux (Ubuntu)
+  - Windows
+  - Android
+  sdk: Hailo Dataflow Compiler
+  sdk_version: '5.0'
+  frameworks: [PyTorch, TensorFlow, ONNX, Transformers]
+  inference_runtimes: [Hailo Runtime, HailoRT, vLLM]
+  container_support: true
 
 confidence: theoretical
 notes: >

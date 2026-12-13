@@ -76,6 +76,15 @@ market:
   is_available: true
   suitable_for: [edge, uas, ugv, c5isr, eoir]
 
+software:                               # carried over from the retired HardwareEntry (S3)
+  os:
+  - Windows 10 IoT Enterprise LTSC 21H2
+  - Linux
+  - VxWorks 7
+  frameworks: [OpenVINO, ONNX Runtime]
+  inference_runtimes: [OpenVINO]
+  container_support: true
+
 confidence: theoretical
 notes: >
   Stated by ADLINK: Xeon W-11865MRE (up to 8 cores, TDP 45 W), 32 GB DDR4

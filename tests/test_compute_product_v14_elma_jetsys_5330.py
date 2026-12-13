@@ -2,7 +2,7 @@
 
 The first ``system`` product, and the first that contains a catalog module
 (the NVIDIA Jetson AGX Orin 64GB). These tests hold the system, its integral
-enclosure cooling entry and the corrected legacy HardwareEntry to the Elma
+enclosure cooling entry to the Elma
 datasheet figures in ``data/sources/observations/rugged_systems.yaml``, and
 check the D5 / D4 roll-ups through ``contains``.
 """
@@ -23,7 +23,6 @@ from embodied_schemas.compute_product import aggregate_peak  # noqa: E402
 from embodied_schemas.loaders import (  # noqa: E402
     load_compute_products,
     load_cooling_solutions,
-    load_hardware,
 )
 from embodied_schemas.sources import load_source_db  # noqa: E402
 from embodied_schemas.swapc2 import ValueBasis, resolve_swapc2  # noqa: E402
@@ -201,20 +200,3 @@ def test_d4_rollup_counts_the_module_at_its_default_profile(system, products):
 # ---------------------------------------------------------------------------
 
 
-def test_legacy_entry_matches_datasheet(db):
-    hw = load_hardware()[SYSTEM]
-    assert hw.physical.weight_grams == _v(db, "mass", "max")
-    assert hw.physical.dimensions_mm == [_v(db, "length"), _v(db, "width"), _v(db, "height")]
-    rng = _obs(db, "input_voltage")
-    assert hw.power.input_voltage_v == [rng.value_min, rng.value_max]
-    assert hw.power.tdp_watts == _v(db, "power", "max")
-    assert [m.power_watts for m in hw.power.power_modes] == [
-        _v(db, "power", "min"),
-        _v(db, "power", "max"),
-    ]
-    assert all(m.cpu_freq_mhz is None for m in hw.power.power_modes)
-    assert hw.environmental.operating_temp_c == [
-        _v(db, "temperature", "operating_min"),
-        _obs(db, "temperature", "operating_max").value_min,
-    ]
-    assert hw.capabilities.peak_tflops_fp32 == _v(db, "fp32_throughput")

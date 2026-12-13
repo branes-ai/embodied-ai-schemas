@@ -136,10 +136,15 @@ class HardwareEntry(BaseModel):
 
 ### Adding Hardware
 
-1. Create `src/embodied_schemas/data/hardware/{vendor}/{device}.yaml`
-2. Follow `HardwareEntry` schema from `hardware.py`
+`data/hardware/` is retired (RFC 0001 S3): `load_hardware()` is a deprecated shim
+that serves every module / board / system `ComputeProduct` as a `HardwareEntry`.
+
+1. Create `src/embodied_schemas/data/compute_products/{vendor}/{id}.yaml` following
+   `ComputeProduct` (`compute_product.py`): a `chip` for the silicon, and a `module`,
+   `board` or `system` that `contains` it
+2. Record its datasheet figures in `data/sources/` and hold the YAML to them in a test
 3. Include `datasheet_url` for traceability
-4. Run `pytest tests/test_data_validity.py` to validate
+4. Run `pytest tests/` to validate
 
 ### Adding Models
 
@@ -152,6 +157,9 @@ class HardwareEntry(BaseModel):
 
 - **Non-breaking** (new optional field): Bump minor version
 - **Breaking** (required field, type change, removal): Bump major version
+- **While the version is 0.x** (SemVer item 4): a breaking change bumps the minor version, as
+  every release so far has, and its CHANGELOG entry lists it under a `### Breaking` heading.
+  Downstream pins are `<1.0.0`, so moving to 1.0.0 also means updating them.
 - Add deprecation warnings before removing fields
 - Update both downstream repos after publishing
 

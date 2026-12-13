@@ -63,7 +63,7 @@ compatible_hardware:
   - nvidia_jetson_orin_nx_16gb
   - nvidia_jetson_agx_orin_32gb
   - nvidia_jetson_agx_orin_64gb
-  - hailo_8_m2
+  - hailo_8_m2_2242_m
 
 suitable_for:
   - drone_inspection

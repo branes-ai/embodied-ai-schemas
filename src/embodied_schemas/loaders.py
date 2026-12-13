@@ -115,8 +115,45 @@ def load_all_from_directory(
     return results
 
 
+def _load_hardware_entries(data_dir: Path) -> dict[str, HardwareEntry]:
+    """``load_hardware()`` without the deprecation warning, for the registry."""
+    from embodied_schemas.hardware_shim import (
+        PLATFORM_KINDS,
+        compute_product_to_hardware_entry,
+        resolve_hardware_id,
+    )
+
+    cps = load_compute_products(data_dir=data_dir)
+    out = {
+        pid: compute_product_to_hardware_entry(cp, cps)
+        for pid, cp in cps.items()
+        if cp.kind in PLATFORM_KINDS
+    }
+    legacy_dir = data_dir / "hardware"
+    if legacy_dir.is_dir():
+        for hid, entry in load_all_from_directory(legacy_dir, HardwareEntry).items():
+            if resolve_hardware_id(hid) in out:
+                warnings.warn(
+                    f"load_hardware: data/hardware/ entry {hid!r} is also a ComputeProduct; "
+                    f"the ComputeProduct wins",
+                    stacklevel=3,
+                )
+                continue
+            out[hid] = entry
+    return out
+
+
 def load_hardware(data_dir: Path | None = None) -> dict[str, HardwareEntry]:
-    """Load all hardware entries from the catalog.
+    """Deprecated shim: every hardware platform as a ``HardwareEntry``.
+
+    RFC 0001 S3 absorbed ``data/hardware/`` into ``data/compute_products/``.
+    Every module / board / system ``ComputeProduct`` is reverse-adapted
+    (``hardware_shim.compute_product_to_hardware_entry``), keyed by its
+    product id. Entries not yet converted are still read from
+    ``data/hardware/``. Six platforms were renamed when converted:
+    ``hardware_shim.resolve_hardware_id`` maps an old id to the current one.
+
+    Prefer ``load_compute_products()``: it returns the canonical schema.
 
     Args:
         data_dir: Optional path to data directory. Defaults to package data.
@@ -124,8 +161,12 @@ def load_hardware(data_dir: Path | None = None) -> dict[str, HardwareEntry]:
     Returns:
         Dictionary mapping hardware IDs to HardwareEntry instances
     """
-    data_dir = data_dir or get_data_dir()
-    return load_all_from_directory(data_dir / "hardware", HardwareEntry)
+    warnings.warn(
+        "load_hardware() is deprecated (RFC 0001 S3); use load_compute_products()",
+        DeprecationWarning,
+        stacklevel=2,
+    )
+    return _load_hardware_entries(data_dir or get_data_dir())
 
 
 def load_chips(data_dir: Path | None = None) -> dict[str, ChipEntry]:

@@ -66,7 +66,7 @@ recommended_hardware:
     variant: 25W mode
     notes: "Multi-camera setups"
     priority: 2
-  - id: hailo_8_m2
+  - id: hailo_8_m2_2242_m
     notes: "Ultra-efficient edge inference"
     priority: 3
 

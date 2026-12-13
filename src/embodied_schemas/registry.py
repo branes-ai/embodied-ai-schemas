@@ -24,9 +24,10 @@ from embodied_schemas.mission import (
     BatteryEntry,
     CapabilityTierName,
 )
+from embodied_schemas.hardware_shim import LEGACY_HARDWARE_IDS
 from embodied_schemas.loaders import (
     get_data_dir,
-    load_hardware,
+    _load_hardware_entries,
     load_chips,
     load_models,
     load_sensors,
@@ -50,18 +51,23 @@ class CatalogView:
     """A queryable view over a catalog of entries."""
 
     _entries: dict[str, Any] = field(default_factory=dict)
+    # Old id -> current id, for entries renamed since (hardware, RFC 0001 S3).
+    _aliases: dict[str, str] = field(default_factory=dict)
+
+    def _resolve(self, id: str) -> str:
+        return id if id in self._entries else self._aliases.get(id, id)
 
     def get(self, id: str) -> Any | None:
-        """Get an entry by ID."""
-        return self._entries.get(id)
+        """Get an entry by ID (or a former ID)."""
+        return self._entries.get(self._resolve(id))
 
     def __getitem__(self, id: str) -> Any:
-        """Get an entry by ID, raising KeyError if not found."""
-        return self._entries[id]
+        """Get an entry by ID (or a former ID), raising KeyError if not found."""
+        return self._entries[self._resolve(id)]
 
     def __contains__(self, id: str) -> bool:
-        """Check if an entry exists."""
-        return id in self._entries
+        """Check if an entry exists, by ID or a former ID."""
+        return self._resolve(id) in self._entries
 
     def __iter__(self):
         """Iterate over all entries."""
@@ -202,7 +208,9 @@ class Registry:
         data_dir = data_dir or get_data_dir()
 
         registry = cls(_data_dir=data_dir)
-        registry.hardware = CatalogView(_entries=load_hardware(data_dir))
+        registry.hardware = CatalogView(
+            _entries=_load_hardware_entries(data_dir), _aliases=LEGACY_HARDWARE_IDS
+        )
         registry.chips = CatalogView(_entries=load_chips(data_dir))
         registry.models = CatalogView(_entries=load_models(data_dir))
         registry.sensors = CatalogView(_entries=load_sensors(data_dir))
@@ -224,7 +232,9 @@ class Registry:
     def reload(self) -> None:
         """Reload all data from disk."""
         data_dir = self._data_dir or get_data_dir()
-        self.hardware = CatalogView(_entries=load_hardware(data_dir))
+        self.hardware = CatalogView(
+            _entries=_load_hardware_entries(data_dir), _aliases=LEGACY_HARDWARE_IDS
+        )
         self.chips = CatalogView(_entries=load_chips(data_dir))
         self.models = CatalogView(_entries=load_models(data_dir))
         self.sensors = CatalogView(_entries=load_sensors(data_dir))
@@ -269,10 +279,11 @@ class Registry:
         Returns:
             List of compatible model entries
         """
+        target = self.hardware._resolve(hardware_id)
         return [
             model
             for model in self.models
-            if hardware_id in model.compatible_hardware
+            if any(self.hardware._resolve(h) == target for h in model.compatible_hardware)
         ]
 
     def get_benchmark(
@@ -344,8 +355,9 @@ class Registry:
         if not model:
             return False
 
-        # Check explicit compatibility list
-        if hardware_id in model.compatible_hardware:
+        # Check explicit compatibility list, by current or former id
+        target = self.hardware._resolve(hardware_id)
+        if any(self.hardware._resolve(h) == target for h in model.compatible_hardware):
             return True
 
         # Check if there's a benchmark (implies compatibility)

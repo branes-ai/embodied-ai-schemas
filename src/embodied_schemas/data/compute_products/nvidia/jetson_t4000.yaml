@@ -173,6 +173,31 @@ market:
   product_family: NVIDIA Jetson Thor
   model_tier: high
   is_available: true
+  suitable_for:
+  - edge
+  - robotics
+  - autonomous_vehicles
+  - humanoid
+  - industrial
+  - datacenter_edge
+software:
+  os:
+  - Ubuntu 24.04 (JetPack 7.x)
+  sdk: JetPack
+  sdk_version: '7.1'
+  frameworks:
+  - PyTorch
+  - TensorFlow
+  - ONNX Runtime
+  - JAX
+  - Transformers
+  inference_runtimes:
+  - TensorRT
+  - DeepStream
+  - Triton Inference Server
+  - Isaac ROS
+  - vLLM
+  container_support: true
 memory:
   memory_gb: 64.0
   memory_type: LPDDR5X

@@ -8,7 +8,8 @@ NVIDIA's SKU name.
 
 import pytest
 
-from embodied_schemas.loaders import load_compute_products, load_hardware
+from embodied_schemas import Registry
+from embodied_schemas.loaders import load_compute_products
 
 SKUS = {
     "nvidia_jetson_agx_orin_64gb": "NVIDIA Jetson Orin",
@@ -28,9 +29,10 @@ def test_sku_belongs_to_its_nvidia_family(products, sku, family):
 
 @pytest.mark.parametrize("sku", SKUS)
 def test_sku_id_is_the_nvidia_sku_name(products, sku):
-    """The id and the legacy HardwareEntry id are the same SKU."""
-    assert sku in load_hardware()
-    assert products[sku].name == load_hardware()[sku].name
+    """The hardware registry serves the SKU under the same id (load_hardware shim)."""
+    hardware = Registry.load().hardware
+    assert sku in hardware
+    assert products[sku].name == hardware[sku].name
 
 
 def test_orin_agx_64gb_floorsweep_and_memory(products):
@@ -96,19 +98,6 @@ def test_t4000_recorded(products):
     src = "connecttech_jetson_t4000_t5000"
     assert db.value(f"nvidia_jetson_t4000.cuda_cores@{src}") == 1536
     assert db.value(f"nvidia_jetson_t4000.memory_capacity@{src}") == 64
-
-
-def test_legacy_thor_entries_match_nvidia():
-    """The legacy GPU, hardware and chip Thor entries carry the T5000 counts."""
-    from embodied_schemas.loaders import load_chips, load_gpus, load_hardware
-
-    gpu = next(g for g in load_gpus().values() if g.id.startswith("nvidia_thor_gpu"))
-    assert (gpu.compute.cuda_cores, gpu.compute.tensor_cores) == (2560, 96)
-    assert gpu.compute.streaming_multiprocessors * 128 == 2560
-    hw = load_hardware()["nvidia_jetson_agx_thor_128gb"]
-    # NVIDIA withdrew the Thor Tensor Core count (DS v1.4); the entry leaves it unset.
-    assert (hw.capabilities.compute_units, hw.capabilities.tensor_cores) == (2560, None)
-    assert load_chips()["nvidia_thor_soc"].gpu_cores == 2560
 
 
 # ---------------------------------------------------------------------------

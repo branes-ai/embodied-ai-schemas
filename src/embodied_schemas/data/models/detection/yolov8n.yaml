@@ -64,7 +64,7 @@ compatible_hardware:
   - nvidia_jetson_orin_nx_8gb
   - nvidia_jetson_orin_nx_16gb
   - raspberry_pi_5_8gb
-  - hailo_8_m2
+  - hailo_8_m2_2242_m
 
 suitable_for:
   - drone_obstacle_avoidance

@@ -6,13 +6,12 @@
    (``data/sources/observations/jetson_modules.yaml``, document
    ``nvidia_jetson_tx2_page``), and the FP32 headline is derived from them.
 3. What the page does not give stays unset (the data sheet was not read).
-4. The corrected legacy entry agrees and holds no unsourced figures.
 """
 
 import pytest
 
 from embodied_schemas import ProductKind, aggregate_peak, resolve_swapc2
-from embodied_schemas.loaders import load_compute_products, load_cooling_solutions, load_hardware
+from embodied_schemas.loaders import load_compute_products, load_cooling_solutions
 from embodied_schemas.sources import load_source_db
 
 TX2 = "nvidia_jetson_tx2_8gb"
@@ -81,15 +80,3 @@ def test_resolves_at_15w_without_mass(products):
     assert r.mass_g is None
 
 
-def test_legacy_corrected(products):
-    legacy = load_hardware()[TX2]
-    assert legacy.physical.weight_grams is None and legacy.physical.dimensions_mm is None
-    assert legacy.cost_usd is None
-    assert sorted(m.power_watts for m in legacy.power.power_modes) == [
-        products[TX2].power.min_power_watts,
-        products[TX2].power.max_power_watts,
-    ]
-    assert all(m.gpu_freq_mhz is None for m in legacy.power.power_modes)
-    assert legacy.capabilities.peak_tflops_fp32 == pytest.approx(
-        products[TX2].performance.fp32_tflops, abs=0.005
-    )
