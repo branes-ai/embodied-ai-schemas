@@ -277,7 +277,9 @@ class UtilizationMetrics(BaseModel):
     )
     source: UtilizationSource = Field(..., description="Where the busy time was read from")
 
-    model_config = {"extra": "forbid"}
+    # Every measurement is finite: an infinite busy time would make the quotient
+    # infinite too, and pass the check below against any utilization.
+    model_config = {"extra": "forbid", "allow_inf_nan": False}
 
     @model_validator(mode="after")
     def _units_and_quotient(self) -> "UtilizationMetrics":

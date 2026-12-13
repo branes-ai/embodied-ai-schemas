@@ -219,3 +219,17 @@ def test_utilization_forbids_extras_and_needs_its_measurements():
 
 def test_a_result_without_utilization_still_validates():
     assert _workload_result().utilization is None
+
+
+@pytest.mark.parametrize("field", ["work_per_update", "window_s", "busy_s", "utilization"])
+@pytest.mark.parametrize("value", [float("inf"), float("nan")])
+def test_utilization_measurements_must_be_finite(field, value):
+    # An infinite busy time made the quotient infinite, and inf > inf let any
+    # utilization through.
+    gpu = dict(server=Server.GPU, server_units=None, window_s=10.0, busy_s=9.0, utilization=0.9)
+    _utilization(**gpu)  # valid as it is
+    gpu[field] = value
+    if field == "busy_s":
+        gpu["utilization"] = 0.0
+    with pytest.raises(ValidationError):
+        _utilization(**gpu)
