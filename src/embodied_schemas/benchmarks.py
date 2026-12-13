@@ -290,7 +290,9 @@ class UtilizationMetrics(BaseModel):
                 raise ValueError("server_units is required for a CPU: the machine's cores")
             self.server_units = 1
         quotient = self.busy_s / (self.window_s * self.server_units)
-        if abs(self.utilization - quotient) > 1e-6 * max(1.0, quotient):
+        # Relative 1e-6, as the field says, at any size; the 1e-12 floor only lets
+        # a zero quotient match a zero utilization.
+        if abs(self.utilization - quotient) > 1e-6 * quotient + 1e-12:
             raise ValueError(
                 "utilization %r is not busy_s / (window_s * server_units) = %r"
                 % (self.utilization, quotient)

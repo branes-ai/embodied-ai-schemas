@@ -233,3 +233,13 @@ def test_utilization_measurements_must_be_finite(field, value):
         gpu["utilization"] = 0.0
     with pytest.raises(ValidationError):
         _utilization(**gpu)
+
+
+def test_the_utilization_tolerance_is_relative_below_one_too():
+    # 1e-6 * max(1, quotient) was an absolute 1e-6 below 1: at a quotient of 0.001
+    # it accepted 0.0010009, 900 times the stated relative tolerance.
+    gpu = dict(server=Server.GPU, server_units=None, window_s=10.0, busy_s=0.01)
+    _utilization(utilization=0.001 * (1 + 5e-7), **gpu)
+    with pytest.raises(ValidationError):
+        _utilization(utilization=0.0010009, **gpu)
+    _utilization(**dict(gpu, busy_s=0.0), utilization=0.0)
