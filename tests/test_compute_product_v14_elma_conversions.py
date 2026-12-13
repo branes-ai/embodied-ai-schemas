@@ -7,8 +7,8 @@
    (``data/sources/observations/rugged_systems.yaml``).
 3. What no source gives stays unset: power envelopes of the board and
    systems, the board's mass and size.
-4. The two Elma development chassis contain no compute, so they have no
-   ``ComputeProduct``; their corrected legacy entries hold datasheet figures.
+4. The two Elma development chassis contain no compute, so they were dropped
+   from the legacy catalog, not converted.
 5. The corrected legacy ``HardwareEntry`` files agree with the products and
    hold no unsourced figures.
 """
@@ -29,7 +29,6 @@ LEGACY = {
     X5: "elma_raptor_x5_vnxplus",
     R7X: "elma_raptor_r7x_vnxplus",
 }
-CHASSIS = ["elma_flexvnx_8slot", "elma_compacframe_7slot_ai"]
 RAPTOR = "trident_raptor_page"
 
 
@@ -206,22 +205,9 @@ class TestLegacyAgreement:
         assert hw[LEGACY[VPX]].physical.dimensions_mm is None
 
 
-class TestChassis:
-    """No ComputeProduct: a system needs dies or contains, and a bare chassis
-    has neither. The legacy entries hold only datasheet figures."""
 
-    @pytest.mark.parametrize("chassis", CHASSIS)
-    def test_no_compute_product(self, products, chassis):
-        assert chassis not in products
-
-    @pytest.mark.parametrize("chassis", CHASSIS)
-    def test_datasheet_size_and_supply(self, hw, db, chassis):
-        h = hw[chassis]
-        ds = "elma_flexvnx_8slot_ds"
-        assert h.physical.dimensions_mm == [
-            db.value(f"elma_dev_chassis.{q}@{ds}") for q in ("length", "width", "height")
-        ]
-        assert h.physical.weight_grams is None
-        assert h.environmental is None
-        assert h.power.input_voltage_v == [115.0, 240.0]
-        assert h.power.power_modes == [] and h.power.tdp_watts is None
+@pytest.mark.parametrize("chassis", ["elma_flexvnx_8slot", "elma_compacframe_7slot_ai"])
+def test_chassis_dropped(products, hw, chassis):
+    """The two Elma development chassis hold no compute, so they were dropped
+    (2026-12-13) rather than converted: a `system` needs dies or contains."""
+    assert chassis not in products and chassis not in hw

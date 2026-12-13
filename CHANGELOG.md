@@ -23,9 +23,9 @@ The Elma-listed legacy entries (RFC 0001 S3, item 5). Two of them turned out to 
   - The Orin NX "GPGPU Option" isn't in `contains`.
   - **Unset:** power draw, price.
 - **Source DB:**
-  - Documents: `intel_ark_xeon_w_11865mre`, `intel_ark_core_i7_1185gre`, `adlink_vpx3_tl_ds`, `trident_raptor_page`, `elma_flexvnx_8slot_ds`, `elma_compacframe_ai_ds`.
+  - Documents: `intel_ark_xeon_w_11865mre`, `intel_ark_core_i7_1185gre`, `adlink_vpx3_tl_ds`, `trident_raptor_page`.
   - New `observations/embedded_cpus.yaml` (12 observations).
-  - 22 observations added to `rugged_systems.yaml`.
+  - 18 observations added to `rugged_systems.yaml`.
 
 ### Fixed
 - **Legacy `elma_vpx3_tl_xeon_w`:**
@@ -37,13 +37,12 @@ The Elma-listed legacy entries (RFC 0001 S3, item 5). Two of them turned out to 
   - Vendor is now `trident`.
   - Removed as unsourced: the power modes, TDP, typical power, storage temperature and interfaces.
   - FP32 corrected from 0.15 to 0.230 TFLOPS; memory bandwidth corrected from 34.1 to 68.3 GB/s.
-- **Legacy `elma_flexvnx_8slot` / `elma_compacframe_7slot_ai`:**
-  - The estimated sizes are replaced by the datasheets' 430 x 300 x 420 mm, and the supply input by 115-240 VAC.
-  - Removed as unsourced: the masses (4 kg, 12 kg), temperature ranges and power modes (160 W, 400 W).
-  - These chassis have no `ComputeProduct`, since a `system` needs dies or `contains`.
+
+### Removed
+- **Legacy `elma_flexvnx_8slot` and `elma_compacframe_7slot_ai`** (`HardwareEntry`), the two Elma development chassis. They hold no compute, so they can't be a `ComputeProduct` (a `system` needs dies or `contains`), and their mass, size, temperature and power figures had no source. `load_hardware()` now returns 18 entries.
 
 ### Tests
-- `test_compute_product_v14_elma_conversions.py`: structure, the chips held to ARK observations, the SWaP-C² figures held to the source DB, unpublished values unset, agreement with the legacy entries, and the chassis.
+- `test_compute_product_v14_elma_conversions.py`: structure, the chips held to ARK observations, the SWaP-C² figures held to the source DB, unpublished values unset, agreement with the legacy entries, and the dropped chassis.
 - Catalog counts: CPU products 11 -> 13, Intel 4 -> 6.
 
 ## [0.47.0] - 2026-12-13

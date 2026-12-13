@@ -444,19 +444,3 @@
   url: https://trident-sff.com/integratedsystem.html
   accessed: "2026-12-13"
   notes: The page names Trident Infosol only; it does not mention Elma.
-- id: elma_flexvnx_8slot_ds
-  title: Elma 8-Slot FlexVNX+ Development Platform datasheet (11.19.25)
-  publisher: Elma Electronic Inc.
-  kind: datasheet
-  published: "2025-11-19"
-  url: https://s3.us-west-2.amazonaws.com/catsy.655/Datasheet_8-Slot_FlexVNX_Development_Platform.pdf
-  accessed: "2026-12-13"
-  access_note: linked from products.elma.com/products/flexvnx-8-slot-test-and-development-...
-- id: elma_compacframe_ai_ds
-  title: Elma AI Optimized 3U VPX SOSA Aligned Development Platform datasheet (04.11-25)
-  publisher: Elma Electronic Inc.
-  kind: datasheet
-  published: "2025-04-11"
-  url: https://s3.us-west-2.amazonaws.com/catsy.655/Datasheet-AI-Optimized-Test-and-Dev-Platform.pdf
-  accessed: "2026-12-13"
-  access_note: linked from products.elma.com/products/ai-optimized-3u-vpx-development-platform-...

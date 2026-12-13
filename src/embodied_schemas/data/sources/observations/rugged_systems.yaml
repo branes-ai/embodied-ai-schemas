@@ -239,20 +239,3 @@
 - {subject: trident_raptor, category: rugged_system, quantity: input_voltage, value: 28,
    unit: v, as_of: "2025", basis: datasheet, source_id: trident_raptor_page,
    quote: "Power Input: 28 VDC"}
-
-# --- Elma development chassis (no compute of their own) ----------------------
-# Both datasheets give the same enclosure and built-in supply. The supply's
-# rating is an output capability, not a draw, and no mass or temperature range
-# is given.
-- {subject: elma_dev_chassis, category: rugged_chassis, quantity: length, value: 430, unit: mm,
-   as_of: "2025-11", basis: datasheet, source_id: elma_flexvnx_8slot_ds,
-   quote: "Measures 16.9\" (430mm) wide x 11.8\" (300mm) deep x 16.5\" (420mm) high"}
-- {subject: elma_dev_chassis, category: rugged_chassis, quantity: width, value: 300, unit: mm,
-   as_of: "2025-11", basis: datasheet, source_id: elma_flexvnx_8slot_ds,
-   quote: "Measures 16.9\" (430mm) wide x 11.8\" (300mm) deep x 16.5\" (420mm) high"}
-- {subject: elma_dev_chassis, category: rugged_chassis, quantity: height, value: 420, unit: mm,
-   as_of: "2025-11", basis: datasheet, source_id: elma_flexvnx_8slot_ds,
-   quote: "Measures 16.9\" (430mm) wide x 11.8\" (300mm) deep x 16.5\" (420mm) high"}
-- {subject: elma_dev_chassis, category: rugged_chassis, quantity: power, variant: psu_output_max,
-   value: 1400, unit: w, as_of: "2025-04", basis: datasheet, source_id: elma_compacframe_ai_ds,
-   quote: "*Power module total output power not exceed 1400W for 180~264V"}
