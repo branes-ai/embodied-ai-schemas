@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.49.0] - 2026-12-13
+
+`load_hardware()` is now a shim over the product catalog (RFC 0001 S3, item 6), as `load_kpus()` already is.
+
+### Changed
+- **`load_hardware()`** serves every module / board / system `ComputeProduct` as a `HardwareEntry`, keyed by product id, and emits a `DeprecationWarning`; use `load_compute_products()`.
+  - It returns 34 entries (was 18): the 16 converted platforms, 16 more (the KPU module concepts, VOXL 2, IQ-8275 EVK, SECO SMARC, Arduino Ventuno Q, four more Jetson SKUs), and the two AMD NUCs, which are still read from `data/hardware/`.
+  - `Registry` loads the same entries without the warning.
+- **Six renamed platforms** answer to their old ids in `Registry.hardware` (`get`, `[]`, `in`). The old ids are `hailo_8_m2`, `hailo_8l_m2`, `hailo_10h_m2`, `elma_vpx3_tl_xeon_w`, `elma_raptor_x5_vnxplus` and `elma_raptor_r7x_vnxplus`; `resolve_hardware_id()` maps them. The dict `load_hardware()` returns has current ids only.
+- **`PowerSpec.input_voltage_v`** is optional (`None` when unpublished). A product that states a TDP but no input voltage, such as the Jetson modules, keeps its TDP and power modes.
+- **Model and use-case data** cite the Hailo M.2 modules by their current ids.
+
+### Added
+- **`hardware_shim`:** `compute_product_to_hardware_entry()`, `resolve_hardware_id()`, `LEGACY_HARDWARE_IDS`, exported from the package.
+  - It reports the product's peaks (an unpublished zero becomes `None`), memory, mass, size, TDP and one power mode per thermal profile, software, suitability and price.
+  - It derives the hardware type and paradigm from the compute blocks, an accelerator ahead of the CPU. It derives quantization support from the precisions the blocks run.
+- **Products:** `software` (OS, SDK, frameworks, runtimes) and `market.suitable_for`, carried over from the retired `HardwareEntry` files for the 16 converted platforms. For the Jetson SKUs they come from the generator: `software` per family template, `suitable_for` per SKU. The Raptors' runtimes drop TensorRT, which applies only to the Orin NX option.
+
+### Removed
+- **The 16 converted `data/hardware/` files** (7 Jetson, 3 Hailo M.2, 2 Raspberry Pi, JetSys-5330, VPX3-TL, 2 Raptors).
+- **Their tests:** `test_legacy_hardware_hailo.py`, `test_legacy_hardware_jetson.py`, and the legacy-agreement tests in the v14 product tests. The products are held to the source DB by their own tests.
+
+### Tests
+- New `test_hardware_shim.py` (26 tests): scope, renamed ids, adapter fields, the deprecation warning, and that every hardware id the data cites resolves.
+
 ## [0.48.0] - 2026-12-13
 
 The Elma-listed legacy entries (RFC 0001 S3, item 5). Two of them turned out to be other vendors' products: the VPX3-TL card is ADLINK's, which Elma resold, and the Raptor-X5 / R7x systems are Trident Infosol's. Trident's page doesn't mention Elma.

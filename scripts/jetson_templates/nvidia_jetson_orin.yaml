@@ -310,6 +310,16 @@ market:
   model_tier: high
   is_available: true
 
+software:                               # carried over from the retired HardwareEntry files (S3)
+  os:
+  - Ubuntu 22.04 (JetPack 6.x)
+  - Ubuntu 20.04 (JetPack 5.x)
+  sdk: JetPack
+  sdk_version: '6.1'
+  frameworks: [PyTorch, TensorFlow, ONNX Runtime]
+  inference_runtimes: [TensorRT, DeepStream, Triton Inference Server, Isaac ROS]
+  container_support: true
+
 confidence: theoretical
 notes: >
   NVIDIA Jetson AGX Orin 64GB module. First GPU SKU migrated to the v2

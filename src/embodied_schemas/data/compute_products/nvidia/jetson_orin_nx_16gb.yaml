@@ -178,6 +178,28 @@ market:
   product_family: NVIDIA Jetson Orin
   model_tier: mid
   is_available: true
+  suitable_for:
+  - edge
+  - robotics
+  - drone
+  - amr
+  - embedded
+software:
+  os:
+  - Ubuntu 22.04 (JetPack 6.x)
+  - Ubuntu 20.04 (JetPack 5.x)
+  sdk: JetPack
+  sdk_version: '6.1'
+  frameworks:
+  - PyTorch
+  - TensorFlow
+  - ONNX Runtime
+  inference_runtimes:
+  - TensorRT
+  - DeepStream
+  - Triton Inference Server
+  - Isaac ROS
+  container_support: true
 memory:
   memory_gb: 16.0
   memory_type: LPDDR5

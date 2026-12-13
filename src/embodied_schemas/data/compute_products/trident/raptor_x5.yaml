@@ -85,6 +85,14 @@ market:
   is_available: true
   suitable_for: [uas, ugv, edge, eoir]
 
+software:                               # carried over from the retired HardwareEntry (S3)
+  os:
+  - Linux
+  - Windows
+  frameworks: [PyTorch, TensorFlow, ONNX Runtime, OpenVINO]
+  inference_runtimes: [OpenVINO]
+  container_support: true
+
 confidence: theoretical
 notes: >
   Stated by Trident Infosol: VNX+ 5-slot backplane, Core i7-1185GRE with

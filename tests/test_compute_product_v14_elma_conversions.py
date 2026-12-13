@@ -9,26 +9,19 @@
    systems, the board's mass and size.
 4. The two Elma development chassis contain no compute, so they were dropped
    from the legacy catalog, not converted.
-5. The corrected legacy ``HardwareEntry`` files agree with the products and
-   hold no unsourced figures.
 """
 
 import pytest
 
-from embodied_schemas import ProductKind, aggregate_peak
+from embodied_schemas import ProductKind, Registry, aggregate_peak
 from embodied_schemas.hardware import FormFactor
-from embodied_schemas.loaders import load_compute_products, load_hardware
+from embodied_schemas.loaders import load_compute_products
 from embodied_schemas.sources import load_source_db
 
 VPX = "adlink_vpx3_tl_w11865mre_m32"
 X5, R7X = "trident_raptor_x5", "trident_raptor_r7x"
 XEON, I7 = "intel_xeon_w_11865mre", "intel_core_i7_1185gre"
 CHIP = {VPX: XEON, X5: I7, R7X: I7}
-LEGACY = {
-    VPX: "elma_vpx3_tl_xeon_w",
-    X5: "elma_raptor_x5_vnxplus",
-    R7X: "elma_raptor_r7x_vnxplus",
-}
 RAPTOR = "trident_raptor_page"
 
 
@@ -44,7 +37,7 @@ def db():
 
 @pytest.fixture(scope="module")
 def hw():
-    return load_hardware()
+    return Registry.load().hardware
 
 
 class TestStructure:
@@ -169,54 +162,17 @@ class TestUnpublishedStaysUnset:
     def test_no_power_envelope(self, products, product):
         assert products[product].power is None
 
+
     @pytest.mark.parametrize("system", [X5, R7X])
-    def test_raptor_cooling_class_unset(self, products, hw, system):
+    def test_raptor_cooling_class_unset(self, products, system):
         """"With air-assist" qualifies the temperature range; it is no cooling
         classification. Nor are interfaces published."""
         assert products[system].packaging.conduction_cooled is None
         assert products[system].interfaces is None
-        assert hw[LEGACY[system]].interfaces is None
 
     def test_vpx3_tl_has_no_swapc2(self, products):
         """No mass, outline, board power, input rails or price is published."""
         assert products[VPX].swapc2 is None
-
-
-class TestLegacyAgreement:
-    @pytest.mark.parametrize("product", [VPX, X5, R7X])
-    def test_fp32_and_memory_agree(self, products, hw, product):
-        old = hw[LEGACY[product]]
-        assert old.capabilities.peak_tflops_fp32 == pytest.approx(
-            products[product].performance.fp32_tflops
-        )
-        assert old.capabilities.memory_gb == products[product].memory.memory_gb
-
-    @pytest.mark.parametrize("product", [VPX, X5, R7X])
-    def test_no_unsourced_power(self, hw, product):
-        power = hw[LEGACY[product]].power
-        assert power.power_modes == []
-        assert power.tdp_watts is None and power.typical_power_watts is None
-
-    def test_vendors_corrected(self, hw):
-        assert hw[LEGACY[VPX]].vendor == "adlink"
-        assert hw[LEGACY[X5]].vendor == hw[LEGACY[R7X]].vendor == "trident"
-
-    @pytest.mark.parametrize("system", [X5, R7X])
-    def test_raptor_size_and_mass_agree(self, products, hw, system):
-        old, s = hw[LEGACY[system]].physical, products[system].swapc2
-        d = s.size.dimensions_mm
-        assert old.dimensions_mm == [d.length_mm, d.width_mm, d.height_mm]
-        assert old.weight_grams == s.weight.mass_g.value
-
-    def test_vpx3_tl_pcie_lanes(self, products, hw):
-        """XMC x8 (or 2x x4 to P2) + P1 Dataplane x4 + Expansion Plane x4."""
-        assert products[VPX].interfaces.pcie_lanes == 16
-        assert hw[LEGACY[VPX]].interfaces.pcie_lanes == 16
-
-    def test_vpx3_tl_mass_and_size_unset(self, hw):
-        assert hw[LEGACY[VPX]].physical.weight_grams is None
-        assert hw[LEGACY[VPX]].physical.dimensions_mm is None
-
 
 
 @pytest.mark.parametrize("chassis", ["elma_flexvnx_8slot", "elma_compacframe_7slot_ai"])

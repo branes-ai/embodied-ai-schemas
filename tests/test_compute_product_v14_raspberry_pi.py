@@ -7,8 +7,6 @@
    (``data/sources/observations/single_board_computers.yaml``).
 3. What no source gives stays unset: board mass, the Pi 4 height, power
    envelopes, and the chips' die figures.
-4. The corrected legacy ``HardwareEntry`` files agree with the products and
-   hold no unsourced figures.
 """
 
 import re
@@ -17,7 +15,7 @@ import pytest
 
 from embodied_schemas import ProductKind, aggregate_peak, resolve_swapc2
 from embodied_schemas.hardware import FormFactor
-from embodied_schemas.loaders import load_compute_products, load_cooling_solutions, load_hardware
+from embodied_schemas.loaders import load_compute_products, load_cooling_solutions
 from embodied_schemas.sources import load_source_db
 
 PI4, PI5 = "raspberry_pi_4_8gb", "raspberry_pi_5_8gb"
@@ -34,11 +32,6 @@ def products():
 @pytest.fixture(scope="module")
 def db():
     return load_source_db()
-
-
-@pytest.fixture(scope="module")
-def hw():
-    return load_hardware()
 
 
 class TestStructure:
@@ -136,25 +129,3 @@ class TestUnsourcedStaysUnset:
             resolve_swapc2(products[board], cooling=load_cooling_solutions(), products=products)
 
 
-class TestLegacyCorrected:
-    @pytest.mark.parametrize("board", [PI4, PI5])
-    def test_legacy_agrees_with_product(self, hw, products, db, board):
-        legacy, product = hw[board], products[board]
-        assert legacy.cost_usd == product.swapc2.cost.unit_price_1_usd.value
-        assert legacy.environmental.operating_temp_c == product.environmental.operating_temp_c
-        assert legacy.physical.weight_grams is None
-        assert legacy.power.tdp_watts is None
-        assert legacy.capabilities.peak_tflops_fp32 == product.performance.fp32_tflops
-
-    @pytest.mark.parametrize("board", [PI4, PI5])
-    def test_legacy_typical_power_is_the_documented_current(self, hw, db, board):
-        amps = db.value(f"{board}.current.typ_bare_board@{DOCS}")
-        volts = db.value(f"raspberry_pi.input_voltage.supply@{DOCS}")
-        power = hw[board].power
-        assert power.typical_power_watts == pytest.approx(amps * volts)
-        assert [m.name for m in power.power_modes] == ["Typical"]
-
-    def test_legacy_dimensions(self, hw, products):
-        assert hw[PI4].physical.dimensions_mm is None
-        d = products[PI5].swapc2.size.dimensions_mm
-        assert hw[PI5].physical.dimensions_mm == [d.length_mm, d.width_mm, d.height_mm]

@@ -67,7 +67,7 @@ recommended_hardware:
     variant: 15W mode
     notes: "Best power/performance for drone use"
     priority: 1
-  - id: hailo_8l_m2
+  - id: hailo_8l_m2_2280_bm
     notes: "Ultra-low power alternative"
     priority: 2
 

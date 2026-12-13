@@ -158,8 +158,12 @@ class EnvironmentalSpec(BaseModel):
 class PowerSpec(BaseModel):
     """Power delivery and consumption specifications."""
 
-    input_voltage_v: list[float] = Field(
-        ..., description="Input voltage range [min, max] in volts"
+    input_voltage_v: list[float] | None = Field(
+        None,
+        description=(
+            "Input voltage range [min, max] in volts; None when unpublished (RFC 0001 S3: "
+            "the load_hardware() shim serves products that state a TDP but no voltage)"
+        ),
     )
     power_modes: list[PowerMode] = Field(
         default_factory=list, description="Available power modes"

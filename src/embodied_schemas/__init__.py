@@ -435,6 +435,11 @@ from embodied_schemas.compute_block_common import (
     DomainOperatingPoint,
 )
 from embodied_schemas.registry import Registry
+from embodied_schemas.hardware_shim import (
+    LEGACY_HARDWARE_IDS,
+    compute_product_to_hardware_entry,
+    resolve_hardware_id,
+)
 from embodied_schemas.loaders import (
     load_gpus,
     load_gpu_architectures,
@@ -469,7 +474,7 @@ from embodied_schemas.loaders import (
 # It drifted before that test existed: 0.10.0 and 0.11.0 both shipped
 # reporting "0.9.0", because a release bumps pyproject and nothing pointed
 # back here.
-__version__ = "0.48.0"
+__version__ = "0.49.0"
 
 __all__ = [
     # Hardware
@@ -673,6 +678,9 @@ __all__ = [
     "load_cpu_architectures",
     "load_npus",
     "load_hardware",
+    "LEGACY_HARDWARE_IDS",
+    "compute_product_to_hardware_entry",
+    "resolve_hardware_id",
     "load_chips",
     "load_models",
     "load_sensors",

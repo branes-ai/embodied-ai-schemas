@@ -65,6 +65,8 @@ class SKU:
     nvidia_name: str  # NVIDIA SKU name
     part_number: str  # NVIDIA FAQ (nvidia_jetson_faq)
     model_tier: str
+    # market.suitable_for: carried over from the retired HardwareEntry files (S3).
+    suitable_for: tuple[str, ...] = ()
     flagship: bool = False
 
 
@@ -82,6 +84,7 @@ SKUS = [
         "Jetson AGX Orin 64GB",
         "900-13701-0050-000",
         "high",
+        suitable_for=("edge", "robotics", "autonomous_vehicles", "amr", "industrial"),
         flagship=True,
     ),
     SKU(
@@ -91,6 +94,7 @@ SKUS = [
         "Jetson AGX Orin 32GB",
         "900-13701-0040-000",
         "high",
+        suitable_for=("edge", "robotics", "autonomous_vehicles", "amr", "industrial"),
     ),
     SKU(
         "nvidia_jetson_agx_orin_industrial",
@@ -99,6 +103,7 @@ SKUS = [
         "Jetson AGX Orin Industrial",
         "900-13701-0080-000",
         "high",
+        suitable_for=("edge", "robotics", "autonomous_vehicles", "amr", "industrial"),
     ),
     SKU(
         "nvidia_jetson_orin_nx_16gb",
@@ -107,6 +112,7 @@ SKUS = [
         "Jetson Orin NX 16GB",
         "900-13767-0000-001",
         "mid",
+        suitable_for=("edge", "robotics", "drone", "amr", "embedded"),
     ),
     SKU(
         "nvidia_jetson_orin_nx_8gb",
@@ -115,6 +121,7 @@ SKUS = [
         "Jetson Orin NX 8GB",
         "900-13767-0010-001",
         "mid",
+        suitable_for=("edge", "robotics", "drone", "amr", "embedded"),
     ),
     SKU(
         "nvidia_jetson_orin_nano_8gb",
@@ -123,6 +130,7 @@ SKUS = [
         "Jetson Orin Nano 8GB",
         "900-13767-0030-000",
         "entry",
+        suitable_for=("edge", "robotics", "drone", "embedded"),
     ),
     SKU(
         "nvidia_jetson_orin_nano_4gb",
@@ -131,6 +139,7 @@ SKUS = [
         "Jetson Orin Nano 4GB",
         "900-13767-0040-000",
         "entry",
+        suitable_for=("edge", "robotics", "drone", "embedded"),
     ),
     SKU(
         "nvidia_jetson_agx_thor_128gb",
@@ -139,6 +148,14 @@ SKUS = [
         "Jetson T5000",
         "900-13834-0080-001",
         "high",
+        suitable_for=(
+            "edge",
+            "robotics",
+            "autonomous_vehicles",
+            "humanoid",
+            "industrial",
+            "datacenter_edge",
+        ),
         flagship=True,
     ),
     SKU(
@@ -148,6 +165,14 @@ SKUS = [
         "Jetson T4000",
         "900-13834-0000-001",
         "high",
+        suitable_for=(
+            "edge",
+            "robotics",
+            "autonomous_vehicles",
+            "humanoid",
+            "industrial",
+            "datacenter_edge",
+        ),
     ),
 ]
 
@@ -344,6 +369,8 @@ def build(sku: SKU, db: SourceDB) -> dict:
     t["packaging"] = {"kind": "board", "num_dies": 1, "form_factor": "som"}
     market = t["market"]
     market["model_tier"] = sku.model_tier
+    if sku.suitable_for:
+        market["suitable_for"] = list(sku.suitable_for)
     launch = _obs(db, s, "unit_price", "qty_1000", listing="launch")
     if launch is not None:
         market["launch_msrp_usd"] = launch.value
@@ -399,6 +426,7 @@ def build(sku: SKU, db: SourceDB) -> dict:
         "performance": t["performance"],
         "power": t["power"],
         "market": market,
+        **({"software": t["software"]} if "software" in t else {}),
         "memory": {
             "memory_gb": cap.value,
             "memory_type": mem["memory_type"].upper(),

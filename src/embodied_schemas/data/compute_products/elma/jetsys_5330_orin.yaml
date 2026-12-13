@@ -106,6 +106,16 @@ market:
   is_available: true
   suitable_for: [uas, ugv, usv, edge, eoir, c5isr]
 
+software:                               # carried over from the retired HardwareEntry (S3)
+  os:
+  - Ubuntu 22.04 (JetPack 6.x)
+  - Ubuntu 20.04 (JetPack 5.x)
+  sdk: JetPack
+  sdk_version: '6.1'
+  frameworks: [PyTorch, TensorFlow, ONNX Runtime]
+  inference_runtimes: [TensorRT, DeepStream, Triton Inference Server]
+  container_support: true
+
 confidence: theoretical
 notes: >
   No unit price: Elma quotes on request. resolve_swapc2 rolls the unit cost

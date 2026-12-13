@@ -90,6 +90,17 @@ market:
   product_family: Hailo-8
   model_tier: high
   is_available: true
+  suitable_for: [edge, embedded, robotics, surveillance, retail]
+
+software:                               # carried over from the retired HardwareEntry (S3)
+  os:
+  - 'Linux (Ubuntu, Raspberry Pi OS)'
+  - Windows
+  sdk: Hailo Dataflow Compiler
+  sdk_version: '4.18'
+  frameworks: [PyTorch, TensorFlow, ONNX]
+  inference_runtimes: [Hailo Runtime, HailoRT]
+  container_support: true
 
 confidence: theoretical
 notes: >

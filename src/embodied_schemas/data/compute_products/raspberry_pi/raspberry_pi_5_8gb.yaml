@@ -79,9 +79,19 @@ market:
   product_family: Raspberry Pi
   model_tier: entry
   is_available: true
+  suitable_for: [edge, embedded, robotics, education, prototyping]
   target_applications:
   - robotics
   - education
+
+software:                               # carried over from the retired HardwareEntry (S3)
+  os:
+  - Raspberry Pi OS (Debian 12)
+  - Ubuntu 24.04
+  - Ubuntu 22.04
+  frameworks: [PyTorch, TensorFlow Lite, ONNX Runtime]
+  inference_runtimes: [TensorFlow Lite, ONNX Runtime, OpenVINO]
+  container_support: true
 
 confidence: theoretical
 notes: >
