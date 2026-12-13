@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.49.0] - 2026-12-13
+## [0.50.0] - 2026-12-13
 
 `load_hardware()` is now a shim over the product catalog (RFC 0001 S3, item 6), as `load_kpus()` already is.
 
@@ -39,8 +39,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Tests
 - New `test_hardware_shim.py` (46 tests): scope, renamed ids, adapter fields, retired chip / GPU links, lifecycle and contained memory, the deprecation warning, compatibility queries by former ids, and that every hardware id the data cites resolves.
 
+## [0.49.0] - 2026-12-13
+
+A CPU's matrix units are a server of their own in the XUE analysis. Apple's AMX units, which run Accelerate's BLAS, sit beside the cores' FP and vector pipes, with their own peak: an M2's two units reach 1758 GFLOP/s FP32, against 604 for its cores' NEON pipes. Measured against the pipes, an Accelerate gemm showed an efficiency of 226%.
+
+### Added
+- **`Server.MATRIX` (`"matrix"`):** a CPU's matrix units (Apple AMX, Arm SME, Intel AMX). Like a CPU, it requires `server_units`: its units, one per CPU cluster on Apple silicon.
+
+### Changed
+- **`Server.CPU`:** its description says what it covers: the FP and vector pipes of all the cores, which execute scalar and SIMD floating point alike.
+
 ## [0.48.0] - 2026-12-13
 
+Six KPU SKUs and three modules stated LPDDR5 at 8000 MT/s, above LPDDR5's 6400 MT/s maximum (JESD209-5): the three 16 nm T64s, the 16 nm T256 and both H64 auto1 SKUs. Their bandwidth is brought down to 6400 MT/s. The 16 nm T64 modules can then compute their DRAM power on the LPDDR5 part they already list (graphs#373).
+
+### Fixed
+- **16 nm T64 SKUs and modules:** memory bandwidth at 6400 MT/s. The 64-bit SKU drops from 64 to 51.2 GB/s, the 128-bit from 128 to 102.4 GB/s and the 256-bit from 256 to 204.8 GB/s.
+  - SKUs: `kpu_t64_32x32_lp5x{4,8,16}_16nm_tsmc_ffp`, whose memory-PHY note now states the rate.
+  - Modules: `branes_kpu_t64_module_16nm_tsmc_ffp` and `branes_kpu_t64_lp5x{8,16}_module_16nm_tsmc_ffp`.
+- **`kpu_t256_32x32_lp5x16_16nm_tsmc_ffp`:** 256 to 204.8 GB/s.
+- **`kpu_h64_auto1_lp5x4_{16nm_tsmc_ffp,7nm_tsmc_hpc}`:** 64 to 51.2 GB/s, with the rate in the memory-PHY note.
+  - Compute, die area, transistors and power are unchanged.
+
+### Tests
+- `test_memory_rate_limits.py` (new): no compute product's memory block implies a per-pin rate above its type's JEDEC maximum (LPDDR4 / 4X 4266, LPDDR5 6400). LPDDR5X is left out: it is checked against the rating of the packages a module lists.
+- `test_kpu_t64_module.py`: every T64 module, not only the LPDDR5X ones, lists packages of its own memory type rated at its stated rate.
+- `test_kpu_performance_rollup_b5.py`: the default-profile test picks a product with a power block. It had failed on main since 0.46.0, when `broadcom_bcm2712` (no power block) became the first product without a KPU block.
 The Elma-listed legacy entries (RFC 0001 S3, item 5). Two of them turned out to be other vendors' products: the VPX3-TL card is ADLINK's, which Elma resold, and the Raptor-X5 / R7x systems are Trident Infosol's. Trident's page doesn't mention Elma.
 
 ### Added

@@ -92,7 +92,12 @@ class Server(str, Enum):
     """The resource that executes a workload's bottleneck operator."""
 
     CPU = "cpu"
-    """All of the machine's CPU cores, whatever number the run used."""
+    """The FP and vector pipes of all of the machine's CPU cores, whatever number the run
+    used: scalar and SIMD floating point execute on the same pipes."""
+    MATRIX = "matrix"
+    """The CPU's matrix units, separate from its cores' pipes: Apple's AMX (one per CPU
+    cluster), Arm SME, Intel AMX. A run that uses them, such as Accelerate's BLAS on
+    Apple silicon, has them as its server, with their own peak."""
     GPU = "gpu"
     """The GPU."""
     NPU = "npu"
@@ -263,7 +268,8 @@ class UtilizationMetrics(BaseModel):
         None,
         ge=1,
         description="Units of the server the busy time is counted in: the machine's CPU cores, "
-        "required for a CPU; 1 for any other server when not given",
+        "required for a CPU; its matrix units, required for a matrix server; 1 for any other "
+        "server when not given",
     )
     window_s: float = Field(..., gt=0, description="The timed window, in seconds")
     busy_s: float = Field(
@@ -289,6 +295,9 @@ class UtilizationMetrics(BaseModel):
                 # A CPU's server is all of the machine's cores: a default of one
                 # would let a 1-core run on 12 cores claim U = 100%.
                 raise ValueError("server_units is required for a CPU: the machine's cores")
+            if self.server is Server.MATRIX:
+                # Likewise all of its matrix units: an M2 has two, one per cluster.
+                raise ValueError("server_units is required for a matrix server: its units")
             self.server_units = 1
         capacity = self.window_s * self.server_units
         quotient = self.busy_s / capacity
