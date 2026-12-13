@@ -428,7 +428,8 @@ def test_v4_does_not_break_existing_catalog():
     # brought it to 2; Coral Edge TPU (#33) brought it to 3. CGRA
     # additions (#35+, Plasticine v2 onwards) don't affect npu_count
     # but contribute to len(products) -- relax the closure to subset.
-    assert npu_count == 3
+    # Hailo-8L (RFC 0001 S3, 0.45.0) brought it to 4.
+    assert npu_count == 4
     assert kpu_count + gpu_count + cpu_count + npu_count <= len(products)
 
 

@@ -94,7 +94,7 @@ def test_other_vendors_unaffected_by_coral_addition(all_products):
     assert len(stillwater) == 20
     assert len(nvidia) == 9  # 9 since S3e: the NVIDIA Jetson Orin / Thor SKUs
     assert len(intel) == 4  # i7-12700k + 3 Xeons: 8490H + 8592+ + 6980P (sprint #68 PR 1-3)
-    assert len(hailo) == 2
+    assert len(hailo) == 3  # Hailo-8, Hailo-10H, Hailo-8L (S3, 0.45.0)
 
 
 # ---------------------------------------------------------------------------
