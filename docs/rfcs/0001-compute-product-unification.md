@@ -1,9 +1,9 @@
 # RFC 0001: Unified ComputeProduct Schema
 
-**Status:** Accepted -- in progress (Phases 1-2 closed; Phase 3 in progress; S1-S2 done; S3 in progress; S4, 4, 5 not started)
+**Status:** Accepted -- in progress (Phases 1-2 closed; Phase 3 in progress; S1-S2 done; S3 in progress; S4, 4, 5 not started; status as of 0.44.0)
 **Author:** Theo Omtzigt
 **Date:** 2026-05-08
-**Revised:** 2026-10-02 (rev 4)
+**Revised:** 2026-12-13 (rev 5)
 **Target completion:** Phases 3-5 by end of Q4 2026; SWaP-C² phases S1-S3 before the 1.0 release
 
 ## Revision history
@@ -14,6 +14,7 @@
 | 2 | 2026-10-01 | Status brought in line with the implementation (schema v1-v13, 45 catalog products, package 0.15.0). Original schema sketch replaced by the as-built design. D1-D5 recorded as built (D4 partially; completed in rev 3). Migration plan re-baselined. **New requirement R1: track and estimate SWaP-C² per compute product.** |
 | 3 | 2026-10-02 | Sign-off decisions: second C of SWaP-C² is Cooling; `HardwareEntry` (and `SystemConfiguration`) absorbed into `ComputeProduct` (D8); estimators live in `scripts/`; D4 resolved -- multi-block peak reported as sum, min and max over blocks. |
 | 4 | 2026-10-02 | Cost basis decided (D9): SWaP-C² cost is variable unit cost only, at quantity 1 and 1K; NRE never enters. All sign-off questions closed. |
+| 5 | 2026-12-13 | Status brought up to 0.44.0 (75 products). Records the work from 0.25.0 to 0.44.0: board components and layouts, thermal RC fields, DRAM power, the process-node manufacturing description, and optional die and power fields for figures vendors don't publish (0.33.0). No design decisions change. Tracking issues #1-#6 updated to match. |
 
 ---
 
@@ -46,16 +47,18 @@ platforms, and the current schema cannot answer it.
 
 ---
 
-## Status at a glance (2026-10-08)
+## Status at a glance (2026-12-13, package 0.44.0)
 
 | Phase | Plan (rev 1) | Actual |
 |-------|--------------|--------|
-| 1. Design | Models in `compute_product.py`; 5 reference examples; D1-D5 documented | **Mostly done.** Spine plus 9 block kinds shipped additively as schema v1-v13 (KPU #15, GPU #19, CPU #22, NPU #25, CGRA #34, DPU #36, TPU #38, DSP, IO). Decisions were made in code; this revision records them. Of the 5 planned examples, only i7-12700K and Jetson AGX Orin exist; H100, B100 and DGX H100 do not. |
-| 2. Migration tooling | `scripts/migrate_to_compute_product.py`, round-trip validator, `docs/migration-map.md` | **Superseded.** Products were hand-authored, with a per-product test, rather than converted. Only `scripts/generate_compute_product_yamls.py` (KPU SKU generator) exists. No migration map. |
-| 3. Bulk migration | All legacy files into `data/products/` | **Partial.** 45 products in `data/compute_products/` (folder name differs from plan) across 14 vendors. About a dozen of the 76 legacy files have a counterpart. All other products are new (KPU SKUs, TPUs, DSP IP, Xeon/AmpereOne). No datacenter GPU is migrated. |
-| 4. Update consumers | Compatibility shims, then graphs and Embodied-AI-Architect switch | **KPU only.** `data/kpus/` retired; `load_kpus()` is a shim over `load_compute_products()` (#18). No GPU/CPU/NPU/chip shims. |
-| 5. Sunset | Remove legacy models, major bump | **Not started.** `data/{gpus,cpus,npus,chips}/` hold 24/36/4/12 files, with no deprecation notices or warnings. |
-| S. SWaP-C² (new) | -- | **S1 done** (0.16.0): schema, `resolve_swapc2`, D4 aggregation, first module (SECO SOM-SMARC-QCS6490). **S2 done** (0.17.0): `scripts/swapc2_estimators.py` (`cooling_sizing_v1`, `silicon_cost_v1`), sized cooling catalog, wafer cost / D0 for the TSMC nodes with sources. **S3 in progress**: S3a (0.18.0) die cost on the 12 products with sourced silicon inputs; S3b (0.19.0) Hailo-8 / 10H M.2 modules from verified datasheet figures. S3c (0.20.0) cooling footprint (`max_height_mm`), legacy Hailo hardware corrected. S3d (0.21.0) NVIDIA Jetson entries classified as SKUs of the NVIDIA Jetson Orin / Thor families (D6). S3e part 1 (0.22.0): NVIDIA Jetson SKU source data (9 SKUs) and the `sku` / floorsweep schema. S3e part 2 (0.23.0): all 9 Jetson SKUs as generated `module` products (family template + source DB); 0.23.1 corrected the legacy Jetson hardware entries from the source DB. S3f (0.24.0): Elma JetSys-5330, the first `system`, containing the AGX Orin 64GB module (D5 roll-up through `contains`). Remaining S3: Raspberry Pi 4 / 5, AMD NUCs, Elma VPX / VNX cards and chassis, Jetson TX2, then the `load_hardware()` shim. S4 not started. See [R1](#r1). |
+| 1. Design | Models in `compute_product.py`; 5 reference examples; D1-D5 documented | **Mostly done; closed (#2).** Spine plus 9 block kinds shipped additively as schema v1-v13 (KPU #15, GPU #19, CPU #22, NPU #25, CGRA #34, DPU #36, TPU #38, DSP, IO). D1-D5 recorded under [Decisions](#decisions). Carried into Phase 3: only 2 of the 5 reference examples exist (i7-12700K, Jetson AGX Orin; H100, B100 and DGX H100 do not); D1 is decided but no product has blocks of two compute kinds yet; no JSON Schema export for editors (Risk 1). |
+| 2. Migration tooling | `scripts/migrate_to_compute_product.py`, round-trip validator, `docs/migration-map.md` | **Superseded; closed (#3).** Products are hand-authored or generated from a family template and source DB (`generate_compute_product_yamls.py`, `generate_jetson_skus.py`), each with a per-product test. The migration map moves to Phase 3, written after the fact. |
+| 3. Bulk migration | All legacy files into `data/products/` | **Partial (#4).** 75 products in `data/compute_products/` across 17 vendors: 50 chips (2 of them IP cores), 22 modules, 2 boards, 1 system. 29 are KPU SKUs. About a dozen of the 76 legacy GPU/CPU/NPU/chip files have a counterpart (four with the same id). No datacenter or discrete GPU is migrated. Since 0.33.0, a die figure or power envelope the vendor doesn't publish is left unset, not estimated, which is how backfill gaps are recorded. |
+| 4. Update consumers | Compatibility shims, then graphs and Embodied-AI-Architect switch | **KPU only (#5).** `load_kpus()` is a shim over `load_compute_products()` (#18). `load_gpus`, `load_cpus`, `load_npus`, `load_chips` and `load_hardware` are still the legacy loaders. Rename debt unchanged. |
+| 5. Sunset | Remove legacy models, major bump | **Not started (#6).** `data/{gpus,cpus,npus,chips}/` hold 24/36/4/12 files and `data/hardware/` 20, with no deprecation notices or warnings. |
+| S. SWaP-C² (new) | -- | **S1, S2 done** (0.16.0, 0.17.0). **S3 in progress.** 0.18.0-0.24.0: die cost, Hailo M.2 modules, cooling footprint, the 9 Jetson SKUs as generated modules, and the Elma JetSys-5330 `system` (D5 roll-up through `contains`). 0.26.0-0.35.0: `BoardComponentEntry` and catalog, `ComputeProduct.board` (PCB spec, part placement, outline), thermal fields for leakage vs temperature and package/heatsink RC, ModalAI VOXL 2, Qualcomm IQ-8275 and its EVK, Arduino Ventuno Q, the KPU-T64 module concept, datasheet PCB outlines for Orin NX / Nano. 0.38.0 and 0.44.0: DRAM rail voltages and IDD currents, so module memory power can be computed. 30 products carry `swapc2`; 16 use `contains`. Of the 20 `HardwareEntry` files, 9 have a `ComputeProduct` counterpart (6 Jetson modules, 2 Hailo M.2, JetSys-5330). **Remaining S3:** Jetson TX2, Hailo-8L M.2, Raspberry Pi 4 / 5, the two AMD NUCs, the five Elma VPX / VNX cards and chassis, then the `load_hardware()` shim. S4 not started. See [R1](#r1). |
+
+Work outside this RFC in the same period (no effect on its phases): the package rename to `embodied-ai-schemas` (0.25.0), operator-workload benchmark results and power sources (0.39.0, 0.41.0), and the process-node manufacturing description and bitcell densities (0.40.0, 0.42.0, 0.43.0) that graphs uses for KPU SKU area.
 
 ---
 
@@ -586,6 +589,9 @@ pattern has worked and replaces the converter approach.
   for S3).
 - Deprecation notices in `data/{gpus,cpus,npus,chips}/README.md`.
 - Write `docs/migration-map.md` after the fact: legacy field to new home.
+- Carried from Phase 1 (rev 5): the H100 and B100 reference examples
+  (DGX H100 is optional, per Risk 9), and a JSON Schema export for editor
+  autocomplete.
 
 **Exit:** every legacy id has a `ComputeProduct` counterpart, or a recorded reason it was dropped.
 
