@@ -188,6 +188,17 @@ def test_a_gpu_counts_one_unit_by_default_and_a_cpu_must_name_its_cores():
                            source=UtilizationSource.PROCESS_CPU_TIME)
 
 
+def test_a_matrix_server_must_name_its_units():
+    """Apple's AMX units are a server of their own, beside the cores' pipes (0.49.0)."""
+    u = _utilization(server=Server.MATRIX, server_units=2, busy_s=10.0, utilization=0.5)
+    assert u.server is Server.MATRIX and u.server_units == 2
+    assert json.loads(u.model_dump_json())["server"] == "matrix"
+    with pytest.raises(ValidationError, match="server_units is required for a matrix server"):
+        UtilizationMetrics(operator="fma", work_per_update=1.0, server=Server.MATRIX,
+                           window_s=10.0, busy_s=10.0, utilization=1.0,
+                           source=UtilizationSource.PROCESS_CPU_TIME)
+
+
 def test_utilization_must_be_the_quotient_of_its_inputs():
     with pytest.raises(ValidationError, match="is not busy_s"):
         _utilization(utilization=0.2)             # 118 / (10 * 12) = 0.983
