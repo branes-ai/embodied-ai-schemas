@@ -10,6 +10,8 @@ and the commits of the libraries measured.
 
 from __future__ import annotations
 
+import json
+
 import pytest
 from pydantic import ValidationError
 
@@ -24,6 +26,9 @@ from embodied_schemas import (
     PowerSource,
     PrecisionMetrics,
     Reproducibility,
+    Server,
+    UtilizationMetrics,
+    UtilizationSource,
 )
 
 
@@ -138,3 +143,116 @@ def test_new_fields_are_optional():
 def test_ina232_board_power():
     p = PowerMetrics(mean_watts=12.0, source="ina232", scope="board")
     assert p.source is PowerSource.INA232 and p.scope is PowerScope.BOARD
+
+
+def _utilization(**over) -> UtilizationMetrics:
+    fields = dict(
+        operator="fma",
+        work_per_update=2 * 512**3,
+        server=Server.CPU,
+        server_units=12,
+        window_s=10.0,
+        busy_s=118.0,
+        utilization=118.0 / (10.0 * 12),
+        source=UtilizationSource.PROCESS_CPU_TIME,
+    )
+    fields.update(over)
+    return UtilizationMetrics(**fields)
+
+
+def test_utilization_round_trips_and_serializes_enums_as_values():
+    """A run records its bottleneck operator's work and its server's busy time (0.45.0)."""
+    result = _workload_result()
+    result.utilization = _utilization()
+    data = json.loads(result.model_dump_json())
+    assert data["utilization"]["server"] == "cpu"
+    assert data["utilization"]["source"] == "process_cpu_time"
+    again = BenchmarkResult.model_validate(data)
+    assert again.utilization == result.utilization
+
+
+def test_gpu_utilization_from_the_drivers_counters():
+    u = _utilization(server=Server.GPU, server_units=1, busy_s=9.5, utilization=0.95,
+                     source=UtilizationSource.DRM_FDINFO)
+    assert u.server_units == 1 and u.source is UtilizationSource.DRM_FDINFO
+
+
+def test_a_gpu_counts_one_unit_by_default_and_a_cpu_must_name_its_cores():
+    u = UtilizationMetrics(operator="fma", work_per_update=1.0, server=Server.GPU, window_s=10.0,
+                           busy_s=9.5, utilization=0.95, source=UtilizationSource.KGSL_GPUBUSY)
+    assert u.server_units == 1
+    # A 1-core run on a 12-core machine must not claim U = 100% by leaving the cores out.
+    with pytest.raises(ValidationError, match="server_units is required for a CPU"):
+        UtilizationMetrics(operator="fma", work_per_update=1.0, server=Server.CPU, window_s=10.0,
+                           busy_s=10.0, utilization=1.0,
+                           source=UtilizationSource.PROCESS_CPU_TIME)
+
+
+def test_utilization_must_be_the_quotient_of_its_inputs():
+    with pytest.raises(ValidationError, match="is not busy_s"):
+        _utilization(utilization=0.2)             # 118 / (10 * 12) = 0.983
+    # A sampled reading stores busy_s as its fraction times the window: within 1e-6.
+    _utilization(utilization=118.0 / 120.0 * (1 + 5e-7))
+
+
+@pytest.mark.parametrize("bad", [
+    dict(work_per_update=-1.0),
+    dict(window_s=0.0),
+    dict(busy_s=-0.1, utilization=-0.1 / 120),
+    dict(utilization=-0.01, busy_s=-1.2),
+    dict(server_units=0),
+    dict(server="dsp"),
+    dict(source="guess"),
+])
+def test_utilization_rejects_impossible_values(bad):
+    with pytest.raises(ValidationError):
+        _utilization(**bad)
+
+
+def test_utilization_forbids_extras_and_needs_its_measurements():
+    with pytest.raises(ValidationError):
+        _utilization(efficiency=0.5)   # E needs the hardware's peak: not a run's field
+    with pytest.raises(ValidationError):
+        UtilizationMetrics(operator="fma", work_per_update=1.0, server=Server.GPU,
+                           window_s=1.0, utilization=0.5, source=UtilizationSource.COUNTERS)
+
+
+def test_a_result_without_utilization_still_validates():
+    assert _workload_result().utilization is None
+
+
+@pytest.mark.parametrize("field", ["work_per_update", "window_s", "busy_s", "utilization"])
+@pytest.mark.parametrize("value", [float("inf"), float("nan")])
+def test_utilization_measurements_must_be_finite(field, value):
+    # An infinite busy time made the quotient infinite, and inf > inf let any
+    # utilization through.
+    gpu = dict(server=Server.GPU, server_units=None, window_s=10.0, busy_s=9.0, utilization=0.9)
+    _utilization(**gpu)  # valid as it is
+    gpu[field] = value
+    if field == "busy_s":
+        gpu["utilization"] = 0.0
+    with pytest.raises(ValidationError):
+        _utilization(**gpu)
+
+
+def test_the_utilization_tolerance_is_relative_below_one_too():
+    # 1e-6 * max(1, quotient) was an absolute 1e-6 below 1: at a quotient of 0.001
+    # it accepted 0.0010009, 900 times the stated relative tolerance.
+    gpu = dict(server=Server.GPU, server_units=None, window_s=10.0, busy_s=0.01)
+    _utilization(utilization=0.001 * (1 + 5e-7), **gpu)
+    with pytest.raises(ValidationError):
+        _utilization(utilization=0.0010009, **gpu)
+    _utilization(**dict(gpu, busy_s=0.0), utilization=0.0)
+    with pytest.raises(ValidationError):  # an absolute floor let 1e-12 through
+        _utilization(**dict(gpu, busy_s=0.0), utilization=1e-12)
+
+
+@pytest.mark.parametrize(
+    "window_s, busy_s", [(1e-308, 1e308), (1e308, 1e308)]  # quotient, then capacity, overflow
+)
+def test_utilization_rejects_an_overflowing_quotient(window_s, busy_s):
+    with pytest.raises(ValidationError, match="overflows"):
+        _utilization(
+            server=Server.GPU, server_units=None if window_s < 1 else 12, window_s=window_s,
+            busy_s=busy_s, utilization=0.0,
+        )
