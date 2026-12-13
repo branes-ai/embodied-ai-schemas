@@ -108,6 +108,7 @@ def test_unified_modules_agree_with_legacy(hw):
     cps = load_compute_products()
     for legacy_id, module_id in (
         ("hailo_8_m2", "hailo_8_m2_2242_m"),
+        ("hailo_8l_m2", "hailo_8l_m2_2280_bm"),
         ("hailo_10h_m2", "hailo_10h_m2_2280_8gb"),
     ):
         legacy, module = hw[legacy_id], cps[module_id]
@@ -138,7 +139,11 @@ def test_every_power_mode_matches_datasheet(hw, db, legacy_id):
 
 @pytest.mark.parametrize(
     "legacy_id,module_id",
-    [("hailo_8_m2", "hailo_8_m2_2242_m"), ("hailo_10h_m2", "hailo_10h_m2_2280_8gb")],
+    [
+        ("hailo_8_m2", "hailo_8_m2_2242_m"),
+        ("hailo_8l_m2", "hailo_8l_m2_2280_bm"),
+        ("hailo_10h_m2", "hailo_10h_m2_2280_8gb"),
+    ],
 )
 def test_power_modes_agree_with_unified_module(hw, legacy_id, module_id):
     """Peak is the module's max_power_watts; every other mode is one of its profiles."""

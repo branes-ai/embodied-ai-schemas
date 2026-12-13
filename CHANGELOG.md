@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.45.0] - 2026-12-13
+
+The Hailo-8L chip and its M.2 module, the first of the remaining RFC 0001 S3 hardware conversions.
+
+### Added
+- **`hailo_hailo_8l`** (`kind: chip`): the Hailo-8L, from Hailo's product pages.
+  - **Stated:** 13 TOPS (precision not given; recorded as INT8, as Hailo's other TOPS figures), no external DRAM, 1.5 W typical, -40 to 85 C.
+  - **Unset, not published:** process node, die size, transistors, silicon bin, clocks, package, power envelope, INT4, launch date. The legacy chip entry's 7 nm and 2022-01-01 have no source and are not used.
+  - **Estimated, because the NPU block schema requires them:** the block is the Hailo-8's with half its dataflow units (16 x 500 INT8 ops/clock at 1.6 GHz = 12.8 TOPS). It states no per-block peak, so the D4 roll-up uses the 13 TOPS headline.
+- **`hailo_8l_m2_2280_bm`** (`kind: module`, HM21LB1C2LAE), containing `hailo_hailo_8l`. Size, profile powers (1.4, 1.9 and 6.6 W), TDP, maximum and qty-1 price are the source-DB figures recorded in 0.20.0. No source gives a mass, so `swapc2.weight` is unset and resolution returns no mass, as for the Hailo-10H module. The profiles' 1600 MHz clock is an estimate (Hailo publishes none).
+
+### Tests
+- `test_compute_product_v14_hailo_m2_yaml.py` holds the 8L module to the source DB and checks that the chip's unpublished figures stay unset.
+- `test_legacy_hardware_hailo.py` compares the legacy `hailo_8l_m2` with the new module.
+- Catalog-count tests: Hailo chips 2 -> 3, NPU products 3 -> 4.
+
 ## [0.44.0] - 2026-12-13
 
 An LPDDR5X part with datasheet power, so the KPU T64 modules' memory power can be computed (branes-ai/graphs#373).
