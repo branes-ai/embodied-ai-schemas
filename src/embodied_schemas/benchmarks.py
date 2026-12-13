@@ -298,9 +298,9 @@ class UtilizationMetrics(BaseModel):
             raise ValueError(
                 "busy_s / (window_s * server_units) overflows: %r / %r" % (self.busy_s, capacity)
             )
-        # Relative 1e-6, as the field says, at any size; the 1e-12 floor only lets
-        # a zero quotient match a zero utilization.
-        if abs(self.utilization - quotient) > 1e-6 * quotient + 1e-12:
+        # Relative 1e-6, as the field says, at any size: a zero quotient takes a
+        # zero utilization exactly (the producers compute U from the same division).
+        if abs(self.utilization - quotient) > 1e-6 * quotient:
             raise ValueError(
                 "utilization %r is not busy_s / (window_s * server_units) = %r"
                 % (self.utilization, quotient)

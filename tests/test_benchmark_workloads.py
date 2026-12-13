@@ -243,6 +243,8 @@ def test_the_utilization_tolerance_is_relative_below_one_too():
     with pytest.raises(ValidationError):
         _utilization(utilization=0.0010009, **gpu)
     _utilization(**dict(gpu, busy_s=0.0), utilization=0.0)
+    with pytest.raises(ValidationError):  # an absolute floor let 1e-12 through
+        _utilization(**dict(gpu, busy_s=0.0), utilization=1e-12)
 
 
 @pytest.mark.parametrize(
