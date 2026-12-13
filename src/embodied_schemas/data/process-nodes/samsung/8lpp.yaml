@@ -92,6 +92,13 @@ cooling_compatible:
   - active_fan
   - vapor_chamber
 
+# The interconnect (embodied-ai-schemas#142): public sources only; a value
+# none of them gives stays unset.
+metal_stack:
+  backside_power: none
+  confidence: theoretical
+  source: "Front-side power: backside power delivery first ships at the 2 nm class (Intel 20A/18A PowerVia, TSMC A16 Super Power Rail); no node of this era has it"
+
 source: "Wikichip Samsung 8nm; NVIDIA Orin die-shot analysis"
 confidence: theoretical
 last_updated: "2026-05-09"

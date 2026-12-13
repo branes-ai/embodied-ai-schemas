@@ -124,6 +124,15 @@ cooling_compatible:
   - liquid_cooled
   - datacenter_direct_to_chip
 
+# The interconnect (embodied-ai-schemas#142): public sources only; a value
+# none of them gives stays unset.
+metal_stack:
+  layers: 17
+  backside_power: none
+  confidence: theoretical
+  source: "Tom's Hardware, 'Intel debuts Meteor Lake die' ('I4 has 18 metal layers compared to I7's 17'); WikiChip, 'A look at Intel 4 process technology'; Front-side power: Intel's PowerVia backside power arrives with Intel 20A/18A (EE Times Asia, 'Intel 3: A Major Step in Intel Foundry's Strategy')"
+  notes: "Client dies (Alder Lake); server parts use more. The original 10 nm had 2 cobalt and 10 copper layers."
+
 source: "Intel 7 process brief (2021 rebrand of 10ESF); Wikichip; Anandtech Alder Lake die-shot analyses"
 confidence: theoretical
 last_updated: "2026-05-15"

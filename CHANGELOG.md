@@ -7,6 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.42.0] - 2026-12-12
+
+A process node's manufacturing description (#142): its interconnect, its logic libraries' track heights and gate densities, a bitcell per family including register files, its I/O pad and its gate delays. Each carries a source and a confidence, as the densities do. The catalog is filled from public sources only; a value none of them gives stays unset, never guessed. Foundry PDK figures are under NDA and stay out of this repository.
+
+### Added
+- **`ProcessNodeEntry.metal_stack`** (`MetalStack`): the metal layer count, the stack's tiers, and `backside_power` (`BacksidePower`: `none`, `bspdn`, `powervia`).
+- **`ProcessNodeEntry.io_pad`** (`IOPad`): the pad pitch and size, `arrangement` (`PadArrangement`: inline or staggered), and the flip-chip bump pitch.
+- **`ProcessNodeEntry.delay`** (`GateDelays`): the FO4 inverter delay, and the NAND2 FO4 delay per `Corner` (SS, TT, FF), each a `CornerDelay` with its supply and temperature.
+- **`LibraryDensity.track_height` and `mgates_per_mm2`**, for logic libraries only (`LOGIC_CLASSES`); a validator rejects them on any other library.
+- **`CircuitClass.REGISTER_FILE`**, a bitcell family: `bitcell_um2` and `bitcell_transistors` now apply to it as to the SRAM families (`BITCELL_CLASSES`).
+- Unset, every new field stays out of dumps, so entries that do not use them serialize as before.
+
+### Data
+- **Every node's `metal_stack`** says it has no backside power, which first ships at the 2 nm class (Intel 20A/18A PowerVia, TSMC A16 Super Power Rail).
+  - **Layer counts** where a public source gives one: N65 9 (TSMC), N7 12 with its tiers (IEDM 2016), Intel 7 17 (client dies) and Intel 3 21 (its largest of 14, 18 and 21).
+- **Track heights** where the source names the catalog's library:
+  - N16: 10.5, 9 and 7.5 (Synopsys DesignWare 16FFC);
+  - N12: 6;
+  - N7 HD: 6;
+  - N5 HD: 6 (WikiChip's estimate);
+  - GF 12LP: 9 and 7.5.
+- **Corrections from the same sources:**
+  - **N7's balanced library** is the 6-track H240 cell, whose density its 91 Mtx/mm^2 is. It was labelled "7.5T HD".
+  - **N16's HP library** no longer claims 16-track cells.
+- **Not found in public sources**, so unset everywhere:
+  - I/O pads, bump pitches and gate delays;
+  - gate densities;
+  - layer counts for the other twelve nodes.
+
+  The published HC, HP and register-file bitcells (Intel 7, N5, GF 12LP) are not added here: by 0.40.0's convention an SRAM density is its bitcell's, so adding them revises those libraries' densities, which moves graphs' derived figures, a separate change.
+
 ## [0.41.0] - 2026-12-12
 
 ### Added

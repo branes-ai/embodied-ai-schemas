@@ -19,22 +19,27 @@ densities:
   hp_logic:
     circuit_class: hp_logic
     mtx_per_mm2: 22.0
+    track_height: 10.5
     library_name: "16FF+ HP"
     confidence: theoretical
     source: "Wikichip TSMC 16FF+ ISSCC 2015"
-    notes: "High-performance 16T cells; faster, lower density than balanced."
+    notes: "High-performance cells; faster, lower density than balanced. Track height: Synopsys DesignWare 16FFC 10.5-track library (synopsys.com/articles/optimal-ppa-16ff.html)."
   balanced_logic:
     circuit_class: balanced_logic
     mtx_per_mm2: 28.5
+    track_height: 9.0
     library_name: "16FF+ Balanced"
     confidence: theoretical
     source: "Wikichip TSMC 16FF+; cross-referenced GLOBALFOUNDRIES 14LPP"
+    notes: "Track height: Synopsys DesignWare HD 9-track library for 16FFC (synopsys.com/articles/optimal-ppa-16ff.html)."
   lp_logic:
     circuit_class: lp_logic
     mtx_per_mm2: 33.0
+    track_height: 7.5
     library_name: "16FFC LP"
     confidence: theoretical
     source: "TSMC 16FFC Compact disclosure 2016"
+    notes: "Track height: Synopsys DesignWare UHD 7.5-track library for 16FFC, about 25% lower power than HD (synopsys.com/articles/optimal-ppa-16ff.html)."
   sram_hd:
     circuit_class: sram_hd
     mtx_per_mm2: 81.0
@@ -152,6 +157,13 @@ cooling_compatible:
 wafer_cost_usd: 3984.0
 wafer_diameter_mm: 300.0
 wafer_cost_source: "source DB (data/sources/): wafer_cost_usd = tsmc_n16.wafer_price@cset_2020_ai_chips (model_estimate, 2020 USD); no sourced D0"
+# The interconnect (embodied-ai-schemas#142): public sources only; a value
+# none of them gives stays unset.
+metal_stack:
+  backside_power: none
+  confidence: theoretical
+  source: "Front-side power: TSMC's first backside power delivery (Super Power Rail) is A16, announced at its 2024 North America Technology Symposium"
+
 source: "Wikichip TSMC 16 nm; TSMC ISSCC 2014/2015"
 confidence: theoretical
 last_updated: "2026-05-09"

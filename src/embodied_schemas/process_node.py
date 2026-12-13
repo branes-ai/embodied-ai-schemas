@@ -100,9 +100,123 @@ class CircuitClass(str, Enum):
     SRAM_HD = "sram_hd"
     SRAM_HC = "sram_hc"
     SRAM_HP = "sram_hp"
+    REGISTER_FILE = "register_file"
     ANALOG = "analog"
     IO = "io"
     MIXED = "mixed"
+
+
+#: The logic libraries: a track height and a gate density apply to these alone
+LOGIC_CLASSES = frozenset(
+    {
+        CircuitClass.HP_LOGIC,
+        CircuitClass.BALANCED_LOGIC,
+        CircuitClass.LP_LOGIC,
+        CircuitClass.ULL_LOGIC,
+    }
+)
+#: The bitcell arrays: a bitcell area applies to these alone
+BITCELL_CLASSES = frozenset(
+    {
+        CircuitClass.SRAM_HD,
+        CircuitClass.SRAM_HC,
+        CircuitClass.SRAM_HP,
+        CircuitClass.REGISTER_FILE,
+    }
+)
+
+
+class BacksidePower(str, Enum):
+    """How a node delivers power: from the front, or through the wafer's back."""
+
+    NONE = "none"  # front-side power delivery
+    BSPDN = "bspdn"  # a backside power delivery network, generically
+    POWERVIA = "powervia"  # Intel's backside power delivery (20A, 18A)
+
+
+class MetalStack(BaseModel):
+    """A node's interconnect: its metal layers and how power reaches the cells."""
+
+    layers: int | None = Field(
+        None,
+        ge=1,
+        description=(
+            "Metal layers: a count a source gives, which may be a typical stack, one "
+            "product's or the most offered; ``notes`` say which"
+        ),
+    )
+    stack: str | None = Field(
+        None,
+        description="The tiers, e.g. '1x M1-M3 (40 nm pitch), 2x M4-M7, 4x M8-M9, 2 thick'",
+    )
+    backside_power: BacksidePower = Field(
+        BacksidePower.NONE, description="Backside power delivery"
+    )
+    confidence: DataConfidence = Field(..., description="Provenance confidence")
+    source: str = Field(..., description="Citation")
+    notes: str | None = Field(None, description="Caveats, e.g. what the layer count counts")
+
+    model_config = {"extra": "forbid"}
+
+
+class PadArrangement(str, Enum):
+    """How a pad ring's pads are laid out."""
+
+    INLINE = "inline"
+    STAGGERED = "staggered"
+
+
+class IOPad(BaseModel):
+    """A node's I/O pad and flip-chip bump."""
+
+    pitch_um: float | None = Field(None, gt=0, allow_inf_nan=False, description="Pad pitch (um)")
+    width_um: float | None = Field(None, gt=0, allow_inf_nan=False, description="Pad width (um)")
+    height_um: float | None = Field(None, gt=0, allow_inf_nan=False, description="Pad height (um)")
+    arrangement: PadArrangement | None = Field(None,description="Inline or staggered")
+    bump_pitch_um: float | None = Field(
+        None, gt=0, allow_inf_nan=False, description="Flip-chip bump pitch (um)"
+    )
+    confidence: DataConfidence = Field(...,description="Provenance confidence")
+    source: str = Field(...,description="Citation")
+    notes: str | None = Field(None,description="Caveats")
+
+    model_config = {"extra": "forbid"}
+
+
+class Corner(str, Enum):
+    """A process corner: slow, typical or fast transistors."""
+
+    SS = "ss"
+    TT = "tt"
+    FF = "ff"
+
+
+class CornerDelay(BaseModel):
+    """A gate delay at one corner, with the supply and temperature it holds at."""
+
+    ps: float = Field(..., gt=0, allow_inf_nan=False, description="Delay (ps)")
+    vdd_v: float = Field(..., gt=0, allow_inf_nan=False, description="Supply (V)")
+    temp_c: float = Field(..., allow_inf_nan=False, description="Junction temperature (C)")
+
+    model_config = {"extra": "forbid"}
+
+
+class GateDelays(BaseModel):
+    """A node's gate delays: the FO4 inverter, and a NAND2 FO4 per corner."""
+
+    fo4_inverter_ps: float | None = Field(
+        None, gt=0, allow_inf_nan=False, description="Nominal FO4 inverter delay (ps)"
+    )
+    nand2_fo4: dict[Corner, CornerDelay] = Field(
+        default_factory=dict, description="NAND2 FO4 delay per corner"
+    )
+    confidence: DataConfidence = Field(...,description="Provenance confidence")
+    source: str = Field(...,description="Citation")
+    notes: str | None = Field(
+        None, description="Caveats, e.g. a ring oscillator's stage delay, not an FO4"
+    )
+
+    model_config = {"extra": "forbid"}
 
 
 class LibraryDensity(BaseModel):
@@ -147,8 +261,25 @@ class LibraryDensity(BaseModel):
             "cell). Unset means 6T; ``transistors_per_bitcell`` resolves it."
         ),
     )
+    track_height: float | None = Field(
+        None,
+        gt=0,
+        allow_inf_nan=False,
+        description="Logic only: the cells' height in routing tracks (9, 7.5, 6, ...)",
+    )
+    mgates_per_mm2: float | None = Field(
+        None,
+        gt=0,
+        allow_inf_nan=False,
+        description="Logic only: gate density in millions of NAND2-equivalent gates per mm^2",
+    )
 
     model_config = {"extra": "forbid"}
+
+    # Additive fields are left out of dumps while unset (``serialization``).
+    @model_serializer(mode="wrap")
+    def _omit_unset_additions(self, handler: SerializerFunctionWrapHandler):
+        return omit_if_default(self, handler, ("track_height", "mgates_per_mm2"))
 
     @property
     def transistors_per_bitcell(self) -> int:
@@ -159,9 +290,16 @@ class LibraryDensity(BaseModel):
     def _sram_density_within_its_bitcell(self) -> "LibraryDensity":
         """An array of bitcells alone reaches bitcell_transistors / bitcell_um2:
         no SRAM density can exceed its own bitcell's (graphs#371)."""
-        is_sram = self.circuit_class in (
-            CircuitClass.SRAM_HD, CircuitClass.SRAM_HC, CircuitClass.SRAM_HP
-        )
+        logic_only = {
+            name for name in ("track_height", "mgates_per_mm2")
+            if getattr(self, name) is not None
+        }
+        if logic_only and self.circuit_class not in LOGIC_CLASSES:
+            raise ValueError(
+                f"{self.circuit_class.value}: {', '.join(sorted(logic_only))} "
+                "is for logic libraries only"
+            )
+        is_sram = self.circuit_class in BITCELL_CLASSES
         if not is_sram:
             given = {
                 name for name in ("bitcell_um2", "bitcell_transistors")
@@ -170,7 +308,7 @@ class LibraryDensity(BaseModel):
             if given:
                 raise ValueError(
                     f"{self.circuit_class.value}: {', '.join(sorted(given))} "
-                    "is for SRAM libraries only"
+                    "is for SRAM and register-file libraries only"
                 )
             return self
         if self.bitcell_um2 is None:
@@ -342,6 +480,15 @@ class ProcessNodeEntry(BaseModel):
     m0_pitch_nm: int | None = Field(None, description="M0 metal pitch in nm")
     m1_pitch_nm: int | None = Field(None, description="M1 metal pitch in nm")
 
+    # The manufacturing description (embodied-ai-schemas#142), each with its source
+    metal_stack: MetalStack | None = Field(
+        None, description="Metal layers, their stack, and backside power"
+    )
+    io_pad: IOPad | None = Field(None, description="The I/O pad and the flip-chip bump")
+    delay: GateDelays | None = Field(
+        None, description="FO4 inverter delay, and NAND2 FO4 delay per corner"
+    )
+
     # Cooling compatibility (advisory)
     # SWaP-C² silicon-cost estimator inputs (RFC 0001 R1, S1). Optional.
     # Variable cost only (D9): no mask-set or design amortization.
@@ -388,6 +535,9 @@ class ProcessNodeEntry(BaseModel):
                 "leakage_ref_temp_c",
                 "leakage_doubling_temp_c",
                 "leakage_temp_source",
+                "metal_stack",
+                "io_pad",
+                "delay",
             ),
         )
 

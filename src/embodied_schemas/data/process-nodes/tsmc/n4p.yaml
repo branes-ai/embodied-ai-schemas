@@ -119,6 +119,13 @@ cooling_compatible:
   - liquid_cooled
   - datacenter_direct_to_chip
 
+# The interconnect (embodied-ai-schemas#142): public sources only; a value
+# none of them gives stays unset.
+metal_stack:
+  backside_power: none
+  confidence: theoretical
+  source: "Front-side power: TSMC's first backside power delivery (Super Power Rail) is A16, announced at its 2024 North America Technology Symposium"
+
 source: "TSMC N4P process brief; NVIDIA Blackwell whitepaper; AMD Zen5 disclosures"
 confidence: theoretical
 last_updated: "2026-05-15"
