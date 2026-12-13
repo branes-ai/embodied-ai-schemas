@@ -1,4 +1,4 @@
-# Embodied Schemas
+# Embodied AI Schemas
 
 Shared Pydantic schemas and factual hardware/model data for embodied AI hardware/software codesign.
 
