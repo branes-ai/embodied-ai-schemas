@@ -142,7 +142,7 @@ metal_stack:
   backside_power: none
   confidence: theoretical
   source: "EE Times Asia, 'Intel 3: A Major Step in Intel Foundry's Strategy'; Intel, VLSI 2024, 'An Intel 3 advanced FinFET platform technology for HPC and SOC'; Front-side power: Intel's PowerVia backside power arrives with Intel 20A/18A (EE Times Asia, 'Intel 3: A Major Step in Intel Foundry's Strategy')"
-  notes: "The maximum: Intel offers 14, 18 and 21 layer stacks."
+  notes: "The most offered: Intel offers 14, 18 and 21 layer stacks; no source names a typical one."
 
 source: "Intel 3 process brief (2024); Intel HC36 Granite Rapids deep dive; Intel ISSCC 2024 SRAM bitcell disclosure"
 confidence: theoretical

@@ -138,7 +138,12 @@ class MetalStack(BaseModel):
     """A node's interconnect: its metal layers and how power reaches the cells."""
 
     layers: int | None = Field(
-        None, ge=1, description="Metal layers (the typical count offered; notes say which)"
+        None,
+        ge=1,
+        description=(
+            "Metal layers: a count a source gives, which may be a typical stack, one "
+            "product's or the most offered; ``notes`` say which"
+        ),
     )
     stack: str | None = Field(
         None,
@@ -164,16 +169,16 @@ class PadArrangement(str, Enum):
 class IOPad(BaseModel):
     """A node's I/O pad and flip-chip bump."""
 
-    pitch_um: float | None = Field(None, gt=0, description="Pad pitch (um)")
-    width_um: float | None = Field(None, gt=0, description="Pad width (um)")
-    height_um: float | None = Field(None, gt=0, description="Pad height (um)")
-    arrangement: PadArrangement | None = Field(None, description="Inline or staggered")
+    pitch_um: float | None = Field(None, gt=0, allow_inf_nan=False, description="Pad pitch (um)")
+    width_um: float | None = Field(None, gt=0, allow_inf_nan=False, description="Pad width (um)")
+    height_um: float | None = Field(None, gt=0, allow_inf_nan=False, description="Pad height (um)")
+    arrangement: PadArrangement | None = Field(None,description="Inline or staggered")
     bump_pitch_um: float | None = Field(
-        None, gt=0, description="Flip-chip bump pitch (um)"
+        None, gt=0, allow_inf_nan=False, description="Flip-chip bump pitch (um)"
     )
-    confidence: DataConfidence = Field(..., description="Provenance confidence")
-    source: str = Field(..., description="Citation")
-    notes: str | None = Field(None, description="Caveats")
+    confidence: DataConfidence = Field(...,description="Provenance confidence")
+    source: str = Field(...,description="Citation")
+    notes: str | None = Field(None,description="Caveats")
 
     model_config = {"extra": "forbid"}
 
@@ -189,9 +194,9 @@ class Corner(str, Enum):
 class CornerDelay(BaseModel):
     """A gate delay at one corner, with the supply and temperature it holds at."""
 
-    ps: float = Field(..., gt=0, description="Delay (ps)")
-    vdd_v: float = Field(..., gt=0, description="Supply (V)")
-    temp_c: float = Field(..., description="Junction temperature (C)")
+    ps: float = Field(..., gt=0, allow_inf_nan=False, description="Delay (ps)")
+    vdd_v: float = Field(..., gt=0, allow_inf_nan=False, description="Supply (V)")
+    temp_c: float = Field(..., allow_inf_nan=False, description="Junction temperature (C)")
 
     model_config = {"extra": "forbid"}
 
@@ -200,13 +205,13 @@ class GateDelays(BaseModel):
     """A node's gate delays: the FO4 inverter, and a NAND2 FO4 per corner."""
 
     fo4_inverter_ps: float | None = Field(
-        None, gt=0, description="Nominal FO4 inverter delay (ps)"
+        None, gt=0, allow_inf_nan=False, description="Nominal FO4 inverter delay (ps)"
     )
     nand2_fo4: dict[Corner, CornerDelay] = Field(
         default_factory=dict, description="NAND2 FO4 delay per corner"
     )
-    confidence: DataConfidence = Field(..., description="Provenance confidence")
-    source: str = Field(..., description="Citation")
+    confidence: DataConfidence = Field(...,description="Provenance confidence")
+    source: str = Field(...,description="Citation")
     notes: str | None = Field(
         None, description="Caveats, e.g. a ring oscillator's stage delay, not an FO4"
     )
@@ -259,11 +264,13 @@ class LibraryDensity(BaseModel):
     track_height: float | None = Field(
         None,
         gt=0,
+        allow_inf_nan=False,
         description="Logic only: the cells' height in routing tracks (9, 7.5, 6, ...)",
     )
     mgates_per_mm2: float | None = Field(
         None,
         gt=0,
+        allow_inf_nan=False,
         description="Logic only: gate density in millions of NAND2-equivalent gates per mm^2",
     )
 

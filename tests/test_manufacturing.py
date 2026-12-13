@@ -116,3 +116,24 @@ def test_n7s_balanced_library_is_the_6_track_h240_cell():
         CircuitClass.BALANCED_LOGIC
     )
     assert lib.track_height == 6.0 and "6T" in lib.library_name
+
+
+@pytest.mark.parametrize("bad", [float("nan"), float("inf"), float("-inf")])
+def test_a_measurement_must_be_finite(bad):
+    """A NaN or an infinity would dump as null and not load back: every new measurement
+    rejects them. A finite negative temperature is fine."""
+    assert CornerDelay(ps=12.0, vdd_v=0.75, temp_c=-40.0).temp_c == -40.0
+    for make in (
+        lambda: CornerDelay(ps=12.0, vdd_v=0.75, temp_c=bad),
+        lambda: CornerDelay(ps=bad, vdd_v=0.75, temp_c=25.0),
+        lambda: CornerDelay(ps=12.0, vdd_v=bad, temp_c=25.0),
+        lambda: GateDelays(fo4_inverter_ps=bad, confidence=T, source="t"),
+        lambda: IOPad(pitch_um=bad, confidence=T, source="t"),
+        lambda: IOPad(width_um=bad, confidence=T, source="t"),
+        lambda: IOPad(height_um=bad, confidence=T, source="t"),
+        lambda: IOPad(bump_pitch_um=bad, confidence=T, source="t"),
+        lambda: _lib(CircuitClass.HP_LOGIC, track_height=bad),
+        lambda: _lib(CircuitClass.HP_LOGIC, mgates_per_mm2=bad),
+    ):
+        with pytest.raises(ValidationError):
+            make()

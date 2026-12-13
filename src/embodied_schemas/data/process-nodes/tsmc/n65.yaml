@@ -137,7 +137,7 @@ metal_stack:
   layers: 9
   backside_power: none
   confidence: theoretical
-  source: "TSMC, '65-nanometer process moves to volume production' (design-reuse.com/news/13376); Front-side power: TSMC's first backside power delivery (Super Power Rail) is A16, announced at its 2024 North America Technology Symposium"
+  source: "TSMC, 'TSMC 65-Nanometer Process Moves to Volume Production' (2006; https://www.design-reuse.com/news/13376/tsmc-65-nanometer-process-moves-volume-production.html), also in its SEC Form 6-K (https://www.sec.gov/Archives/edgar/data/0001046179/000114554906000686/h00536e6vk.htm); Front-side power: TSMC's first backside power delivery (Super Power Rail) is A16, announced at its 2024 North America Technology Symposium"
   notes: "The count TSMC gave for its 65 nm Nexsys process; the MTP-NVM variant offers up to 10."
 
 source: >-
