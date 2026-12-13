@@ -173,3 +173,86 @@
   basis: datasheet
   source_id: elma_jetsys_5330_ds
   quote: This provides up to 275 TOPS and 5.3 FP32 TFLOPs of CUDA computing power.
+
+# --- ADLINK VPX3-TL (Intel Xeon W-11865MRE), resold by Elma -------------------
+# The datasheet gives no board mass, power draw or input rails beyond the
+# XMC "+5V or +12V PWR by BOM option", so none is recorded.
+- {subject: adlink_vpx3_tl, category: rugged_board, quantity: temperature, variant: operating_min,
+   value: -40, unit: c, as_of: "2023-10", basis: datasheet, source_id: adlink_vpx3_tl_ds,
+   quote: "-40°C to +85°C at wedge locks (VITA 47.0, ECC4-CC4)"}
+- {subject: adlink_vpx3_tl, category: rugged_board, quantity: temperature, variant: operating_max,
+   value: 85, unit: c, as_of: "2023-10", basis: datasheet, source_id: adlink_vpx3_tl_ds,
+   quote: "-40°C to +85°C at wedge locks (VITA 47.0, ECC4-CC4)"}
+- {subject: adlink_vpx3_tl, category: rugged_board, quantity: temperature, variant: storage_min,
+   value: -55, unit: c, as_of: "2023-10", basis: datasheet, source_id: adlink_vpx3_tl_ds,
+   quote: "Storage Temp -55°C to +105°C"}
+- {subject: adlink_vpx3_tl, category: rugged_board, quantity: temperature, variant: storage_max,
+   value: 105, unit: c, as_of: "2023-10", basis: datasheet, source_id: adlink_vpx3_tl_ds,
+   quote: "Storage Temp -55°C to +105°C"}
+- {subject: adlink_vpx3_tl, category: rugged_board, quantity: memory_capacity, value: 32,
+   unit: gb, as_of: "2023-10", basis: datasheet, source_id: adlink_vpx3_tl_ds,
+   quote: "32GB DDR4 soldered with ECC (roadmap to 64GB)"}
+
+# --- Trident Infosol Raptor-X5 / Raptor-R7x (VNX+) ---------------------------
+# Trident's page gives no power draw. Its "Dimensions" are taken in the
+# order given; which side is which is not stated.
+- {subject: trident_raptor_x5, category: rugged_system, quantity: length, value: 178, unit: mm,
+   as_of: "2025", basis: datasheet, source_id: trident_raptor_page,
+   quote: "178x122x174 mm / 7.00x4.80x6.85 inches"}
+- {subject: trident_raptor_x5, category: rugged_system, quantity: width, value: 122, unit: mm,
+   as_of: "2025", basis: datasheet, source_id: trident_raptor_page,
+   quote: "178x122x174 mm / 7.00x4.80x6.85 inches"}
+- {subject: trident_raptor_x5, category: rugged_system, quantity: height, value: 174, unit: mm,
+   as_of: "2025", basis: datasheet, source_id: trident_raptor_page,
+   quote: "178x122x174 mm / 7.00x4.80x6.85 inches"}
+- {subject: trident_raptor_x5, category: rugged_system, quantity: mass, variant: standard,
+   value: 3700, unit: g, as_of: "2025", basis: datasheet, source_id: trident_raptor_page,
+   quote: "Weight (Standard): ~3.7 KG / ~8.1 lbs (*Configuration Dependent)"}
+- {subject: trident_raptor_x5, category: rugged_system, quantity: temperature,
+   variant: operating_min, value: -40, unit: c, as_of: "2025", basis: datasheet,
+   source_id: trident_raptor_page,
+   quote: "-40°C to +71°C (Configuration Dependent / with air-assist)"}
+- {subject: trident_raptor_x5, category: rugged_system, quantity: temperature,
+   variant: operating_max, value: 71, unit: c, as_of: "2025", basis: datasheet,
+   source_id: trident_raptor_page,
+   quote: "-40°C to +71°C (Configuration Dependent / with air-assist)"}
+- {subject: trident_raptor_r7x, category: rugged_system, quantity: length, value: 130, unit: mm,
+   as_of: "2025", basis: datasheet, source_id: trident_raptor_page,
+   quote: "130x193.5x133 mm / 5.10x7.60x5.25 inches"}
+- {subject: trident_raptor_r7x, category: rugged_system, quantity: width, value: 193.5,
+   unit: mm, as_of: "2025", basis: datasheet, source_id: trident_raptor_page,
+   quote: "130x193.5x133 mm / 5.10x7.60x5.25 inches"}
+- {subject: trident_raptor_r7x, category: rugged_system, quantity: height, value: 133, unit: mm,
+   as_of: "2025", basis: datasheet, source_id: trident_raptor_page,
+   quote: "130x193.5x133 mm / 5.10x7.60x5.25 inches"}
+- {subject: trident_raptor_r7x, category: rugged_system, quantity: mass, variant: standard,
+   value: 4200, unit: g, as_of: "2025", basis: datasheet, source_id: trident_raptor_page,
+   quote: "Weight (Standard): ~4.2Kgs / ~9.25 lbs (*Configuration Dependent)"}
+- {subject: trident_raptor_r7x, category: rugged_system, quantity: temperature,
+   variant: operating_min, value: -40, unit: c, as_of: "2025", basis: datasheet,
+   source_id: trident_raptor_page,
+   quote: "-40°C to +71°C (Configuration Dependent / with air-assist)"}
+- {subject: trident_raptor_r7x, category: rugged_system, quantity: temperature,
+   variant: operating_max, value: 71, unit: c, as_of: "2025", basis: datasheet,
+   source_id: trident_raptor_page,
+   quote: "-40°C to +71°C (Configuration Dependent / with air-assist)"}
+- {subject: trident_raptor, category: rugged_system, quantity: input_voltage, value: 28,
+   unit: v, as_of: "2025", basis: datasheet, source_id: trident_raptor_page,
+   quote: "Power Input: 28 VDC"}
+
+# --- Elma development chassis (no compute of their own) ----------------------
+# Both datasheets give the same enclosure and built-in supply. The supply's
+# rating is an output capability, not a draw, and no mass or temperature range
+# is given.
+- {subject: elma_dev_chassis, category: rugged_chassis, quantity: length, value: 430, unit: mm,
+   as_of: "2025-11", basis: datasheet, source_id: elma_flexvnx_8slot_ds,
+   quote: "Measures 16.9\" (430mm) wide x 11.8\" (300mm) deep x 16.5\" (420mm) high"}
+- {subject: elma_dev_chassis, category: rugged_chassis, quantity: width, value: 300, unit: mm,
+   as_of: "2025-11", basis: datasheet, source_id: elma_flexvnx_8slot_ds,
+   quote: "Measures 16.9\" (430mm) wide x 11.8\" (300mm) deep x 16.5\" (420mm) high"}
+- {subject: elma_dev_chassis, category: rugged_chassis, quantity: height, value: 420, unit: mm,
+   as_of: "2025-11", basis: datasheet, source_id: elma_flexvnx_8slot_ds,
+   quote: "Measures 16.9\" (430mm) wide x 11.8\" (300mm) deep x 16.5\" (420mm) high"}
+- {subject: elma_dev_chassis, category: rugged_chassis, quantity: power, variant: psu_output_max,
+   value: 1400, unit: w, as_of: "2025-04", basis: datasheet, source_id: elma_compacframe_ai_ds,
+   quote: "*Power module total output power not exceed 1400W for 180~264V"}

@@ -1,0 +1,85 @@
+# ADLINK VPX3-TL, 3U VPX processor blade with the Intel Xeon W-11865MRE and
+# 32GB DDR4 (VPX3-TL/W-11865MRE/M32 ordering codes).
+#
+# RFC 0001 S3: a `board` containing intel_xeon_w_11865mre. It replaces the
+# legacy HardwareEntry `elma_vpx3_tl_xeon_w`: the card is ADLINK's, and Elma
+# resold it. Elma's former product page now redirects to a collection page.
+# The figures are from ADLINK's datasheet (2023-10-12, sources/documents.yaml:
+# adlink_vpx3_tl_ds; temperatures and memory in observations/
+# rugged_systems.yaml). tests/test_compute_product_v14_elma_conversions.py
+# holds this file to them.
+#
+# Not published, so unset: board mass, board power draw (the datasheet states
+# only the processor's "TDP 45W"), input rails, price, and size. The card is
+# 3U VPX at a 1" pitch (VITA 48.1), but no source read gives the board
+# outline, so swapc2.size is not set.
+#
+# The legacy entry's mass (400 g "estimated"), 160 x 100 x 25.4 mm, 35 W
+# typical power, 2.8 GHz clock and 0.9 TFLOPS had no source, or disagreed
+# with Intel (2.6 GHz base at 45 W). It is corrected in the same change.
+
+id: adlink_vpx3_tl_w11865mre_m32
+name: ADLINK VPX3-TL 3U VPX Processor Blade (Xeon W-11865MRE, 32GB)
+vendor: adlink
+kind: board
+packaging:
+  kind: board
+  form_factor: vpx_3u
+  mounting: backplane
+  vita_standard: VITA 46/48/65          # "VITA 46/48/65 compliant"; 1" pitch per VITA 48.1
+  sosa_profile: MOD3-PAY-1F1F2U1TU1T1U1T-16.2.15-2   # stated module profile
+  conduction_cooled: true               # "conduction-cooled construction"
+  conformal_coated: true                # every ordering code: "conformal coating & ETT"
+
+lifecycle: production
+
+dies: []
+contains:
+- id: intel_xeon_w_11865mre
+  role: compute
+
+performance:                            # headline, as the contained processor (an estimate)
+  fp32_tflops: 0.6656
+  bf16_tflops: 0.0
+  int8_tops: 2.6624
+
+# power: not published for the blade (the processor's 45 W TDP only)
+
+environmental:
+  operating_temp_c: [-40.0, 85.0]       # "-40°C to +85°C at wedge locks (VITA 47.0, ECC4-CC4)"
+  storage_temp_c: [-55.0, 105.0]        # "Storage Temp -55°C to +105°C"
+  humidity_percent: [0.0, 95.0]         # "95% non-condensing"
+  shock_g: 40.0                         # "40g, 11 ms (VITA 47.0, ECC4-OS2)"
+  altitude_m: 18288.0                   # "60,000 ft. (operating)"
+
+interfaces:
+  usb3: 1                               # "1x USB 3.2 Gen1 to P2"
+  usb2: 2                               # "2x USB 2.0 to P2"
+  pcie_lanes: 8                         # "1x PCIe x8 Gen3" XMC
+  pcie_gen: 3
+  gpio: 4                               # "1x GPIO to P1, 3x GPIO to P2"
+  ethernet: 10gbps                      # "2x 10GBASE-KR to P1"; "1x 2.5GBASE-T to P2"
+  uart: 2                               # COM1 maintenance + COM2 RS-232/422/485
+  displayport: 1                        # "1x DisplayPort to P2"
+
+memory:
+  memory_gb: 32.0                       # "32GB DDR4 soldered with ECC (roadmap to 64GB)"
+  memory_type: DDR4-2666 ECC            # features: "32GB DDR4-2666 soldered ECC SDRAM"
+
+market:
+  target_market: edge
+  product_family: ADLINK VPX3
+  model_tier: high
+  is_available: true
+  suitable_for: [edge, uas, ugv, c5isr, eoir]
+
+confidence: theoretical
+notes: >
+  Stated by ADLINK: Xeon W-11865MRE (up to 8 cores, TDP 45 W), 32 GB DDR4
+  ECC, SOSA aligned, VITA 46/48/65, conduction-cooled at a 1" pitch, -40 to
+  85 C at the wedge locks, 40 g shock, Windows 10 IoT Enterprise LTSC 21H2 or
+  Linux. No mass, blade power or price is published (quote on request). Elma
+  resold this card as the "VPX3-TL Series"; legacy id elma_vpx3_tl_xeon_w.
+datasheet_url: https://www.adlinktech.com/Products/Download.ashx?type=MDownload&isDatasheet=yes&fileID=1944&file=Datasheet_VPX3-TL_Series_20231012.pdf
+product_url: https://www.adlinktech.com/Products/VPX/3U_VPX_blades/VPX3-TL
+last_updated: '2026-12-13'

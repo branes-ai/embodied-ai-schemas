@@ -104,10 +104,12 @@ def test_catalog_now_includes_one_cpu_sku(all_products):
     carries 2 SKUs."""
     intel_skus = sorted(s for s, cp in all_products.items() if cp.vendor == "intel")
     assert intel_skus == [
+        "intel_core_i7_1185gre",  # RFC 0001 S3 (Trident Raptor)
         "intel_core_i7_12700k",
         "intel_xeon_6980p",
         "intel_xeon_platinum_8490h",
         "intel_xeon_platinum_8592plus",
+        "intel_xeon_w_11865mre",  # RFC 0001 S3 (ADLINK VPX3-TL)
     ]
 
 
@@ -128,7 +130,8 @@ def test_catalog_has_15_total_products(all_products):
     # S3e added the NVIDIA Jetson Orin / Thor SKUs: 9 GPU products.
     # The T64 memory-width sweep added six KPU SKUs (128- and 256-bit).
     # RFC 0001 S3 added the BCM2711 / BCM2712 (Raspberry Pi 4 / 5): 11 CPU.
-    expected_subset = {"kpu": 20, "gpu": 10, "cpu": 11}  # + Jetson TX2 (S3): 10 GPU
+    # S3 also added the Xeon W-11865MRE and Core i7-1185GRE: 13 CPU.
+    expected_subset = {"kpu": 20, "gpu": 10, "cpu": 13}  # + Jetson TX2 (S3): 10 GPU
     for kind, count in expected_subset.items():
         assert counts_by_kind.get(kind, 0) == count, (
         f"unexpected catalog composition: {counts_by_kind}"

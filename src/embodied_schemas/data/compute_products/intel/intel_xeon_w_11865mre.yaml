@@ -1,0 +1,136 @@
+# Intel Xeon W-11865MRE (Tiger Lake-H, embedded): the processor on the ADLINK
+# VPX3-TL 3U VPX blade.
+#
+# RFC 0001 S3: the chip that adlink_vpx3_tl_w11865mre_m32 contains.
+#
+# Source (read 2026-12-13): Intel ARK, product specifications
+# (sources/documents.yaml: intel_ark_xeon_w_11865mre).
+#
+# Stated: 8 cores, 16 threads; max turbo 4.70 GHz; "Configurable TDP-up Base
+# Frequency 2.60 GHz", "Configurable TDP-up 45 W"; "Configurable TDP-down Base
+# Frequency 2.10 GHz", "Configurable TDP-down 35 W"; 24 MB Intel Smart Cache;
+# 10 nm SuperFin; launched Q3'21; up to 128 GB DDR4-3200, 2 channels, ECC;
+# AVX-512, "# of AVX-512 FMA Units 8"; -40 to 100 C; package 50 x 26.5 mm;
+# $480 recommended customer price. ARK gives no plain TDP or base frequency.
+#
+# D1 (RFC 0001): only the CPU block is modeled. The UHD Graphics (32 EUs, up
+# to 1.35 GHz) has no published peak, and the GPU block schema (SMs, CUDA
+# cores per SM) would be estimates throughout.
+#
+# GAPS, NOT PUBLISHED (left unset, as #134 allows): die size, transistors,
+# silicon bin. No process-node entry exists for Intel 10 nm SuperFin, so
+# process_node_id is unset too.
+#
+# ESTIMATES THE CPU BLOCK SCHEMA STILL REQUIRES (each marked "estimate"):
+# per-core ops per clock (one 512-bit FMA unit per core, reading ARK's 8 FMA
+# units across 8 cores; AVX-512 VNNI for INT8; no AVX-512 BF16 on Tiger Lake),
+# L1 / L2 sizes (Intel publishes only the 24 MB L3), energies and the ring.
+# The thermal profiles' cooling follows the Jetson generator's rule (above
+# 30 W: active_fan); on the VPX3-TL the card is conduction-cooled.
+
+id: intel_xeon_w_11865mre
+name: Intel Xeon W-11865MRE
+vendor: intel
+kind: chip
+packaging:
+  kind: monolithic
+  num_dies: 1
+  package_type: fcbga1787
+
+lifecycle: production
+
+dies:
+- die_id: tgl_h_8c_die
+  die_role: compute
+  # die size, transistors, silicon bin: not published; no Intel 10nm SF node entry
+  blocks:
+  - kind: cpu
+    total_effective_cores: 8            # stated
+    simd_width_lanes: 16                # AVX-512 = 16 FP32 lanes
+    multi_precision_alu:
+    - fp64
+    - fp32
+    - int8
+    core_clusters:
+    - cluster_kind: homogeneous
+      num_cores: 8
+      smt_threads: 2                    # stated: 16 threads
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx512_vnni
+        circuit_class: hp_logic
+        ops_per_core_per_clock:
+          fp64: 16                      # estimate: 1 x 512-bit FMA = 8 lanes x 2
+          fp32: 32                      # estimate: 1 x 512-bit FMA = 16 lanes x 2
+          int8: 128                     # estimate: 1 x 512-bit VPDPBUSD = 64 MAC x 2
+        energy_per_flop_fp32_pj: 1.5    # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 48               # estimate: Willow Cove L1D (not on ARK)
+      l2_layout: private_per_core
+      l2_kib_per_core: 1280             # estimate: Willow Cove L2 (not on ARK)
+      l2_kib_shared: 0
+    memory:
+      memory_type: ddr4                 # stated: DDR4-3200
+      memory_size_gb: 128.0             # stated: max memory size
+      memory_bus_bits: 128              # derived: 2 channels x 64 bits
+      memory_bandwidth_gbps: 51.2       # derived: 3200 MT/s x 16 bytes
+      memory_controllers: 2             # stated: 2 channels
+      l3_present: true
+      l3_total_kib: 24576               # stated: 24 MB Intel Smart Cache
+      coherence_protocol: snoopy_moesi  # estimate
+    noc:
+      topology: ring                    # estimate
+      bisection_bandwidth_gbps: 256.0   # estimate
+      unit_count: 8
+      flit_size_bytes: 32
+      hop_latency_ns: 1.0
+      pj_per_flit_per_hop: 1.5
+    simd_efficiency_by_op_kind:
+      elementwise: 0.80
+      matrix: 0.65
+      default: 0.55
+    min_occupancy: 0.5
+    max_concurrent_threads: 16
+    wave_quantization: 1
+  interconnects: []
+
+performance:                            # estimate: derived at the 45 W base clock, 2.6 GHz
+  fp32_tflops: 0.6656                   # 8 cores x 32 x 2.6e9
+  bf16_tflops: 0.0                      # no AVX-512 BF16 on Tiger Lake
+  int8_tops: 2.6624                     # 8 cores x 128 x 2.6e9
+
+power:
+  tdp_watts: 45.0                       # stated: Configurable TDP-up
+  max_power_watts: 45.0
+  min_power_watts: 35.0                 # stated: Configurable TDP-down
+  default_thermal_profile: 45W
+  thermal_profiles:
+  - name: 45W
+    tdp_watts: 45.0
+    clock_mhz: 2600.0                   # stated: TDP-up base frequency
+    cooling_solution_id: active_fan
+  - name: 35W
+    tdp_watts: 35.0
+    clock_mhz: 2100.0                   # stated: TDP-down base frequency
+    cooling_solution_id: active_fan
+
+market:
+  launch_date: 2021-Q3                  # stated: Q3'21
+  launch_msrp_usd: 480.0                # stated: recommended customer price
+  target_market: embedded
+  product_family: Xeon W-11000E
+  model_tier: high
+  is_available: true
+
+confidence: theoretical
+notes: >
+  CPU block only (D1): the UHD Graphics (32 EUs) is not modeled. Stated by
+  Intel: 8 cores / 16 threads, 45 W at 2.6 GHz and 35 W at 2.1 GHz base,
+  4.7 GHz turbo, 24 MB L3, 2-channel DDR4-3200 ECC up to 128 GB, AVX-512,
+  -40 to 100 C, $480. The headline is derived from estimated per-core
+  throughput at the 45 W base clock and is not a vendor figure.
+product_url: https://www.intel.com/content/www/us/en/products/sku/217367/intel-xeon-w11865mre-processor-24m-cache-up-to-4-70-ghz/specifications.html
+last_updated: '2026-12-13'

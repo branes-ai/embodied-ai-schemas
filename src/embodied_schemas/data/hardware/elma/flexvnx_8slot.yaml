@@ -1,5 +1,9 @@
 # Elma FlexVNX+ 8-Slot Test and Development Platform — SOSA / VITA 90
 # Source: https://products.elma.com/products/flexvnx-8-slot-test-and-development-platform-aligned-to-sosa-and-vita-90-standards
+# Datasheet: Datasheet_8-Slot_FlexVNX_Development_Platform.pdf (11.19.25).
+# Corrected 2026-12-13 (RFC 0001 S3). A chassis with no compute of its own has
+# no ComputeProduct: a system needs dies or contains. Mass, temperature range
+# and power draw are not published.
 
 id: elma_flexvnx_8slot
 name: Elma FlexVNX+ 8-Slot Development Platform
@@ -23,27 +27,23 @@ capabilities:
   inference_runtimes: []
 
 physical:
-  weight_grams: 4000.0  # Estimated for 8-slot VNX+ dev chassis
-  dimensions_mm: [250.0, 120.0, 100.0]  # Estimated — compact desktop
+  weight_grams: null  # not published
+  dimensions_mm: [430.0, 300.0, 420.0]  # datasheet: 16.9" (430mm) wide x 11.8" (300mm) deep x 16.5" (420mm) high
   form_factor: vnx_19mm
   mounting: desktop
+  # The chassis takes 19mm or 39mm VNX+ modules; the form factor is theirs.
   vita_standard: "VITA 90"
   sosa_profile: "SOSA VNX+"
   conduction_cooled: false
   conformal_coated: false
 
-environmental:
-  operating_temp_c: [0, 50]  # Development chassis, lab environment
-  storage_temp_c: [-40, 85]
+# environmental: no temperature range is published
 
 power:
-  input_voltage_v: [100.0, 240.0]  # AC PSU or VITA 90.3 PS module
-  power_modes:
-    - name: "Full Load"
-      power_watts: 160.0  # 6 payload slots × ~20W + switch + overhead
-      description: All payload slots populated at nominal power
-  tdp_watts: 160.0
-  typical_power_watts: 100.0
+  input_voltage_v: [115.0, 240.0]  # datasheet: "Input Voltage 115 - 240 VAC"
+  power_modes: []  # no draw is published; the built-in PSU outputs up to 1400 W
+  tdp_watts: null
+  typical_power_watts: null
   battery_compatible: false
 
 interfaces:
@@ -83,8 +83,8 @@ notes: |
   Full I/O from one 400-pin slot and one 320-pin slot.
   Power switchable from VITA 90.3 PS module or internal 110/200V PSU.
   Top-surface airflow cooling per slot.
-datasheet_url: null
+datasheet_url: https://s3.us-west-2.amazonaws.com/catsy.655/Datasheet_8-Slot_FlexVNX_Development_Platform.pdf
 product_url: https://products.elma.com/products/flexvnx-8-slot-test-and-development-platform-aligned-to-sosa-and-vita-90-standards
-last_updated: "2026-04-14"
+last_updated: "2026-12-13"
 chip_id: null
 gpu_id: null

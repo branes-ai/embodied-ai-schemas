@@ -414,3 +414,49 @@
   access_note: >-
     Source of www.raspberrypi.com/documentation/computers/raspberry-pi.html, which refused
     automated reads; read at commit 93e0ed1c9c.
+- id: intel_ark_xeon_w_11865mre
+  title: Intel Xeon W-11865MRE Processor (24M Cache, up to 4.70 GHz), product specifications
+  publisher: Intel Corporation
+  kind: product_page
+  url: https://www.intel.com/content/www/us/en/products/sku/217367/intel-xeon-w11865mre-processor-24m-cache-up-to-4-70-ghz/specifications.html
+  accessed: "2026-12-13"
+- id: intel_ark_core_i7_1185gre
+  title: Intel Core i7-1185GRE Processor (12M Cache, up to 4.40 GHz), product specifications
+  publisher: Intel Corporation
+  kind: product_page
+  url: https://www.intel.com/content/www/us/en/products/sku/208082/intel-core-i71185gre-processor-12m-cache-up-to-4-40-ghz/specifications.html
+  accessed: "2026-12-13"
+- id: adlink_vpx3_tl_ds
+  title: ADLINK VPX3-TL Series datasheet, Rugged 3U VPX Intel Xeon W-11865MRE Processor Blade
+  publisher: ADLINK Technology Inc.
+  kind: datasheet
+  published: "2023-10-12"
+  url: https://www.adlinktech.com/Products/Download.ashx?type=MDownload&isDatasheet=yes&fileID=1944&file=Datasheet_VPX3-TL_Series_20231012.pdf
+  accessed: "2026-12-13"
+  access_note: >-
+    Linked from www.adlinktech.com/Products/VPX/3U_VPX_blades/VPX3-TL. Elma resold the card;
+    its former product page (products.elma.com/products/3u-vpx-rugged-processor-card-vpx3-tl-
+    series-sosa-aligned) now redirects to a collection page.
+- id: trident_raptor_page
+  title: Trident SFF, VNX+ Mission Critical Integrated System (Raptor-X5, Raptor-R7x, Raptor-X7)
+  publisher: Trident Infosol
+  kind: product_page
+  url: https://trident-sff.com/integratedsystem.html
+  accessed: "2026-12-13"
+  notes: The page names Trident Infosol only; it does not mention Elma.
+- id: elma_flexvnx_8slot_ds
+  title: Elma 8-Slot FlexVNX+ Development Platform datasheet (11.19.25)
+  publisher: Elma Electronic Inc.
+  kind: datasheet
+  published: "2025-11-19"
+  url: https://s3.us-west-2.amazonaws.com/catsy.655/Datasheet_8-Slot_FlexVNX_Development_Platform.pdf
+  accessed: "2026-12-13"
+  access_note: linked from products.elma.com/products/flexvnx-8-slot-test-and-development-...
+- id: elma_compacframe_ai_ds
+  title: Elma AI Optimized 3U VPX SOSA Aligned Development Platform datasheet (04.11-25)
+  publisher: Elma Electronic Inc.
+  kind: datasheet
+  published: "2025-04-11"
+  url: https://s3.us-west-2.amazonaws.com/catsy.655/Datasheet-AI-Optimized-Test-and-Dev-Platform.pdf
+  accessed: "2026-12-13"
+  access_note: linked from products.elma.com/products/ai-optimized-3u-vpx-development-platform-...

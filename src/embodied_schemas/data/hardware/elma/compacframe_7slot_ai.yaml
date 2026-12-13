@@ -1,5 +1,9 @@
 # Elma AI-Optimized CompacFrame 7-Slot 3U VPX Development Platform — SOSA Aligned
 # Source: https://products.elma.com/products/ai-optimized-3u-vpx-development-platform-for-gpus-aligned-to-sosa
+# Datasheet: Datasheet-AI-Optimized-Test-and-Dev-Platform.pdf (04.11-25).
+# Corrected 2026-12-13 (RFC 0001 S3). A chassis with no compute of its own has
+# no ComputeProduct: a system needs dies or contains. Mass, temperature range
+# and power draw are not published.
 
 id: elma_compacframe_7slot_ai
 name: Elma AI-Optimized CompacFrame 7-Slot 3U VPX
@@ -23,32 +27,27 @@ capabilities:
   inference_runtimes: []
 
 physical:
-  weight_grams: 12000.0  # Estimated for 7-slot 3U VPX chassis
-  dimensions_mm: [483.0, 177.0, 300.0]  # 19" rackmount estimated
+  weight_grams: null  # not published
+  dimensions_mm: [430.0, 300.0, 420.0]  # datasheet: 16.9" (430mm) wide x 11.8" (300mm) deep x 16.5" (420mm) high
   form_factor: vpx_3u
-  mounting: rack
-  vita_standard: "VITA 46/62/65"
-  sosa_profile: "SOSA 1.0"
-  conduction_cooled: true
+  mounting: desktop  # portable bench chassis ("angled card cage", AC power cord)
+  vita_standard: "VITA 46.11/62/65"
+  sosa_profile: "SOSA aligned"
+  conduction_cooled: false  # "Accommodates air cooled and conduction cooled payload boards"
   conformal_coated: false
 
-environmental:
-  operating_temp_c: [0, 55]  # Development chassis, not full MIL
-  storage_temp_c: [-40, 85]
+# environmental: no temperature range is published
 
 power:
-  input_voltage_v: [100.0, 240.0]  # AC PSU via VITA 62
-  power_modes:
-    - name: "Full Load"
-      power_watts: 400.0
-      description: All 6 payload slots populated at max TDP
-  tdp_watts: 400.0
-  typical_power_watts: 250.0
+  input_voltage_v: [115.0, 240.0]  # datasheet: "Input Voltage 115 - 240 VAC"
+  power_modes: []  # no draw is published; the built-in PSU outputs up to 1400 W
+  tdp_watts: null
+  typical_power_watts: null
   battery_compatible: false
 
 interfaces:
   usb3: 1  # Rear maintenance port aggregator
-  pcie_lanes: 16  # 16x PCIe expansion plane between slots 5-6 for GPU mesh
+  pcie_lanes: 16  # "X16 PCIe connection on expansion plane with GPU; between slots 5 and 6"
   pcie_gen: 4
   ethernet: 100gbps  # 1/10/25/40/100 GBASE-KR4
 
@@ -86,8 +85,8 @@ notes: |
   Full SOSA-aligned V46.11 chassis manager.
   Maintenance port aggregator to all slots via USB rear connector.
   Designed for C5ISR, EO/IR, SIGINT applications with AI/ML.
-datasheet_url: null
+datasheet_url: https://s3.us-west-2.amazonaws.com/catsy.655/Datasheet-AI-Optimized-Test-and-Dev-Platform.pdf
 product_url: https://products.elma.com/products/ai-optimized-3u-vpx-development-platform-for-gpus-aligned-to-sosa
-last_updated: "2026-04-14"
+last_updated: "2026-12-13"
 chip_id: null
 gpu_id: null

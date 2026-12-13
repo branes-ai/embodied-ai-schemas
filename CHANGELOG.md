@@ -7,6 +7,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.48.0] - 2026-12-13
+
+The Elma-listed legacy entries (RFC 0001 S3, item 5). Two of them turned out to be other vendors' products: the VPX3-TL card is ADLINK's, which Elma resold, and the Raptor-X5 / R7x systems are Trident Infosol's. Trident's page doesn't mention Elma.
+
+### Added
+- **`intel_xeon_w_11865mre`** and **`intel_core_i7_1185gre`** (`chip`), from Intel ARK, CPU block only (D1).
+  - **Stated:** cores, threads, (configurable) TDPs and their base clocks, caches, memory types and channels, AVX-512, and the recommended price ($480, $490).
+  - **Headline, derived at the default base clock:** 0.666 / 0.230 TFLOPS FP32. Per-core ops (one AVX-512 FMA unit, VNNI) are estimates.
+- **`adlink_vpx3_tl_w11865mre_m32`** (`board`, 3U VPX), from ADLINK's datasheet. It contains the Xeon.
+  - **Stated:** temperature (-40 to 85 C at the wedge locks), storage, shock, altitude, interfaces, 32 GB DDR4 ECC, conduction cooling.
+  - **Unset:** mass, outline, blade power, price.
+- **`trident_raptor_x5`** and **`trident_raptor_r7x`** (`system`, VNX+), from Trident's page. Each contains the i7-1185GRE.
+  - **Stated:** size, mass (standard configuration), 28 VDC, -40 to 71 C, MIL-STD-810H / 461G / 704F / 1275F.
+  - The Orin NX "GPGPU Option" isn't in `contains`.
+  - **Unset:** power draw, price.
+- **Source DB:**
+  - Documents: `intel_ark_xeon_w_11865mre`, `intel_ark_core_i7_1185gre`, `adlink_vpx3_tl_ds`, `trident_raptor_page`, `elma_flexvnx_8slot_ds`, `elma_compacframe_ai_ds`.
+  - New `observations/embedded_cpus.yaml` (12 observations).
+  - 22 observations added to `rugged_systems.yaml`.
+
+### Fixed
+- **Legacy `elma_vpx3_tl_xeon_w`:**
+  - Vendor is now `adlink`.
+  - Removed as unsourced: the mass (400 g), size, power modes and typical power.
+  - FP32 corrected from 0.9 to 0.666 TFLOPS: Intel gives 2.6 GHz at 45 W, not 2.8 GHz.
+  - The SOSA module profile and the ADLINK datasheet are now recorded.
+- **Legacy `elma_raptor_x5_vnxplus` / `elma_raptor_r7x_vnxplus`:**
+  - Vendor is now `trident`.
+  - Removed as unsourced: the power modes, TDP, typical power, storage temperature and interfaces.
+  - FP32 corrected from 0.15 to 0.230 TFLOPS; memory bandwidth corrected from 34.1 to 68.3 GB/s.
+- **Legacy `elma_flexvnx_8slot` / `elma_compacframe_7slot_ai`:**
+  - The estimated sizes are replaced by the datasheets' 430 x 300 x 420 mm, and the supply input by 115-240 VAC.
+  - Removed as unsourced: the masses (4 kg, 12 kg), temperature ranges and power modes (160 W, 400 W).
+  - These chassis have no `ComputeProduct`, since a `system` needs dies or `contains`.
+
+### Tests
+- `test_compute_product_v14_elma_conversions.py`: structure, the chips held to ARK observations, the SWaP-C² figures held to the source DB, unpublished values unset, agreement with the legacy entries, and the chassis.
+- Catalog counts: CPU products 11 -> 13, Intel 4 -> 6.
+
 ## [0.47.0] - 2026-12-13
 
 The NVIDIA Jetson TX2 8GB module (RFC 0001 S3, item 3), from NVIDIA's product page only: the module data sheet (DS-08435) is behind NVIDIA's developer login and was not read.
