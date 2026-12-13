@@ -90,6 +90,7 @@ data/
 ├── models/{type}/         # ML models by category
 ├── sensors/{category}/    # Sensors by type
 ├── usecases/{platform}/   # Use case templates
+├── silicon-ip/{vendor}/   # Licensable PHY / controller IP by process node and rate
 └── constraints/           # Tier definitions
 ```
 
@@ -145,6 +146,21 @@ that serves every module / board / system `ComputeProduct` as a `HardwareEntry`.
 2. Record its datasheet figures in `data/sources/` and hold the YAML to them in a test
 3. Include `datasheet_url` for traceability
 4. Run `pytest tests/` to validate
+
+### Adding Silicon IP
+
+`data/silicon-ip/` records which interface IP (PHY, controller) is licensable on which
+process node, at what rate. `check_ip_availability` holds each product not on the market to
+it; a missing entry is a reported gap (`no_ip`, `rate_not_confirmed`, `unproven`), never a
+filled-in assumption.
+
+1. Add the source page to `data/sources/documents.yaml` (`kind: product_page` or `datasheet`)
+2. Create `data/silicon-ip/{vendor}/{id}.yaml` following `SiliconIPEntry` (`silicon_ip.py`):
+   one `availability` row per node (and per protocol, when the source gives rates per
+   protocol), with the node as the source writes it and an exact quote
+3. Only the source's words set `status`: `silicon_proven` needs a silicon claim in the text
+4. A rate the source does not tie to the node stays `null`; a node the source does not tie to
+   a foundry is mapped only when one foundry sells a node by that name, with a note
 
 ### Adding Models
 

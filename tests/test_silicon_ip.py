@@ -1,0 +1,165 @@
+"""Silicon IP availability catalog and check (embodied-ai-schemas#160).
+
+1. The catalog loads, and every availability row names a known process node
+   and cites a known source document with a quote.
+2. A stated rate is in the quoted text.
+3. ``check_interface`` grades an interface no_ip / rate_not_confirmed /
+   unproven / proven.
+4. ``check_ip_availability`` skips products on the market, and on the
+   catalog it reports the gaps #160 expected: the 16 nm SKUs' LPDDR5-6400
+   is not confirmed, and no LPDDR5X IP is known on GF 12FDX.
+"""
+
+from __future__ import annotations
+
+import pytest
+from pydantic import ValidationError
+
+from embodied_schemas import (
+    IPFindingKind,
+    SiliconIPEntry,
+    check_interface,
+    check_ip_availability,
+    check_silicon_ip_references,
+    load_compute_products,
+    load_process_nodes,
+    load_silicon_ip,
+)
+from embodied_schemas.sources import load_source_db
+
+
+@pytest.fixture(scope="module")
+def ip():
+    return load_silicon_ip()
+
+
+@pytest.fixture(scope="module")
+def products():
+    return load_compute_products()
+
+
+def _entry(rows, protocols=("lpddr5",), iid="x"):
+    return SiliconIPEntry.model_validate(
+        {
+            "id": iid,
+            "name": "X",
+            "vendor": "v",
+            "kind": "phy",
+            "protocols": list(protocols),
+            "availability": rows,
+            "last_updated": "2026-12-13",
+        }
+    )
+
+
+def _row(rate=None, status="silicon_proven", node="tsmc_n16", protocols=("lpddr5",)):
+    return {
+        "process_node_id": node,
+        "node_as_written": "16nm",
+        "protocols": list(protocols),
+        "max_data_rate_mtps": rate,
+        "status": status,
+        "source_id": "doc",
+        "quote": "q",
+    }
+
+
+class TestCatalog:
+    def test_loads(self, ip):
+        assert len(ip) >= 3
+
+    def test_references_resolve(self, ip):
+        nodes = set(load_process_nodes())
+        docs = set(load_source_db().documents)
+        assert check_silicon_ip_references(ip, nodes, docs) == []
+
+    def test_a_stated_rate_is_quoted(self, ip):
+        for entry in ip.values():
+            for row in entry.availability:
+                if row.max_data_rate_mtps is not None:
+                    text = row.rate_quote or row.quote
+                    assert f"{row.max_data_rate_mtps:g}" in text, (entry.id, row.process_node_id)
+
+    def test_unknown_references_are_reported(self):
+        entry = _entry([_row()])
+        errors = check_silicon_ip_references({"x": entry}, {"tsmc_n7"}, set())
+        assert errors == ["x: unknown process_node_id 'tsmc_n16'", "x: unknown source_id 'doc'"]
+
+    def test_a_row_cannot_offer_a_protocol_the_entry_does_not(self):
+        with pytest.raises(ValidationError, match="not offered"):
+            _entry([_row(protocols=("lpddr5x",))])
+
+    def test_a_row_needs_a_quote(self):
+        with pytest.raises(ValidationError):
+            _entry([{**_row(), "quote": ""}])
+
+
+class TestCheckInterface:
+    def test_no_ip(self):
+        f = check_interface("p", "tsmc_n7", "lpddr5", 6400, {"x": _entry([_row()])})
+        assert f.kind is IPFindingKind.NO_IP and f.is_gap and f.ip_ids == []
+
+    def test_offered_but_no_rate(self):
+        f = check_interface("p", "tsmc_n16", "lpddr5", 6400, {"x": _entry([_row()])})
+        assert f.kind is IPFindingKind.RATE_NOT_CONFIRMED and "no rate" in f.detail
+
+    def test_offered_too_slow(self):
+        f = check_interface("p", "tsmc_n16", "lpddr5", 6400, {"x": _entry([_row(4800)])})
+        assert f.kind is IPFindingKind.RATE_NOT_CONFIRMED and "up to 4800" in f.detail
+
+    def test_a_rate_just_above_the_stated_maximum_is_not_proven(self):
+        entries = {"x": _entry([_row(4266)])}
+        assert check_interface("p", "tsmc_n16", "lpddr5", 4266, entries).kind is IPFindingKind.PROVEN
+        above = check_interface("p", "tsmc_n16", "lpddr5", 4266.5, entries)
+        assert above.kind is IPFindingKind.RATE_NOT_CONFIRMED
+
+    def test_fast_enough_but_only_listed(self):
+        f = check_interface("p", "tsmc_n16", "lpddr5", 6400, {"x": _entry([_row(6400, "listed")])})
+        assert f.kind is IPFindingKind.UNPROVEN and f.is_gap
+
+    def test_proven(self):
+        entries = {
+            "x": _entry([_row(6400, "listed")], iid="x"),
+            "y": _entry([_row(6400)], iid="y"),
+        }
+        f = check_interface("p", "tsmc_n16", "lpddr5", 6400, entries)
+        assert f.kind is IPFindingKind.PROVEN and not f.is_gap
+        assert f.ip_ids == ["x", "y"] and "(y)" in f.detail
+
+    def test_another_protocol_does_not_count(self):
+        f = check_interface("p", "tsmc_n16", "lpddr5x", 6400, {"x": _entry([_row(8533)])})
+        assert f.kind is IPFindingKind.NO_IP
+
+
+class TestCatalogCheck:
+    def test_products_on_the_market_are_skipped(self, products, ip):
+        checked = {f.product_id for f in check_ip_availability(products, ip)}
+        assert checked
+        assert all(not products[p].market.is_available for p in checked)
+        everything = {f.product_id for f in check_ip_availability(products, ip, True)}
+        assert "nvidia_jetson_agx_orin_64gb" in everything - checked
+
+    def test_16nm_lpddr5_6400_is_not_confirmed(self, products, ip):
+        """A PHY is listed on N16 (OPENEDGES), with no rate for the node."""
+        f = {x.product_id: x for x in check_ip_availability(products, ip)}
+        t64 = f["kpu_t64_32x32_lp5x4_16nm_tsmc_ffp"]
+        assert (t64.protocol, t64.rate_mtps) == ("lpddr5", 6400)
+        assert t64.kind is IPFindingKind.RATE_NOT_CONFIRMED
+        assert t64.ip_ids == ["openedges_lpddr5x_5_4x_4_phy"]
+
+    def test_no_lpddr5x_ip_is_known_on_12fdx(self, products, ip):
+        f = {x.product_id: x for x in check_ip_availability(products, ip)}
+        fdx = f["kpu_t64_32x32_lp5x4_12nm_gf_fdx"]
+        assert (fdx.process_node_id, fdx.protocol) == ("gf_12fdx", "lpddr5x")
+        assert fdx.kind is IPFindingKind.NO_IP
+
+    def test_12ffc_lpddr5_is_proven_only_to_4266(self, ip):
+        """On TSMC 12FFC, LPDDR5 is silicon proven to 4266 MT/s (Dolphin) and
+        listed to 4800 (T2M); 6400 is not confirmed."""
+        assert check_interface("p", "tsmc_n12", "lpddr5", 4266, ip).kind is IPFindingKind.PROVEN
+        assert check_interface("p", "tsmc_n12", "lpddr5", 4800, ip).kind is IPFindingKind.UNPROVEN
+        # No slack: a rate above the stated maximum is not confirmed.
+        above = check_interface("p", "tsmc_n12", "lpddr5", 4800.5, ip)
+        assert above.kind is IPFindingKind.RATE_NOT_CONFIRMED
+        slow = check_interface("p", "tsmc_n12", "lpddr5", 6400, ip)
+        assert slow.kind is IPFindingKind.RATE_NOT_CONFIRMED and "up to 4800" in slow.detail

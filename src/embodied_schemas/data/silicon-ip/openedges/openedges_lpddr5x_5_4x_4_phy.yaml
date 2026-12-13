@@ -1,0 +1,20 @@
+# OPENEDGES LPDDR5X/5/4X/4 PHY (OPHY) (embodied-ai-schemas#160).
+id: openedges_lpddr5x_5_4x_4_phy
+name: OPENEDGES DDR PHY (OPHY), LPDDR5X/5/4X/4 PHY
+vendor: openedges
+kind: phy
+protocols: [lpddr5x, lpddr5, lpddr4x, lpddr4]
+availability:
+- process_node_id: tsmc_n16
+  node_as_written: 16nm
+  protocols: [lpddr5x, lpddr5, lpddr4x, lpddr4]
+  max_data_rate_mtps: null
+  status: listed
+  source_id: openedges_ddr_phy_page
+  quote: "LPDDR5X/5/4X/4 PHY Available process nodes: 5nm 7/6nm 12nm 16nm"
+  notes: >-
+    The page names no foundry. 16nm is mapped to TSMC N16, the only foundry node sold as 16 nm; the
+    page's 12nm and 7/6nm are not mapped, since more than one foundry sells nodes by those names. The
+    page's rates ("Up to 8533 Mbps for LPDDR5x") are not tied to a node, so no rate is given here.
+notes: The memory controller is a separate OPENEDGES product (OMC).
+last_updated: "2026-12-13"

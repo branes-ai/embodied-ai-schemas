@@ -7,6 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.51.0] - 2026-12-13
+
+A silicon IP availability catalog (#160): which interface IP is licensable on which process node, at what rate. A SKU's memory interface is only buildable if someone sells a PHY for it on the SKU's node at the SKU's rate, and the catalog did not record that.
+
+### Added
+- **`silicon_ip`:** `SiliconIPEntry`, one licensable PHY or controller, with a `NodeAvailability` row per process node:
+  - each row has the protocols and the node exactly as the source writes it;
+  - the maximum rate it states, or `null` when it states none for that node;
+  - a status from the source's own words: `silicon_proven`, `listed` or `announced`;
+  - a cited source document and an exact quote.
+- **`load_silicon_ip()`** reads `data/silicon-ip/<vendor>/`.
+- **`check_ip_availability()`** checks each product's memory interfaces: a block's memory type, and the rate its bandwidth implies over its bus width, on its die's node.
+  - It skips products on the market (`market.is_available`), which are their own evidence that their IP exists.
+  - Each finding is `no_ip`, `rate_not_confirmed`, `unproven` or `proven`; every outcome but `proven` is a gap.
+  - `check_interface()` checks one interface; `check_silicon_ip_references()` checks that rows name known nodes and documents.
+- **First data**, three PHYs, each quote checked against the live page on 2026-12-13:
+  - **Dolphin Technology,** combo DDR4 / LPDDR5 PHY on TSMC 12FFC: silicon proven to 4266 Mbps. That is the combo's one stated rate, not LPDDR5's own.
+  - **T2M,** DDR5 / DDR4 / LPDDR5 combo PHY on TSMC 12FFC: LPDDR5 to 4800 MT/s, DDR5 to 5400 and DDR4 to 3200. It is listed only: the page text makes no silicon claim.
+  - **OPENEDGES,** LPDDR5X/5/4X/4 PHY: listed at "16nm", mapped to TSMC N16 with a note, with no rate for the node. Its "12nm" and "7/6nm" are not mapped, since more than one foundry sells nodes by those names.
+
+### What the check reports on today's catalog
+- **The 16 nm KPU SKUs (T64, T128, T256, H64):** LPDDR5 at 6000-6400 MT/s is `rate_not_confirmed`. A PHY is listed on N16, but no source states a rate for it there.
+- **The GF 12FDX SKUs:** no LPDDR5X IP is known (`no_ip`).
+- **The 7 nm SKUs:** no LPDDR5, LPDDR5X or HBM3 IP is in the catalog yet (`no_ip`).
+- **On TSMC 12FFC:** LPDDR5 is silicon proven to 4266 MT/s, listed to 4800, and not confirmed at 6400.
+
+### Fixed
+- **`test_memory_rate_limits.py`:** LPDDR4 / 4X's maximum is 4267 (JESD209-4's 4266.67), and a rate within 0.1% of the maximum passes. The Core i7-1185GRE's LPDDR4X-4267 at a rounded 68.3 GB/s works back to 4269 MT/s and failed on main.
+
+### Tests
+- New `test_silicon_ip.py` (17 tests): the catalog and its references, quoted rates, each finding outcome (rates compared without slack), skipping products on the market, and the catalog's current findings.
+- `test_sources.py`: a document may be cited by a silicon IP row instead of an observation.
+
 ## [0.50.0] - 2026-12-13
 
 `load_hardware()` is now a shim over the product catalog (RFC 0001 S3, item 6), as `load_kpus()` already is.

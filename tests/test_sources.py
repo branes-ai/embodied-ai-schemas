@@ -56,7 +56,11 @@ class TestIntegrity:
         assert len(db.documents) >= 20 and len(db.observations) >= 100
 
     def test_every_document_is_cited(self, db):
+        """By an observation, or by a silicon IP entry's availability (#160)."""
+        from embodied_schemas import load_silicon_ip
+
         cited = {o.source_id for o in db.observations.values()}
+        cited |= {r.source_id for ip in load_silicon_ip().values() for r in ip.availability}
         assert set(db.documents) == cited
 
     def test_units_are_canonical(self, db):

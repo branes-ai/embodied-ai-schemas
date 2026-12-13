@@ -30,6 +30,7 @@ from embodied_schemas.board_component import (
     find_duplicate_ids,
 )
 from embodied_schemas.cooling_solution import CoolingSolutionEntry
+from embodied_schemas.silicon_ip import SiliconIPEntry
 from embodied_schemas.kpu import (
     KPUDieSpec,
     KPUEntry,
@@ -412,6 +413,18 @@ def load_cooling_solutions(
     """
     data_dir = data_dir or get_data_dir()
     return load_all_from_directory(data_dir / "cooling-solutions", CoolingSolutionEntry)
+
+
+def load_silicon_ip(data_dir: Path | None = None) -> dict[str, SiliconIPEntry]:
+    """Load all silicon IP entries from the catalog (embodied-ai-schemas#160).
+
+    Each entry is a licensable PHY or controller with the process nodes it is
+    offered on and the rate stated for each, quoted from a source document.
+    Data lives in ``data/silicon-ip/<vendor>/``. ``check_ip_availability``
+    holds unreleased products' interfaces to it.
+    """
+    data_dir = data_dir or get_data_dir()
+    return load_all_from_directory(data_dir / "silicon-ip", SiliconIPEntry)
 
 
 def load_board_components(

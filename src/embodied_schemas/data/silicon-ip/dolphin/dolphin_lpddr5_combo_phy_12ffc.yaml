@@ -1,0 +1,19 @@
+# Dolphin Technology hardened combo DDR / LPDDR PHY on TSMC 12FFC (embodied-ai-schemas#160).
+id: dolphin_lpddr5_combo_phy_12ffc
+name: Hardened Combo DDR4/3/2 PHY and LPDDR5/4x/4/3/2 PHY
+vendor: dolphin_technology
+kind: phy
+protocols: [lpddr5, lpddr4x, lpddr4, ddr4]
+availability:
+- process_node_id: tsmc_n12
+  node_as_written: 12FFC
+  protocols: [lpddr5, lpddr4x, lpddr4, ddr4]
+  max_data_rate_mtps: 4266
+  status: silicon_proven
+  source_id: dolphin_12nm_ddr_phy_page
+  quote: "LPDDR5/4x/4/3/2 SDRAM PHY IP is a silicon-proven, Combo PHY supporting speeds up to 4266 Mbps"
+  notes: >-
+    The 4266 Mbps is the combo PHY's one stated rate, not LPDDR5's own; LPDDR5 above 4266 MT/s is
+    not stated. The page lists the technology level as 12FFC.
+notes: The page also names LPDDR3 / LPDDR2 and DDR3 / DDR2, which the protocol list leaves out.
+last_updated: "2026-12-13"
