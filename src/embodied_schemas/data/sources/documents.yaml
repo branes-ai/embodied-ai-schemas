@@ -356,3 +356,51 @@
   url: https://s3.us-west-2.amazonaws.com/catsy.655/Datasheet-JetSys5330-Rugged-AI-Platform.pdf
   accessed: "2026-10-08"
   access_note: linked from the product page, products.elma.com/products/jetsys-5330-...
+
+# --- Raspberry Pi single-board computers (S3) --------------------------------
+- id: rpi4_product_brief
+  title: Raspberry Pi 4 Model B Product Brief (RP-008344-DS-7)
+  publisher: Raspberry Pi Ltd
+  kind: datasheet
+  published: "2026-10"
+  url: https://pip-assets.raspberrypi.com/categories/545-raspberry-pi-4-model-b/documents/RP-008344-DS-7-raspberry-pi-4-product-brief.pdf
+  accessed: "2026-12-13"
+  access_note: redirected from datasheets.raspberrypi.com/rpi4/raspberry-pi-4-product-brief.pdf
+- id: rpi4_datasheet
+  title: Raspberry Pi 4 Model B Datasheet, Release 1.1 (RP-008341-DS-1)
+  publisher: Raspberry Pi Ltd
+  kind: datasheet
+  published: "2024-03-12"
+  url: https://pip-assets.raspberrypi.com/categories/545-raspberry-pi-4-model-b/documents/RP-008341-DS-1-raspberry-pi-4-datasheet.pdf
+  accessed: "2026-12-13"
+  notes: Gives the CPU at 1.5GHz; the October 2026 product brief gives 1.8GHz.
+- id: rpi5_product_brief
+  title: Raspberry Pi 5 Product Brief (RP-008348-DS-10)
+  publisher: Raspberry Pi Ltd
+  kind: datasheet
+  published: "2026-11"
+  url: https://pip-assets.raspberrypi.com/categories/892-raspberry-pi-5/documents/RP-008348-DS-10-raspberry-pi-5-product-brief.pdf
+  accessed: "2026-12-13"
+  access_note: redirected from datasheets.raspberrypi.com/rpi5/raspberry-pi-5-product-brief.pdf
+- id: rpi5_step_model
+  title: Raspberry Pi 5 3D STEP model, no graphics (RP-010083-CA-1)
+  publisher: Raspberry Pi Ltd
+  kind: datasheet
+  published: "2026-05-27"
+  url: https://pip-assets.raspberrypi.com/categories/892-raspberry-pi-5/documents/RP-010083-CA-1-rpi-5%203D%20STEP%20-%20No%20Graphics%20small%20file.zip
+  accessed: "2026-12-13"
+  access_note: redirected from datasheets.raspberrypi.com/rpi5/RaspberryPi5-step.zip; MIT licensed
+  notes: >-
+    Read with OpenCascade (STEPControl_Reader, optimal bounding box of the whole assembly):
+    x -0.450 to 88.050, y -1.630 to 56.000, z -1.450 to 17.526 mm. The connectors overhang
+    the 85 x 56 mm board.
+- id: rpi_docs_power_supplies
+  title: Raspberry Pi documentation, "Power supply" (power-supplies.adoc)
+  publisher: Raspberry Pi Ltd
+  kind: datasheet
+  published: "2026-10-12"
+  url: https://github.com/raspberrypi/documentation/blob/93e0ed1c9c/documentation/asciidoc/computers/raspberry-pi/power-supplies.adoc
+  accessed: "2026-12-13"
+  access_note: >-
+    Source of www.raspberrypi.com/documentation/computers/raspberry-pi.html, which refused
+    automated reads; read at commit 93e0ed1c9c.

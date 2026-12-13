@@ -1,0 +1,95 @@
+# Raspberry Pi 5, 8GB.
+#
+# RFC 0001 S3: a `board` containing the Broadcom BCM2712 (broadcom_bcm2712).
+# Every SWaP-C² value is a source-DB figure (data/sources/observations/
+# single_board_computers.yaml); tests/test_compute_product_v14_raspberry_pi.py
+# holds this file to them.
+#
+# Not published, so unset: board mass, and a power envelope. Raspberry Pi
+# states a typical bare-board active current (800 mA at the 5.1 V supply,
+# 4.08 W) and a 5 A recommended supply, but no maximum or TDP. Without an
+# envelope, resolve_swapc2 cannot run (as for the Arduino Ventuno Q).
+#
+# The legacy HardwareEntry `raspberry_pi_5_8gb` disagreed with the product
+# brief on operating temperature (0-50 vs 0-70 C) and price ($80 vs $175 list),
+# and its mass (46 g), power figures and height (17 mm) had no source. It is
+# corrected in the same change.
+
+id: raspberry_pi_5_8gb
+name: Raspberry Pi 5 8GB
+vendor: raspberry_pi
+kind: board
+packaging:
+  kind: board
+  form_factor: standalone
+
+lifecycle: production
+
+dies: []
+contains:
+- id: broadcom_bcm2712
+  role: compute
+
+performance:                            # headline, as the contained SoC (an estimate)
+  fp32_tflops: 0.1536
+  bf16_tflops: 0.0
+  int8_tops: 0.6144
+
+# power: not published (typical current only; see the header)
+
+swapc2:
+  size:
+    dimensions_mm:
+      length_mm: 85.0
+      width_mm: 56.0
+      height_mm: 18.976
+      basis: derived
+      confidence: theoretical
+      source: >-
+        raspberry_pi_5_8gb.length@rpi5_product_brief,
+        raspberry_pi_5_8gb.width@rpi5_product_brief,
+        raspberry_pi_5_8gb.height@rpi5_step_model
+      notes: >-
+        Board footprint from the product brief drawing; height is the STEP model's overall z
+        extent (bottom-side parts to the top of the USB / Ethernet stack). The connectors
+        overhang the board to 88.5 x 57.6 mm.
+  power:
+    input_voltage_v: [5.0, 5.1]         # brief: "5V/5A DC power via USB-C"; docs: "All models require a 5.1V supply"
+  cost:
+    unit_price_1_usd:
+      value: 175.0
+      basis: datasheet
+      confidence: calibrated
+      source: raspberry_pi_5_8gb.unit_price.qty_1@rpi5_product_brief
+      notes: List price, product brief November 2026.
+
+environmental:
+  operating_temp_c: [0.0, 70.0]         # brief: "Operating temperature 0°C to 70°C"
+
+interfaces:
+  pcie_lanes: 1                         # "PCIe 2.0 x1 interface for fast peripherals"
+  pcie_gen: 2
+
+memory:
+  memory_gb: 8.0
+  memory_type: LPDDR4X                  # "LPDDR4X-4267 SDRAM"
+
+market:
+  target_market: embedded
+  product_family: Raspberry Pi
+  model_tier: entry
+  is_available: true
+  target_applications:
+  - robotics
+  - education
+
+confidence: theoretical
+notes: >
+  Stated by Raspberry Pi: BCM2712 at 2.4 GHz, 8 GB LPDDR4X-4267, 85 x 56 mm,
+  0-70 C, $175 list (8GB, November 2026), 5V/5A USB-C supply, typical
+  bare-board active current 800 mA, in production until at least January
+  2036. No mass and no power envelope are published. The compute headline is
+  the BCM2712 CPU estimate; the VideoCore VII GPU is not modeled (D1).
+datasheet_url: https://datasheets.raspberrypi.com/rpi5/raspberry-pi-5-product-brief.pdf
+product_url: https://www.raspberrypi.com/products/raspberry-pi-5/
+last_updated: '2026-12-13'

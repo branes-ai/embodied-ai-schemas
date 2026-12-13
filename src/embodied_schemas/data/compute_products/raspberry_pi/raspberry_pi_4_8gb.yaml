@@ -1,0 +1,81 @@
+# Raspberry Pi 4 Model B, 8GB.
+#
+# RFC 0001 S3: a `board` containing the Broadcom BCM2711 (broadcom_bcm2711).
+# Every SWaP-C² value is a source-DB figure (data/sources/observations/
+# single_board_computers.yaml); tests/test_compute_product_v14_raspberry_pi.py
+# holds this file to them.
+#
+# Not published, so unset:
+#   - the board height: the datasheet drawing gives an 85 x 56 mm board and
+#     component heights above it (up to 16.0 mm), but not the PCB thickness
+#     or the underside, and Raspberry Pi publishes no Pi 4 STEP model. With
+#     no height there is no `swapc2.size`;
+#   - board mass;
+#   - a power envelope: the docs state a typical bare-board active current
+#     (600 mA at the 5.1 V supply, 3.06 W) and a 3 A recommended supply, but
+#     no maximum or TDP.
+#
+# The legacy HardwareEntry `raspberry_pi_4_8gb` disagreed with the product
+# brief on price ($75 vs $165 list), and its mass (46 g), height (17 mm) and
+# power figures had no source. It is corrected in the same change.
+
+id: raspberry_pi_4_8gb
+name: Raspberry Pi 4 Model B 8GB
+vendor: raspberry_pi
+kind: board
+packaging:
+  kind: board
+  form_factor: standalone
+
+lifecycle: production
+
+dies: []
+contains:
+- id: broadcom_bcm2711
+  role: compute
+
+performance:                            # headline, as the contained SoC (an estimate)
+  fp32_tflops: 0.0576
+  bf16_tflops: 0.0
+  int8_tops: 0.1152
+
+# power: not published (typical current only; see the header)
+
+swapc2:
+  power:
+    input_voltage_v: [5.0, 5.1]         # brief: "5V DC via USB-C connector"; docs: "All models require a 5.1V supply"
+  cost:
+    unit_price_1_usd:
+      value: 165.0
+      basis: datasheet
+      confidence: calibrated
+      source: raspberry_pi_4_8gb.unit_price.qty_1@rpi4_product_brief
+      notes: List price, product brief October 2026.
+
+environmental:
+  operating_temp_c: [0.0, 50.0]         # brief: "Operating temperature 0ºC to 50ºC"
+
+memory:
+  memory_gb: 8.0
+  memory_type: LPDDR4                   # brief: "LPDDR4 ... with on-die ECC"
+
+market:
+  target_market: embedded
+  product_family: Raspberry Pi
+  model_tier: entry
+  is_available: true
+  target_applications:
+  - robotics
+  - education
+
+confidence: theoretical
+notes: >
+  Stated by Raspberry Pi: BCM2711 at 1.8 GHz (October 2026 brief; the 2024
+  datasheet says 1.5 GHz), 8 GB LPDDR4, an 85 x 56 mm board, 0-50 C, $165
+  list (8GB, October 2026), 5V/3A USB-C supply, typical bare-board active
+  current 600 mA, in production until at least January 2034. No height, mass
+  or power envelope is published. The compute headline is the BCM2711 CPU
+  estimate; the VideoCore VI GPU is not modeled (D1).
+datasheet_url: https://datasheets.raspberrypi.com/rpi4/raspberry-pi-4-datasheet.pdf
+product_url: https://www.raspberrypi.com/products/raspberry-pi-4-model-b/
+last_updated: '2026-12-13'

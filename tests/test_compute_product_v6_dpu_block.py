@@ -498,7 +498,7 @@ def test_v6_does_not_break_existing_catalog():
 
     assert counts["kpu"] == 20
     assert counts["gpu"] == 9  # 9 since S3e: the NVIDIA Jetson Orin / Thor SKUs
-    assert counts["cpu"] == 9  # ... + Xeon 8490H + Xeon 8592+ (sprint #68 PR 1-3))
+    assert counts["cpu"] == 11  # ... + Xeons (sprint #68) + BCM2711 / BCM2712 (S3)
     assert counts["npu"] == 4  # + Hailo-8L (S3, 0.45.0)
     assert counts["cgra"] == 1
     # dpu_count was 0 at the v6 schema PR baseline; the Vitis AI B4096

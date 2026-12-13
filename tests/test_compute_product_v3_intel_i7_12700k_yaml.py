@@ -127,7 +127,8 @@ def test_catalog_has_15_total_products(all_products):
     # graphs#268 E1 added the two kpu_h64_auto1 reference designs.
     # S3e added the NVIDIA Jetson Orin / Thor SKUs: 9 GPU products.
     # The T64 memory-width sweep added six KPU SKUs (128- and 256-bit).
-    expected_subset = {"kpu": 20, "gpu": 9, "cpu": 9}
+    # RFC 0001 S3 added the BCM2711 / BCM2712 (Raspberry Pi 4 / 5): 11 CPU.
+    expected_subset = {"kpu": 20, "gpu": 9, "cpu": 11}
     for kind, count in expected_subset.items():
         assert counts_by_kind.get(kind, 0) == count, (
         f"unexpected catalog composition: {counts_by_kind}"
