@@ -87,7 +87,28 @@ _LIFECYCLE = {
     ProductLifecycle.PRODUCTION: LifecycleStatus.NEW,
     ProductLifecycle.MATURE: LifecycleStatus.MATURE,
     ProductLifecycle.NRND: LifecycleStatus.LEGACY,
+    ProductLifecycle.LTB: LifecycleStatus.LEGACY,
     ProductLifecycle.EOL: LifecycleStatus.EOL,
+}
+
+# Product id -> (chip_id, gpu_id): the links the retired ``data/hardware/``
+# records carried to the chip and GPU catalogs (``Registry.get_gpu_for_hardware``
+# and friends). Copied from those records; a product they did not cover keeps
+# no link.
+LEGACY_HARDWARE_LINKS: dict[str, tuple[str | None, str | None]] = {
+    "elma_jetsys_5330_orin": ("nvidia_orin_soc", None),
+    "hailo_10h_m2_2280_8gb": ("hailo_10h_chip", None),
+    "hailo_8_m2_2242_m": ("hailo_8_chip", None),
+    "hailo_8l_m2_2280_bm": ("hailo_8l_chip", None),
+    "nvidia_jetson_agx_orin_32gb": ("nvidia_orin_soc", "nvidia_orin_gpu_32gb_lpddr5"),
+    "nvidia_jetson_agx_orin_64gb": ("nvidia_orin_soc", "nvidia_orin_gpu_64gb_lpddr5"),
+    "nvidia_jetson_agx_thor_128gb": ("nvidia_thor_soc", "nvidia_thor_gpu_128gb_lpddr5x"),
+    "nvidia_jetson_orin_nano_8gb": ("nvidia_orin_nano_soc", "nvidia_orin_nano_gpu_8gb_lpddr5"),
+    "nvidia_jetson_orin_nx_16gb": ("nvidia_orin_nx_soc", "nvidia_orin_nx_gpu_16gb_lpddr5"),
+    "nvidia_jetson_orin_nx_8gb": ("nvidia_orin_nx_soc", "nvidia_orin_nx_gpu_8gb_lpddr5"),
+    "nvidia_jetson_tx2_8gb": ("nvidia_tegra_x2_soc", "nvidia_tx2_gpu_8gb_lpddr4"),
+    "raspberry_pi_4_8gb": ("broadcom_bcm2711", None),
+    "raspberry_pi_5_8gb": ("broadcom_bcm2712", None),
 }
 
 
@@ -109,11 +130,13 @@ def _block_kinds(
 
 
 def _memory(cp: ComputeProduct, products: Mapping[str, ComputeProduct]):
-    """(GB, type, GB/s): the product's memory summary, else its first block memory."""
-    if cp.memory is not None:
-        m = cp.memory
-        return m.memory_gb, m.memory_type, m.memory_bandwidth_gbps
+    """(GB, type, GB/s): the product's memory summary, else a contained
+    product's summary, else the first block memory."""
     candidates = [cp] + [products[r.id] for r in cp.contains if r.id in products]
+    for p in candidates:  # the product's own summary first
+        if p.memory is not None:
+            m = p.memory
+            return m.memory_gb, m.memory_type, m.memory_bandwidth_gbps
     for p in candidates:
         for d in p.dies:
             for b in d.blocks:
@@ -212,6 +235,7 @@ def compute_product_to_hardware_entry(
         )
 
     market = cp.market
+    chip_id, gpu_id = LEGACY_HARDWARE_LINKS.get(cp.id, (None, None))
     return HardwareEntry(
         id=cp.id,
         name=cp.name,
@@ -237,4 +261,6 @@ def compute_product_to_hardware_entry(
         datasheet_url=cp.datasheet_url,
         product_url=cp.product_url,
         last_updated=cp.last_updated,
+        chip_id=chip_id,
+        gpu_id=gpu_id,
     )

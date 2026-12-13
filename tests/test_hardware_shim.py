@@ -22,8 +22,9 @@ from embodied_schemas import (
     compute_product_to_hardware_entry,
     resolve_hardware_id,
 )
-from embodied_schemas.hardware import HardwareType
-from embodied_schemas.hardware_shim import PLATFORM_KINDS
+from embodied_schemas.compute_product import LifecycleStatus as ProductLifecycle
+from embodied_schemas.hardware import HardwareType, LifecycleStatus
+from embodied_schemas.hardware_shim import LEGACY_HARDWARE_LINKS, PLATFORM_KINDS
 from embodied_schemas.loaders import get_data_dir, load_compute_products, load_hardware
 
 UNCONVERTED = {"amd_ryzen_7_8845hs_nuc", "amd_ryzen_9_8945hs_nuc"}
@@ -135,6 +136,49 @@ class TestAdapter:
         assert hw["nvidia_jetson_orin_nx_16gb"].cost_usd is not None  # 1k-unit price
 
 
+class TestRetiredLinks:
+    """The retired records' chip and GPU links survive the conversion."""
+
+    @pytest.mark.parametrize("pid", sorted(LEGACY_HARDWARE_LINKS))
+    def test_links_are_carried_and_resolve(self, hw, registry, pid):
+        chip_id, gpu_id = LEGACY_HARDWARE_LINKS[pid]
+        assert (hw[pid].chip_id, hw[pid].gpu_id) == (chip_id, gpu_id)
+        assert chip_id is None or chip_id in registry.chips
+        assert gpu_id is None or gpu_id in registry.gpus
+
+    def test_jetson_gpu_lookup(self, registry):
+        for pid in ("nvidia_jetson_agx_thor_128gb", "nvidia_jetson_orin_nx_16gb"):
+            gpu = registry.get_gpu_for_hardware(pid)
+            assert gpu is not None and gpu.id == LEGACY_HARDWARE_LINKS[pid][1]
+
+    def test_unlinked_products_keep_no_link(self, hw):
+        assert hw["qualcomm_iq8275_evk"].chip_id is None
+        assert hw["qualcomm_iq8275_evk"].gpu_id is None
+
+
+class TestLifecycleAndMemory:
+    def test_last_time_buy_is_legacy(self, products):
+        cp = products["nvidia_jetson_orin_nx_16gb"].model_copy(
+            update={"lifecycle": ProductLifecycle.LTB}
+        )
+        entry = compute_product_to_hardware_entry(cp, products)
+        assert entry.lifecycle_status is LifecycleStatus.LEGACY
+
+    def test_a_contained_summary_is_used_before_block_memory(self, products):
+        """A system with no memory summary of its own reports its module's,
+        even when the module has no dies to read block memory from."""
+        outer = products["elma_jetsys_5330_orin"].model_copy(update={"memory": None})
+        inner_id = outer.contains[0].id
+        inner = products[inner_id].model_copy(update={"dies": []})
+        catalog = {**products, outer.id: outer, inner_id: inner}
+        entry = compute_product_to_hardware_entry(outer, catalog)
+        assert entry.capabilities.memory_gb == inner.memory.memory_gb > 0
+
+    def test_the_products_own_summary_comes_first(self, products, hw):
+        """The IQ-8275 EVK states 12 GB; the SoC it contains states 32 GB."""
+        assert hw["qualcomm_iq8275_evk"].capabilities.memory_gb == 12.0
+
+
 class TestDeprecation:
     def test_load_hardware_warns(self):
         with pytest.warns(DeprecationWarning, match="load_compute_products"):
@@ -151,6 +195,20 @@ class TestReferences:
         for model in registry.models:
             for hid in model.compatible_hardware:
                 assert hid in registry.hardware, (model.id, hid)
+
+    def test_compatibility_queries_resolve_former_ids(self):
+        """A former id finds models citing the current one, and a model
+        citing a former id (custom data) is found by the current one."""
+        registry = Registry.load()
+        cited = [m.id for m in registry.models if "hailo_8_m2_2242_m" in m.compatible_hardware]
+        assert cited
+        assert {m.id for m in registry.get_compatible_models("hailo_8_m2")} >= set(cited)
+        assert registry.is_compatible(cited[0], "hailo_8_m2")
+        model = registry.models[cited[0]]
+        legacy = model.model_copy(update={"compatible_hardware": ["hailo_8_m2"]})
+        registry.models._entries[model.id] = legacy
+        assert model.id in {m.id for m in registry.get_compatible_models("hailo_8_m2_2242_m")}
+        assert registry.is_compatible(model.id, "hailo_8_m2_2242_m")
 
     def test_data_cites_current_ids(self, registry):
         """The catalog's own data uses current ids, not the aliases."""

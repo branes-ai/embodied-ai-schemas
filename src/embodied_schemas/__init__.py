@@ -437,6 +437,7 @@ from embodied_schemas.compute_block_common import (
 from embodied_schemas.registry import Registry
 from embodied_schemas.hardware_shim import (
     LEGACY_HARDWARE_IDS,
+    LEGACY_HARDWARE_LINKS,
     compute_product_to_hardware_entry,
     resolve_hardware_id,
 )
@@ -679,6 +680,7 @@ __all__ = [
     "load_npus",
     "load_hardware",
     "LEGACY_HARDWARE_IDS",
+    "LEGACY_HARDWARE_LINKS",
     "compute_product_to_hardware_entry",
     "resolve_hardware_id",
     "load_chips",

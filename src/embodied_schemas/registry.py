@@ -279,10 +279,11 @@ class Registry:
         Returns:
             List of compatible model entries
         """
+        target = self.hardware._resolve(hardware_id)
         return [
             model
             for model in self.models
-            if hardware_id in model.compatible_hardware
+            if any(self.hardware._resolve(h) == target for h in model.compatible_hardware)
         ]
 
     def get_benchmark(
@@ -354,8 +355,9 @@ class Registry:
         if not model:
             return False
 
-        # Check explicit compatibility list
-        if hardware_id in model.compatible_hardware:
+        # Check explicit compatibility list, by current or former id
+        target = self.hardware._resolve(hardware_id)
+        if any(self.hardware._resolve(h) == target for h in model.compatible_hardware):
             return True
 
         # Check if there's a benchmark (implies compatibility)

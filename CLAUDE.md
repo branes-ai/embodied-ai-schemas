@@ -157,6 +157,9 @@ that serves every module / board / system `ComputeProduct` as a `HardwareEntry`.
 
 - **Non-breaking** (new optional field): Bump minor version
 - **Breaking** (required field, type change, removal): Bump major version
+- **While the version is 0.x** (SemVer item 4): a breaking change bumps the minor version, as
+  every release so far has, and its CHANGELOG entry lists it under a `### Breaking` heading.
+  Downstream pins are `<1.0.0`, so moving to 1.0.0 also means updating them.
 - Add deprecation warnings before removing fields
 - Update both downstream repos after publishing
 
