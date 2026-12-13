@@ -32,6 +32,7 @@ The Elma-listed legacy entries (RFC 0001 S3, item 5). Two of them turned out to 
   - Vendor is now `adlink`.
   - Removed as unsourced: the mass (400 g), size, power modes and typical power.
   - FP32 corrected from 0.9 to 0.666 TFLOPS: Intel gives 2.6 GHz at 45 W, not 2.8 GHz.
+  - PCIe lanes corrected from 8 to 16: the XMC x8 plus the P1 Dataplane x4 and Expansion Plane x4.
   - The SOSA module profile and the ADLINK datasheet are now recorded.
 - **Legacy `elma_raptor_x5_vnxplus` / `elma_raptor_r7x_vnxplus`:**
   - Vendor is now `trident`.

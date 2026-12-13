@@ -56,12 +56,7 @@ power:
   typical_power_watts: null
   battery_compatible: true
 
-interfaces:
-  usb3: 0  # interfaces not published
-  pcie_lanes: 0  # not published
-  pcie_gen: null
-  ethernet: null
-  gpio: 0
+interfaces: null  # not published
 
 software:
   os:

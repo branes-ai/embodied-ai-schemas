@@ -169,6 +169,14 @@ class TestUnpublishedStaysUnset:
     def test_no_power_envelope(self, products, product):
         assert products[product].power is None
 
+    @pytest.mark.parametrize("system", [X5, R7X])
+    def test_raptor_cooling_class_unset(self, products, hw, system):
+        """"With air-assist" qualifies the temperature range; it is no cooling
+        classification. Nor are interfaces published."""
+        assert products[system].packaging.conduction_cooled is None
+        assert products[system].interfaces is None
+        assert hw[LEGACY[system]].interfaces is None
+
     def test_vpx3_tl_has_no_swapc2(self, products):
         """No mass, outline, board power, input rails or price is published."""
         assert products[VPX].swapc2 is None
@@ -199,6 +207,11 @@ class TestLegacyAgreement:
         d = s.size.dimensions_mm
         assert old.dimensions_mm == [d.length_mm, d.width_mm, d.height_mm]
         assert old.weight_grams == s.weight.mass_g.value
+
+    def test_vpx3_tl_pcie_lanes(self, products, hw):
+        """XMC x8 (or 2x x4 to P2) + P1 Dataplane x4 + Expansion Plane x4."""
+        assert products[VPX].interfaces.pcie_lanes == 16
+        assert hw[LEGACY[VPX]].interfaces.pcie_lanes == 16
 
     def test_vpx3_tl_mass_and_size_unset(self, hw):
         assert hw[LEGACY[VPX]].physical.weight_grams is None

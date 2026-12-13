@@ -55,7 +55,10 @@ environmental:
 interfaces:
   usb3: 1                               # "1x USB 3.2 Gen1 to P2"
   usb2: 2                               # "2x USB 2.0 to P2"
-  pcie_lanes: 8                         # "1x PCIe x8 Gen3" XMC
+  pcie_lanes: 16                        # every ordering code: XMC x8 (or, without XMC, "2x PCIe
+                                        #  Gen3.0 x4" to P2) + P1 Dataplane x4 + Expansion Plane x4.
+                                        #  Not counted: the P1 user-defined x8 (the same lanes) and
+                                        #  the M.2 slot (BOM option)
   pcie_gen: 3
   gpio: 4                               # "1x GPIO to P1, 3x GPIO to P2"
   ethernet: 10gbps                      # "2x 10GBASE-KR to P1"; "1x 2.5GBASE-T to P2"

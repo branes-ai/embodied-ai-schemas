@@ -55,7 +55,7 @@ power:
 
 interfaces:
   usb3: 1
-  pcie_lanes: 8  # XMC expansion slot PCIe x8 Gen3 to P2 rear I/O
+  pcie_lanes: 16  # XMC x8 (or 2x x4 to P2 without XMC) + P1 Dataplane x4 + Expansion x4
   pcie_gen: 3
   ethernet: 10gbps  # 2x 10GBASE-KR to P1 + 1x 2.5GBASE-T to P2
   displayport: 1  # DP++ to P2, supports 8K/60Hz

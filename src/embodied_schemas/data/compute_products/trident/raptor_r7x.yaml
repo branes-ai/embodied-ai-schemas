@@ -25,7 +25,6 @@ packaging:
   kind: system
   form_factor: standalone
   vita_standard: VITA 90 (or VITA 74)
-  conduction_cooled: false              # "with air-assist"
 
 lifecycle: production
 
