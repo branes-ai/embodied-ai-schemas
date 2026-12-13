@@ -107,6 +107,12 @@ class TestCheckInterface:
         f = check_interface("p", "tsmc_n16", "lpddr5", 6400, {"x": _entry([_row(4800)])})
         assert f.kind is IPFindingKind.RATE_NOT_CONFIRMED and "up to 4800" in f.detail
 
+    def test_a_rate_just_above_the_stated_maximum_is_not_proven(self):
+        entries = {"x": _entry([_row(4266)])}
+        assert check_interface("p", "tsmc_n16", "lpddr5", 4266, entries).kind is IPFindingKind.PROVEN
+        above = check_interface("p", "tsmc_n16", "lpddr5", 4266.5, entries)
+        assert above.kind is IPFindingKind.RATE_NOT_CONFIRMED
+
     def test_fast_enough_but_only_listed(self):
         f = check_interface("p", "tsmc_n16", "lpddr5", 6400, {"x": _entry([_row(6400, "listed")])})
         assert f.kind is IPFindingKind.UNPROVEN and f.is_gap
@@ -152,5 +158,8 @@ class TestCatalogCheck:
         listed to 4800 (T2M); 6400 is not confirmed."""
         assert check_interface("p", "tsmc_n12", "lpddr5", 4266, ip).kind is IPFindingKind.PROVEN
         assert check_interface("p", "tsmc_n12", "lpddr5", 4800, ip).kind is IPFindingKind.UNPROVEN
+        # No slack: a rate above the stated maximum is not confirmed.
+        above = check_interface("p", "tsmc_n12", "lpddr5", 4800.5, ip)
+        assert above.kind is IPFindingKind.RATE_NOT_CONFIRMED
         slow = check_interface("p", "tsmc_n12", "lpddr5", 6400, ip)
         assert slow.kind is IPFindingKind.RATE_NOT_CONFIRMED and "up to 4800" in slow.detail

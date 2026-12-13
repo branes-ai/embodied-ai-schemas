@@ -22,6 +22,11 @@ reported gap, never a filled-in assumption:
 
 Only memory interfaces are checked so far: a memory block's type and the
 per-pin rate its bandwidth implies over its bus width.
+
+Rates are compared without slack: a stated maximum confirms a rate only at or
+above it. A rate derived from a rounded bandwidth can land just above a
+stated maximum (68.3 GB/s on 128 bits is 4268.75 MT/s, not 4267); that is
+reported as ``rate_not_confirmed``, not absorbed.
 """
 
 from __future__ import annotations
@@ -177,7 +182,7 @@ def check_interface(
     fast = [
         (i, r)
         for i, r in rows
-        if r.max_data_rate_mtps and r.max_data_rate_mtps >= rate_mtps - 0.5
+        if r.max_data_rate_mtps and r.max_data_rate_mtps >= rate_mtps
     ]
     proven = [i for i, r in fast if r.status is IPStatus.SILICON_PROVEN]
     if not rows:

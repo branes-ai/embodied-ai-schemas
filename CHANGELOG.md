@@ -37,7 +37,7 @@ A silicon IP availability catalog (#160): which interface IP is licensable on wh
 - **`test_memory_rate_limits.py`:** LPDDR4 / 4X's maximum is 4267 (JESD209-4's 4266.67), and a rate within 0.1% of the maximum passes. The Core i7-1185GRE's LPDDR4X-4267 at a rounded 68.3 GB/s works back to 4269 MT/s and failed on main.
 
 ### Tests
-- New `test_silicon_ip.py` (16 tests): the catalog and its references, quoted rates, each finding outcome, skipping products on the market, and the catalog's current findings.
+- New `test_silicon_ip.py` (17 tests): the catalog and its references, quoted rates, each finding outcome (rates compared without slack), skipping products on the market, and the catalog's current findings.
 - `test_sources.py`: a document may be cited by a silicon IP row instead of an observation.
 
 ## [0.50.0] - 2026-12-13
