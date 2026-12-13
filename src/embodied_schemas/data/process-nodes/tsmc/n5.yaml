@@ -40,11 +40,12 @@ densities:
     notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371)."
   sram_hc:
     circuit_class: sram_hc
-    mtx_per_mm2: 233.1
-    library_name: "N5 HC-SRAM"
+    mtx_per_mm2: 240.0
+    bitcell_um2: 0.025
+    library_name: "N5 HC-SRAM (0.025 um^2 bitcell)"
     confidence: theoretical
-    source: "TSMC ISSCC 2020"
-    notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371). Scaled with this node's sram_hd, keeping its earlier ratio to it (310.0 / 380.0)."
+    source: "G. Yeap et al., IEDM 2019, TSMC's 5 nm high-current 6T cell, via WikiChip 'TSMC Details 5 nm' and SemiWiki (semiwiki.com/?p=282339)"
+    notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371). Before embodied-ai-schemas#142 this was 233.1, scaled from the HD cell."
   sram_hp:
     circuit_class: sram_hp
     mtx_per_mm2: 180.4

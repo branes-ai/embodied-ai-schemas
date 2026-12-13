@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.43.0] - 2026-12-13
+
+The published high-current bitcells (#142). Version 0.42.0 deferred them because each one revises its library's density.
+
+### Changed
+- **`sram_hc` densities from published 6T cells**, replacing ratios to the HD cell. Each library's notes keep the earlier value:
+
+  | Node | Bitcell | Density (Mtx/mm^2) | Source |
+  |---|---|---|---|
+  | Intel 7 | 0.0441 um^2 | 155.3 -> 136.0 | IEDM 2017 / ISSCC 2018 |
+  | N5 | 0.025 um^2 | 233.1 -> 240.0 | IEDM 2019 |
+  | GF 12LP | 0.080 um^2, 14LPP's 1:2:2 cell | 77.8 -> 75.0 | IEDM 2017 table |
+
+- **Mapping:** the Intel and GF cells are labelled "high-performance" by their sources. They are single-port, so they belong to this schema's high-current family; `sram_hp` is dual-port.
+
+### Not found in public sources
+- **Dual-port (`sram_hp`) bitcell areas** for any node.
+- **Register-file bitcell areas.** TSMC's 5 nm register file (ISSCC 2021) gives a 16T cell but not its area, so no node has a `register_file` library.
+- **Intel's 0.0367 um^2 low-voltage cell** has no family here.
+
 ## [0.42.0] - 2026-12-12
 
 A process node's manufacturing description (#142): its interconnect, its logic libraries' track heights and gate densities, a bitcell per family including register files, its I/O pad and its gate delays. Each carries a source and a confidence, as the densities do. The catalog is filled from public sources only; a value none of them gives stays unset, never guessed. Foundry PDK figures are under NDA and stay out of this repository.

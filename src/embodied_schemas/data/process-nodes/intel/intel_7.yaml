@@ -52,11 +52,12 @@ densities:
     notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371)."
   sram_hc:
     circuit_class: sram_hc
-    mtx_per_mm2: 155.3
-    library_name: "Intel 7 HC-SRAM"
+    mtx_per_mm2: 136.0
+    bitcell_um2: 0.0441
+    library_name: "Intel 7 HP-SRAM (0.0441 um^2 6T bitcell)"
     confidence: theoretical
-    source: "Estimated; HC variant for L3 slices"
-    notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371). Scaled with this node's sram_hd, keeping its earlier ratio to it (210.0 / 260.0)."
+    source: "Intel IEDM 2017 / ISSCC 2018, its 10 nm high-performance 6T cell, via WikiChip (fuse.wikichip.org/news/525/iedm-2017-isscc-2018-intels-10nm-switching-to-cobalt-interconnects/5)"
+    notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371). Intel calls it its high-performance cell; it is single-port, so it is this schema's high-current family (sram_hp is dual-port). Intel's third cell, the 0.0367 um^2 low-voltage 6T, has no family here. Before embodied-ai-schemas#142 this was 155.3, scaled from the HD cell."
   sram_hp:
     circuit_class: sram_hp
     mtx_per_mm2: 118.3
