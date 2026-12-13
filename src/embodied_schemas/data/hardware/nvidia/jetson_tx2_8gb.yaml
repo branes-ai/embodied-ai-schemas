@@ -15,7 +15,7 @@ optimized_for:
   - fp32
 
 capabilities:
-  peak_tops_int8: 1.3  # Estimated from 1.33 TFLOPS FP16
+  peak_tops_int8: 0.0  # not stated by NVIDIA (was 1.3, estimated from the FP16 figure)
   peak_tflops_fp16: 1.33
   peak_tflops_fp32: 0.67
   memory_gb: 8.0
@@ -36,30 +36,26 @@ capabilities:
     - DeepStream
 
 physical:
-  weight_grams: 85.0
-  dimensions_mm: [87.0, 50.0, 16.0]
+  weight_grams: null                # not on NVIDIA's page (the data sheet was not read)
+  dimensions_mm: null               # 87 x 50 mm stated; no height on NVIDIA's page
   form_factor: som
   mounting: carrier_board
 
 environmental:
-  operating_temp_c: [-25, 80]
+  operating_temp_c: [-25, 80]       # not verified: the data sheet was not read
   storage_temp_c: [-40, 85]
 
 power:
-  input_voltage_v: [5.5, 19.6]
+  input_voltage_v: [5.5, 19.6]     # not verified: the data sheet was not read
   power_modes:
     - name: "7.5W"
       power_watts: 7.5
-      gpu_freq_mhz: 420
-      cpu_freq_mhz: 1200
-      description: Low power mode (Denver cores disabled)
+      description: "Low end of NVIDIA's stated 7.5W - 15W"
     - name: "15W"
       power_watts: 15.0
-      gpu_freq_mhz: 854
-      cpu_freq_mhz: 2000
-      description: Maximum performance mode
+      description: "High end of NVIDIA's stated 7.5W - 15W"
   tdp_watts: 15.0
-  typical_power_watts: 10.0
+  typical_power_watts: null        # not stated
   battery_compatible: true
 
 interfaces:
@@ -106,11 +102,14 @@ target_applications:
   - object_detection
   - segmentation
 
-cost_usd: 399.0
+cost_usd: null                      # no price on NVIDIA's page
 availability: limited
 lifecycle_status: legacy
 
 notes: |
+  Corrected 2026-12-13 (RFC 0001 S3) against NVIDIA's product page: the mass
+  (85 g), height (16 mm), per-mode clocks, typical power, INT8 estimate and
+  price ($399) had no source and are removed.
   Legacy Jetson platform with Pascal GPU architecture.
   Dual Denver 2 + Quad Cortex-A57 CPU (HMP architecture).
   256 CUDA cores (2 Pascal SMs with 128 cores each).

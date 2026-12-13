@@ -98,6 +98,7 @@ def test_catalog_now_includes_two_gpu_skus(all_products):
         "nvidia_jetson_orin_nx_16gb",
         "nvidia_jetson_orin_nx_8gb",
         "nvidia_jetson_t4000",
+        "nvidia_jetson_tx2_8gb",  # RFC 0001 S3, hand-written
     ]
 
 

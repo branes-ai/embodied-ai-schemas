@@ -96,7 +96,7 @@ def test_other_vendors_unaffected_by_cadence_addition(all_products):
             continue
         counts_by_vendor[cp.vendor] = counts_by_vendor.get(cp.vendor, 0) + 1
     assert counts_by_vendor.get("stillwater") == 20
-    assert counts_by_vendor.get("nvidia") == 9  # 9 since S3e: the NVIDIA Jetson Orin / Thor SKUs
+    assert counts_by_vendor.get("nvidia") == 10  # 9 Orin / Thor SKUs (S3e) + the Jetson TX2 (S3)
     assert counts_by_vendor.get("intel") == 4  # i7-12700k + 3 Xeons: 8490H + 8592+ + 6980P (sprint #68 PR 1-3)
     assert counts_by_vendor.get("hailo") == 3  # + Hailo-8L (S3, 0.45.0)
     assert counts_by_vendor.get("stanford") == 1

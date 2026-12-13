@@ -128,7 +128,7 @@ def test_catalog_has_15_total_products(all_products):
     # S3e added the NVIDIA Jetson Orin / Thor SKUs: 9 GPU products.
     # The T64 memory-width sweep added six KPU SKUs (128- and 256-bit).
     # RFC 0001 S3 added the BCM2711 / BCM2712 (Raspberry Pi 4 / 5): 11 CPU.
-    expected_subset = {"kpu": 20, "gpu": 9, "cpu": 11}
+    expected_subset = {"kpu": 20, "gpu": 10, "cpu": 11}  # + Jetson TX2 (S3): 10 GPU
     for kind, count in expected_subset.items():
         assert counts_by_kind.get(kind, 0) == count, (
         f"unexpected catalog composition: {counts_by_kind}"
@@ -141,7 +141,7 @@ def test_kpu_and_gpu_skus_unaffected_by_cpu_addition(all_products):
     stillwater = [s for s, cp in all_products.items() if cp.vendor == "stillwater"]
     nvidia = [s for s, cp in all_products.items() if cp.vendor == "nvidia"]
     assert len(stillwater) == 20
-    assert len(nvidia) == 9  # 9 since S3e: the NVIDIA Jetson Orin / Thor SKUs
+    assert len(nvidia) == 10  # 9 Orin / Thor SKUs (S3e) + the Jetson TX2 (S3)
 
 
 # ---------------------------------------------------------------------------

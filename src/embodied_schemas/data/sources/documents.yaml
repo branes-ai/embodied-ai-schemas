@@ -249,6 +249,16 @@
   url: https://static.generation-robots.com/media/Jetson-AGX-Orin-Data-Sheet.pdf
   accessed: "2026-10-04"
   access_note: full copy hosted by distributor Generation Robotics; NVIDIA's copy is in the developer secure area
+- id: nvidia_jetson_tx2_page
+  title: NVIDIA Jetson TX2 product page (technical specifications table)
+  publisher: NVIDIA
+  kind: product_page
+  url: https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-tx2/
+  accessed: "2026-12-13"
+  access_note: read as the page's markdown rendering (jetson-tx2.md)
+  notes: >-
+    The module data sheet (DS-08435) is in NVIDIA's developer secure area and was not read,
+    so mass, height, temperature and input voltage are not recorded.
 - id: nvidia_jetson_orin_nx_ds
   title: Jetson Orin NX Series Modules Data Sheet (DS-10712-001 v1.7)
   publisher: NVIDIA

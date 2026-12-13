@@ -2186,3 +2186,40 @@
     rail: VDD_IN
     mode: MAXN_SUPER
   quote: 'Note: MAXN_SUPER at 40W for Jetson Orin NX requires minimum 8.0V to the VDD_IN.'
+
+# --- NVIDIA Jetson TX2 (8GB), from the product page only ----------------------
+# RFC 0001 S3. The module data sheet (DS-08435) was not read: no mass, height,
+# temperature or input voltage is recorded. Held to the module YAML by
+# tests/test_compute_product_v14_jetson_tx2.py.
+- {subject: nvidia_jetson_tx2_8gb, category: jetson_som, quantity: cuda_cores, value: 256, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_jetson_tx2_page,
+   quote: "GPU | 256-core NVIDIA Pascal™ architecture GPU"}
+- {subject: nvidia_jetson_tx2_8gb, category: jetson_som, quantity: frequency, variant: gpu_max, value: 1300, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_jetson_tx2_page,
+   quote: "GPU Max Frequency | 1.12GHz | 1.3 GHz", notes: "1.12 GHz is the TX2i; 1.3 GHz the TX2."}
+- {subject: nvidia_jetson_tx2_8gb, category: jetson_som, quantity: cpu_cores, variant: denver2, value: 2, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_jetson_tx2_page,
+   quote: "Dual-core NVIDIA Denver™ 2 64-bit CPU and quad-core Arm® Cortex®-A57 MPCore processor"}
+- {subject: nvidia_jetson_tx2_8gb, category: jetson_som, quantity: cpu_cores, variant: a57, value: 4, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_jetson_tx2_page,
+   quote: "Dual-core NVIDIA Denver™ 2 64-bit CPU and quad-core Arm® Cortex®-A57 MPCore processor"}
+- {subject: nvidia_jetson_tx2_8gb, category: jetson_som, quantity: frequency, variant: cpu_max, value: 2000, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_jetson_tx2_page,
+   quote: "CPU Max Frequency | ... | Denver 2: 2 GHz Cortex-A57: 2 GHz"}
+- {subject: nvidia_jetson_tx2_8gb, category: jetson_som, quantity: memory_capacity, value: 8, unit: gb,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_jetson_tx2_page, quote: "8GB 128-bit LPDDR4 59.7GB/s"}
+- {subject: nvidia_jetson_tx2_8gb, category: jetson_som, quantity: memory_bus_width, value: 128, unit: bits,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_jetson_tx2_page, quote: "8GB 128-bit LPDDR4 59.7GB/s"}
+- {subject: nvidia_jetson_tx2_8gb, category: jetson_som, quantity: memory_bandwidth, value: 59.7, unit: gb_per_s,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_jetson_tx2_page, quote: "8GB 128-bit LPDDR4 59.7GB/s"}
+- {subject: nvidia_jetson_tx2_8gb, category: jetson_som, quantity: power, variant: min, value: 7.5, unit: w,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_jetson_tx2_page, quote: "Power | 10W - 20W | 7.5W - 15W",
+   notes: "10-20 W is the TX2i; 7.5-15 W the TX2."}
+- {subject: nvidia_jetson_tx2_8gb, category: jetson_som, quantity: power, variant: max, value: 15, unit: w,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_jetson_tx2_page, quote: "Power | 10W - 20W | 7.5W - 15W"}
+- {subject: nvidia_jetson_tx2_8gb, category: jetson_som, quantity: length, value: 87, unit: mm,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_jetson_tx2_page,
+   quote: "Mechanical | 87mm x 50mm 400-pin connector Integrated Thermal Transfer Plate"}
+- {subject: nvidia_jetson_tx2_8gb, category: jetson_som, quantity: width, value: 50, unit: mm,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_jetson_tx2_page,
+   quote: "Mechanical | 87mm x 50mm 400-pin connector Integrated Thermal Transfer Plate"}
