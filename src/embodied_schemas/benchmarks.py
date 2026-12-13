@@ -4,6 +4,7 @@ Defines data structures for storing and querying benchmark results
 from model execution on various hardware platforms.
 """
 
+import math
 from enum import Enum
 from pydantic import BaseModel, Field, model_validator
 
@@ -289,7 +290,14 @@ class UtilizationMetrics(BaseModel):
                 # would let a 1-core run on 12 cores claim U = 100%.
                 raise ValueError("server_units is required for a CPU: the machine's cores")
             self.server_units = 1
-        quotient = self.busy_s / (self.window_s * self.server_units)
+        capacity = self.window_s * self.server_units
+        quotient = self.busy_s / capacity
+        # Finite inputs can still overflow here (busy 1e308 over a window of 1e-308),
+        # and an infinite quotient would pass the comparison below.
+        if not (math.isfinite(capacity) and math.isfinite(quotient)):
+            raise ValueError(
+                "busy_s / (window_s * server_units) overflows: %r / %r" % (self.busy_s, capacity)
+            )
         # Relative 1e-6, as the field says, at any size; the 1e-12 floor only lets
         # a zero quotient match a zero utilization.
         if abs(self.utilization - quotient) > 1e-6 * quotient + 1e-12:

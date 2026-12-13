@@ -243,3 +243,14 @@ def test_the_utilization_tolerance_is_relative_below_one_too():
     with pytest.raises(ValidationError):
         _utilization(utilization=0.0010009, **gpu)
     _utilization(**dict(gpu, busy_s=0.0), utilization=0.0)
+
+
+@pytest.mark.parametrize(
+    "window_s, busy_s", [(1e-308, 1e308), (1e308, 1e308)]  # quotient, then capacity, overflow
+)
+def test_utilization_rejects_an_overflowing_quotient(window_s, busy_s):
+    with pytest.raises(ValidationError, match="overflows"):
+        _utilization(
+            server=Server.GPU, server_units=None if window_s < 1 else 12, window_s=window_s,
+            busy_s=busy_s, utilization=0.0,
+        )
