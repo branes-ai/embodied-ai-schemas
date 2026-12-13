@@ -1,0 +1,96 @@
+# Trident Infosol Raptor-X5, VNX+ 5-slot rugged small-form-factor computer.
+#
+# RFC 0001 S3: a `system` containing intel_core_i7_1185gre. It replaces the
+# legacy HardwareEntry `elma_raptor_x5_vnxplus`, which listed it as an Elma product:
+# Trident's page names only Trident Infosol. The figures are from that page
+# (sources/documents.yaml: trident_raptor_page; observations/
+# rugged_systems.yaml). tests/test_compute_product_v14_elma_conversions.py
+# holds this file to them.
+#
+# Modeled as the standard configuration, the "Primary Compute" only. The
+# "GPGPU Option" (NVIDIA Orin NX, 16GB, 120GB storage) is an option, so it is
+# not in `contains`; a configuration with it would add
+# nvidia_jetson_orin_nx_16gb.
+#
+# Not published, so unset: a power envelope (Trident states "Power Input:
+# 28 VDC" and no draw), storage temperature, interfaces and price. The
+# legacy entry's power modes (35 W / 65-75 W), TDP and typical power had no
+# source. It is corrected in the same change.
+
+id: trident_raptor_x5
+name: Trident Raptor-X5 VNX+ 5-Slot Rugged SFF Computer
+vendor: trident
+kind: system
+packaging:
+  kind: system
+  form_factor: standalone
+  vita_standard: VITA 90
+
+lifecycle: production
+
+dies: []
+contains:
+- id: intel_core_i7_1185gre
+  role: compute
+  notes: "Primary Compute: Intel Core i7-1185GRE (with 16GB LPDDR4x & 64GB NVME)"
+
+performance:                            # headline, as the contained processor (an estimate)
+  fp32_tflops: 0.2304
+  bf16_tflops: 0.0
+  int8_tops: 0.9216
+
+# power: not published (28 VDC input only)
+
+swapc2:
+  size:
+    dimensions_mm:
+      length_mm: 178.0
+      width_mm: 122.0
+      height_mm: 174.0
+      basis: datasheet
+      confidence: calibrated
+      source: >-
+        trident_raptor_x5.length@trident_raptor_page,
+        trident_raptor_x5.width@trident_raptor_page,
+        trident_raptor_x5.height@trident_raptor_page
+      notes: >-
+        "178x122x174 mm", taken in the order given; Trident does not say which side
+        is which.
+  weight:
+    mass_g:
+      value: 3700.0
+      basis: datasheet
+      confidence: calibrated
+      source: trident_raptor_x5.mass.standard@trident_raptor_page
+      notes: >-
+        "Weight (Standard): ~3.7 KG / ~8.1 lbs (*Configuration Dependent)".
+  power:
+    input_voltage_v: [28.0, 28.0]       # "Power Input: 28 VDC"
+
+environmental:
+  operating_temp_c: [-40.0, 71.0]       # "-40°C to +71°C (Configuration Dependent / with air-assist)"
+  mil_std_810: 810H                     # "MIL-STD-810H, MIL-STD-461G, MIL-STD-704F/1275F"
+  mil_std_461: 461G
+  mil_std_704: 704F
+  mil_std_1275: 1275F
+
+memory:
+  memory_gb: 16.0
+  memory_type: LPDDR4X
+
+market:
+  target_market: edge
+  product_family: Trident Raptor
+  model_tier: high
+  is_available: true
+  suitable_for: [uas, ugv, edge, eoir]
+
+confidence: theoretical
+notes: >
+  Stated by Trident Infosol: VNX+ 5-slot backplane, Core i7-1185GRE with
+  16 GB LPDDR4x and 64 GB NVMe, optional NVIDIA Orin NX, 178x122x174 mm, ~3.7 KG / ~8.1 lbs
+  (standard configuration), -40 to 71 C with air assist, 28 VDC,
+  MIL-STD-810H / 461G / 704F / 1275F. No power draw or price is published.
+  Legacy id elma_raptor_x5_vnxplus (listed as Elma).
+product_url: https://trident-sff.com/integratedsystem.html
+last_updated: '2026-12-13'

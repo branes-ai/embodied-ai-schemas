@@ -1,9 +1,11 @@
-# Trident / Elma Raptor-R7x VNX+ 7-Slot Rugged SFF Computer
-# Source: https://trident-sff.com/integratedsystem.html
+# Trident Infosol Raptor-R7x VNX+ 7-Slot Rugged SFF Computer
+# Source: https://trident-sff.com/integratedsystem.html (Trident Infosol; the page does
+# not mention Elma). Corrected 2026-12-13 (RFC 0001 S3); the ComputeProduct is
+# trident_raptor_r7x.
 
 id: elma_raptor_r7x_vnxplus
 name: Raptor-R7x VNX+ 7-Slot Rugged SFF Computer
-vendor: elma
+vendor: trident  # Trident Infosol; listed here as Elma until 2026-12-13
 model: Raptor-R7x
 hardware_type: cpu
 
@@ -15,10 +17,10 @@ optimized_for:
 capabilities:
   peak_tops_int8: null
   peak_tflops_fp16: null
-  peak_tflops_fp32: 0.15  # Intel Core i7-1185GRE, 4C
+  peak_tflops_fp32: 0.2304  # estimate: 4 cores x 32 FP32/clk (AVX-512 FMA) x 1.8 GHz base
   memory_gb: 16.0
   memory_type: LPDDR4x
-  memory_bandwidth_gbps: 34.1
+  memory_bandwidth_gbps: 68.3  # estimate: LPDDR4x-4267 x 128 bits
   frameworks:
     - ONNX
     - OpenVINO
@@ -41,7 +43,7 @@ physical:
 
 environmental:
   operating_temp_c: [-40, 71]
-  storage_temp_c: [-55, 85]
+  storage_temp_c: null  # not published
   mil_std_810: "810H"
   mil_std_461: "461G"
   mil_std_704: "704F"
@@ -49,25 +51,12 @@ environmental:
 
 power:
   input_voltage_v: [28.0, 28.0]
-  power_modes:
-    - name: "CPU Only"
-      power_watts: 35.0
-      cpu_freq_mhz: 2800
-      description: SBC only, no GPU PIC
-    - name: "CPU + GPU"
-      power_watts: 75.0
-      cpu_freq_mhz: 2800
-      description: Full system with Orin NX GPU PIC + additional slots
-  tdp_watts: 95.0  # 7 slots with advanced thermal
-  typical_power_watts: 60.0
+  power_modes: []  # no power draw is published (28 VDC input only)
+  tdp_watts: null
+  typical_power_watts: null
   battery_compatible: true
 
-interfaces:
-  usb3: 2
-  pcie_lanes: 0
-  pcie_gen: 4
-  ethernet: 10gbps
-  gpio: 0
+interfaces: null  # not published
 
 software:
   os:

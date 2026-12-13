@@ -1,0 +1,48 @@
+# Embedded CPUs (RFC 0001 S3): cores, base clocks and TDPs from Intel ARK. The
+# catalog's chip YAMLs (compute_products/intel/) are held to these figures by
+# tests/test_compute_product_v14_elma_conversions.py.
+#
+# ARK gives the Xeon W-11865MRE no plain TDP or base frequency, only the
+# configurable TDP-up and TDP-down points.
+
+# --- Intel Xeon W-11865MRE ----------------------------------------------------
+- {subject: intel_xeon_w_11865mre, category: cpu, quantity: cpu_cores, value: 8, unit: count,
+   as_of: "2021-07", basis: datasheet, source_id: intel_ark_xeon_w_11865mre,
+   quote: "Total Cores 8"}
+- {subject: intel_xeon_w_11865mre, category: cpu, quantity: frequency, variant: base_ctdp_up,
+   value: 2600, unit: mhz, as_of: "2021-07", basis: datasheet,
+   source_id: intel_ark_xeon_w_11865mre, quote: "Configurable TDP-up Base Frequency 2.60 GHz"}
+- {subject: intel_xeon_w_11865mre, category: cpu, quantity: frequency, variant: base_ctdp_down,
+   value: 2100, unit: mhz, as_of: "2021-07", basis: datasheet,
+   source_id: intel_ark_xeon_w_11865mre,
+   quote: "Configurable TDP-down Base Frequency 2.10 GHz"}
+- {subject: intel_xeon_w_11865mre, category: cpu, quantity: power, variant: ctdp_up, value: 45,
+   unit: w, as_of: "2021-07", basis: datasheet, source_id: intel_ark_xeon_w_11865mre,
+   quote: "Configurable TDP-up 45 W"}
+- {subject: intel_xeon_w_11865mre, category: cpu, quantity: power, variant: ctdp_down,
+   value: 35, unit: w, as_of: "2021-07", basis: datasheet, source_id: intel_ark_xeon_w_11865mre,
+   quote: "Configurable TDP-down 35 W"}
+
+# --- Intel Core i7-1185GRE ----------------------------------------------------
+- {subject: intel_core_i7_1185gre, category: cpu, quantity: cpu_cores, value: 4, unit: count,
+   as_of: "2020-07", basis: datasheet, source_id: intel_ark_core_i7_1185gre,
+   quote: "Total Cores 4"}
+- {subject: intel_core_i7_1185gre, category: cpu, quantity: frequency, variant: base,
+   value: 1800, unit: mhz, as_of: "2020-07", basis: datasheet,
+   source_id: intel_ark_core_i7_1185gre, quote: "Processor Base Frequency 1.80 GHz"}
+- {subject: intel_core_i7_1185gre, category: cpu, quantity: frequency, variant: base_ctdp_up,
+   value: 2800, unit: mhz, as_of: "2020-07", basis: datasheet,
+   source_id: intel_ark_core_i7_1185gre, quote: "Configurable TDP-up Base Frequency 2.80 GHz"}
+- {subject: intel_core_i7_1185gre, category: cpu, quantity: frequency, variant: base_ctdp_down,
+   value: 1200, unit: mhz, as_of: "2020-07", basis: datasheet,
+   source_id: intel_ark_core_i7_1185gre,
+   quote: "Configurable TDP-down Base Frequency 1.20 GHz"}
+- {subject: intel_core_i7_1185gre, category: cpu, quantity: power, variant: tdp, value: 15,
+   unit: w, as_of: "2020-07", basis: datasheet, source_id: intel_ark_core_i7_1185gre,
+   quote: "TDP 15 W"}
+- {subject: intel_core_i7_1185gre, category: cpu, quantity: power, variant: ctdp_up, value: 28,
+   unit: w, as_of: "2020-07", basis: datasheet, source_id: intel_ark_core_i7_1185gre,
+   quote: "Configurable TDP-up 28 W"}
+- {subject: intel_core_i7_1185gre, category: cpu, quantity: power, variant: ctdp_down,
+   value: 12, unit: w, as_of: "2020-07", basis: datasheet, source_id: intel_ark_core_i7_1185gre,
+   quote: "Configurable TDP-down 12 W"}

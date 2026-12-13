@@ -1,9 +1,11 @@
 # Elma VPX3-TL 3U VPX Rugged Processor Card — SOSA Aligned
-# Source: https://products.elma.com/products/3u-vpx-rugged-processor-card-vpx3-tl-series-sosa-aligned
+# Source: ADLINK VPX3-TL datasheet (2023-10-12). The card is ADLINK's; Elma resold it,
+# and Elma's product page now redirects to a collection page. Corrected 2026-12-13
+# (RFC 0001 S3); the ComputeProduct is adlink_vpx3_tl_w11865mre_m32.
 
 id: elma_vpx3_tl_xeon_w
 name: Elma VPX3-TL 3U VPX Rugged Processor Card
-vendor: elma
+vendor: adlink  # ADLINK; Elma resold it
 model: VPX3-TL
 hardware_type: cpu
 
@@ -15,7 +17,7 @@ optimized_for:
 capabilities:
   peak_tops_int8: null
   peak_tflops_fp16: null
-  peak_tflops_fp32: 0.9  # Intel Xeon W-11865MRE, 8C @ 2.8 GHz base, AVX-512
+  peak_tflops_fp32: 0.6656  # estimate: 8 cores x 32 FP32/clk (one AVX-512 FMA) x 2.6 GHz
   memory_gb: 32.0
   memory_type: DDR4-2666 ECC
   memory_bandwidth_gbps: 42.7  # Dual-channel DDR4-2666
@@ -30,43 +32,41 @@ capabilities:
     - OpenVINO
 
 physical:
-  weight_grams: 400.0  # Estimated for 3U VPX card
-  dimensions_mm: [160.0, 100.0, 25.4]  # 3U VPX standard, 1" pitch
+  weight_grams: null  # not published
+  dimensions_mm: null  # 3U VPX, 1" pitch (VITA 48.1); outline not in the datasheet
   form_factor: vpx_3u
   mounting: backplane
-  vita_standard: "VITA 46/47/48/65"
-  sosa_profile: "SOSA payload"
+  vita_standard: "VITA 46/48/65"
+  sosa_profile: "MOD3-PAY-1F1F2U1TU1T1U1T-16.2.15-2"
   conduction_cooled: true
   conformal_coated: true
 
 environmental:
   operating_temp_c: [-40, 85]
   storage_temp_c: [-55, 105]
-  mil_std_810: "810H"
+  # MIL-STD-810: not stated in the datasheet (VITA 47.0 classes are)
 
 power:
-  input_voltage_v: [3.3, 12.0]  # Via VPX backplane
-  power_modes:
-    - name: "45W"
-      power_watts: 45.0
-      cpu_freq_mhz: 2800
-      description: Full performance — Intel Xeon W-11865MRE 8-core
-  tdp_watts: 45.0
-  typical_power_watts: 35.0
+  input_voltage_v: [3.3, 12.0]  # unverified: VPX backplane rails; the datasheet states none
+  power_modes: []  # blade power not published; the processor's TDP is 45 W (Intel)
+  tdp_watts: null
+  typical_power_watts: null
   battery_compatible: false
 
 interfaces:
   usb3: 1
-  pcie_lanes: 8  # XMC expansion slot PCIe x8 Gen3 to P2 rear I/O
+  pcie_lanes: 16  # XMC x8 (or 2x x4 to P2 without XMC) + P1 Dataplane x4 + Expansion x4
   pcie_gen: 3
   ethernet: 10gbps  # 2x 10GBASE-KR to P1 + 1x 2.5GBASE-T to P2
   displayport: 1  # DP++ to P2, supports 8K/60Hz
+  usb2: 2
+  gpio: 4
 
 software:
   os:
-    - Windows 10
+    - Windows 10 IoT Enterprise LTSC 21H2
     - Linux
-    - VxWorks 7
+    - VxWorks 7  # ADLINK product page
   sdk: null
   frameworks:
     - OpenVINO
@@ -91,15 +91,16 @@ availability: limited
 lifecycle_status: new
 
 notes: |
-  Intel Xeon W-11865MRE (Tiger Lake-H), 8 cores, 45W TDP.
+  ADLINK VPX3-TL, resold by Elma. Intel Xeon W-11865MRE (Tiger Lake-H), 8 cores,
+  45 W at 2.6 GHz base (cTDP-up). Blade mass and power are not published.
   32GB DDR4-2666 soldered ECC (roadmap to 64GB).
   Up to 1TB M.2 NVMe/SATA storage.
   XMC expansion slot with PCIe x8 Gen3.
   2x 10GBASE-KR + 1x 2.5GBASE-T networking.
   UEFI secure boot with dual 256Mbit SPI flash.
   SOSA-aligned 3U VPX, VITA 46/47/48/65 compliant.
-datasheet_url: null
-product_url: https://products.elma.com/products/3u-vpx-rugged-processor-card-vpx3-tl-series-sosa-aligned
-last_updated: "2026-04-14"
+datasheet_url: https://www.adlinktech.com/Products/Download.ashx?type=MDownload&isDatasheet=yes&fileID=1944&file=Datasheet_VPX3-TL_Series_20231012.pdf
+product_url: https://www.adlinktech.com/Products/VPX/3U_VPX_blades/VPX3-TL
+last_updated: "2026-12-13"
 chip_id: null
 gpu_id: null

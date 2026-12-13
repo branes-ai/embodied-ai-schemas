@@ -1,0 +1,140 @@
+# Intel Core i7-1185GRE (Tiger Lake UP3, embedded): the primary compute in
+# Trident Infosol's Raptor-X5 and Raptor-R7x VNX+ systems.
+#
+# RFC 0001 S3: the chip that trident_raptor_x5 and trident_raptor_r7x contain.
+#
+# Source (read 2026-12-13): Intel ARK, product specifications
+# (sources/documents.yaml: intel_ark_core_i7_1185gre).
+#
+# Stated: 4 cores, 8 threads; "Processor Base Frequency 1.80 GHz", "TDP 15 W";
+# "Configurable TDP-up Base Frequency 2.80 GHz", "Configurable TDP-up 28 W";
+# "Configurable TDP-down Base Frequency 1.20 GHz", "Configurable TDP-down
+# 12 W"; max turbo 4.40 GHz; 12 MB Intel Smart Cache; 10 nm SuperFin; launched
+# Q3'20; up to 64 GB of "DDR4-3200, LPDDR4x-4267, In-Band ECC", 2 channels;
+# AVX-512; Iris Xe Graphics, 96 EUs, up to 1.35 GHz; -40 to 100 C; package
+# 45.5 x 25 mm; $490 recommended customer price.
+#
+# D1 (RFC 0001): only the CPU block is modeled. Intel states the Iris Xe's EU
+# count and clock but no peak, and the GPU block schema (SMs, CUDA cores per
+# SM) would be estimates throughout.
+#
+# GAPS, NOT PUBLISHED (left unset, as #134 allows): die size, transistors,
+# silicon bin; no process-node entry exists for Intel 10 nm SuperFin.
+#
+# ESTIMATES THE CPU BLOCK SCHEMA STILL REQUIRES (each marked "estimate"): as
+# for intel_xeon_w_11865mre (same Willow Cove cores), plus the memory bus,
+# taken as LPDDR4x-4267 at 128 bits (the Raptor systems ship LPDDR4x). The
+# thermal profiles' cooling follows the Jetson generator's rule (up to 15 W:
+# passive_heatsink_small; up to 30 W: passive_heatsink_large).
+
+id: intel_core_i7_1185gre
+name: Intel Core i7-1185GRE
+vendor: intel
+kind: chip
+packaging:
+  kind: monolithic
+  num_dies: 1
+  package_type: fcbga1449
+
+lifecycle: production
+
+dies:
+- die_id: tgl_up3_4c_die
+  die_role: compute
+  # die size, transistors, silicon bin: not published; no Intel 10nm SF node entry
+  blocks:
+  - kind: cpu
+    total_effective_cores: 4            # stated
+    simd_width_lanes: 16                # AVX-512 = 16 FP32 lanes
+    multi_precision_alu:
+    - fp64
+    - fp32
+    - int8
+    core_clusters:
+    - cluster_kind: homogeneous
+      num_cores: 4
+      smt_threads: 2                    # stated: 8 threads
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx512_vnni
+        circuit_class: hp_logic
+        ops_per_core_per_clock:
+          fp64: 16                      # estimate: 1 x 512-bit FMA = 8 lanes x 2
+          fp32: 32                      # estimate: 1 x 512-bit FMA = 16 lanes x 2
+          int8: 128                     # estimate: 1 x 512-bit VPDPBUSD = 64 MAC x 2
+        energy_per_flop_fp32_pj: 1.5    # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 48               # estimate: Willow Cove L1D (not on ARK)
+      l2_layout: private_per_core
+      l2_kib_per_core: 1280             # estimate: Willow Cove L2 (not on ARK)
+      l2_kib_shared: 0
+    memory:
+      memory_type: lpddr4x              # stated: LPDDR4x-4267 (DDR4-3200 also supported)
+      memory_size_gb: 64.0              # stated: max memory size
+      memory_bus_bits: 128              # estimate: 2 channels as 128 bits
+      memory_bandwidth_gbps: 68.3       # estimate: 4267 MT/s x 16 bytes
+      memory_controllers: 2             # stated: 2 channels
+      l3_present: true
+      l3_total_kib: 12288               # stated: 12 MB Intel Smart Cache
+      coherence_protocol: snoopy_moesi  # estimate
+    noc:
+      topology: ring                    # estimate
+      bisection_bandwidth_gbps: 128.0   # estimate
+      unit_count: 4
+      flit_size_bytes: 32
+      hop_latency_ns: 1.0
+      pj_per_flit_per_hop: 1.5
+    simd_efficiency_by_op_kind:
+      elementwise: 0.80
+      matrix: 0.65
+      default: 0.55
+    min_occupancy: 0.5
+    max_concurrent_threads: 8
+    wave_quantization: 1
+  interconnects: []
+
+performance:                            # estimate: derived at the 15 W base clock, 1.8 GHz
+  fp32_tflops: 0.2304                   # 4 cores x 32 x 1.8e9
+  bf16_tflops: 0.0                      # no AVX-512 BF16 on Tiger Lake
+  int8_tops: 0.9216                     # 4 cores x 128 x 1.8e9
+
+power:
+  tdp_watts: 15.0                       # stated: TDP
+  max_power_watts: 28.0                 # stated: Configurable TDP-up
+  min_power_watts: 12.0                 # stated: Configurable TDP-down
+  default_thermal_profile: 15W
+  thermal_profiles:
+  - name: 15W
+    tdp_watts: 15.0
+    clock_mhz: 1800.0                   # stated: base frequency
+    cooling_solution_id: passive_heatsink_small
+  - name: 28W
+    tdp_watts: 28.0
+    clock_mhz: 2800.0                   # stated: TDP-up base frequency
+    cooling_solution_id: passive_heatsink_large
+  - name: 12W
+    tdp_watts: 12.0
+    clock_mhz: 1200.0                   # stated: TDP-down base frequency
+    cooling_solution_id: passive_heatsink_small
+
+market:
+  launch_date: 2020-Q3                  # stated: Q3'20
+  launch_msrp_usd: 490.0                # stated: recommended customer price
+  target_market: embedded
+  product_family: Core i7 (11th Gen, embedded)
+  model_tier: mid
+  is_available: true
+
+confidence: theoretical
+notes: >
+  CPU block only (D1): the Iris Xe Graphics (96 EUs, up to 1.35 GHz) is not
+  modeled. Stated by Intel: 4 cores / 8 threads, 15 W at 1.8 GHz base
+  (12 W at 1.2 GHz, 28 W at 2.8 GHz), 4.4 GHz turbo, 12 MB L3, DDR4-3200 or
+  LPDDR4x-4267 up to 64 GB, AVX-512, -40 to 100 C, $490. The headline is
+  derived from estimated per-core throughput at the 15 W base clock and is
+  not a vendor figure.
+product_url: https://www.intel.com/content/www/us/en/products/sku/208082/intel-core-i71185gre-processor-12m-cache-up-to-4-40-ghz/specifications.html
+last_updated: '2026-12-13'
