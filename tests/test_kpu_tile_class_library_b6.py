@@ -299,6 +299,40 @@ def test_entry_provenance_and_references(class_id):
             assert anchor in NODES[node_id].energy_per_op_pj, (class_id, anchor, node_id)
 
 
+def _kpu_nodes() -> set[str]:
+    return {
+        d.process_node_id
+        for c in load_compute_products().values()
+        for d in c.dies
+        if any(isinstance(b, KPUBlock) for b in d.blocks)
+    }
+
+
+@pytest.mark.parametrize("class_id", sorted(LIBRARY))
+def test_local_memory_libraries_exist_on_every_kpu_node(class_id):
+    """A tile's local memories size and cost on every node a KPU SKU targets:
+    density, leakage and (for SRAM) access energy for each circuit class (#96)."""
+    tile = LIBRARY[class_id].tile
+    memories = list(getattr(tile, "local_memory", None) or [])
+    core = getattr(tile, "core", None)
+    memories += list(getattr(core, "local_memory", None) or [])
+    for mem in memories:
+        cc = str(getattr(mem.circuit_class, "value", mem.circuit_class))
+        for node_id in sorted(_kpu_nodes()):
+            node = NODES[node_id]
+            where = (class_id, mem.level, cc, node_id)
+            assert cc in node.densities, where
+            assert cc in node.leakage_w_per_mm2, where
+            if cc.startswith("sram_"):
+                assert cc in node.sram_access_pj_per_byte, where
+
+
+def test_systolic_accumulator_is_dual_port_sram():
+    """The accumulator is read-modify-write memory, so it stays sram_hp (#96)."""
+    acc = next(m for m in LIBRARY["systolic_int8_ws"].tile.local_memory if m.level == "accumulator")
+    assert str(getattr(acc.circuit_class, "value", acc.circuit_class)) == "sram_hp"
+
+
 def test_int8_mac_class_is_the_legacy_int8_primary_tile():
     legacy = next(t for t in T64.dies[0].blocks[0].tiles if t.tile_class_id == "int8_primary")
     tile = LIBRARY["pe_int8_mac_i32"].instantiate(

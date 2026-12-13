@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.50.0] - 2026-12-13
 
+The `systolic_int8_ws` accumulator can be sized on every KPU process node (#96).
+
+### Fixed
+- **`sram_hp` (dual-port, 8T) on `tsmc_n16` and `gf_12fdx`**, the two KPU nodes that lacked it. The tile-class library's systolic accumulator declares `sram_hp`, so a SKU on those nodes couldn't size that memory, and graphs skipped it as an unsupported library (graphs#268 Phase C1). All values are THEORETICAL and derived from the node's own `sram_hd`, by the ratios the other nodes use:
+  - **Density:** `sram_hd` x 180/280, giving 52.1 / 32.1 Mtx/mm².
+  - **Leakage:** `sram_hd` x 2.4, `tsmc_n7`'s ratio, giving 0.0072 / 0.0036 W/mm².
+  - **Access energy:** `sram_hd` x 0.40/0.15, `tsmc_n7`'s ratio, giving 0.80 / 0.67 pJ/byte.
+- **`intel_core_i7_1185gre` memory bandwidth** 68.3 -> 68.256 GB/s. The 0.48.0 estimate implied 4269 MT/s, above LPDDR4X's JEDEC maximum of 4266 (Intel's "LPDDR4x-4267"), and `test_memory_rate_limits.py` (#159) caught it.
+
+### Tests
+- `test_kpu_tile_class_library_b6.py`: each tile class's local memories must have a density, a leakage and (for SRAM) an access energy on every node a KPU SKU targets. The test fails on the previous node data. A second test pins the systolic accumulator to `sram_hp`.
+
+## [0.50.0] - 2026-12-13
+
 `load_hardware()` is now a shim over the product catalog (RFC 0001 S3, item 6), as `load_kpus()` already is.
 
 ### Breaking

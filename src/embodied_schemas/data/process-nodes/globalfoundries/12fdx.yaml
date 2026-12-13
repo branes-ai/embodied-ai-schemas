@@ -47,6 +47,13 @@ densities:
     library_name: "12FDX HD-SRAM"
     confidence: theoretical
     source: "GF 12FDX SRAM characterization"
+  sram_hp:
+    circuit_class: sram_hp
+    mtx_per_mm2: 32.1
+    library_name: "12FDX HP-SRAM (dual-port)"
+    confidence: theoretical
+    source: "DERIVED: sram_hd x 180/280 (dual-port 8T vs 6T), the ratio tsmc_n7 and the other nodes use (#96)"
+    notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371). Read-modify-write memories (systolic accumulators) use it."
   analog:
     circuit_class: analog
     mtx_per_mm2: 6.5
@@ -67,6 +74,7 @@ leakage_w_per_mm2:
   lp_logic: 0.002
   ull_logic: 0.0001  # reverse-body-biased; deep sub-threshold
   sram_hd: 0.0015
+  sram_hp: 0.0036    # DERIVED: sram_hd x 2.4, tsmc_n7's sram_hp / sram_hd leakage ratio (#96)
   analog: 0.0008
   io: 0.0004
 
@@ -95,6 +103,7 @@ energy_per_op_sources:
 # Source: GF 12FDX SRAM characterization; CACTI 12nm extrapolation.
 sram_access_pj_per_byte:
   sram_hd: 0.25
+  sram_hp: 0.67      # DERIVED: sram_hd x 0.40 / 0.15, tsmc_n7's sram_hp / sram_hd ratio (#96)
 
 # DRAM PHY energy. PHY cost is dominated by package/PCB capacitance, so
 # similar to N16 LPDDR5 PHY. LPDDR5x runs at higher data rates but
