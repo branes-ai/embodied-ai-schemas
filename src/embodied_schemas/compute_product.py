@@ -722,6 +722,14 @@ class ComputeProduct(BaseModel):
         DataConfidence.THEORETICAL,
         description="Spec-data provenance confidence",
     )
+    to_be_validated: list[str] = Field(
+        default_factory=list,
+        description=(
+            "What a design rests on that no source confirms yet, one line each "
+            "(e.g. an undated process node, an unproven PHY). Empty for a design "
+            "whose assumptions are all confirmed, and for products on the market."
+        ),
+    )
     notes: str = Field("")
     datasheet_url: str | None = Field(None)
     product_url: str | None = Field(None)
@@ -743,6 +751,7 @@ class ComputeProduct(BaseModel):
             "sku",
             "board",
             "power",
+            "to_be_validated",
         ))
 
     @model_validator(mode="after")

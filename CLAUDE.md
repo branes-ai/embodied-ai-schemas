@@ -162,6 +162,13 @@ filled-in assumption.
 4. A rate the source does not tie to the node stays `null`; a node the source does not tie to
    a foundry is mapped only when one foundry sells a node by that name, with a note
 
+A KPU SKU's memory is driven by its DRAM part (`data/board-components/dram/`, dated by
+`available_since`). The prevailing-node rule (`availability.py`) assumes a PHY on any node whose
+generation reached volume production (`generation_volume_production`) within 5 years of the
+part's date, and rejects older nodes. The assumption never confirms IP: findings stay gaps
+until `data/silicon-ip/` proves them, and a row resting on an assumption sets `assumption`.
+See `docs/kpu-memory-interfaces.md`; `tests/test_kpu_memory_ip_rule.py` holds the SKUs to it.
+
 ### Adding Models
 
 1. Create `src/embodied_schemas/data/models/{type}/{model}.yaml`

@@ -6,8 +6,8 @@
 3. ``check_interface`` grades an interface no_ip / rate_not_confirmed /
    unproven / proven.
 4. ``check_ip_availability`` skips products on the market, and on the
-   catalog it reports the gaps #160 expected: the 16 nm SKUs' LPDDR5-6400
-   is not confirmed, and no LPDDR5X IP is known on GF 12FDX.
+   catalog it reports the gaps #160 expected: the 16 nm SKUs' LPDDR5-4266
+   is not confirmed on N16, and no LPDDR5 IP is known on GF 12FDX.
 """
 
 from __future__ import annotations
@@ -139,11 +139,12 @@ class TestCatalogCheck:
         everything = {f.product_id for f in check_ip_availability(products, ip, True)}
         assert "nvidia_jetson_agx_orin_64gb" in everything - checked
 
-    def test_16nm_lpddr5_6400_is_not_confirmed(self, products, ip):
-        """PHYs are listed on N16 (OPENEDGES, Synopsys), neither with a rate for the node."""
+    def test_16nm_lpddr5_is_listed_without_a_rate(self, products, ip):
+        """PHYs are listed on N16 (OPENEDGES, Synopsys), neither with a rate for the node,
+        so the 4266 MT/s the SKUs use is not confirmed there."""
         f = {x.product_id: x for x in check_ip_availability(products, ip)}
         t64 = f["kpu_t64_32x32_lp5x4_16nm_tsmc_ffp"]
-        assert (t64.protocol, t64.rate_mtps) == ("lpddr5", 6400)
+        assert (t64.protocol, t64.rate_mtps) == ("lpddr5", 4266)
         assert t64.kind is IPFindingKind.RATE_NOT_CONFIRMED
         assert t64.ip_ids == ["openedges_lpddr5x_5_4x_4_phy", "synopsys_lpddr5_4_4x_phy_tsmc"]
 
@@ -151,23 +152,31 @@ class TestCatalogCheck:
         """Synopsys lists LPDDR5 and HBM3 PHYs on TSMC N7, with one rate per product."""
         f = {x.product_id: x for x in check_ip_availability(products, ip)}
         h64 = f["kpu_h64_auto1_lp5x4_7nm_tsmc_hpc"]
-        assert (h64.protocol, h64.kind) == ("lpddr5", IPFindingKind.RATE_NOT_CONFIRMED)
+        assert (h64.protocol, h64.rate_mtps) == ("lpddr5", 6400)
+        assert h64.kind is IPFindingKind.RATE_NOT_CONFIRMED
         assert h64.ip_ids == ["synopsys_lpddr5_4_4x_phy_tsmc"]
         t768 = f["kpu_t768_16x8_hbm3x16_7nm_tsmc_hpc"]
         assert (t768.protocol, t768.kind) == ("hbm3", IPFindingKind.RATE_NOT_CONFIRMED)
         assert t768.ip_ids == ["synopsys_hbm3_phy_tsmc"]
 
-    def test_no_lpddr5x_ip_is_known_on_n7(self, products, ip):
-        """OPENEDGES' 7nm LPDDR5X test chip names no foundry, so it is not mapped to N7."""
-        f = {x.product_id: x for x in check_ip_availability(products, ip)}
-        t64 = f["kpu_t64_32x32_lp5x4_7nm_tsmc_hpc"]
-        assert (t64.protocol, t64.kind) == ("lpddr5x", IPFindingKind.NO_IP)
-
-    def test_no_lpddr5x_ip_is_known_on_12fdx(self, products, ip):
+    def test_no_memory_ip_is_known_on_12fdx(self, products, ip):
         f = {x.product_id: x for x in check_ip_availability(products, ip)}
         fdx = f["kpu_t64_32x32_lp5x4_12nm_gf_fdx"]
-        assert (fdx.process_node_id, fdx.protocol) == ("gf_12fdx", "lpddr5x")
+        assert (fdx.process_node_id, fdx.protocol) == ("gf_12fdx", "lpddr5")
         assert fdx.kind is IPFindingKind.NO_IP
+
+    def test_an_assumed_row_never_proves(self):
+        """A row resting on an assumption gives ``assumed``, a gap, never ``proven``."""
+        row = _row(8533, status="silicon_proven")
+        row["assumption"] = "foundry assumed"
+        f = check_interface("p", "tsmc_n16", "lpddr5", 8533, {"x": _entry([row])})
+        assert f.kind is IPFindingKind.ASSUMED and f.is_gap and "foundry assumed" in f.detail
+
+    def test_sourced_proof_beats_an_assumption(self):
+        sourced = _row(8533, status="silicon_proven")
+        assumed = dict(_row(8533, status="silicon_proven"), assumption="a")
+        entries = {"x": _entry([sourced, assumed])}
+        assert check_interface("p", "tsmc_n16", "lpddr5", 8533, entries).kind is IPFindingKind.PROVEN
 
     def test_12ffc_lpddr5_is_proven_only_to_4266(self, ip):
         """On TSMC 12FFC, LPDDR5 is silicon proven to 4266 MT/s (Dolphin) and

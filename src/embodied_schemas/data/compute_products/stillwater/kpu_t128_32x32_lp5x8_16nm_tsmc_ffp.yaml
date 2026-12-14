@@ -70,7 +70,7 @@ dies:
         kind: per_controller
         per_unit_mtx: 6.0
         count_ref: memory
-      notes: ''
+      notes: 'LPDDR5 PHY per controller, 4266 MT/s: the LPDDR5 part (Micron, rated 6400, shipping 2020) run at the rate Dolphin''s LPDDR5 PHY is silicon proven to on TSMC 12FFC, the same 16 nm generation. TSMC 16nm (volume 2015) prevails for the part. PHY not yet confirmed on N16 at this rate (#160)'
     - name: io_pads
       circuit_class: io
       transistor_source:
@@ -147,7 +147,7 @@ dies:
       memory_type: lpddr5
       memory_size_gb: 16.0
       memory_bus_bits: 128
-      memory_bandwidth_gbps: 96.0
+      memory_bandwidth_gbps: 68.256
       memory_controllers: 8
       l3_kib_per_tile: 256
       l2_kib_per_tile: 32
@@ -278,4 +278,4 @@ notes: 'Mid-range KPU SKU. M0.5 inverse-scaling: T128 keeps 32x32 PE arrays for
   Profiles 6W / 12W (default) / 18W, which compute 4.4 / 8.5 / 12.6 W.
 
   '
-last_updated: '2026-05-09'
+last_updated: '2026-12-14'

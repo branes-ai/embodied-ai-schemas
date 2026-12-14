@@ -1,6 +1,6 @@
 # Branes KPU-T64 module concept, 256-bit memory, 12 nm GF FDX (a process-node variant).
 #
-# branes-ai/embodied-ai-schemas#125: a module containing the T64 SKU, its LPDDR5X and an I/O
+# branes-ai/embodied-ai-schemas#125: a module containing the T64 SKU, its LPDDR5 and an I/O
 # list, with no PCB or placement (graphs derives those). See notes for the assumptions.
 
 id: branes_kpu_t64_lp5x16_module_12nm_gf_fdx
@@ -40,18 +40,18 @@ power:
     cooling_solution_id: active_fan
 memory:
   memory_gb: 32.0
-  memory_type: LPDDR5X
-  memory_bandwidth_gbps: 272.0
+  memory_type: LPDDR5
+  memory_bandwidth_gbps: 204.8
 interfaces:
   camera_csi: 4
   usb3: 1
   ethernet: 1gbps
 board:
   components:
-  - component_id: micron_mt62f1g64d4ek
+  - component_id: micron_mt62f1g64d8ek
     count: 4
     role: main memory
-    notes: 'Stand-in: 4 x 8 GB x64 LPDDR5X packages (8533 MT/s) for the SKU memory (32 GB of LPDDR5X on a
+    notes: 'Stand-in: 4 x 8 GB x64 LPDDR5 packages for the SKU memory (32 GB of LPDDR5 on a
       256-bit bus, 16 x16 controllers), one x64 package per 64 bits; their footprint, mass and
       cost and power stand in for the SKU''s.'
   - component_id: hirose_df40c_60dp_0_4v_51
@@ -72,6 +72,10 @@ market:
   - drones
   - robotics
 confidence: theoretical
+to_be_validated:
+- GF 12FDX has no volume-production date in the catalog, so the prevailing-node rule cannot
+  place the LPDDR5 part (2020) on it
+- no LPDDR5 PHY is known on GF 12FDX; LPDDR5 6400 is assumed, not sourced (#160)
 notes: 'A KPU-T64 compute module concept for SWaP comparison against the incumbent modules (ModalAI VOXL
   2, Jetson Orin Nano / NX); the process-node variant of the T64 process-node sweep, with the 256-bit memory interface
   (4 memory packages) of the T64 memory-width sweep. Performance and power
@@ -88,4 +92,4 @@ notes: 'A KPU-T64 compute module concept for SWaP comparison against the incumbe
   the power-input header are placeholders chosen for a VOXL 2-class flight computer; the T64 die itself
   states only a host interface. A KPU module needs a host processor for those I/O; whether it is on this
   module or the carrier is open.'
-last_updated: '2026-12-11'
+last_updated: '2026-12-14'

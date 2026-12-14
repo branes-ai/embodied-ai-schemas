@@ -482,6 +482,15 @@
   notes: >-
     An IP catalog listing of the Synopsys PHY. The title names the TSMC nodes; the body gives one
     rate for the product ("up to 7200 Mbps"), not per node, and makes no silicon claim.
+- id: openedges_lpddr5x_7nm_release
+  title: OPENEDGES Proud to Announce the World's Only 7nm LPDDR5X PHY IP Operating at 8533 Mbps
+  publisher: OPENEDGES Technology
+  kind: article
+  url: https://www.openedges.com/post/news1106
+  accessed: "2026-12-14"
+  notes: >-
+    Nov 6, 2023. Says the ORBIT LPDDR5X/5/4X/4 PHY is silicon proven at 8533 Mbps on a 7nm test
+    chip; names no foundry.
 - id: openedges_ddr_phy_page
   title: OPENEDGES DDR PHY (OPHY)
   publisher: OPENEDGES Technology

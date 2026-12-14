@@ -41,7 +41,7 @@ power:
 memory:
   memory_gb: 32.0
   memory_type: LPDDR5X
-  memory_bandwidth_gbps: 272.0
+  memory_bandwidth_gbps: 273.056
 interfaces:
   camera_csi: 4
   usb3: 1
@@ -51,7 +51,7 @@ board:
   - component_id: micron_mt62f1g64d4ek
     count: 4
     role: main memory
-    notes: 'Stand-in: 4 x 8 GB x64 LPDDR5X packages (8533 MT/s) for the SKU memory (32 GB of LPDDR5X on a
+    notes: 'Stand-in: 4 x 8 GB x64 LPDDR5X packages for the SKU memory (32 GB of LPDDR5X on a
       256-bit bus, 16 x16 controllers), one x64 package per 64 bits; their footprint, mass and
       cost and power stand in for the SKU''s.'
   - component_id: hirose_df40c_60dp_0_4v_51
@@ -88,4 +88,4 @@ notes: 'A KPU-T64 compute module concept for SWaP comparison against the incumbe
   the power-input header are placeholders chosen for a VOXL 2-class flight computer; the T64 die itself
   states only a host interface. A KPU module needs a host processor for those I/O; whether it is on this
   module or the carrier is open.'
-last_updated: '2026-12-11'
+last_updated: '2026-12-14'

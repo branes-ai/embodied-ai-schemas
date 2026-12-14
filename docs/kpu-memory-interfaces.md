@@ -1,0 +1,117 @@
+# KPU memory interfaces: driven by the DRAM part
+
+Status: in effect from 0.54.0 (2026-12-14). Tracking issue: #160.
+
+An unreleased KPU SKU states a memory interface: a protocol at a data rate, on the SKU's logic
+process node. It is only buildable if a PHY for it exists on that node. The silicon IP catalog
+(`data/silicon-ip/`) records the PHYs the sources show, but it is sparse: no source in it states
+an LPDDR rate on any KPU node. So the design is driven by the **DRAM part** instead, with an
+**integrity rule** that bounds the assumption that makes, and a **flag** that keeps the unconfirmed
+IP visible.
+
+## 1. The DRAM part sets the interface
+
+Each KPU SKU's LPDDR interface runs at the rated speed of a DRAM part in the catalog (on TSMC N16,
+held below it: see below)
+(`data/board-components/dram/`). The modules carry that part as their main memory. Each part
+records when parts of its type and speed grade were first shipping (`memory.available_since`,
+sourced and quoted):
+
+| Part | Type, rated speed | Shipping since | Source |
+|---|---|---|---|
+| `micron_mt62f1g64d8ek`, `micron_mt62f512m64d4ek` | LPDDR5, 6400 MT/s | 2020 | Micron LPDDR5 media kit |
+| `micron_mt62f1g64d4ek` | LPDDR5X, 8533 MT/s | 2022-11 | Micron release, Nov. 15, 2022 |
+
+The date belongs to the vendor's product family at that speed, not to the part number.
+
+## 2. The assumption and the integrity rule
+
+**Assumption:** if a part (or, for an interface with no catalog part, its specification) is
+available at a date, the logic processes prevailing at that date have PHYs for it, or will.
+
+**Integrity rule** (`availability.py`): a process prevails at a date if its technology
+generation reached volume production no more than `PREVAILING_WINDOW_YEARS` (5) years before.
+- **Generations, not derivatives, are dated.** A derivative takes its base generation's year:
+  TSMC 12FFC is dated by 16 nm (2015), N6 by 7 nm (2018).
+- **Later generations count.** IP vendors port PHYs forward to newer nodes.
+- **Older ones are design errors.** `IPFinding.is_design_error` marks them, and
+  `test_kpu_memory_ip_rule.py` fails on any unreleased KPU SKU it marks.
+
+Each process node records its generation and its generation's volume-production date
+(`generation`, `generation_volume_production`, sourced and quoted). Two cases bound the window:
+
+| Case | Generation in volume | Part / spec | Age | Must be |
+|---|---|---|---|---|
+| LPDDR5X on TSMC N7 | 2018 (TSMC 2018 Annual Report) | 2022 | 4 | prevailing |
+| USB 3.2 on a 22 nm node (28 nm generation) | 2011 | 2017 | 6 | too old |
+
+LPDDR5 on TSMC N16 (2015, TSMC 2015 Annual Report) against 2020 is 5 years old, so it
+prevails. LPDDR5X on N16 is 7 years old, so the rule rules it out.
+
+## 3. The flag: IP availability still needs confirming
+
+The assumption never confirms IP. `check_ip_availability()` reports each interface twice:
+- **What the catalog shows**, as before: `no_ip`, `rate_not_confirmed`, `unproven`,
+  `assumed` or `proven`. Anything short of `proven` is a gap (`finding.is_gap`).
+- **The rule's verdict**: `prevailing`, `too_old`, `no_production_date` or `no_component`, with
+  the dating part (`component_id`, `component_available`).
+
+A catalog row can itself rest on an assumption (`NodeAvailability.assumption`), as when a source
+names no foundry. Such a row never counts as proof; an interface it alone supports is `assumed`.
+
+## What the KPU SKUs state
+
+| Node | SKUs | Memory | Rule verdict | Catalog finding (still a gap) |
+|---|---|---|---|---|
+| TSMC N16 | T64 x4 / x8 / x16, T128, T256, H64 | LPDDR5 4266 (6400 part) | prevailing | `rate_not_confirmed`: PHYs listed (OPENEDGES, Synopsys), no rate on the node |
+| TSMC N7 | T64 x4 / x8 / x16, T128, T256, T512 | LPDDR5X 8533 | prevailing | `assumed`: OPENEDGES 7nm PHY, foundry assumed TSMC N7 |
+| TSMC N7 | H64 auto1 | LPDDR5 6400 | prevailing | `rate_not_confirmed`: Synopsys PHY listed, no rate on the node |
+| TSMC N7 | T768 | HBM3 3200 | `no_component` (no HBM3 part in the catalog) | `rate_not_confirmed` |
+| GF 12FDX | T64 x4 / x8 / x16, T128, T256, T512 | LPDDR5 6400 | `no_production_date` | `no_ip`; marked to be validated |
+
+**12FDX.** No source found says GF 12FDX reached volume production, so the rule cannot place it
+in time, and no PHY is known on it. Its SKUs take LPDDR5, the same part as their 16 nm-class
+FinFET peers, and stay flagged on both counts. The designs are kept but marked
+`to_be_validated` (a `ComputeProduct` field listing what a design rests on that no source
+confirms), with one line for each count.
+
+**The OPENEDGES assumption.** OPENEDGES' Nov 6, 2023 release says its LPDDR5X PHY is
+"silicon-proven", demonstrating 8533 Mbps "on its 7nm test chip". It names no foundry. The
+project owner assumed TSMC N7 (2026-12-14) so that a KPU design can use LPDDR5X. The catalog row
+records that assumption, and the N7 LPDDR5X SKUs are `assumed` until a source names TSMC N7.
+
+**16 nm holds at 4266.** The rule allows the part's 6400 on N16. But on TSMC 12FFC, the same
+generation, the catalog shows LPDDR5 silicon proven only to 4266 MT/s (Dolphin), and listed to
+4800 (T2M). The N16 SKUs therefore run the 6400 part at 4266, the rate the generation has proven
+(project owner's decision, 2026-12-14). On N16 itself that rate is still `rate_not_confirmed`.
+
+Bandwidth is the bus width times the rate:
+
+| Bus | LPDDR5 4266 (N16) | LPDDR5 6400 | LPDDR5X 8533 |
+|---|---|---|---|
+| 64-bit (x4) | 34.128 GB/s | 51.2 GB/s | 68.264 GB/s |
+| 128-bit (x8) | 68.256 GB/s | 102.4 GB/s | 136.528 GB/s |
+| 256-bit (x16) | 136.512 GB/s | 204.8 GB/s | 273.056 GB/s |
+| 512-bit (x32) | | 409.6 GB/s | 546.112 GB/s |
+
+Product ids keep their `lp5xN` tokens (N x16 channels, for either type).
+
+## Changing a SKU's memory
+
+1. Pick a catalog DRAM part, adding one with a sourced `available_since` if needed.
+2. Check that the rule finds the SKU's node prevailing. The checker dates the interface by the
+   earliest catalog DRAM part of the same type rated at or above the SKU's rate
+   (`dram_component_for`), which may be earlier than the part you picked.
+3. State the part's rated speed in the SKU and in its module, with the part as main memory
+   (or a lower rate the node's generation has proven, as on N16).
+4. If the rule cannot place the node (`no_production_date`), mark the design: list in
+   `to_be_validated` what it rests on that no source confirms. On a node the rule places, an
+   unconfirmed PHY is carried by the IP finding (`is_gap`) instead, so the design is not marked.
+5. Run `tests/test_kpu_memory_ip_rule.py`. A confirmed PHY goes in `data/silicon-ip/` with a
+   cited source. Until one does, the finding stays a gap.
+
+## Not covered yet
+
+USB, PCIe and MIPI are not checked yet. When they are, the rule applies the same way, dated by
+the specification where no part is in the catalog. Only TSMC N16, N12, N7, N6 and GF 12FDX carry
+generation data so far; the rule reports `no_production_date` elsewhere.

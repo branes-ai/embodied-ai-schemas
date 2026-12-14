@@ -40,6 +40,7 @@ from pathlib import Path
 import yaml
 from pydantic import BaseModel, Field, model_validator
 
+from embodied_schemas.availability import DatedEvent
 from embodied_schemas.dram_power import DramPowerSpec
 from embodied_schemas.gpu import MemoryType
 from embodied_schemas.swapc2 import CostSpec, SourcedDimensions, SourcedValue
@@ -129,6 +130,11 @@ class MemoryDeviceSpec(BaseModel):
     )
     package_on_package: bool = Field(
         False, description="Stacked on the SoC (PoP): adds height and mass, no board area"
+    )
+    available_since: DatedEvent | None = Field(
+        None,
+        description="When parts of this type and speed grade were first shipping; the "
+        "prevailing-node rule (availability.py) dates the interface by it",
     )
     dies: int | None = Field(None, gt=0, description="DRAM dies in the package")
     ranks: int | None = Field(None, gt=0, description="Ranks per channel")

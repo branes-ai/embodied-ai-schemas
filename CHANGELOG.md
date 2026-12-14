@@ -7,6 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.54.0] - 2026-12-14
+
+KPU memory is driven by its DRAM part, bounded by a prevailing-node integrity rule, with IP availability still flagged until confirmed (#160). See `docs/kpu-memory-interfaces.md`.
+
+### Added
+- **`availability.py`:** `DatedEvent`, `NodeVerdict`, `node_verdict()` and `PREVAILING_WINDOW_YEARS` (5).
+  - **The assumption:** if a part (or a spec) is available at a date, the processes prevailing then have PHYs for it.
+  - **The rule:** a process prevails if its generation reached volume production within 5 years before that date. Newer generations count; older ones are design errors.
+  - **The bounds:** LPDDR5X on N7 (4 years) must prevail; USB 3.2 on a 28 nm-generation 22 nm node (6 years) must not.
+- **`ProcessNodeEntry.generation` and `.generation_volume_production`.** Set for TSMC N16 and N12 (16 nm, 2015) and N7 and N6 (7 nm, 2018), quoted from TSMC's 2015 and 2018 annual reports. GF 12FDX has a generation but no date: no source says it reached volume.
+- **`MemoryDeviceSpec.available_since`** on the three Micron DRAM parts: LPDDR5 6400 (2020, media kit) and LPDDR5X 8533 (2022-11, mass production release).
+- **`ComputeProduct.to_be_validated`:** what a design rests on that no source confirms, one line each. Omitted from dumps when empty. Set on the nine GF 12FDX SKUs and modules.
+- **`NodeAvailability.assumption`.** A row resting on an assumption never counts as proof.
+- **New finding kind `assumed`:** an interface supported only by assumed rows.
+- **`check_ip_availability()` now applies the rule** to each finding: `component_id`, `component_available`, `node_verdict` and `node_detail`, plus `is_design_error`. It also exports `dram_component_for()`. `process_nodes` and `components` default to the packaged catalog.
+- **The OPENEDGES LPDDR5X PHY on `tsmc_n7`** at 8533 MT/s, silicon proven, from its Nov 2023 release. The release names no foundry: the TSMC N7 mapping is the project owner's assumption, recorded in the row, so the finding is `assumed`.
+
+### Changed
+- **TSMC N7 T-series SKUs and modules:** LPDDR5X 8533 (68.264 / 136.528 / 273.056 / 546.112 GB/s), with the LPDDR5X module part. The H64 stays on LPDDR5 6400.
+- **TSMC N16 SKUs and modules:** LPDDR5 4266 (34.128 / 68.256 / 136.512 GB/s), the 6400 part held at the rate LPDDR5 is silicon proven to on 12FFC, the same generation; the T128 was 6000.
+- **GF 12FDX SKUs and modules:** LPDDR5X 8500 -> LPDDR5 6400, marked `to_be_validated`. Both the node's date and its IP are flagged.
+- Every KPU interface is still a gap (`is_gap`); none is confirmed.
+
+### Tests
+- New `test_kpu_memory_ip_rule.py`:
+  - the rule's bounds and its edge cases;
+  - each KPU SKU at a catalog part's rated speed, N16 held at the 12FFC-proven 4266;
+  - designs marked to be validated exactly when the rule cannot date their node (the 12FDX ones);
+  - no KPU node too old;
+  - the per-node verdicts;
+  - every KPU interface still a gap;
+  - modules matching their SKUs and parts.
+- `test_silicon_ip.py`: assumed rows never prove; sourced proof beats an assumption; the KPU findings at the new rates.
+
 ## [0.53.0] - 2026-12-13
 
 More memory IP in the silicon IP catalog (#160): Synopsys LPDDR5 and HBM3 PHYs on TSMC nodes.
