@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.53.0] - 2026-12-13
+
+More memory IP in the silicon IP catalog (#160): Synopsys LPDDR5 and HBM3 PHYs on TSMC nodes.
+
+### Added
+- **`synopsys_lpddr5_4_4x_phy_tsmc`**: LPDDR5/4X/4 PHY listed on TSMC 16nm, 12nm, N7, N6 and N5.
+- **`synopsys_hbm3_phy_tsmc`**: HBM3 PHY listed on TSMC N7, N6 and N5.
+- Both come from Design And Reuse catalog listings whose titles name TSMC and the nodes. Each listing gives one rate for the whole product (6400 / 7200 Mbps), not per node. So, as with OPENEDGES' N16 row, no row states a rate, and every row is `listed`: neither listing makes a silicon claim.
+
+### Changed (catalog findings)
+- **`kpu_h64_auto1_lp5x4_7nm_tsmc_hpc`** (LPDDR5 on N7) and **`kpu_t768_16x8_hbm3x16_7nm_tsmc_hpc`** (HBM3 on N7) move from `no_ip` to `rate_not_confirmed`.
+- **16 nm SKUs:** LPDDR5 at 6000-6400 MT/s stays `rate_not_confirmed`, now with two listed PHYs.
+- **Still `no_ip`:** LPDDR5X on N7 and on GF 12FDX. OPENEDGES' silicon-proven 7nm LPDDR5X PHY (8533 Mbps, November 2023 release) names no foundry, so it isn't mapped to N7.
+
+### Tests
+- `test_silicon_ip.py`: the N7 LPDDR5 and HBM3 findings, N7 LPDDR5X still `no_ip`, and the second PHY on N16.
+
 ## [0.52.0] - 2026-12-13
 
 The `systolic_int8_ws` accumulator can be sized on every KPU process node (#96).
