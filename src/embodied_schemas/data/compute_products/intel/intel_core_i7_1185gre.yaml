@@ -75,7 +75,7 @@ dies:
       memory_type: lpddr4x              # stated: LPDDR4x-4267 (DDR4-3200 also supported)
       memory_size_gb: 64.0              # stated: max memory size
       memory_bus_bits: 128              # estimate: 2 channels as 128 bits
-      memory_bandwidth_gbps: 68.3       # estimate: 4267 MT/s x 16 bytes
+      memory_bandwidth_gbps: 68.256     # estimate: 4266 MT/s (JEDEC max; Intel "4267") x 16 bytes
       memory_controllers: 2             # stated: 2 channels
       l3_present: true
       l3_total_kib: 12288               # stated: 12 MB Intel Smart Cache

@@ -56,6 +56,13 @@ densities:
     confidence: theoretical
     source: "TSMC ISSCC 2014"
     notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371)."
+  sram_hp:
+    circuit_class: sram_hp
+    mtx_per_mm2: 52.1
+    library_name: "16FF+ HP-SRAM (dual-port)"
+    confidence: theoretical
+    source: "DERIVED: sram_hd x 180/280 (dual-port 8T vs 6T), the ratio tsmc_n7 and the other nodes use (#96)"
+    notes: "Bitcell density, transistors / bitcell area, with no macro periphery; branes-silicon applies the array efficiency (graphs#371). Read-modify-write memories (systolic accumulators) use it."
   analog:
     circuit_class: analog
     mtx_per_mm2: 4.0
@@ -75,6 +82,7 @@ leakage_w_per_mm2:
   lp_logic: 0.005
   sram_hd: 0.003
   sram_hc: 0.004
+  sram_hp: 0.0072    # DERIVED: sram_hd x 2.4, tsmc_n7's sram_hp / sram_hd leakage ratio (#96)
   analog: 0.001
   io: 0.0005
 
@@ -116,6 +124,7 @@ energy_per_op_sources:
 sram_access_pj_per_byte:
   sram_hd: 0.30
   sram_hc: 0.50
+  sram_hp: 0.80      # DERIVED: sram_hd x 0.40 / 0.15, tsmc_n7's sram_hp / sram_hd ratio (#96)
 
 # DRAM PHY energy (chip-side I/O, excludes the DRAM die's internal cost).
 # Typical LPDDR5 PHY at 16nm: ~7 pJ/byte. HBM2/3 PHY (wider, slower)
