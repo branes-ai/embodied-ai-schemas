@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.54.0] - 2026-12-14
+
+Unreleased KPU SKUs take their memory interface from what the silicon IP catalog can confirm (#160). The rule and its evidence are documented in `docs/kpu-memory-interfaces.md`.
+
+### Changed
+- **The rule**, applied in order:
+  1. the highest silicon-proven rate the catalog ties to the node;
+  2. otherwise, the same on the node's family shrink (N16 -> 12FFC; 12FDX, with no IP, takes the 12 nm-class figure);
+  3. otherwise, the product rate of a PHY listed on the node, capped at the JEDEC maximum.
+
+  No LPDDR5X PHY is mapped to a KPU node, so every KPU SKU uses LPDDR5.
+- **16 nm SKUs and modules:** LPDDR5 6400 (T128: 6000) -> **4266 MT/s**, Dolphin's silicon-proven rate on 12FFC. 64 / 128 / 256-bit: 34.128 / 68.256 / 136.512 GB/s.
+- **N7 SKUs and modules:** LPDDR5X 8500 -> **LPDDR5 6400 MT/s**, the Synopsys PHY listed on N7. 64 / 128 / 256 / 512-bit: 51.2 / 102.4 / 204.8 / 409.6 GB/s. The H64 was already there, and the T768 keeps HBM3.
+- **12FDX SKUs and modules:** LPDDR5X 8500 -> **LPDDR5 4266 MT/s**. No memory IP is known on the node, so the check still reports `no_ip`.
+- **Modules:** the N7 and 12FDX modules' stand-in DRAM is the LPDDR5 package (`micron_mt62f1g64d8ek`) the 16 nm modules use, replacing the LPDDR5X one.
+- **What stays:** product ids keep their `lp5xN` tokens (LPDDR5, N x16 channels); names and notes now say `lpddr5`. Die area, transistors and TDP are unchanged.
+- **Downstream:** graphs' rooflines move with the lower bandwidths.
+
+### Tests
+- New `test_kpu_memory_ip_rule.py`: the rule, computed from the catalog, holds every unreleased KPU SKU; modules match their SKUs. A rate added to the catalog fails it until the SKUs follow.
+- `test_silicon_ip.py`: the KPU findings at the new rates.
+
 ## [0.53.0] - 2026-12-13
 
 More memory IP in the silicon IP catalog (#160): Synopsys LPDDR5 and HBM3 PHYs on TSMC nodes.

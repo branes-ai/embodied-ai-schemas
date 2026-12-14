@@ -1,5 +1,5 @@
 id: kpu_t512_32x32_lp5x32_12nm_gf_fdx
-name: KPU T512 (32x32 PE, lpddr5x x32, 12nm FDX, energy-efficient)
+name: KPU T512 (32x32 PE, lpddr5 x32, 12nm FDX, energy-efficient)
 vendor: stillwater
 kind: chip
 packaging:
@@ -70,7 +70,7 @@ dies:
         kind: per_controller
         per_unit_mtx: 6.0
         count_ref: memory
-      notes: ''
+      notes: 'LPDDR5 PHY per controller, 4266 MT/s; no memory IP is known on GF 12FDX, so this is the 12 nm-class rate silicon proven on TSMC 12FFC (Dolphin) (#160)'
     - name: io_pads
       circuit_class: io
       transistor_source:
@@ -144,10 +144,10 @@ dies:
       router_circuit_class: hp_logic
       bisection_bandwidth_gbps: 256.0
     memory:
-      memory_type: lpddr5x
+      memory_type: lpddr5
       memory_size_gb: 64.0
       memory_bus_bits: 512
-      memory_bandwidth_gbps: 544.0
+      memory_bandwidth_gbps: 273.024
       memory_controllers: 32
       l3_kib_per_tile: 256
       l2_kib_per_tile: 32
@@ -412,6 +412,6 @@ market:
   model_tier: enthusiast
   is_available: false
 confidence: theoretical
-notes: Tile-count sweep at GF 12FDX, lpddr5x x32, 32x32 PE arrays. Same (clock, Vdd) operating
+notes: Tile-count sweep at GF 12FDX, lpddr5 x32, 32x32 PE arrays. Same (clock, Vdd) operating
   points as the rest of the sweep so derived TDP scales purely with chip size.
-last_updated: '2026-05-11'
+last_updated: '2026-12-14'

@@ -63,7 +63,7 @@ dies:
         kind: per_controller
         per_unit_mtx: 6.0
         count_ref: memory
-      notes: LPDDR5 PHY per controller, 6400 MT/s (the LPDDR5 maximum)
+      notes: 'LPDDR5 PHY per controller, 6400 MT/s, the rate of the Synopsys LPDDR5 PHY listed on TSMC N7 (the LPDDR5 maximum); no LPDDR5X PHY is known on N7 (#160)'
     - name: io_pads
       circuit_class: io
       transistor_source:
@@ -626,4 +626,4 @@ notes: 'Reference heterogeneous KPU for embodied autonomy: a PE fabric of three 
   classes, a weight-stationary systolic array for dense GEMM and convolution, and
   an ISP -> SGM -> VIO fixed-function chain. Every tile class comes from the embodied-schemas
   tile-class library; the SKU only states how many of each and where they sit.'
-last_updated: '2026-09-16'
+last_updated: '2026-12-14'

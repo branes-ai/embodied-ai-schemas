@@ -70,7 +70,7 @@ dies:
         kind: per_controller
         per_unit_mtx: 6.0
         count_ref: memory
-      notes: LPDDR5 PHY per controller, 6400 MT/s (the LPDDR5 maximum)
+      notes: 'LPDDR5 PHY per controller, 4266 MT/s, the fastest LPDDR5 rate silicon proven on a TSMC 16 nm-family node (Dolphin, 12FFC); no source states a rate on N16 (#160)'
     - name: io_pads
       circuit_class: io
       transistor_source:
@@ -147,7 +147,7 @@ dies:
       memory_type: lpddr5
       memory_size_gb: 8.0
       memory_bus_bits: 64
-      memory_bandwidth_gbps: 51.2
+      memory_bandwidth_gbps: 34.128
       memory_controllers: 4
       l3_kib_per_tile: 256
       l2_kib_per_tile: 32
@@ -328,4 +328,4 @@ notes: 'Entry-level KPU SKU for edge AI: drones, mobile robots, fanless industri
   TSMC N16 process. Profiles 3W / 6W (default) / 10W, which compute 2.2 / 4.3 / 7.1 W.
 
   '
-last_updated: '2026-05-09'
+last_updated: '2026-12-14'

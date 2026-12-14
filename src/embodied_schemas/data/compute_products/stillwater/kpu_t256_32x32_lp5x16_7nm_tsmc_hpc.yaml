@@ -1,5 +1,5 @@
 id: kpu_t256_32x32_lp5x16_7nm_tsmc_hpc
-name: KPU T256 (32x32 PE, lpddr5x x16, TSMC N7 HPC)
+name: KPU T256 (32x32 PE, lpddr5 x16, TSMC N7 HPC)
 vendor: stillwater
 kind: chip
 packaging:
@@ -70,7 +70,7 @@ dies:
         kind: per_controller
         per_unit_mtx: 6.0
         count_ref: memory
-      notes: ''
+      notes: 'LPDDR5 PHY per controller, 6400 MT/s, the rate of the Synopsys LPDDR5 PHY listed on TSMC N7 (the LPDDR5 maximum); no LPDDR5X PHY is known on N7 (#160)'
     - name: io_pads
       circuit_class: io
       transistor_source:
@@ -144,10 +144,10 @@ dies:
       router_circuit_class: hp_logic
       bisection_bandwidth_gbps: 256.0
     memory:
-      memory_type: lpddr5x
+      memory_type: lpddr5
       memory_size_gb: 32.0
       memory_bus_bits: 256
-      memory_bandwidth_gbps: 272.0
+      memory_bandwidth_gbps: 204.8
       memory_controllers: 16
       l3_kib_per_tile: 256
       l2_kib_per_tile: 32
@@ -326,7 +326,7 @@ swapc2:
         = tsmc_n7.defect_density@anandtech_2020_08_25_tsmc_d0 (HVM+3Q))'
       notes: 647 gross dies, yield 0.915; die only, no package or test
 confidence: theoretical
-notes: Tile-count sweep at TSMC N7 HPC, lpddr5x x16, 32x32 PE arrays. Identical architecture
+notes: Tile-count sweep at TSMC N7 HPC, lpddr5 x16, 32x32 PE arrays. Identical architecture
   and (clock, Vdd) operating points to the 12nm_gf_fdx sweep -- only the process node varies
   between the two.
-last_updated: '2026-05-11'
+last_updated: '2026-12-14'

@@ -162,6 +162,10 @@ filled-in assumption.
 4. A rate the source does not tie to the node stays `null`; a node the source does not tie to
    a foundry is mapped only when one foundry sells a node by that name, with a note
 
+Unreleased KPU SKUs take their memory protocol and rate from this catalog by the rule in
+`docs/kpu-memory-interfaces.md`; `tests/test_kpu_memory_ip_rule.py` holds them to it, so a
+new rate in the catalog means updating the SKUs.
+
 ### Adding Models
 
 1. Create `src/embodied_schemas/data/models/{type}/{model}.yaml`
