@@ -1,0 +1,48 @@
+# Synopsys LPDDR5/4/4X PHY on TSMC 16nm, 12nm, N7, N6 and N5 (embodied-ai-schemas#160).
+id: synopsys_lpddr5_4_4x_phy_tsmc
+name: Synopsys LPDDR5/4/4X PHY
+vendor: synopsys
+kind: phy
+protocols: [lpddr5, lpddr4x, lpddr4]
+availability:
+- process_node_id: tsmc_n16
+  node_as_written: 16nm
+  protocols: [lpddr5, lpddr4x, lpddr4]
+  max_data_rate_mtps: null
+  status: listed
+  source_id: synopsys_lpddr5_4_4x_phy_tsmc_dr_listing
+  quote: "LPDDR5/4/4X PHY in TSMC (16nm, 12nm, N7, N6, N5)"
+- process_node_id: tsmc_n12
+  node_as_written: 12nm
+  protocols: [lpddr5, lpddr4x, lpddr4]
+  max_data_rate_mtps: null
+  status: listed
+  source_id: synopsys_lpddr5_4_4x_phy_tsmc_dr_listing
+  quote: "LPDDR5/4/4X PHY in TSMC (16nm, 12nm, N7, N6, N5)"
+- process_node_id: tsmc_n7
+  node_as_written: N7
+  protocols: [lpddr5, lpddr4x, lpddr4]
+  max_data_rate_mtps: null
+  status: listed
+  source_id: synopsys_lpddr5_4_4x_phy_tsmc_dr_listing
+  quote: "LPDDR5/4/4X PHY in TSMC (16nm, 12nm, N7, N6, N5)"
+- process_node_id: tsmc_n6
+  node_as_written: N6
+  protocols: [lpddr5, lpddr4x, lpddr4]
+  max_data_rate_mtps: null
+  status: listed
+  source_id: synopsys_lpddr5_4_4x_phy_tsmc_dr_listing
+  quote: "LPDDR5/4/4X PHY in TSMC (16nm, 12nm, N7, N6, N5)"
+- process_node_id: tsmc_n5
+  node_as_written: N5
+  protocols: [lpddr5, lpddr4x, lpddr4]
+  max_data_rate_mtps: null
+  status: listed
+  source_id: synopsys_lpddr5_4_4x_phy_tsmc_dr_listing
+  quote: "LPDDR5/4/4X PHY in TSMC (16nm, 12nm, N7, N6, N5)"
+notes: >-
+  The listing's title names TSMC and the nodes. Its body gives one rate for the product, "LPDDR5,
+  LPDDR4, and LPDDR4X SDRAM interfaces operating at up to 6400 Mbps", without tying it to a node, so
+  no row states a rate: 6400 Mbps on TSMC 16nm, which the 16 nm KPU SKUs need, is still not confirmed.
+  The listing makes no silicon claim, so every row is listed.
+last_updated: "2026-12-13"

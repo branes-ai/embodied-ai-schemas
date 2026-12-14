@@ -464,6 +464,24 @@
   notes: >-
     Gives the maximum DRAM data rate per protocol. Only the URL says "silicon proven"; the page text
     makes no silicon claim, so the catalog lists it as listed.
+- id: synopsys_lpddr5_4_4x_phy_tsmc_dr_listing
+  title: LPDDR5/4/4X PHY in TSMC (16nm, 12nm, N7, N6, N5)
+  publisher: Design And Reuse (Synopsys listing)
+  kind: product_page
+  url: https://us.design-reuse.com/sip/lpddr5-4-4x-phy-in-tsmc-16nm-12nm-n7-n6-n5-ip-53803/
+  accessed: "2026-12-13"
+  notes: >-
+    An IP catalog listing of the Synopsys PHY. The title names the TSMC nodes; the body gives one
+    rate for the product ("up to 6400 Mbps"), not per node, and makes no silicon claim.
+- id: synopsys_hbm3_phy_tsmc_dr_listing
+  title: HBM3 PHY in TSMC (N5, N6, N7)
+  publisher: Design And Reuse (Synopsys listing)
+  kind: product_page
+  url: https://us.design-reuse.com/sip/hbm3-phy-in-tsmc-n5-n6-n7-ip-53793/
+  accessed: "2026-12-13"
+  notes: >-
+    An IP catalog listing of the Synopsys PHY. The title names the TSMC nodes; the body gives one
+    rate for the product ("up to 7200 Mbps"), not per node, and makes no silicon claim.
 - id: openedges_ddr_phy_page
   title: OPENEDGES DDR PHY (OPHY)
   publisher: OPENEDGES Technology
