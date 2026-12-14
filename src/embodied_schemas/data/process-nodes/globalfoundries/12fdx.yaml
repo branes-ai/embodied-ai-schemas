@@ -142,6 +142,9 @@ metal_stack:
   confidence: theoretical
   source: "Front-side power: backside power delivery first ships at the 2 nm class (Intel 20A/18A PowerVia, TSMC A16 Super Power Rail); no node of this era has it"
 
+generation: "GlobalFoundries 12nm FD-SOI"
+# generation_volume_production is not set: no source found states that 12FDX reached volume
+# production, so the prevailing-node rule (availability.py) cannot date it (#160).
 source: "GlobalFoundries 12FDX disclosures 2017-2019; Wikichip FD-SOI"
 confidence: theoretical
 last_updated: "2026-05-09"

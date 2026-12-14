@@ -144,6 +144,13 @@ metal_stack:
   confidence: theoretical
   source: "Front-side power: TSMC's first backside power delivery (Super Power Rail) is A16, announced at its 2024 North America Technology Symposium"
 
+generation: "TSMC 7nm FinFET"
+generation_volume_production:
+  year: 2018
+  month: 6
+  source: "TSMC 2018 Annual Report, page 12, https://investor.tsmc.com/static/annualReports/2018/english/ebook/files/basic-html/page12.html"
+  quote: "7nm FinFET technology entered volume production in in the second quarter of 2018"
+  notes: "N6 is a 7nm-generation derivative and takes the generation's date."
 source: "TSMC N6 design rule scaling vs N7; widely reported mobile-SoC characteristics"
 confidence: theoretical
 last_updated: "2026-05-18"

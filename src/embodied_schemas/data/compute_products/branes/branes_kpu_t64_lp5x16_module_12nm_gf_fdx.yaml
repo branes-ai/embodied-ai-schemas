@@ -41,7 +41,7 @@ power:
 memory:
   memory_gb: 32.0
   memory_type: LPDDR5
-  memory_bandwidth_gbps: 136.512
+  memory_bandwidth_gbps: 204.8
 interfaces:
   camera_csi: 4
   usb3: 1

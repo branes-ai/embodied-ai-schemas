@@ -28,6 +28,11 @@ memory:
   bus_width_bits: 64
   channels: 4
   max_data_rate_mtps: 6400
+  available_since:
+    year: 2020
+    source: "Micron, LPDDR5 media kit, https://www.micron.com/about/newsroom/media-relations/media-kits/lpddr5-media-kit"
+    quote: "The LPDDR5 ships to customers in capacities of 6GB, 8GB and 12GB and at data speeds of 5.5Gbps and 6.4Gbps."
+    notes: "The kit is undated; the year is from its next sentence, 'In the first half of calendar 2020, Micron LPDDR5 will also be available in a UFS-based multichip package (uMCP5)'. Dates Micron LPDDR5 at 6.4 Gbps, the family, not this part number."
   dies: 4  # x16 dies, one channel each (datasheet Table 2)
   ranks: 1
   power:

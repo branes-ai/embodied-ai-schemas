@@ -1,16 +1,11 @@
-"""KPU SKU memory follows what the silicon IP catalog can confirm (#160).
+"""KPU memory is driven by its DRAM part, bounded by the prevailing-node rule (#160).
 
-The rule, documented in docs/kpu-memory-interfaces.md, sets each unreleased KPU
-SKU's LPDDR interface from the catalog, in this order:
-
-1. the highest silicon-proven rate the catalog ties to the SKU's node;
-2. otherwise, the highest silicon-proven rate on the node's family shrink
-   (TSMC N16 -> 12FFC; GF 12FDX, which has no IP at all, takes the same
-   12 nm-class figure);
-3. otherwise, the product rate of a PHY listed on the node, capped at the
-   protocol's JEDEC maximum (TSMC N7: Synopsys LPDDR5, 6400 MT/s).
-
-The protocol is LPDDR5 throughout: no LPDDR5X PHY is mapped to a KPU node.
+See docs/kpu-memory-interfaces.md. Each unreleased KPU SKU's LPDDR interface
+runs at the rated speed of a catalog DRAM part. The part's date says which
+logic processes are assumed to have a PHY for it (``availability``):
+generations in volume production no more than ``PREVAILING_WINDOW_YEARS``
+before it. A node older than that is a design error. The assumption never
+confirms IP: every interface the catalog does not prove stays a gap.
 """
 
 from __future__ import annotations
@@ -18,78 +13,96 @@ from __future__ import annotations
 import pytest
 
 from embodied_schemas import (
+    PREVAILING_WINDOW_YEARS,
     IPFindingKind,
+    NodeVerdict,
     check_ip_availability,
+    dram_component_for,
+    load_board_components,
     load_compute_products,
+    load_process_nodes,
     load_silicon_ip,
+    node_verdict,
 )
-from embodied_schemas.silicon_ip import IPStatus
-
-#: The node whose silicon-proven rates stand in for a node with none of its own (rule step 2).
-FAMILY_SHRINK = {"tsmc_n16": "tsmc_n12", "gf_12fdx": "tsmc_n12"}
-#: Rule step 3: the product rate of the PHY listed on the node (Synopsys LPDDR5/4/4X,
-#: "up to 6400 Mbps"), which is also LPDDR5's JEDEC maximum (JESD209-5).
-LISTED_PRODUCT_RATE = {"tsmc_n7": 6400}
 
 IP = load_silicon_ip()
 PRODUCTS = load_compute_products()
-LPDDR_FINDINGS = [
-    f
-    for f in check_ip_availability(PRODUCTS, IP)
-    if f.product_id.startswith("kpu_") and f.protocol.startswith("lpddr")
+NODES = load_process_nodes()
+PARTS = load_board_components()
+FINDINGS = check_ip_availability(PRODUCTS, IP, process_nodes=NODES, components=PARTS)
+KPU_LPDDR = [
+    f for f in FINDINGS if f.product_id.startswith("kpu_") and f.protocol.startswith("lpddr")
 ]
 
 
-def _proven_max(node: str, protocol: str) -> float | None:
-    rates = [
-        row.max_data_rate_mtps
-        for entry in IP.values()
-        for row in entry.availability
-        if row.process_node_id == node
-        and protocol in {p.value for p in row.protocols}
-        and row.status is IPStatus.SILICON_PROVEN
-        and row.max_data_rate_mtps
-    ]
-    return max(rates) if rates else None
+class TestRule:
+    def test_window_bounds(self):
+        """The two cases that bound the window."""
+        assert node_verdict(2018, 2022)[0] is NodeVerdict.PREVAILING  # LPDDR5X on TSMC N7
+        assert node_verdict(2011, 2017)[0] is NodeVerdict.TOO_OLD  # USB 3.2 on a 28 nm-gen node
+        assert node_verdict(2015, 2020)[0] is NodeVerdict.PREVAILING  # LPDDR5 on TSMC N16
+        assert PREVAILING_WINDOW_YEARS == 5
+
+    def test_newer_generations_prevail(self):
+        assert node_verdict(2024, 2020)[0] is NodeVerdict.PREVAILING
+
+    def test_missing_dates(self):
+        assert node_verdict(None, 2020)[0] is NodeVerdict.NO_PRODUCTION_DATE
+        assert node_verdict(2018, None)[0] is NodeVerdict.NO_COMPONENT
+
+    def test_lpddr5x_is_too_new_for_n16(self):
+        part = dram_component_for("lpddr5x", 8533, PARTS)
+        assert part[0] == "micron_mt62f1g64d4ek" and part[1].label() == "2022-11"
+        gen = NODES["tsmc_n16"].generation_volume_production.year
+        assert node_verdict(gen, part[1].year)[0] is NodeVerdict.TOO_OLD
+
+    def test_the_earliest_part_dates_the_interface(self):
+        part = dram_component_for("lpddr5", 4266, PARTS)
+        assert part[1].year == 2020
+        assert dram_component_for("lpddr5", 9600, PARTS) is None
 
 
-def _rule_rate(node: str, protocol: str) -> float:
-    own = _proven_max(node, protocol)
-    if own is not None:
-        return own
-    if node in FAMILY_SHRINK:
-        shrink = _proven_max(FAMILY_SHRINK[node], protocol)
-        if shrink is not None:
-            return shrink
-    return LISTED_PRODUCT_RATE[node]
+class TestKpuSkus:
+    def test_every_unreleased_kpu_lpddr_interface_is_checked(self):
+        assert len(KPU_LPDDR) == 19
+
+    @pytest.mark.parametrize("finding", KPU_LPDDR, ids=lambda f: f.product_id)
+    def test_rate_is_a_catalog_parts_rated_speed(self, finding):
+        part = PARTS[finding.component_id]
+        assert finding.rate_mtps == pytest.approx(part.memory.max_data_rate_mtps)
+
+    @pytest.mark.parametrize("finding", KPU_LPDDR, ids=lambda f: f.product_id)
+    def test_no_node_is_too_old(self, finding):
+        assert not finding.is_design_error, finding.node_detail
+
+    def test_n7_t_series_use_lpddr5x(self):
+        n7 = [f for f in KPU_LPDDR if f.process_node_id == "tsmc_n7"]
+        assert {f.protocol for f in n7 if not f.product_id.startswith("kpu_h64")} == {"lpddr5x"}
+
+    @pytest.mark.parametrize(
+        ("node", "verdict"),
+        [
+            ("tsmc_n16", NodeVerdict.PREVAILING),
+            ("tsmc_n7", NodeVerdict.PREVAILING),
+            ("gf_12fdx", NodeVerdict.NO_PRODUCTION_DATE),
+        ],
+    )
+    def test_node_verdicts(self, node, verdict):
+        assert {f.node_verdict for f in KPU_LPDDR if f.process_node_id == node} == {verdict}
 
 
-def test_every_unreleased_kpu_lpddr_interface_is_checked():
-    assert len(LPDDR_FINDINGS) == 19
-    assert {f.process_node_id for f in LPDDR_FINDINGS} == {"tsmc_n16", "tsmc_n7", "gf_12fdx"}
+class TestStillFlagged:
+    """The assumption never confirms IP: every KPU interface is still a gap."""
 
+    def test_every_kpu_interface_is_a_gap(self):
+        kpu = [f for f in FINDINGS if f.product_id.startswith("kpu_")]
+        assert kpu and all(f.is_gap for f in kpu)
 
-@pytest.mark.parametrize("finding", LPDDR_FINDINGS, ids=lambda f: f.product_id)
-def test_kpu_memory_follows_the_catalog_rule(finding):
-    assert finding.protocol == "lpddr5", "no LPDDR5X PHY is mapped to a KPU node"
-    assert finding.rate_mtps == pytest.approx(_rule_rate(finding.process_node_id, "lpddr5"))
-
-
-def test_rule_rates_today():
-    """The rates the rule gives on today's catalog: 4266 on N16 and 12FDX, 6400 on N7."""
-    assert _rule_rate("tsmc_n16", "lpddr5") == 4266
-    assert _rule_rate("gf_12fdx", "lpddr5") == 4266
-    assert _rule_rate("tsmc_n7", "lpddr5") == 6400
-
-
-def test_n16_and_n7_interfaces_have_a_listed_phy():
-    """Steps 2 and 3 leave the rate unconfirmed, but on N16 and N7 a PHY for the
-    protocol is at least listed; 12FDX has none (the documented gap)."""
-    for f in LPDDR_FINDINGS:
-        if f.process_node_id == "gf_12fdx":
-            assert f.kind is IPFindingKind.NO_IP
-        else:
-            assert f.kind is IPFindingKind.RATE_NOT_CONFIRMED and f.ip_ids
+    def test_n7_lpddr5x_rests_on_the_assumed_openedges_row(self):
+        f = {x.product_id: x for x in FINDINGS}["kpu_t64_32x32_lp5x4_7nm_tsmc_hpc"]
+        assert (f.protocol, f.rate_mtps, f.kind) == ("lpddr5x", 8533, IPFindingKind.ASSUMED)
+        assert "needs confirming" in f.detail
+        assert f.ip_ids == ["openedges_lpddr5x_5_4x_4_phy"]
 
 
 def test_modules_match_their_skus():
@@ -100,3 +113,5 @@ def test_modules_match_their_skus():
         mem = sku.dies[0].blocks[0].memory
         assert product.memory.memory_type.upper() == mem.memory_type.value.upper(), pid
         assert product.memory.memory_bandwidth_gbps == mem.memory_bandwidth_gbps, pid
+        part = next(c for c in product.board.components if c.role == "main memory")
+        assert PARTS[part.component_id].memory.dram_type == mem.memory_type, pid

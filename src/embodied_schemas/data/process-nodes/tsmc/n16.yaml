@@ -173,6 +173,11 @@ metal_stack:
   confidence: theoretical
   source: "Front-side power: TSMC's first backside power delivery (Super Power Rail) is A16, announced at its 2024 North America Technology Symposium"
 
+generation: "TSMC 16nm FinFET"
+generation_volume_production:
+  year: 2015
+  source: "TSMC 2015 Annual Report, Market/Business Summary, https://investor.tsmc.com/static/annualReports/2015/english/e_2_2.html"
+  quote: "16nm FinFET Plus technology (16FF+) entered high-volume production in 2015 with yield ramping ahead of plan."
 source: "Wikichip TSMC 16 nm; TSMC ISSCC 2014/2015"
 confidence: theoretical
 last_updated: "2026-05-09"

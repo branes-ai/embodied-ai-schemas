@@ -18,7 +18,14 @@ reported gap, never a filled-in assumption:
   above the product's;
 - ``unproven``: the rate is met only by entries that are listed or
   announced, not silicon proven;
+- ``assumed``: the rate is met only by a row whose node mapping is an
+  assumption (``NodeAvailability.assumption``), not a source's words;
 - ``proven``: a silicon-proven entry states a rate at or above it.
+
+Each finding also carries the prevailing-node rule (``availability``): the
+DRAM part the interface is dated by, and whether the product's node prevails
+at that part's date. ``too_old`` is a design error; the other verdicts leave
+the catalog finding, and its gap, as they are.
 
 Only memory interfaces are checked so far: a memory block's type and the
 per-pin rate its bandwidth implies over its bus width.
@@ -35,6 +42,8 @@ from collections.abc import Mapping
 from enum import Enum
 
 from pydantic import BaseModel, Field, model_validator
+
+from embodied_schemas.availability import NodeVerdict, node_verdict
 
 
 class IPProtocol(str, Enum):
@@ -86,6 +95,12 @@ class NodeAvailability(BaseModel):
     rate_quote: str | None = Field(
         None, description="The exact text stating the rate, when it is not in quote"
     )
+    assumption: str | None = Field(
+        None,
+        description="Set when the row rests on an assumption rather than the source's words "
+        "(e.g. a foundry the source does not name): who assumed what, and when. The check "
+        "never counts such a row as confirmation",
+    )
     notes: str = ""
 
     model_config = {"extra": "forbid"}
@@ -121,6 +136,7 @@ class IPFindingKind(str, Enum):
     NO_IP = "no_ip"
     RATE_NOT_CONFIRMED = "rate_not_confirmed"
     UNPROVEN = "unproven"
+    ASSUMED = "assumed"
     PROVEN = "proven"
 
 
@@ -136,11 +152,24 @@ class IPFinding(BaseModel):
         default_factory=list, description="The entries offering the protocol on the node"
     )
     detail: str
+    component_id: str | None = Field(
+        None, description="The dated DRAM part the interface is dated by (prevailing-node rule)"
+    )
+    component_available: str | None = Field(None, description="That part's date, YYYY[-MM]")
+    node_verdict: NodeVerdict | None = Field(
+        None, description="The prevailing-node rule's verdict; None when not evaluated"
+    )
+    node_detail: str = ""
 
     @property
     def is_gap(self) -> bool:
         """Whether the catalog fails to show the interface is buildable."""
         return self.kind is not IPFindingKind.PROVEN
+
+    @property
+    def is_design_error(self) -> bool:
+        """Whether the node is too old for the interface (the integrity rule)."""
+        return self.node_verdict is NodeVerdict.TOO_OLD
 
 
 def _memory_interfaces(product) -> list[tuple[str, str, float]]:
@@ -171,19 +200,21 @@ def check_interface(
     ip_entries: Mapping[str, SiliconIPEntry],
 ) -> IPFinding:
     """Check one interface (protocol at a rate, on a node) against the catalog."""
-    rows = [
+    offered = [
         (ip.id, row)
         for ip in ip_entries.values()
         for row in ip.availability
         if row.process_node_id == node and protocol in {p.value for p in row.protocols}
     ]
-    ids = sorted({i for i, _ in rows})
-    need = f"{protocol} at {rate_mtps:g} MT/s on {node}"
-    fast = [
+    ids = sorted({i for i, _ in offered})
+    rows = [(i, r) for i, r in offered if r.assumption is None]
+    assumed = [
         (i, r)
-        for i, r in rows
-        if r.max_data_rate_mtps and r.max_data_rate_mtps >= rate_mtps
+        for i, r in offered
+        if r.assumption is not None and r.max_data_rate_mtps and r.max_data_rate_mtps >= rate_mtps
     ]
+    need = f"{protocol} at {rate_mtps:g} MT/s on {node}"
+    fast = [(i, r) for i, r in rows if r.max_data_rate_mtps and r.max_data_rate_mtps >= rate_mtps]
     proven = [i for i, r in fast if r.status is IPStatus.SILICON_PROVEN]
     if not rows:
         kind, detail = IPFindingKind.NO_IP, f"no IP in the catalog offers {protocol} on {node}"
@@ -199,6 +230,13 @@ def check_interface(
     else:
         kind = IPFindingKind.PROVEN
         detail = f"{need}: silicon proven ({', '.join(sorted(set(proven)))})"
+    if kind is not IPFindingKind.PROVEN and assumed:
+        names = ", ".join(sorted({i for i, _ in assumed}))
+        kind = IPFindingKind.ASSUMED
+        detail = (
+            f"{need}: met only under an assumption ({names}: {assumed[0][1].assumption}); "
+            "IP availability still needs confirming"
+        )
     return IPFinding(
         product_id=product_id,
         process_node_id=node,
@@ -210,19 +248,47 @@ def check_interface(
     )
 
 
+def dram_component_for(protocol: str, rate_mtps: float, components: Mapping[str, object]):
+    """The earliest-dated catalog DRAM part of ``protocol`` rated at or above
+    ``rate_mtps``: the component that dates the interface. None if none."""
+    best = None
+    for cid in sorted(components):
+        mem = getattr(components[cid], "memory", None)
+        since = getattr(mem, "available_since", None)
+        kind = getattr(getattr(mem, "dram_type", None), "value", None)
+        if since is None or kind != protocol:
+            continue
+        if not mem.max_data_rate_mtps or mem.max_data_rate_mtps < rate_mtps:
+            continue
+        key = (since.year, since.month or 12)
+        if best is None or key < best[0]:
+            best = (key, cid, since)
+    return None if best is None else (best[1], best[2])
+
+
 def check_ip_availability(
     products: Mapping[str, object],
     ip_entries: Mapping[str, SiliconIPEntry],
     include_available: bool = False,
+    process_nodes: Mapping[str, object] | None = None,
+    components: Mapping[str, object] | None = None,
 ) -> list[IPFinding]:
-    """Check each product's memory interfaces against the IP catalog.
+    """Check each product's memory interfaces against the IP catalog and the
+    prevailing-node rule.
 
     Products on the market (``market.is_available``) are skipped unless
     ``include_available``: a shipping product is its own evidence that its
     IP exists. Returns one finding per product, node, protocol and rate, in
     product id order; ``finding.is_gap`` marks the ones the catalog does not
-    show are buildable.
+    show are buildable, and ``finding.is_design_error`` the ones whose node is
+    too old for the interface. ``process_nodes`` and ``components`` default to
+    the packaged catalog.
     """
+    if process_nodes is None or components is None:
+        from embodied_schemas.loaders import load_board_components, load_process_nodes
+
+        process_nodes = load_process_nodes() if process_nodes is None else process_nodes
+        components = load_board_components() if components is None else components
     findings = []
     for pid in sorted(products):
         product = products[pid]
@@ -230,7 +296,15 @@ def check_ip_availability(
         if not include_available and market is not None and market.is_available:
             continue
         for node, protocol, rate in _memory_interfaces(product):
-            findings.append(check_interface(pid, node, protocol, rate, ip_entries))
+            finding = check_interface(pid, node, protocol, rate, ip_entries)
+            part = dram_component_for(protocol, rate, components)
+            gen = getattr(process_nodes.get(node), "generation_volume_production", None)
+            verdict, why = node_verdict(gen.year if gen else None, part[1].year if part else None)
+            finding.component_id = part[0] if part else None
+            finding.component_available = part[1].label() if part else None
+            finding.node_verdict = verdict
+            finding.node_detail = why
+            findings.append(finding)
     return findings
 
 

@@ -441,6 +441,12 @@ from embodied_schemas.hardware_shim import (
     compute_product_to_hardware_entry,
     resolve_hardware_id,
 )
+from embodied_schemas.availability import (
+    PREVAILING_WINDOW_YEARS,
+    DatedEvent,
+    NodeVerdict,
+    node_verdict,
+)
 from embodied_schemas.silicon_ip import (
     IPFinding,
     IPFindingKind,
@@ -452,6 +458,7 @@ from embodied_schemas.silicon_ip import (
     check_interface,
     check_ip_availability,
     check_silicon_ip_references,
+    dram_component_for,
 )
 from embodied_schemas.loaders import (
     load_gpus,
@@ -721,6 +728,11 @@ __all__ = [
     "check_ip_availability",
     "check_interface",
     "check_silicon_ip_references",
+    "dram_component_for",
+    "DatedEvent",
+    "NodeVerdict",
+    "PREVAILING_WINDOW_YEARS",
+    "node_verdict",
     "load_kpus",
     "load_compute_products",
     # KPU SKU

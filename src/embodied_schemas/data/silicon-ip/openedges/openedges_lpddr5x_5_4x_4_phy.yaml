@@ -16,5 +16,16 @@ availability:
     The page names no foundry. 16nm is mapped to TSMC N16, the only foundry node sold as 16 nm; the
     page's 12nm and 7/6nm are not mapped, since more than one foundry sells nodes by those names. The
     page's rates ("Up to 8533 Mbps for LPDDR5x") are not tied to a node, so no rate is given here.
+- process_node_id: tsmc_n7
+  node_as_written: 7nm
+  protocols: [lpddr5x]
+  max_data_rate_mtps: 8533
+  status: silicon_proven
+  source_id: openedges_lpddr5x_7nm_release
+  quote: "having demonstrated 8533 Mbps data rates in LPDDR5X mode on its 7nm test chip"
+  assumption: >-
+    Foundry assumed to be TSMC N7 by the project owner (2026-12-14), so that a KPU design can use
+    LPDDR5X; the release names no foundry. The check reports this row as assumed until a source
+    names TSMC N7.
 notes: The memory controller is a separate OPENEDGES product (OMC).
 last_updated: "2026-12-13"

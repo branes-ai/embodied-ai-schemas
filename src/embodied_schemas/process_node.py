@@ -33,6 +33,7 @@ from pydantic import (
     model_validator,
 )
 
+from embodied_schemas.availability import DatedEvent
 from embodied_schemas.gpu import Foundry
 from embodied_schemas.serialization import omit_if_default
 
@@ -510,6 +511,16 @@ class ProcessNodeEntry(BaseModel):
     )
 
     # Provenance
+    generation: str | None = Field(
+        None,
+        description="The technology generation the node belongs to, e.g. 'TSMC 16nm FinFET' "
+        "for both 16FF+ and its 12FFC shrink",
+    )
+    generation_volume_production: DatedEvent | None = Field(
+        None,
+        description="When the generation reached volume production; the prevailing-node rule "
+        "(availability.py) dates the node by it",
+    )
     source: str = Field(
         ..., description="Top-level citation for the entry as a whole"
     )
@@ -538,6 +549,8 @@ class ProcessNodeEntry(BaseModel):
                 "metal_stack",
                 "io_pad",
                 "delay",
+                "generation",
+                "generation_volume_production",
             ),
         )
 

@@ -26,6 +26,12 @@ memory:
   bus_width_bits: 64
   channels: 4
   max_data_rate_mtps: 8533
+  available_since:
+    year: 2022
+    month: 11
+    source: "Micron, 'Micron Unleashes Next-Generation Smartphone Experiences With Ecosystem Adoption and Mass Production of LPDDR5X', Nov. 15, 2022 (GLOBE NEWSWIRE), https://ca.finance.yahoo.com/news/micron-unleashes-next-generation-smartphone-230000259.html"
+    quote: "Micron is also shipping LPDDR5X in mass production"
+    notes: "Speed in the same release: 'Micron's latest LPDDR5X delivers peak speeds at 8.533 gigabits per second (Gbps)'. Dates Micron LPDDR5X at 8533 MT/s, the family, not this part number."
   dies: 4  # 1Gb x16 dies, one x16 channel each (Features; Figure 9)
   ranks: 1
   power:

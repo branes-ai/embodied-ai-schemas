@@ -152,6 +152,13 @@ metal_stack:
   source: "S.-Y. Wu et al., IEDM 2016, doi:10.1109/IEDM.2016.7838333, as described in Cadence Breakfast Bytes 'IEDM plenary session'; pitches per WikiChip, 'N7'; Front-side power: TSMC's first backside power delivery (Super Power Rail) is A16, announced at its 2024 North America Technology Symposium"
   notes: "The 12-level BEOL of TSMC's IEDM 2016 7 nm platform; products may add layers."
 
+generation: "TSMC 7nm FinFET"
+generation_volume_production:
+  year: 2018
+  month: 6
+  source: "TSMC 2018 Annual Report, page 12, https://investor.tsmc.com/static/annualReports/2018/english/ebook/files/basic-html/page12.html"
+  quote: "7nm FinFET technology entered volume production in in the second quarter of 2018"
+  notes: "The doubled 'in in' is in the source text. Month 6 stands for the second quarter."
 source: "TSMC ISSCC 2018; Wikichip TSMC 7nm; AMD Zen2 die-shot"
 confidence: theoretical
 last_updated: "2026-05-09"
