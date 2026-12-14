@@ -1,7 +1,7 @@
 """KPU memory is driven by its DRAM part, bounded by the prevailing-node rule (#160).
 
 See docs/kpu-memory-interfaces.md. Each unreleased KPU SKU's LPDDR interface
-runs at the rated speed of a catalog DRAM part. The part's date says which
+runs a catalog DRAM part at its rated speed (on N16, held below it). The part's date says which
 logic processes are assumed to have a PHY for it (``availability``):
 generations in volume production no more than ``PREVAILING_WINDOW_YEARS``
 before it. A node older than that is a design error. The assumption never
@@ -16,6 +16,7 @@ from embodied_schemas import (
     PREVAILING_WINDOW_YEARS,
     IPFindingKind,
     NodeVerdict,
+    check_interface,
     check_ip_availability,
     dram_component_for,
     load_board_components,
@@ -68,8 +69,19 @@ class TestKpuSkus:
 
     @pytest.mark.parametrize("finding", KPU_LPDDR, ids=lambda f: f.product_id)
     def test_rate_is_a_catalog_parts_rated_speed(self, finding):
+        """Each interface runs its part at the part's rated speed, except on N16 (below)."""
         part = PARTS[finding.component_id]
-        assert finding.rate_mtps == pytest.approx(part.memory.max_data_rate_mtps)
+        if finding.process_node_id == "tsmc_n16":
+            assert finding.rate_mtps < part.memory.max_data_rate_mtps
+        else:
+            assert finding.rate_mtps == pytest.approx(part.memory.max_data_rate_mtps)
+
+    def test_n16_holds_at_the_12ffc_proven_rate(self):
+        """The rule allows the part's 6400 on N16, but the same 16 nm generation's
+        12FFC has LPDDR5 proven only to 4266 (Dolphin), so N16 holds there."""
+        n16 = [f for f in KPU_LPDDR if f.process_node_id == "tsmc_n16"]
+        assert len(n16) == 6 and {(f.protocol, f.rate_mtps) for f in n16} == {("lpddr5", 4266)}
+        assert check_interface("p", "tsmc_n12", "lpddr5", 4266, IP).kind is IPFindingKind.PROVEN
 
     @pytest.mark.parametrize("finding", KPU_LPDDR, ids=lambda f: f.product_id)
     def test_no_node_is_too_old(self, finding):
@@ -103,6 +115,20 @@ class TestStillFlagged:
         assert (f.protocol, f.rate_mtps, f.kind) == ("lpddr5x", 8533, IPFindingKind.ASSUMED)
         assert "needs confirming" in f.detail
         assert f.ip_ids == ["openedges_lpddr5x_5_4x_4_phy"]
+
+
+@pytest.mark.parametrize(
+    "pid", [p for p in PRODUCTS if "kpu_" in p and p.endswith("_12nm_gf_fdx")]
+)
+def test_12fdx_designs_are_marked_to_be_validated(pid):
+    """GF 12FDX has neither a production date nor a known PHY: kept, but marked."""
+    tbv = " ".join(PRODUCTS[pid].to_be_validated)
+    assert "volume-production date" in tbv and "no LPDDR5 PHY" in tbv
+
+
+def test_only_12fdx_designs_are_marked_to_be_validated():
+    marked = {p for p, x in PRODUCTS.items() if x.to_be_validated}
+    assert len(marked) == 9 and all(p.endswith("_12nm_gf_fdx") for p in marked)
 
 
 def test_modules_match_their_skus():

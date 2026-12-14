@@ -72,6 +72,10 @@ market:
   - drones
   - robotics
 confidence: theoretical
+to_be_validated:
+- GF 12FDX has no volume-production date in the catalog, so the prevailing-node rule cannot
+  place the LPDDR5 part (2020) on it
+- no LPDDR5 PHY is known on GF 12FDX; LPDDR5 6400 is assumed, not sourced (#160)
 notes: 'A KPU-T64 compute module concept for SWaP comparison against the incumbent modules (ModalAI VOXL
   2, Jetson Orin Nano / NX); the process-node variant of the T64 process-node sweep, with the 128-bit memory interface
   (2 memory packages) of the T64 memory-width sweep. Performance and power

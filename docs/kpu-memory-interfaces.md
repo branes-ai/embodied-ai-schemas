@@ -11,7 +11,8 @@ IP visible.
 
 ## 1. The DRAM part sets the interface
 
-Each KPU SKU's LPDDR interface runs at the rated speed of a DRAM part in the catalog
+Each KPU SKU's LPDDR interface runs at the rated speed of a DRAM part in the catalog (on TSMC N16,
+held below it: see below)
 (`data/board-components/dram/`). The modules carry that part as their main memory. Each part
 records when parts of its type and speed grade were first shipping (`memory.available_since`,
 sourced and quoted):
@@ -62,33 +63,36 @@ names no foundry. Such a row never counts as proof; an interface it alone suppor
 
 | Node | SKUs | Memory | Rule verdict | Catalog finding (still a gap) |
 |---|---|---|---|---|
-| TSMC N16 | T64 x4 / x8 / x16, T128, T256, H64 | LPDDR5 6400 | prevailing | `rate_not_confirmed`: PHYs listed (OPENEDGES, Synopsys), no rate on the node |
+| TSMC N16 | T64 x4 / x8 / x16, T128, T256, H64 | LPDDR5 4266 (6400 part) | prevailing | `rate_not_confirmed`: PHYs listed (OPENEDGES, Synopsys), no rate on the node |
 | TSMC N7 | T64 x4 / x8 / x16, T128, T256, T512 | LPDDR5X 8533 | prevailing | `assumed`: OPENEDGES 7nm PHY, foundry assumed TSMC N7 |
 | TSMC N7 | H64 auto1 | LPDDR5 6400 | prevailing | `rate_not_confirmed`: Synopsys PHY listed, no rate on the node |
 | TSMC N7 | T768 | HBM3 3200 | `no_component` (no HBM3 part in the catalog) | `rate_not_confirmed` |
-| GF 12FDX | T64 x4 / x8 / x16, T128, T256, T512 | LPDDR5 6400 | `no_production_date` | `no_ip` |
+| GF 12FDX | T64 x4 / x8 / x16, T128, T256, T512 | LPDDR5 6400 | `no_production_date` | `no_ip`; marked to be validated |
 
 **12FDX.** No source found says GF 12FDX reached volume production, so the rule cannot place it
 in time, and no PHY is known on it. Its SKUs take LPDDR5, the same part as their 16 nm-class
-FinFET peers, and stay flagged on both counts.
+FinFET peers, and stay flagged on both counts. The designs are kept but marked
+`to_be_validated` (a `ComputeProduct` field listing what a design rests on that no source
+confirms), with one line for each count.
 
 **The OPENEDGES assumption.** OPENEDGES' Nov 6, 2023 release says its LPDDR5X PHY is
 "silicon-proven", demonstrating 8533 Mbps "on its 7nm test chip". It names no foundry. The
 project owner assumed TSMC N7 (2026-12-14) so that a KPU design can use LPDDR5X. The catalog row
 records that assumption, and the N7 LPDDR5X SKUs are `assumed` until a source names TSMC N7.
 
-**Contrary evidence on 16 nm.** On TSMC 12FFC, the same generation as N16, the catalog shows
-LPDDR5 silicon proven only to 4266 MT/s (Dolphin), and listed to 4800 (T2M). The rule assumes
-6400 on N16 anyway; that is the gap most likely to close against the design.
+**16 nm holds at 4266.** The rule allows the part's 6400 on N16. But on TSMC 12FFC, the same
+generation, the catalog shows LPDDR5 silicon proven only to 4266 MT/s (Dolphin), and listed to
+4800 (T2M). The N16 SKUs therefore run the 6400 part at 4266, the rate the generation has proven
+(project owner's decision, 2026-12-14). On N16 itself that rate is still `rate_not_confirmed`.
 
 Bandwidth is the bus width times the rate:
 
-| Bus | LPDDR5 6400 | LPDDR5X 8533 |
-|---|---|---|
-| 64-bit (x4) | 51.2 GB/s | 68.264 GB/s |
-| 128-bit (x8) | 102.4 GB/s | 136.528 GB/s |
-| 256-bit (x16) | 204.8 GB/s | 273.056 GB/s |
-| 512-bit (x32) | 409.6 GB/s | 546.112 GB/s |
+| Bus | LPDDR5 4266 (N16) | LPDDR5 6400 | LPDDR5X 8533 |
+|---|---|---|---|
+| 64-bit (x4) | 34.128 GB/s | 51.2 GB/s | 68.264 GB/s |
+| 128-bit (x8) | 68.256 GB/s | 102.4 GB/s | 136.528 GB/s |
+| 256-bit (x16) | 136.512 GB/s | 204.8 GB/s | 273.056 GB/s |
+| 512-bit (x32) | | 409.6 GB/s | 546.112 GB/s |
 
 Product ids keep their `lp5xN` tokens (N x16 channels, for either type).
 
@@ -96,8 +100,10 @@ Product ids keep their `lp5xN` tokens (N x16 channels, for either type).
 
 1. Pick a catalog DRAM part, adding one with a sourced `available_since` if needed.
 2. Check that the rule finds the SKU's node prevailing at the part's date.
-3. State the part's rated speed in the SKU and in its module, with the part as main memory.
-4. Run `tests/test_kpu_memory_ip_rule.py`. A confirmed PHY goes in `data/silicon-ip/` with a
+3. State the part's rated speed in the SKU and in its module, with the part as main memory
+   (or a lower rate the node's generation has proven, as on N16).
+4. List in `to_be_validated` anything the design rests on that no source confirms.
+5. Run `tests/test_kpu_memory_ip_rule.py`. A confirmed PHY goes in `data/silicon-ip/` with a
    cited source. Until one does, the finding stays a gap.
 
 ## Not covered yet

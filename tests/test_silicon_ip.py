@@ -6,8 +6,8 @@
 3. ``check_interface`` grades an interface no_ip / rate_not_confirmed /
    unproven / proven.
 4. ``check_ip_availability`` skips products on the market, and on the
-   catalog it reports the gaps #160 expected: the 16 nm SKUs' LPDDR5-6400
-   is not confirmed, and no LPDDR5X IP is known on GF 12FDX.
+   catalog it reports the gaps #160 expected: the 16 nm SKUs' LPDDR5-4266
+   is not confirmed on N16, and no LPDDR5 IP is known on GF 12FDX.
 """
 
 from __future__ import annotations
@@ -141,10 +141,10 @@ class TestCatalogCheck:
 
     def test_16nm_lpddr5_is_listed_without_a_rate(self, products, ip):
         """PHYs are listed on N16 (OPENEDGES, Synopsys), neither with a rate for the node,
-        so the 6400 MT/s the SKUs use is not confirmed there."""
+        so the 4266 MT/s the SKUs use is not confirmed there."""
         f = {x.product_id: x for x in check_ip_availability(products, ip)}
         t64 = f["kpu_t64_32x32_lp5x4_16nm_tsmc_ffp"]
-        assert (t64.protocol, t64.rate_mtps) == ("lpddr5", 6400)
+        assert (t64.protocol, t64.rate_mtps) == ("lpddr5", 4266)
         assert t64.kind is IPFindingKind.RATE_NOT_CONFIRMED
         assert t64.ip_ids == ["openedges_lpddr5x_5_4x_4_phy", "synopsys_lpddr5_4_4x_phy_tsmc"]
 
