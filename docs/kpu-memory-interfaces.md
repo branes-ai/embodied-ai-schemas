@@ -99,10 +99,14 @@ Product ids keep their `lp5xN` tokens (N x16 channels, for either type).
 ## Changing a SKU's memory
 
 1. Pick a catalog DRAM part, adding one with a sourced `available_since` if needed.
-2. Check that the rule finds the SKU's node prevailing at the part's date.
+2. Check that the rule finds the SKU's node prevailing. The checker dates the interface by the
+   earliest catalog DRAM part of the same type rated at or above the SKU's rate
+   (`dram_component_for`), which may be earlier than the part you picked.
 3. State the part's rated speed in the SKU and in its module, with the part as main memory
    (or a lower rate the node's generation has proven, as on N16).
-4. List in `to_be_validated` anything the design rests on that no source confirms.
+4. If the rule cannot place the node (`no_production_date`), mark the design: list in
+   `to_be_validated` what it rests on that no source confirms. On a node the rule places, an
+   unconfirmed PHY is carried by the IP finding (`is_gap`) instead, so the design is not marked.
 5. Run `tests/test_kpu_memory_ip_rule.py`. A confirmed PHY goes in `data/silicon-ip/` with a
    cited source. Until one does, the finding stays a gap.
 

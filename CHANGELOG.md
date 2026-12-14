@@ -34,7 +34,7 @@ KPU memory is driven by its DRAM part, bounded by a prevailing-node integrity ru
 - New `test_kpu_memory_ip_rule.py`:
   - the rule's bounds and its edge cases;
   - each KPU SKU at a catalog part's rated speed, N16 held at the 12FFC-proven 4266;
-  - the 12FDX designs, and only they, marked to be validated;
+  - designs marked to be validated exactly when the rule cannot date their node (the 12FDX ones);
   - no KPU node too old;
   - the per-node verdicts;
   - every KPU interface still a gap;

@@ -126,9 +126,24 @@ def test_12fdx_designs_are_marked_to_be_validated(pid):
     assert "volume-production date" in tbv and "no LPDDR5 PHY" in tbv
 
 
-def test_only_12fdx_designs_are_marked_to_be_validated():
+def _die_node(pid: str) -> str:
+    product = PRODUCTS[pid]
+    if not product.dies:
+        product = PRODUCTS[product.contains[0].id]
+    return product.dies[0].process_node_id
+
+
+def test_marked_designs_are_those_on_undated_nodes():
+    """A design is marked exactly when the rule cannot place its node. On a node it
+    places, an unconfirmed PHY is carried by the IP finding instead (the doc's step 4)."""
     marked = {p for p, x in PRODUCTS.items() if x.to_be_validated}
-    assert len(marked) == 9 and all(p.endswith("_12nm_gf_fdx") for p in marked)
+    undated = {
+        p
+        for p in PRODUCTS
+        if p.startswith(("kpu_", "branes_kpu_"))
+        and NODES[_die_node(p)].generation_volume_production is None
+    }
+    assert marked == undated and len(marked) == 9
 
 
 def test_modules_match_their_skus():
