@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.59.0] - 2026-12-15
+
+The N7 H64 auto1 runs its LPDDR5 at the N16 H64's 4266 MT/s, so the H64 pair again differs only in its process node (graphs#410).
+
+### Changed
+- **`kpu_h64_auto1_lp5x4_7nm_tsmc_hpc`: LPDDR5 at 4266 MT/s, 34.128 GB/s**, down from 6400 MT/s and 51.2 GB/s.
+  - **Why:** the H64 exists at N16 and N7 so that graphs' E2 ladder compares two dies that differ only in their node, with deliberately identical memory. 0.54.0 held the N16 H64 at 4266, the rate the 16 nm generation has proven, and split the pair. N7 could run the part at 6400, but its H64 now matches N16 (project owner's decision, 2026-12-15).
+  - It is the one N7 SKU below its part's rated speed. `docs/kpu-memory-interfaces.md` records the exception.
+
+### Tests
+- **`test_kpu_memory_ip_rule.py`:** the rated-speed rule names the N7 H64 as its exception. A new test holds the H64 pair to the same protocol, rate and part.
+- **`test_silicon_ip.py`:** the N7 H64's finding is at 4266.
+
 ## [0.58.0] - 2026-12-15
 
 A systolic tile can declare the sizes of its own logic: its L1 buffers, ports, control, CSRs and queues (graphs#362).
