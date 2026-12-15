@@ -227,6 +227,16 @@ market:
   model_tier: high                      # high-end ADAS (vs TDA4VM/AL's mid)
   is_available: true
 
+swapc2:
+  cost:
+    die_cost_usd:
+      value: 15.85
+      basis: estimated
+      confidence: theoretical
+      source: 'silicon_cost_v1: wafer_cost_usd / (gross dies x Murphy yield), tsmc_n16 (source DB (data/sources/):
+        wafer_cost_usd = tsmc_n16.wafer_price@cset_2020_ai_chips (model_estimate, 2020 USD); defect_density_per_cm2
+        = tsmc_n16.defect_density@cadence_2016_tsmc_manufacturing_status (HVM start))'
+      notes: 306 gross dies, yield 0.821; die only, no package or test
 confidence: theoretical
 notes: >
   Texas Instruments TDA4VH (Jacinto 7 Very High Performance) -- sixth

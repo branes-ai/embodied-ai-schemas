@@ -165,7 +165,7 @@ cooling_compatible:
 # SWaP-C² silicon-cost inputs (RFC 0001 R1, S2). Variable cost only (D9).
 wafer_cost_usd: 3984.0
 wafer_diameter_mm: 300.0
-wafer_cost_source: "source DB (data/sources/): wafer_cost_usd = tsmc_n16.wafer_price@cset_2020_ai_chips (model_estimate, 2020 USD); no sourced D0"
+wafer_cost_source: "source DB (data/sources/): wafer_cost_usd = tsmc_n16.wafer_price@cset_2020_ai_chips (model_estimate, 2020 USD); defect_density_per_cm2 = tsmc_n16.defect_density@cadence_2016_tsmc_manufacturing_status (HVM start)"
 # The interconnect (embodied-ai-schemas#142): public sources only; a value
 # none of them gives stays unset.
 metal_stack:
@@ -178,6 +178,7 @@ generation_volume_production:
   year: 2015
   source: "TSMC 2015 Annual Report, Market/Business Summary, https://investor.tsmc.com/static/annualReports/2015/english/e_2_2.html"
   quote: "16nm FinFET Plus technology (16FF+) entered high-volume production in 2015 with yield ramping ahead of plan."
+defect_density_per_cm2: 0.1
 source: "Wikichip TSMC 16 nm; TSMC ISSCC 2014/2015"
 confidence: theoretical
 last_updated: "2026-05-09"

@@ -261,7 +261,8 @@ def test_die_cost_eligibility():
     eligible = {p for p, cp in products.items() if est.die_cost_eligible(cp, nodes)}
     assert "kpu_t64_32x32_lp5x4_7nm_tsmc_hpc" in eligible
     assert "amd_epyc_9654_sp5" not in eligible  # aggregated chiplets (13 dies as 2)
-    assert "kpu_t64_32x32_lp5x4_16nm_tsmc_ffp" not in eligible  # N16 has no sourced D0
+    assert "kpu_t64_32x32_lp5x4_16nm_tsmc_ffp" in eligible  # N16 D0 sourced (Cadence, 2016)
+    assert "kpu_t64_32x32_lp5x4_12nm_gf_fdx" not in eligible  # 12FDX: no wafer price or D0
     assert "seco_som_smarc_qcs6490" not in eligible  # a module has no dies of its own
     for pid in eligible:
         cost = products[pid].swapc2.cost.die_cost_usd

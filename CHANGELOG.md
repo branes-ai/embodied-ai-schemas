@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.57.0] - 2026-12-15
+
+Die cost for every TSMC 16 nm product, the six N16 KPU chips among them, from a sourced N16 defect density (RFC 0001 R1.2, `silicon_cost_v1`).
+
+### Added
+- **A TSMC N16 defect density: 0.10 per cm² at the start of volume production.** Source: Cadence's Breakfast Bytes report of TSMC's 2016 Technology Symposium, "D0 is now a record low <0.06. Was 0.1 when production started."
+  - The project owner chose the start-of-production figure over the later <0.06, as the conservative one.
+  - The quote has caveats, recorded with the observation: it states no unit (per cm² is assumed), and it names the node only in the preceding sentence. Cadence's page refuses the fetch, so it was read through a verbatim copy in an AnandTech forum post.
+- **Die costs** on the six N16 KPU chips: $3.07 for the H64, $4.30 / $4.80 / $5.84 for the T64 x4 / x8 / x16, $9.17 for the T128 and $21.43 for the T256. The other N16 products get one too: Hailo-8, Hailo-10H, TI TDA4AL / VH / VL / VM, Google TPU v3, and the Cadence, CEVA, Synopsys and Vitis AI IP cores.
+
+### Changed
+- **The six GF 12FDX KPU chips' `to_be_validated` list gains a line:** no wafer price or defect density is sourced for the node, so the die has no cost estimate.
+
+### Tests
+- **`test_swapc2_estimators.py`:** N16 KPU chips are eligible for a die cost; 12FDX chips are not.
+- **`test_kpu_memory_ip_rule.py`:** every KPU chip has a die cost except on 12FDX, whose list records why.
+
 ## [0.56.0] - 2026-12-14
 
 PHY direction is recorded and checked. Every TSMC KPU module port is now silicon proven, and no catalog row is counted for a direction its source does not state (#160).

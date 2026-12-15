@@ -126,6 +126,19 @@ def test_12fdx_designs_are_marked_to_be_validated(pid):
     assert "volume-production date" in tbv and "no LPDDR5 PHY" in tbv
 
 
+def test_every_kpu_chip_off_12fdx_has_a_die_cost():
+    """Every KPU chip gets a die cost (silicon_cost_v1) except on GF 12FDX, whose
+    missing inputs its to_be_validated list records."""
+    for pid, product in PRODUCTS.items():
+        if not pid.startswith("kpu_"):
+            continue
+        cost = product.swapc2.cost.die_cost_usd if product.swapc2 else None
+        if pid.endswith("_12nm_gf_fdx"):
+            assert cost is None and "no cost estimate" in " ".join(product.to_be_validated)
+        else:
+            assert cost is not None and cost.value > 0, pid
+
+
 def _die_node(pid: str) -> str:
     product = PRODUCTS[pid]
     if not product.dies:

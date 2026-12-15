@@ -50,6 +50,11 @@
 - {subject: tsmc_n7, category: process_node, quantity: defect_density, value: 0.09, unit: per_cm2, as_of: "2019",
    basis: disclosed, source_id: anandtech_2020_08_25_tsmc_d0, conditions: {maturity: "HVM+3Q", venue: VLSI Symposium 2019},
    quote: "0.09 defects per square centimetre on its N7 process node only three quarters after high volume manufacturing started"}
+- {subject: tsmc_n16, category: process_node, quantity: defect_density, value: 0.10, unit: per_cm2, as_of: "2015",
+   basis: reported, source_id: cadence_2016_tsmc_manufacturing_status,
+   conditions: {maturity: "HVM start", venue: TSMC Technology Symposium 2016},
+   quote: "The defect measure D0 is now a record low <0.06. Was 0.1 when production started.",
+   notes: "The figure at the start of production, chosen by the project owner (2026-12-15) over the later <0.06 as the conservative one. The source states no unit (per cm2 assumed, as TSMC's N7 and N5 figures are) and names no node: N16 follows from the preceding sentence, 'In 2016, the plans are to continue the N16 ramp to 300,000 wafers per quarter.' Read via a forum copy, not the original page."}
 - {subject: tsmc_n5, category: process_node, quantity: defect_density, value: 0.10, value_min: 0.10, value_max: 0.11, unit: per_cm2,
    as_of: "2020-08", basis: disclosed, source_id: anandtech_2020_08_25_tsmc_d0,
    conditions: {maturity: "HVM+1Q", venue: TSMC Technology Symposium 2020},

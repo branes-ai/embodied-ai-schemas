@@ -508,7 +508,10 @@ NODE_INPUTS: dict[str, tuple[str | None, str | None]] = {
         "tsmc_n7.defect_density@anandtech_2020_08_25_tsmc_d0",
     ),
     "tsmc_n12": ("tsmc_n12.wafer_price@cset_2020_ai_chips", None),
-    "tsmc_n16": ("tsmc_n16.wafer_price@cset_2020_ai_chips", None),
+    "tsmc_n16": (
+        "tsmc_n16.wafer_price@cset_2020_ai_chips",
+        "tsmc_n16.defect_density@cadence_2016_tsmc_manufacturing_status",
+    ),
     "tsmc_n28hpm": ("tsmc_n28hpm.wafer_price@cset_2020_ai_chips", None),
     "tsmc_n40": ("tsmc_n40.wafer_price@cset_2020_ai_chips", None),
     "tsmc_n65": ("tsmc_n65.wafer_price@cset_2020_ai_chips", None),
