@@ -500,3 +500,34 @@
   notes: >-
     Lists available process nodes per PHY family by feature size only ("16nm"), with no foundry, and
     gives maximum data rates per protocol, not per node.
+- id: m31_usb32_gen2_gen1_phy_page
+  title: USB 3.2 Gen2/Gen1 PHY
+  publisher: M31 Technology
+  kind: product_page
+  url: https://www.m31tech.com/product/usb-3-2-gen2-gen1-phy/
+  accessed: "2026-12-14"
+  notes: >-
+    Lists each PHY variant with its TSMC node (16FFC, 12FFC, N7, N6). The rate ("up to 10x2Gbps")
+    and the silicon claim ("Silicon proven and mass production IP records") are for the product
+    line, not tied to a node.
+- id: m31_usb32_7nm_silicon_news
+  title: M31 demonstrates high-speed interface IP development achievements on TSMC's 7nm & 5nm process technologies
+  publisher: Design And Reuse (M31 release)
+  kind: article
+  url: https://www.design-reuse.com/news/53907/m31-usb3-2-phy-tsmc-7nm-mipi-c-d-phy-combo-tsmc-5nm.html
+  accessed: "2026-12-14"
+  notes: Apr. 27, 2023. Ties a silicon claim for the USB 3.2 Gen2 PHY to TSMC 7nm; states no rate.
+- id: guc_16nm_usb31_phy_news
+  title: GUC Demonstrates Industry's First TSMC 16nm Low Leakage USB 3.1 PHY IP
+  publisher: Design And Reuse (GUC release)
+  kind: article
+  url: https://www.design-reuse.com/news/37039/guc-tsmc-16nm-low-leakage-usb-3-1-phy-ip.html
+  accessed: "2026-12-14"
+  notes: Apr. 7, 2015. Names TSMC 16FF+, a rate and a silicon claim.
+- id: synopsys_mipi_dphy_16ffp_news
+  title: Synopsys Demonstrates Industry's First MIPI D-PHY IP Operating at 2.5 Gbps per Lane on TSMC 16-nm FinFET Plus Process
+  publisher: Design And Reuse (Synopsys release)
+  kind: article
+  url: https://www.design-reuse.com/news/38510/synopsys-mipi-d-phy-ip-tsmc-16-nm-finfet-plus-process.html
+  accessed: "2026-12-14"
+  notes: Oct. 21, 2015. Names TSMC 16FF+, a per-lane rate and a silicon claim.

@@ -54,7 +54,9 @@ The assumption never confirms IP. `check_ip_availability()` reports each interfa
 - **What the catalog shows**, as before: `no_ip`, `rate_not_confirmed`, `unproven`,
   `assumed` or `proven`. Anything short of `proven` is a gap (`finding.is_gap`).
 - **The rule's verdict**: `prevailing`, `too_old`, `no_production_date` or `no_component`, with
-  the dating part (`component_id`, `component_available`).
+  what dates the interface (`component_id`, `component_available`): the earliest catalog DRAM
+  part of its type at its rate, else the earliest specification at its rate
+  (`data/interface-specs/`, `spec_for`).
 
 A catalog row can itself rest on an assumption (`NodeAvailability.assumption`), as when a source
 names no foundry. Such a row never counts as proof; an interface it alone supports is `assumed`.
@@ -66,7 +68,7 @@ names no foundry. Such a row never counts as proof; an interface it alone suppor
 | TSMC N16 | T64 x4 / x8 / x16, T128, T256, H64 | LPDDR5 4266 (6400 part) | prevailing | `rate_not_confirmed`: PHYs listed (OPENEDGES, Synopsys), no rate on the node |
 | TSMC N7 | T64 x4 / x8 / x16, T128, T256, T512 | LPDDR5X 8533 | prevailing | `assumed`: OPENEDGES 7nm PHY, foundry assumed TSMC N7 |
 | TSMC N7 | H64 auto1 | LPDDR5 6400 | prevailing | `rate_not_confirmed`: Synopsys PHY listed, no rate on the node |
-| TSMC N7 | T768 | HBM3 3200 | `no_component` (no HBM3 part in the catalog) | `rate_not_confirmed` |
+| TSMC N7 | T768 | HBM3 3200 | prevailing, dated by JEDEC JESD238 (2022-01): no HBM3 part is in the catalog | `rate_not_confirmed` |
 | GF 12FDX | T64 x4 / x8 / x16, T128, T256, T512 | LPDDR5 6400 | `no_production_date` | `no_ip`; marked to be validated |
 
 **12FDX.** No source found says GF 12FDX reached volume production, so the rule cannot place it
@@ -110,8 +112,40 @@ Product ids keep their `lp5xN` tokens (N x16 channels, for either type).
 5. Run `tests/test_kpu_memory_ip_rule.py`. A confirmed PHY goes in `data/silicon-ip/` with a
    cited source. Until one does, the finding stays a gap.
 
+## Module I/O interfaces
+
+A module states its ports (`interfaces`). Each port in `IO_PORTS` is checked on the process node
+of the KPU die the module holds, at the per-lane rate the port's name implies, and dated by the
+earliest specification at that rate:
+
+| Port | Protocol, rate checked | Why that rate | Dated by |
+|---|---|---|---|
+| `usb3` | `usb3`, 5000 MT/s (5 GT/s) | any USB 3 port is at least Gen 1 | USB 3.0, 2008-11 |
+| `camera_csi` | `mipi_dphy`, 2500 MT/s per lane | D-PHY v1.2, what current image sensors use | MIPI D-PHY v1.2, 2014-09 |
+
+Ethernet is not checked: a GbE port is a MAC on the die and an RGMII link to a PHY chip, and no
+module lists that chip yet. The specifications are in `data/interface-specs/` with quoted
+sources; USB 3.2 (2017-09, 10 Gb/s lanes) is there too, so a Gen 2 port would be dated 2017 and
+ruled out on a 28 nm-generation node, the rule's lower bound.
+
+What the nine modules' ports find (`tests/test_kpu_io_ip_rule.py`):
+
+| Node | USB 3 | CSI (D-PHY) | Rule verdict |
+|---|---|---|---|
+| TSMC N16 | `proven`: GUC USB 3.1 PHY, silicon proven on 16FF+ to 10 Gb/s | `proven`: Synopsys D-PHY, silicon proven on 16FF+ at 2.5 Gb/s per lane | prevailing |
+| TSMC N7 | `rate_not_confirmed`: M31 lists USB 3.2 PHYs on N7, and proved Gen2 in 7nm silicon, but no source ties a rate to the node | `no_ip` | prevailing |
+| GF 12FDX | `no_ip` | `no_ip` | `no_production_date`; modules marked `to_be_validated` |
+
+These are the first KPU interfaces the catalog proves. Two open points:
+- **PHY direction.** A CSI camera port needs a D-PHY receiver. The Synopsys 16FF+ release does not
+  say which direction was demonstrated, and the catalog does not record direction yet. The only
+  N7 D-PHY listings found (Synopsys, M31) are transmit-only, so none was entered and N7 CSI is
+  `no_ip`.
+- **N7 USB rate.** M31's release ("USB3.2 PHY Gen2 IP silicon verification on TSMC's 7nm
+  process") would confirm USB 3 on N7 if a source stated the rate for that node; Gen 2 is 10 Gb/s
+  by definition, but the release does not say so.
+
 ## Not covered yet
 
-USB, PCIe and MIPI are not checked yet. When they are, the rule applies the same way, dated by
-the specification where no part is in the catalog. Only TSMC N16, N12, N7, N6 and GF 12FDX carry
-generation data so far; the rule reports `no_production_date` elsewhere.
+PCIe is not checked: no KPU module states PCIe lanes. Only TSMC N16, N12, N7, N6 and GF 12FDX
+carry generation data so far; the rule reports `no_production_date` elsewhere.

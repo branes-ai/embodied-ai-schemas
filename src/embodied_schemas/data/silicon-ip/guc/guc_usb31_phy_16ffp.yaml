@@ -1,0 +1,19 @@
+# GUC USB 3.1 PHY on TSMC 16FF+ (embodied-ai-schemas#160).
+id: guc_usb31_phy_16ffp
+name: GUC USB 3.1 PHY
+vendor: guc
+kind: phy
+protocols: [usb3]
+availability:
+- process_node_id: tsmc_n16
+  node_as_written: TSMC's 16-nanometer FinFET+ process
+  protocols: [usb3]
+  max_data_rate_mtps: 10000
+  status: silicon_proven
+  source_id: guc_16nm_usb31_phy_news
+  quote: "This 16nm USB3.1 PHY IP is silicon-proven."
+  rate_quote: "GUC's USB 3.1 PHY is compliant with USB 3.1 Base Specification with data rates up to 10Gb/s."
+  notes: >-
+    The node is named in the release's lead: "low leakage USB 3.1 PHY IP developed for TSMC's
+    16-nanometer FinFET+ process."
+last_updated: '2026-12-14'

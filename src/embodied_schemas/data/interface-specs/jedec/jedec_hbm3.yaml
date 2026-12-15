@@ -1,0 +1,14 @@
+# JEDEC JESD238 HBM3: dates an HBM3 interface, for which the catalog has no part (#160).
+id: jedec_hbm3
+name: JESD238 HBM3
+organization: JEDEC
+protocol: hbm3
+max_lane_rate_mtps: 6400
+published:
+  year: 2022
+  month: 1
+  source: "JEDEC press release, Arlington, Va., Jan. 27, 2022, 'JEDEC Publishes HBM3 Update to High Bandwidth Memory (HBM) Standard', as reprinted by Design And Reuse, https://www.design-reuse.com/news/51330/jedec-hbm3-standard.html"
+  quote: "today announced the publication of the next version of its High Bandwidth Memory (HBM) DRAM standard: JESD238 HBM3"
+rate_quote: "defining data rates of up to 6.4 Gb/s"
+notes: jedec.org itself refused the fetch (403); the reprint carries the release's text.
+last_updated: '2026-12-14'

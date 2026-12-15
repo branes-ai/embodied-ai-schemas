@@ -27,8 +27,19 @@ DRAM part the interface is dated by, and whether the product's node prevails
 at that part's date. ``too_old`` is a design error; the other verdicts leave
 the catalog finding, and its gap, as they are.
 
-Only memory interfaces are checked so far: a memory block's type and the
-per-pin rate its bandwidth implies over its bus width.
+Two kinds of interface are checked:
+
+- memory: a memory block's type and the per-pin rate its bandwidth implies
+  over its bus width, dated by the earliest catalog DRAM part of that type at
+  that rate, else by its specification;
+- I/O: the ports a module or board states (``interfaces``), on the process
+  node of the silicon it contains, at the rate the port's name implies
+  (``IO_PORTS``), dated by the earliest specification at that rate
+  (``data/interface-specs/``). Ethernet is not checked: a GbE port is a MAC on
+  the die and an RGMII link to a PHY chip, not an on-die SerDes PHY.
+
+Rates are per pin or per lane, in mega-transfers per second: a 5 GT/s USB
+lane is 5000 MT/s.
 
 Rates are compared without slack: a stated maximum confirms a rate only at or
 above it. A rate derived from a rounded bandwidth can land just above a
@@ -43,7 +54,7 @@ from enum import Enum
 
 from pydantic import BaseModel, Field, model_validator
 
-from embodied_schemas.availability import NodeVerdict, node_verdict
+from embodied_schemas.availability import DatedEvent, NodeVerdict, node_verdict
 
 
 class IPProtocol(str, Enum):
@@ -57,6 +68,18 @@ class IPProtocol(str, Enum):
     DDR4 = "ddr4"
     DDR5 = "ddr5"
     HBM3 = "hbm3"
+    USB3 = "usb3"  # USB 3.x SuperSpeed; the rate is per lane (Gen 1: 5000, Gen 2: 10000)
+    MIPI_DPHY = "mipi_dphy"  # MIPI D-PHY, the physical layer under CSI-2; rate per lane
+
+
+#: The protocol and per-lane rate a port named in ``InterfaceSpec`` implies, when the
+#: port states no rate of its own. A USB 3 port is at least Gen 1 (5 GT/s); a CSI camera
+#: port is CSI-2 over D-PHY at the v1.2 lane rate, 2.5 Gb/s, that current image sensors
+#: use. Ethernet is left out: see the module docstring.
+IO_PORTS: dict[str, tuple[str, float]] = {
+    "usb3": ("usb3", 5000.0),
+    "camera_csi": ("mipi_dphy", 2500.0),
+}
 
 
 class IPKind(str, Enum):
@@ -153,9 +176,11 @@ class IPFinding(BaseModel):
     )
     detail: str
     component_id: str | None = Field(
-        None, description="The dated DRAM part the interface is dated by (prevailing-node rule)"
+        None,
+        description="What the interface is dated by (prevailing-node rule): a DRAM part's "
+        "id, else an interface specification's (data/interface-specs/)",
     )
-    component_available: str | None = Field(None, description="That part's date, YYYY[-MM]")
+    component_available: str | None = Field(None, description="Its date, YYYY[-MM]")
     node_verdict: NodeVerdict | None = Field(
         None, description="The prevailing-node rule's verdict; None when not evaluated"
     )
@@ -170,6 +195,69 @@ class IPFinding(BaseModel):
     def is_design_error(self) -> bool:
         """Whether the node is too old for the interface (the integrity rule)."""
         return self.node_verdict is NodeVerdict.TOO_OLD
+
+
+class InterfaceSpecEntry(BaseModel):
+    """A published interface specification: dates an interface that has no catalog
+    part (the prevailing-node rule, ``availability``)."""
+
+    id: str = Field(..., pattern=r"^[a-z0-9_]+$")
+    name: str = Field(..., description="The specification as its body names it, e.g. 'USB 3.0'")
+    organization: str = Field(..., description="The standards body, e.g. 'USB-IF', 'MIPI Alliance'")
+    protocol: IPProtocol
+    max_lane_rate_mtps: float = Field(
+        ..., gt=0, description="The highest per-pin or per-lane rate the specification defines"
+    )
+    published: DatedEvent = Field(..., description="When the specification was published")
+    rate_quote: str | None = Field(
+        None, description="The exact text stating the rate, when it is not in published.quote"
+    )
+    notes: str = ""
+    last_updated: str
+
+    model_config = {"extra": "forbid"}
+
+
+def spec_for(protocol: str, rate_mtps: float, specs: Mapping[str, InterfaceSpecEntry]):
+    """The earliest specification of ``protocol`` defining ``rate_mtps`` or more,
+    as (id, DatedEvent); None if none."""
+    best = None
+    for sid in sorted(specs):
+        spec = specs[sid]
+        if spec.protocol.value != protocol or spec.max_lane_rate_mtps < rate_mtps:
+            continue
+        key = (spec.published.year, spec.published.month or 12)
+        if best is None or key < best[0]:
+            best = (key, sid, spec.published)
+    return None if best is None else (best[1], best[2])
+
+
+def _die_node(product, products: Mapping[str, object]) -> str | None:
+    """The process node of a product's first die, or of the first product it
+    contains that has one."""
+    for die in getattr(product, "dies", None) or []:
+        if getattr(die, "process_node_id", None):
+            return die.process_node_id
+    for ref in getattr(product, "contains", None) or []:
+        inner = products.get(ref.id)
+        node = _die_node(inner, products) if inner is not None else None
+        if node:
+            return node
+    return None
+
+
+def _io_interfaces(product, products: Mapping[str, object]) -> list[tuple[str, str, float]]:
+    """(process node id, protocol, per-lane MT/s) for each port in ``IO_PORTS``
+    the product states, on the node of the silicon it holds."""
+    ports = getattr(product, "interfaces", None)
+    node = _die_node(product, products) if ports is not None else None
+    if node is None:
+        return []
+    return [
+        (node, protocol, rate)
+        for port, (protocol, rate) in IO_PORTS.items()
+        if getattr(ports, port, 0)
+    ]
 
 
 def _memory_interfaces(product) -> list[tuple[str, str, float]]:
@@ -272,32 +360,41 @@ def check_ip_availability(
     include_available: bool = False,
     process_nodes: Mapping[str, object] | None = None,
     components: Mapping[str, object] | None = None,
+    specs: Mapping[str, InterfaceSpecEntry] | None = None,
 ) -> list[IPFinding]:
-    """Check each product's memory interfaces against the IP catalog and the
-    prevailing-node rule.
+    """Check each product's memory and I/O interfaces against the IP catalog
+    and the prevailing-node rule.
 
     Products on the market (``market.is_available``) are skipped unless
     ``include_available``: a shipping product is its own evidence that its
     IP exists. Returns one finding per product, node, protocol and rate, in
     product id order; ``finding.is_gap`` marks the ones the catalog does not
     show are buildable, and ``finding.is_design_error`` the ones whose node is
-    too old for the interface. ``process_nodes`` and ``components`` default to
-    the packaged catalog.
+    too old for the interface. ``process_nodes``, ``components`` and ``specs``
+    default to the packaged catalog.
     """
-    if process_nodes is None or components is None:
-        from embodied_schemas.loaders import load_board_components, load_process_nodes
+    if process_nodes is None or components is None or specs is None:
+        from embodied_schemas.loaders import (
+            load_board_components,
+            load_interface_specs,
+            load_process_nodes,
+        )
 
         process_nodes = load_process_nodes() if process_nodes is None else process_nodes
         components = load_board_components() if components is None else components
+        specs = load_interface_specs() if specs is None else specs
     findings = []
     for pid in sorted(products):
         product = products[pid]
         market = getattr(product, "market", None)
         if not include_available and market is not None and market.is_available:
             continue
-        for node, protocol, rate in _memory_interfaces(product):
+        interfaces = [(i, True) for i in _memory_interfaces(product)]
+        interfaces += [(i, False) for i in _io_interfaces(product, products)]
+        for (node, protocol, rate), memory in interfaces:
             finding = check_interface(pid, node, protocol, rate, ip_entries)
-            part = dram_component_for(protocol, rate, components)
+            part = dram_component_for(protocol, rate, components) if memory else None
+            part = part or spec_for(protocol, rate, specs)
             gen = getattr(process_nodes.get(node), "generation_volume_production", None)
             verdict, why = node_verdict(gen.year if gen else None, part[1].year if part else None)
             finding.component_id = part[0] if part else None

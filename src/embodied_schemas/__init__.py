@@ -452,13 +452,16 @@ from embodied_schemas.silicon_ip import (
     IPFindingKind,
     IPKind,
     IPProtocol,
+    IO_PORTS,
     IPStatus,
+    InterfaceSpecEntry,
     NodeAvailability,
     SiliconIPEntry,
     check_interface,
     check_ip_availability,
     check_silicon_ip_references,
     dram_component_for,
+    spec_for,
 )
 from embodied_schemas.loaders import (
     load_gpus,
@@ -481,6 +484,7 @@ from embodied_schemas.loaders import (
     load_cooling_solutions,
     load_board_components,
     load_silicon_ip,
+    load_interface_specs,
     load_kpus,
     load_kpu_tile_classes,
     load_compute_products,
@@ -495,7 +499,7 @@ from embodied_schemas.loaders import (
 # It drifted before that test existed: 0.10.0 and 0.11.0 both shipped
 # reporting "0.9.0", because a release bumps pyproject and nothing pointed
 # back here.
-__version__ = "0.54.0"
+__version__ = "0.55.0"
 
 __all__ = [
     # Hardware
@@ -729,6 +733,10 @@ __all__ = [
     "check_interface",
     "check_silicon_ip_references",
     "dram_component_for",
+    "spec_for",
+    "IO_PORTS",
+    "InterfaceSpecEntry",
+    "load_interface_specs",
     "DatedEvent",
     "NodeVerdict",
     "PREVAILING_WINDOW_YEARS",

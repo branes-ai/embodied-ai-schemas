@@ -1,0 +1,14 @@
+# USB 3.2 (up to two 10 Gb/s lanes) (embodied-ai-schemas#160).
+id: usb_3_2
+name: USB 3.2
+organization: USB-IF
+protocol: usb3
+max_lane_rate_mtps: 10000
+published:
+  year: 2017
+  month: 9
+  source: "USB-IF press release, 'USB-IF Announces USB 3.2 Specification Published', Sept. 25, 2017, https://www.usb.org/sites/default/files/article_files/USB_3.2_specification_published_USB-IF_PR_FINAL.pdf"
+  quote: "today announced the publication of the USB 3.2 specification, an incremental update that defines multi-lane operation for new USB 3.2 hosts and devices."
+rate_quote: "allowing for up to two lanes of 10Gbps operation to realize a 20Gbps data transfer rate"
+notes: The rate quote is from USB-IF's USB 3.2 page, https://usb.org/usb-32-0.
+last_updated: '2026-12-14'

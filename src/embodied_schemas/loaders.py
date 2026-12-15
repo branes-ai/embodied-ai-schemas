@@ -30,7 +30,7 @@ from embodied_schemas.board_component import (
     find_duplicate_ids,
 )
 from embodied_schemas.cooling_solution import CoolingSolutionEntry
-from embodied_schemas.silicon_ip import SiliconIPEntry
+from embodied_schemas.silicon_ip import InterfaceSpecEntry, SiliconIPEntry
 from embodied_schemas.kpu import (
     KPUDieSpec,
     KPUEntry,
@@ -425,6 +425,18 @@ def load_silicon_ip(data_dir: Path | None = None) -> dict[str, SiliconIPEntry]:
     """
     data_dir = data_dir or get_data_dir()
     return load_all_from_directory(data_dir / "silicon-ip", SiliconIPEntry)
+
+
+def load_interface_specs(data_dir: Path | None = None) -> dict[str, InterfaceSpecEntry]:
+    """Load the published interface specifications (embodied-ai-schemas#160).
+
+    Each is a standard (USB 3.0, MIPI D-PHY v1.2, JEDEC HBM3 ...) with its highest
+    per-lane rate and its publication date, quoted from a source. They date an
+    interface that has no catalog part for the prevailing-node rule. Data lives
+    in ``data/interface-specs/<organization>/``.
+    """
+    data_dir = data_dir or get_data_dir()
+    return load_all_from_directory(data_dir / "interface-specs", InterfaceSpecEntry)
 
 
 def load_board_components(

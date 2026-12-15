@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.55.0] - 2026-12-14
+
+KPU module I/O ports are checked against the IP catalog and dated by the prevailing-node rule (#160). See the new "Module I/O interfaces" section of `docs/kpu-memory-interfaces.md`.
+
+### Added
+- **`data/interface-specs/` and `InterfaceSpecEntry`:** published specifications with their highest per-lane rate and a quoted publication date. `load_interface_specs()` loads them; `spec_for()` returns the earliest at a rate. The four entries:
+  - USB 3.0 (2008-11);
+  - USB 3.2 (2017-09);
+  - MIPI D-PHY v1.2 (2014-09);
+  - JEDEC JESD238 HBM3 (2022-01).
+- **`IPProtocol.USB3` and `IPProtocol.MIPI_DPHY`**, with rates per lane in MT/s.
+- **`IO_PORTS`:** the protocol and rate a port implies: `usb3` is USB 3 at 5 GT/s, and `camera_csi` is D-PHY at 2.5 Gb/s per lane. Ethernet is not checked, because its PHY is a separate chip.
+- **Silicon IP:**
+  - GUC USB 3.1 PHY on TSMC 16FF+, silicon proven to 10 Gb/s;
+  - Synopsys MIPI D-PHY on 16FF+, silicon proven at 2.5 Gb/s per lane;
+  - M31 USB 3.2 Gen2/Gen1 PHY, listed on 16FFC, 12FFC, N7 and N6, and silicon proven on 7nm, with no rate stated for any node.
+
+### Changed
+- **`check_ip_availability()`** also checks a module or board's ports, on the node of the silicon it contains. It takes a `specs` argument, which defaults to the packaged catalog.
+- **How an interface is dated:** by its DRAM part, else by its specification. The T768's HBM3, formerly `no_component`, is now dated by JESD238 and prevailing on N7.
+- **KPU module ports:**
+  - N16: USB 3 and CSI are `proven`.
+  - N7: USB 3 is `rate_not_confirmed`, and CSI is `no_ip`.
+  - 12FDX: both are `no_ip`. The 12FDX modules' `to_be_validated` gains a line for them.
+
+### Tests
+- **New `test_kpu_io_ip_rule.py`:** the specs; the rule's USB 3.2 bound; the per-node findings of every module port; HBM3 dated by its spec.
+- **`test_silicon_ip.py`:** a stated rate may be quoted in Gb/s.
+
 ## [0.54.0] - 2026-12-14
 
 KPU memory is driven by its DRAM part, bounded by a prevailing-node integrity rule, with IP availability still flagged until confirmed (#160). See `docs/kpu-memory-interfaces.md`.
