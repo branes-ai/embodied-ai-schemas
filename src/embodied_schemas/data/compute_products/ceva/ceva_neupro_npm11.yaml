@@ -190,6 +190,16 @@ market:
   model_tier: ip_core
   is_available: true              # licensable today via CEVA
 
+swapc2:
+  cost:
+    die_cost_usd:
+      value: 0.35
+      basis: estimated
+      confidence: theoretical
+      source: 'silicon_cost_v1: wafer_cost_usd / (gross dies x Murphy yield), tsmc_n16 (source DB (data/sources/):
+        wafer_cost_usd = tsmc_n16.wafer_price@cset_2020_ai_chips (model_estimate, 2020 USD); defect_density_per_cm2
+        = tsmc_n16.defect_density@cadence_2016_tsmc_manufacturing_status (HVM start))'
+      notes: 11508 gross dies, yield 0.994; die only, no package or test
 confidence: theoretical
 notes: >
   CEVA NeuPro-M NPM11 (single-engine config) -- third DSP IP-core

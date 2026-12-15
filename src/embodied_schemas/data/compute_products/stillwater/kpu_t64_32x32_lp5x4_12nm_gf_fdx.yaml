@@ -320,6 +320,7 @@ to_be_validated:
 - GF 12FDX has no volume-production date in the catalog, so the prevailing-node rule cannot
   place the LPDDR5 part (2020) on it
 - no LPDDR5 PHY is known on GF 12FDX; LPDDR5 6400 is assumed, not sourced (#160)
+- no wafer price or defect density is sourced for GF 12FDX, so the die has no cost estimate
 notes: Tile-count sweep at GF 12FDX, lpddr5 x4, 32x32 PE arrays. Same (clock, Vdd) operating
   points as the rest of the sweep so derived TDP scales purely with chip size.
 last_updated: '2026-12-14'

@@ -51,6 +51,19 @@
   accessed: "2026-10-02"
   access_note: live site blocked; read via web.archive.org snapshot 20250725
   notes: Reports TSMC Technology Symposium 2020 and VLSI Symposium 2019 disclosures.
+- id: cadence_2016_tsmc_manufacturing_status
+  title: "Moore's Law Slowing? Don't Tell TSMC"
+  publisher: Cadence (Breakfast Bytes blog)
+  kind: article
+  published: "2016-03"
+  url: https://community.cadence.com/cadence_blogs_8/b/breakfast-bytes/posts/tsmc-manufacturing-status
+  accessed: "2026-12-15"
+  access_note: >-
+    live site refuses the fetch (403); read via a verbatim copy in an AnandTech forum post by
+    witeken, 2016-03-30, https://forums.anandtech.com/threads/tsmc-owning-the-silicon-manufacturing-game.2468508/
+  notes: >-
+    Reports TSMC's 2016 Technology Symposium. The D0 sentences name no node and give no unit; the
+    preceding sentence is about the N16 ramp.
 - id: tomshw_2020_08_24_tsmc_symposium
   title: TSMC 5nm, 4nm, 3nm process node update; 3DFabric
   publisher: Tom's Hardware
