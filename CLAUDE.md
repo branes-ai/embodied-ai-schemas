@@ -159,6 +159,7 @@ filled-in assumption.
    one `availability` row per node (and per protocol, when the source gives rates per
    protocol), with the node as the source writes it and an exact quote
 3. Only the source's words set `status`: `silicon_proven` needs a silicon claim in the text
+   and, likewise, `direction` (`rx`, `tx`, `rx_tx`) only when the source states it
 4. A rate the source does not tie to the node stays `null`; a node the source does not tie to
    a foundry is mapped only when one foundry sells a node by that name, with a note
 

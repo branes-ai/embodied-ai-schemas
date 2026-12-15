@@ -189,6 +189,33 @@ class TestCatalogCheck:
         found = check_interface("p", "tsmc_n16", "lpddr5", 8533, entries)
         assert found.kind is IPFindingKind.PROVEN
 
+    @pytest.mark.parametrize(
+        ("row_direction", "need", "kind"),
+        [
+            ("rx", "rx", IPFindingKind.PROVEN),
+            ("rx_tx", "rx", IPFindingKind.PROVEN),
+            (None, "rx", IPFindingKind.DIRECTION_NOT_CONFIRMED),
+            ("tx", "rx", IPFindingKind.NO_IP),
+            ("tx", None, IPFindingKind.PROVEN),
+        ],
+    )
+    def test_direction(self, row_direction, need, kind):
+        """A row stated the other way does not offer the interface; a row with no
+        stated direction offers it but cannot prove it."""
+        row = dict(_row(2500, protocols=("mipi_dphy",)), direction=row_direction)
+        entries = {"x": _entry([row], protocols=("mipi_dphy",))}
+        found = check_interface("p", "tsmc_n16", "mipi_dphy", 2500, entries, need)
+        assert found.kind is kind and found.direction == need
+
+    def test_a_stated_direction_beats_an_unstated_one(self):
+        rows = [
+            dict(_row(2500, protocols=("mipi_dphy",)), direction=None),
+            dict(_row(2500, protocols=("mipi_dphy",)), direction="rx"),
+        ]
+        entries = {"x": _entry(rows, protocols=("mipi_dphy",))}
+        found = check_interface("p", "tsmc_n16", "mipi_dphy", 2500, entries, "rx")
+        assert found.kind is IPFindingKind.PROVEN
+
     def test_12ffc_lpddr5_is_proven_only_to_4266(self, ip):
         """On TSMC 12FFC, LPDDR5 is silicon proven to 4266 MT/s (Dolphin) and
         listed to 4800 (T2M); 6400 is not confirmed."""

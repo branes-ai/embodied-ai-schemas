@@ -130,20 +130,33 @@ ruled out on a 28 nm-generation node, the rule's lower bound.
 
 What the nine modules' ports find (`tests/test_kpu_io_ip_rule.py`):
 
-| Node | USB 3 | CSI (D-PHY) | Rule verdict |
+| Node | USB 3 | CSI (D-PHY receiver) | Rule verdict |
 |---|---|---|---|
-| TSMC N16 | `proven`: GUC USB 3.1 PHY, silicon proven on 16FF+ to 10 Gb/s | `proven`: Synopsys D-PHY, silicon proven on 16FF+ at 2.5 Gb/s per lane | prevailing |
-| TSMC N7 | `rate_not_confirmed`: M31 lists USB 3.2 PHYs on N7, and proved Gen2 in 7nm silicon, but no source ties a rate to the node | `no_ip` | prevailing |
+| TSMC N16 | `proven`: GUC USB 3.1 PHY, silicon proven on 16FF+ to 10 Gb/s | `proven`: T2M C/D-PHY combo Rx, silicon proven on 16FFC to 6 Gb/s per lane | prevailing |
+| TSMC N7 | `proven`: T2M USB 3.2 Gen2 PHY, silicon proven on 7FF to 10 Gb/s | `proven`: T2M D-PHY Rx, silicon proven on 7nm to 6 Gb/s per lane | prevailing |
 | GF 12FDX | `no_ip` | `no_ip` | `no_production_date`; modules marked `to_be_validated` |
 
-These are the first KPU interfaces the catalog proves. Two open points:
-- **PHY direction.** A CSI camera port needs a D-PHY receiver. The Synopsys 16FF+ release does not
-  say which direction was demonstrated, and the catalog does not record direction yet. The only
-  N7 D-PHY listings found (Synopsys, M31) are transmit-only, so none was entered and N7 CSI is
-  `no_ip`.
-- **N7 USB rate.** M31's release ("USB3.2 PHY Gen2 IP silicon verification on TSMC's 7nm
-  process") would confirm USB 3 on N7 if a source stated the rate for that node; Gen 2 is 10 Gb/s
-  by definition, but the release does not say so.
+Every TSMC module port is proven. Each N7 proof, and the N16 camera proof, rests on a single T2M
+reseller page that does not name the original vendor, and that is a weaker kind of source. The
+listed Mixel parts (Silvaco's page: CSI-2 RX on 16FFC, N7 and N6, with per-part rates) back them up,
+but their silicon claim covers the page, not each part.
+
+**PHY direction.** A camera port needs a receiver, so the check asks for `rx`
+(`IO_PORT_DIRECTION`). Each catalog row records the direction its source states
+(`NodeAvailability.direction`: `rx`, `tx` or `rx_tx`):
+- a row stated to work the other way does not offer the port;
+- a row whose source states no direction offers it, but cannot prove it
+  (`direction_not_confirmed`).
+
+Synopsys' 16FF+ D-PHY release, for example, proves 2.5 Gb/s in silicon but does not say the PHY
+receives. A USB PHY is a transceiver, so USB ports need no direction.
+
+**Weak points kept visible.**
+- **The T2M USB page contradicts itself.** It also calls the part the "smallest USB 3.2 Gen2X1
+  PHY IP in 12/16nm process". The row follows its explicit "Silicon Proven in TSMC 7FF" and keeps
+  that sentence in a note.
+- **M31's 7nm release has no rate.** It proves the Gen2 PHY in silicon, but its row has no rate,
+  so it is not counted as proof.
 
 ## Not covered yet
 

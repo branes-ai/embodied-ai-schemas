@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.56.0] - 2026-12-14
+
+PHY direction is recorded and checked. Every TSMC KPU module port is now silicon proven, and no catalog row is counted for a direction its source does not state (#160).
+
+### Added
+- **`IPDirection`** (`rx`, `tx`, `rx_tx`) and **`NodeAvailability.direction`:** the direction a PHY works in, as its source states it. None means the source does not say.
+- **`IO_PORT_DIRECTION`:** a `camera_csi` port needs a receiver.
+- **The finding kind `direction_not_confirmed`:** the interface is proven only by rows that state no direction. `IPFinding.direction` records the direction needed.
+- **`check_interface(..., direction=None)`:**
+  - a row stated to work the other way doesn't offer the interface;
+  - a row with no stated direction offers it but can't prove it.
+- **Silicon IP:**
+  - T2M MIPI D-PHY Rx on TSMC 16FFC, 12FFC and 7nm: silicon proven, 6 Gb/s per lane;
+  - T2M USB 3.2 Gen2 PHY on TSMC 7FF: silicon proven, 10 Gb/s. Its page contradicts itself about the node, which is noted;
+  - Silvaco (Mixel) C-PHY/D-PHY combo parts, listed with direction and per-lane rate: CSI-2 RX on 16FFC, N7 and N6, and Universal on 16FFC.
+
+### Changed
+- **KPU module ports:**
+  - N7 USB 3: `rate_not_confirmed` -> `proven`;
+  - N7 CSI: `no_ip` -> `proven`;
+  - N16 CSI: still `proven`, now by the T2M receiver. The Synopsys 16FF+ D-PHY alone gives `direction_not_confirmed`.
+
+### Tests
+- **`test_silicon_ip.py`:** the direction rules.
+- **`test_kpu_io_ip_rule.py`:** the proofs for each port; camera ports need `rx`; a proof with no stated direction isn't enough.
+
 ## [0.55.0] - 2026-12-14
 
 KPU module I/O ports are checked against the IP catalog and dated by the prevailing-node rule (#160). See the new "Module I/O interfaces" section of `docs/kpu-memory-interfaces.md`.

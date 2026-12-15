@@ -20,7 +20,11 @@ reported gap, never a filled-in assumption:
   announced, not silicon proven;
 - ``assumed``: the rate is met only by a row whose node mapping is an
   assumption (``NodeAvailability.assumption``), not a source's words;
-- ``proven``: a silicon-proven entry states a rate at or above it.
+- ``direction_not_confirmed``: the interface needs one direction (a camera
+  port receives) and the proof comes only from rows whose source does not say
+  which direction the PHY works in;
+- ``proven``: a silicon-proven entry states a rate at or above it (and, when
+  the interface needs a direction, that it works in it).
 
 Each finding also carries the prevailing-node rule (``availability``): the
 DRAM part the interface is dated by, and whether the product's node prevails
@@ -72,6 +76,12 @@ class IPProtocol(str, Enum):
     MIPI_DPHY = "mipi_dphy"  # MIPI D-PHY, the physical layer under CSI-2; rate per lane
 
 
+#: The direction a port named in ``InterfaceSpec`` needs its PHY to work in, when it
+#: needs one: a CSI camera port receives. A port not listed needs none (a USB PHY is a
+#: transceiver).
+IO_PORT_DIRECTION: dict[str, str] = {"camera_csi": "rx"}
+
+
 #: The protocol and per-lane rate a port named in ``InterfaceSpec`` implies, when the
 #: port states no rate of its own. A USB 3 port is at least Gen 1 (5 GT/s); a CSI camera
 #: port is CSI-2 over D-PHY at the v1.2 lane rate, 2.5 Gb/s, that current image sensors
@@ -80,6 +90,15 @@ IO_PORTS: dict[str, tuple[str, float]] = {
     "usb3": ("usb3", 5000.0),
     "camera_csi": ("mipi_dphy", 2500.0),
 }
+
+
+class IPDirection(str, Enum):
+    """Which way a PHY carries data, in the source's words. For protocols with a
+    transmitter and a receiver side (MIPI D-PHY)."""
+
+    RX = "rx"  # receiver only
+    TX = "tx"  # transmitter only
+    RX_TX = "rx_tx"  # both: a universal or bidirectional PHY, or a source naming both
 
 
 class IPKind(str, Enum):
@@ -113,6 +132,11 @@ class NodeAvailability(BaseModel):
         "None when it states none",
     )
     status: IPStatus
+    direction: IPDirection | None = Field(
+        None,
+        description="Which way the PHY works, as the source states it; None when the source does "
+        "not say, or the protocol has no sides. A direction is confirmed only when stated",
+    )
     source_id: str = Field(..., description="A SourceDocument id in data/sources/documents.yaml")
     quote: str = Field(..., min_length=1, description="The exact text stating this availability")
     rate_quote: str | None = Field(
@@ -160,6 +184,7 @@ class IPFindingKind(str, Enum):
     RATE_NOT_CONFIRMED = "rate_not_confirmed"
     UNPROVEN = "unproven"
     ASSUMED = "assumed"
+    DIRECTION_NOT_CONFIRMED = "direction_not_confirmed"
     PROVEN = "proven"
 
 
@@ -170,6 +195,7 @@ class IPFinding(BaseModel):
     process_node_id: str
     protocol: str
     rate_mtps: float
+    direction: str | None = Field(None, description="The direction the interface needs, if any")
     kind: IPFindingKind
     ip_ids: list[str] = Field(
         default_factory=list, description="The entries offering the protocol on the node"
@@ -246,15 +272,17 @@ def _die_node(product, products: Mapping[str, object]) -> str | None:
     return None
 
 
-def _io_interfaces(product, products: Mapping[str, object]) -> list[tuple[str, str, float]]:
-    """(process node id, protocol, per-lane MT/s) for each port in ``IO_PORTS``
-    the product states, on the node of the silicon it holds."""
+def _io_interfaces(
+    product, products: Mapping[str, object]
+) -> list[tuple[str, str, float, str | None]]:
+    """(process node id, protocol, per-lane MT/s, direction) for each port in
+    ``IO_PORTS`` the product states, on the node of the silicon it holds."""
     ports = getattr(product, "interfaces", None)
     node = _die_node(product, products) if ports is not None else None
     if node is None:
         return []
     return [
-        (node, protocol, rate)
+        (node, protocol, rate, IO_PORT_DIRECTION.get(port))
         for port, (protocol, rate) in IO_PORTS.items()
         if getattr(ports, port, 0)
     ]
@@ -286,13 +314,22 @@ def check_interface(
     protocol: str,
     rate_mtps: float,
     ip_entries: Mapping[str, SiliconIPEntry],
+    direction: str | None = None,
 ) -> IPFinding:
-    """Check one interface (protocol at a rate, on a node) against the catalog."""
+    """Check one interface (protocol at a rate, on a node, and in a direction when it
+    needs one) against the catalog. A row stated to work only the other way does not
+    offer it; a row whose source states no direction offers it but cannot prove it."""
+
+    def covers(row: NodeAvailability) -> bool:
+        return row.direction is None or row.direction.value in (direction, "rx_tx")
+
     offered = [
         (ip.id, row)
         for ip in ip_entries.values()
         for row in ip.availability
-        if row.process_node_id == node and protocol in {p.value for p in row.protocols}
+        if row.process_node_id == node
+        and protocol in {p.value for p in row.protocols}
+        and (direction is None or covers(row))
     ]
     ids = sorted({i for i, _ in offered})
     rows = [(i, r) for i, r in offered if r.assumption is None]
@@ -301,7 +338,7 @@ def check_interface(
         for i, r in offered
         if r.assumption is not None and r.max_data_rate_mtps and r.max_data_rate_mtps >= rate_mtps
     ]
-    need = f"{protocol} at {rate_mtps:g} MT/s on {node}"
+    need = f"{protocol} at {rate_mtps:g} MT/s on {node}" + (f" ({direction})" if direction else "")
     fast = [(i, r) for i, r in rows if r.max_data_rate_mtps and r.max_data_rate_mtps >= rate_mtps]
     proven = [i for i, r in fast if r.status is IPStatus.SILICON_PROVEN]
     if not rows:
@@ -317,7 +354,17 @@ def check_interface(
         detail = f"{need}: met only by IP not proven in silicon ({unproven})"
     else:
         kind = IPFindingKind.PROVEN
-        detail = f"{need}: silicon proven ({', '.join(sorted(set(proven)))})"
+        stated = [
+            i for i, r in fast if r.status is IPStatus.SILICON_PROVEN and r.direction is not None
+        ]
+        names = sorted(set(stated if direction is not None else proven))
+        detail = f"{need}: silicon proven ({', '.join(names)})"
+        if direction is not None and not stated:
+            kind = IPFindingKind.DIRECTION_NOT_CONFIRMED
+            detail = (
+                f"{need}: silicon proven ({', '.join(sorted(set(proven)))}), but no source "
+                f"says the PHY works as {direction}"
+            )
     if kind is not IPFindingKind.PROVEN and assumed:
         names = ", ".join(sorted({i for i, _ in assumed}))
         kind = IPFindingKind.ASSUMED
@@ -330,6 +377,7 @@ def check_interface(
         process_node_id=node,
         protocol=protocol,
         rate_mtps=rate_mtps,
+        direction=direction,
         kind=kind,
         ip_ids=ids,
         detail=detail,
@@ -389,10 +437,10 @@ def check_ip_availability(
         market = getattr(product, "market", None)
         if not include_available and market is not None and market.is_available:
             continue
-        interfaces = [(i, True) for i in _memory_interfaces(product)]
+        interfaces = [((*i, None), True) for i in _memory_interfaces(product)]
         interfaces += [(i, False) for i in _io_interfaces(product, products)]
-        for (node, protocol, rate), memory in interfaces:
-            finding = check_interface(pid, node, protocol, rate, ip_entries)
+        for (node, protocol, rate, direction), memory in interfaces:
+            finding = check_interface(pid, node, protocol, rate, ip_entries, direction)
             part = dram_component_for(protocol, rate, components) if memory else None
             part = part or spec_for(protocol, rate, specs)
             gen = getattr(process_nodes.get(node), "generation_volume_production", None)

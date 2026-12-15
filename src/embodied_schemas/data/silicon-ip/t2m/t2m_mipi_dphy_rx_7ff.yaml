@@ -1,0 +1,19 @@
+# T2M MIPI D-PHY Rx PHY on TSMC 7nm (embodied-ai-schemas#160).
+id: t2m_mipi_dphy_rx_7ff
+name: MIPI D-PHY Rx IP
+vendor: t2m
+kind: phy
+protocols: [mipi_dphy]
+availability:
+- process_node_id: tsmc_n7
+  node_as_written: TSMC 7nm
+  protocols: [mipi_dphy]
+  max_data_rate_mtps: 6000
+  status: silicon_proven
+  direction: rx
+  source_id: t2m_mipi_dphy_rx_7ff_page
+  quote: "Silicon proven in TSMC 7nm."
+  rate_quote: "Support HS data rate up to 6Gbps ( 6Gsps ) per lane (per trio)"
+notes: >-
+  The rate is the page's for this node's part (D-PHY per lane, C-PHY per trio). The receive side is the product's title ("Rx IP") and its feature "Support additional D-PHY RX mode with 2 sets of (1 clock lane and up to 2 data lanes)". The original vendor is not named.
+last_updated: '2026-12-14'

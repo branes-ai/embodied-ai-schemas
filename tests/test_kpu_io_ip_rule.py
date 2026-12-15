@@ -14,6 +14,7 @@ from embodied_schemas import (
     IO_PORTS,
     IPFindingKind,
     NodeVerdict,
+    check_interface,
     check_ip_availability,
     load_compute_products,
     load_interface_specs,
@@ -25,7 +26,8 @@ from tests.test_silicon_ip import rate_is_in
 
 SPECS = load_interface_specs()
 PRODUCTS = load_compute_products()
-FINDINGS = check_ip_availability(PRODUCTS, load_silicon_ip(), specs=SPECS)
+IP = load_silicon_ip()
+FINDINGS = check_ip_availability(PRODUCTS, IP, specs=SPECS)
 IO = [f for f in FINDINGS if f.protocol in {p for p, _ in IO_PORTS.values()}]
 
 
@@ -61,8 +63,8 @@ class TestModules:
         [
             ("tsmc_n16", "usb3", IPFindingKind.PROVEN, NodeVerdict.PREVAILING),
             ("tsmc_n16", "mipi_dphy", IPFindingKind.PROVEN, NodeVerdict.PREVAILING),
-            ("tsmc_n7", "usb3", IPFindingKind.RATE_NOT_CONFIRMED, NodeVerdict.PREVAILING),
-            ("tsmc_n7", "mipi_dphy", IPFindingKind.NO_IP, NodeVerdict.PREVAILING),
+            ("tsmc_n7", "usb3", IPFindingKind.PROVEN, NodeVerdict.PREVAILING),
+            ("tsmc_n7", "mipi_dphy", IPFindingKind.PROVEN, NodeVerdict.PREVAILING),
             ("gf_12fdx", "usb3", IPFindingKind.NO_IP, NodeVerdict.NO_PRODUCTION_DATE),
             ("gf_12fdx", "mipi_dphy", IPFindingKind.NO_IP, NodeVerdict.NO_PRODUCTION_DATE),
         ],
@@ -72,17 +74,30 @@ class TestModules:
         assert len(found) == 3
         assert {(f.kind, f.node_verdict) for f in found} == {(kind, verdict)}
 
-    def test_n16_proof(self):
-        f = {(x.process_node_id, x.protocol): x for x in IO}
-        assert f[("tsmc_n16", "usb3")].detail.endswith("silicon proven (guc_usb31_phy_16ffp)")
-        mipi = f[("tsmc_n16", "mipi_dphy")]
-        assert mipi.detail.endswith("silicon proven (synopsys_mipi_dphy_16ffp)")
+    @pytest.mark.parametrize(
+        ("node", "protocol", "proof"),
+        [
+            ("tsmc_n16", "usb3", "guc_usb31_phy_16ffp"),
+            ("tsmc_n16", "mipi_dphy", "t2m_mipi_cdphy_rx_16ffc"),
+            ("tsmc_n7", "usb3", "t2m_usb32_gen2_phy_7ff"),
+            ("tsmc_n7", "mipi_dphy", "t2m_mipi_dphy_rx_7ff"),
+        ],
+    )
+    def test_proof(self, node, protocol, proof):
+        f = next(x for x in IO if x.process_node_id == node and x.protocol == protocol)
+        assert f.detail.endswith(f"silicon proven ({proof})")
 
-    def test_n7_usb_is_silicon_proven_without_a_rate(self):
-        """M31's release proves USB 3.2 Gen2 in silicon on TSMC 7nm but states no
-        rate, so the 5 GT/s port stays a gap until a source gives one."""
-        f = next(x for x in IO if x.process_node_id == "tsmc_n7" and x.protocol == "usb3")
-        assert f.ip_ids == ["m31_usb32_gen2_gen1_phy"] and f.is_gap
+    def test_camera_ports_need_a_receiver(self):
+        cams = [f for f in IO if f.protocol == "mipi_dphy"]
+        usb = [f for f in IO if f.protocol == "usb3"]
+        assert {f.direction for f in cams} == {"rx"} and {f.direction for f in usb} == {None}
+
+    def test_a_proof_with_no_stated_direction_is_not_enough(self):
+        """Synopsys' 16FF+ D-PHY is silicon proven at 2.5 Gb/s, but its release does not
+        say it receives: alone, it leaves a camera port unconfirmed."""
+        alone = {k: v for k, v in IP.items() if k == "synopsys_mipi_dphy_16ffp"}
+        f = check_interface("p", "tsmc_n16", "mipi_dphy", 2500, alone, "rx")
+        assert f.kind is IPFindingKind.DIRECTION_NOT_CONFIRMED and f.is_gap
 
     def test_dated_by_the_spec(self):
         assert {f.component_id for f in IO} == {"usb_3_0", "mipi_dphy_v1_2"}
