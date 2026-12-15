@@ -1,0 +1,49 @@
+# Silvaco (Mixel) MIPI C-PHY/D-PHY combo PHYs on TSMC 16FFC, N7 and N6 (#160).
+id: silvaco_mixel_cdphy_combo
+name: Mixel MIPI C-PHY/D-PHY Combo
+vendor: silvaco
+kind: phy
+protocols: [mipi_dphy]
+availability:
+- process_node_id: tsmc_n16
+  node_as_written: TSMC 16FFC
+  protocols: [mipi_dphy]
+  max_data_rate_mtps: 1500
+  status: listed
+  direction: rx
+  source_id: silvaco_mixel_cdphy_combo_page
+  quote: "C-PHY/D-PHY Combo CSI-2 RX+ in TSMC 16FFC"
+  rate_quote: "Supports MIPI C-PHY and MIPI D-PHY, 1T/1L, 1.5Gsps/1.5Gbps"
+- process_node_id: tsmc_n16
+  node_as_written: TSMC 16FFC
+  protocols: [mipi_dphy]
+  max_data_rate_mtps: 6500
+  status: listed
+  direction: rx_tx
+  source_id: silvaco_mixel_cdphy_combo_page
+  quote: "C-PHY/D-PHY Combo Universal  in TSMC 16FFC"
+  rate_quote: "Supports MIPI C-PHY and MIPI D-PHY, 3T/4L, 8.0Gsps/6.5Gbps, full-speed internal loopback testability"
+  notes: A Universal PHY is configurable as transmitter or receiver.
+- process_node_id: tsmc_n7
+  node_as_written: TSMC N7
+  protocols: [mipi_dphy]
+  max_data_rate_mtps: 4500
+  status: listed
+  direction: rx
+  source_id: silvaco_mixel_cdphy_combo_page
+  quote: "C-PHY/D-PHY combo CSI-2 RX in TSMC N7"
+  rate_quote: "Supports MIPI C-PHY and MIPI D-PHY, 3T/4L, 4.5Gsps/4.5Gbps"
+- process_node_id: tsmc_n6
+  node_as_written: TSMC N6
+  protocols: [mipi_dphy]
+  max_data_rate_mtps: 4500
+  status: listed
+  direction: rx
+  source_id: silvaco_mixel_cdphy_combo_page
+  quote: "C-PHY/D-PHY Combo CSI-2 RX+ in TSMC N6"
+  rate_quote: "Supports MIPI C-PHY and MIPI D-PHY, 3T/4L, 6.0Gsps/4.5Gbps, full-speed internal loopback testability"
+notes: >-
+  Rates read C-PHY per trio first, then D-PHY per lane; only the D-PHY rate is recorded. The page's
+  silicon claim covers its nodes in general, not each part, so the rows are listed. The page also
+  lists a 16FFC CSI-2 TX+ and a DSI RX+ (display) part, left out.
+last_updated: '2026-12-14'

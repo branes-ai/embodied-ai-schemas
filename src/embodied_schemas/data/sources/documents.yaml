@@ -531,3 +531,45 @@
   url: https://www.design-reuse.com/news/38510/synopsys-mipi-d-phy-ip-tsmc-16-nm-finfet-plus-process.html
   accessed: "2026-12-14"
   notes: Oct. 21, 2015. Names TSMC 16FF+, a per-lane rate and a silicon claim.
+- id: silvaco_mixel_cdphy_combo_page
+  title: C-PHY/D-PHY Combo (Mixel MIPI PHY IP)
+  publisher: Silvaco
+  kind: product_page
+  url: https://silvaco.com/products/design/design-ip/multi-standard/c-phy-d-phy-combo/
+  accessed: "2026-12-14"
+  notes: >-
+    Silvaco's page for the Mixel MIPI PHYs. A table gives each part with its TSMC node, its direction
+    in the part name (CSI-2 RX, TX, Universal) and its rates, C-PHY per trio first, then D-PHY per
+    lane. The silicon claim ("where Mixel MIPI PHY IP is silicon-proven, as of May 2026") is for the
+    page's nodes in general, not per part.
+- id: t2m_mipi_cdphy_rx_16ffc_page
+  title: MIPI C/D-PHY Combo Rx IP in 16FFC
+  publisher: T2M (Semiconductor IP)
+  kind: product_page
+  url: https://t-2-m.com/semiconductor-ip-core/interface-mipi-c-d-phy-rx-silicon-proven-ip-tsmc-16ffc
+  accessed: "2026-12-14"
+  notes: A reseller page; the original vendor is not named. States a silicon claim for the node.
+- id: t2m_mipi_dphy_rx_12ffc_page
+  title: MIPI D-PHY Rx IP in 12FFC
+  publisher: T2M (Semiconductor IP)
+  kind: product_page
+  url: https://t-2-m.com/semiconductor-ip-core/interface-mipi-d-phy-rx-silicon-proven-ip-tsmc-12ffc
+  accessed: "2026-12-14"
+  notes: A reseller page; the original vendor is not named. States a silicon claim for the node.
+- id: t2m_mipi_dphy_rx_7ff_page
+  title: MIPI D-PHY Rx IP in 7FF
+  publisher: T2M (Semiconductor IP)
+  kind: product_page
+  url: https://t-2-m.com/semiconductor-ip-core/interface-mipi-d-phy-rx-silicon-proven-ip-tsmc-7ff
+  accessed: "2026-12-14"
+  notes: A reseller page; the original vendor is not named. States a silicon claim for the node.
+- id: t2m_usb32_gen2_phy_7ff_page
+  title: USB 3.2 Gen2 PHY IP in 7FF
+  publisher: T2M (Semiconductor IP)
+  kind: product_page
+  url: https://t-2-m.com/semiconductor-ip-core/interface-usb-3-2-gen2-phy-silicon-proven-ip-tsmc-7ff
+  accessed: "2026-12-14"
+  notes: >-
+    A reseller page; the original vendor is not named. States a silicon claim for TSMC 7FF and a
+    10 Gbps rate, but also calls the part the "smallest USB 3.2 Gen2X1 PHY IP in 12/16nm process",
+    which contradicts the node.
