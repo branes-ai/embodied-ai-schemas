@@ -1,0 +1,19 @@
+# USB 3.0 (SuperSpeed, 5 Gb/s per lane): dates a USB 3 port (embodied-ai-schemas#160).
+id: usb_3_0
+name: USB 3.0
+organization: USB 3.0 Promoter Group (now USB-IF)
+protocol: usb3
+max_lane_rate_mtps: 5000
+published:
+  year: 2008
+  month: 11
+  source: "USB 3.0 Promoter Group press release, Nov. 17, 2008, as reprinted by HEXUS: 'USB 3.0 SPECIFICATION NOW AVAILABLE', https://hexus.net/qap6p"
+  quote: "The USB 3.0 Promoter Group today announced the completion of the USB 3.0 specification"
+  notes: >-
+    Dateline "SUPERSPEED USB DEVELOPERS CONFERENCE, San Jose, Calif., Nov. 17, 2008". usb.org's own
+    2016 release says the specification "was released in November 2008".
+rate_quote: "USB 3.2 identifies three transfer rates – 20Gbps, 10Gbps, and 5Gbps."
+notes: >-
+  The release gives the rate only as "up to ten times faster than Hi-Speed USB". The rate quote is
+  from USB-IF's USB 3.2 page (https://usb.org/usb-32-0): 5 Gb/s is the USB 3.0 rate, now Gen 1.
+last_updated: '2026-12-14'

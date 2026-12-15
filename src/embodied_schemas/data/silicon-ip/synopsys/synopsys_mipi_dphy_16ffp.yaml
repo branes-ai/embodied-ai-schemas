@@ -1,0 +1,19 @@
+# Synopsys DesignWare MIPI D-PHY on TSMC 16FF+ (embodied-ai-schemas#160).
+id: synopsys_mipi_dphy_16ffp
+name: Synopsys DesignWare MIPI D-PHY
+vendor: synopsys
+kind: phy
+protocols: [mipi_dphy]
+availability:
+- process_node_id: tsmc_n16
+  node_as_written: TSMC's 16-nanometer (nm) FinFET Plus (16FF+)
+  protocols: [mipi_dphy]
+  max_data_rate_mtps: 2500
+  status: silicon_proven
+  source_id: synopsys_mipi_dphy_16ffp_news
+  quote: "Synopsys' silicon-proven D-PHY IP is compliant with the MIPI D-PHY v1.2 specification"
+  rate_quote: "on TSMC's 16-nanometer (nm) FinFET Plus (16FF+) process operating at 2.5 Gbps per lane."
+notes: >-
+  The release does not say whether the demonstrated PHY receives, transmits or both; a CSI camera
+  port needs a receiver. The catalog does not yet record PHY direction.
+last_updated: '2026-12-14'

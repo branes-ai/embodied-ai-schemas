@@ -168,6 +168,9 @@ generation reached volume production (`generation_volume_production`) within 5 y
 part's date, and rejects older nodes. The assumption never confirms IP: findings stay gaps
 until `data/silicon-ip/` proves them, and a row resting on an assumption sets `assumption`.
 See `docs/kpu-memory-interfaces.md`; `tests/test_kpu_memory_ip_rule.py` holds the SKUs to it.
+A module's ports (`interfaces`, mapped by `IO_PORTS`) are checked on its die's node too, dated by
+the earliest specification at the port's rate (`data/interface-specs/`, one sourced
+`InterfaceSpecEntry` each); `tests/test_kpu_io_ip_rule.py` holds the modules to it.
 
 ### Adding Models
 

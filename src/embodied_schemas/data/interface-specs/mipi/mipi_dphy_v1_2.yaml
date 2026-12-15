@@ -1,0 +1,16 @@
+# MIPI D-PHY v1.2 (2.5 Gb/s per lane), the PHY under CSI-2 v1.3 (embodied-ai-schemas#160).
+id: mipi_dphy_v1_2
+name: MIPI D-PHY v1.2
+organization: MIPI Alliance
+protocol: mipi_dphy
+max_lane_rate_mtps: 2500
+published:
+  year: 2014
+  month: 9
+  source: "MIPI Alliance press release, Piscataway, NJ, Sept. 17, 2014, 'MIPI Alliance Introduces MIPI C-PHY Specification and Updates its D-PHY and M-PHY Specifications', as reprinted by Design And Reuse, https://www.design-reuse.com/news/35444/mipi-c-phy-d-phy-m-phy-specifications.html"
+  quote: "The updated MIPI D-PHY specification, v1.2, introduces lane-based data skew control in the receiver"
+rate_quote: "to achieve a peak transmission rate of 2.5 Gbps/lane or 10 Gbps over 4 lanes"
+notes: >-
+  Both quotes are fragments of one sentence. The same release gives v1.1's peak as 1.5 Gbps/lane.
+  CSI-2 v1.3 (Feb. 18, 2015) pairs with D-PHY v1.2.
+last_updated: '2026-12-14'

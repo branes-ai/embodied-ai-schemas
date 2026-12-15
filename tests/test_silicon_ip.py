@@ -12,6 +12,8 @@
 
 from __future__ import annotations
 
+import re
+
 import pytest
 from pydantic import ValidationError
 
@@ -26,6 +28,14 @@ from embodied_schemas import (
     load_silicon_ip,
 )
 from embodied_schemas.sources import load_source_db
+
+
+def rate_is_in(rate_mtps: float, text: str) -> bool:
+    """Whether ``text`` states the rate: as MT/s or Mbps ("4266"), or, for a serial
+    lane, as Gb/s ("10Gb/s", "2.5 Gbps")."""
+    if f"{rate_mtps:g}" in text:
+        return True
+    return re.search(rf"(?<![0-9.]){re.escape(f'{rate_mtps / 1000:g}')} ?Gb", text) is not None
 
 
 @pytest.fixture(scope="module")
@@ -78,7 +88,7 @@ class TestCatalog:
             for row in entry.availability:
                 if row.max_data_rate_mtps is not None:
                     text = row.rate_quote or row.quote
-                    assert f"{row.max_data_rate_mtps:g}" in text, (entry.id, row.process_node_id)
+                    assert rate_is_in(row.max_data_rate_mtps, text), (entry.id, row.process_node_id)
 
     def test_unknown_references_are_reported(self):
         entry = _entry([_row()])
@@ -176,7 +186,8 @@ class TestCatalogCheck:
         sourced = _row(8533, status="silicon_proven")
         assumed = dict(_row(8533, status="silicon_proven"), assumption="a")
         entries = {"x": _entry([sourced, assumed])}
-        assert check_interface("p", "tsmc_n16", "lpddr5", 8533, entries).kind is IPFindingKind.PROVEN
+        found = check_interface("p", "tsmc_n16", "lpddr5", 8533, entries)
+        assert found.kind is IPFindingKind.PROVEN
 
     def test_12ffc_lpddr5_is_proven_only_to_4266(self, ip):
         """On TSMC 12FFC, LPDDR5 is silicon proven to 4266 MT/s (Dolphin) and
