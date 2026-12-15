@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.58.0] - 2026-12-15
+
+A systolic tile can declare the sizes of its own logic: its L1 buffers, ports, control, CSRs and queues (graphs#362).
+
+### Added
+- **`SystolicTile.logic`**: an optional list of `SystolicTileLogic` parts. Each part is a `SystolicTileLogicPart`, with `storage_bits` (held in flip-flops), `control_transistors`, `source` and `notes`.
+  - **Part names** are kpu-gen's blocks: `a_buffers`, `b_buffers`, `w_buffers`, `result_path`, `streamer_control`, `combiner`, `block_mover_load`, `block_mover_store`, `l3_port`, `noc_port`, `csrs` and `queues`.
+  - **What a part does:** branes-silicon's area model (graphs#409, `systolic_tile_logic`) derives every part except `queues` from the tile spec. A declared part replaces the derived one, so kpu-gen can state its RTL's exact sizes. `queues` can only be declared, since their widths are the command layouts', which the spec does not give.
+  - **None** (the default) leaves every part derived. No catalog tile declares any.
+  - **Rules:** a part may appear once, sizes are non-negative, and only a systolic tile has the field.
+
+### Tests
+- **`test_kpu_tile_kinds_b3.py`:** the field is optional, a declaration round-trips through validation and serialization (the tile-kind union included), and the rules hold.
+
 ## [0.57.0] - 2026-12-15
 
 Die cost for every TSMC 16 nm product, the six N16 KPU chips among them, from a sourced N16 defect density (RFC 0001 R1.2, `silicon_cost_v1`).
