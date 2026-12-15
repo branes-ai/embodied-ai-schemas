@@ -200,6 +200,14 @@ class CostSpec(BaseModel):
             "test and margin -- so resolution never uses it as unit cost"
         ),
     )
+    chip_cost_usd: SourcedValue | None = Field(
+        None,
+        description=(
+            "Variable cost of one packaged, tested chip (atp_cost_v1): die cost plus "
+            "assembly, test and packaging. Still not a unit price -- no margin, no NRE -- "
+            "so resolution never uses it as unit cost"
+        ),
+    )
 
     model_config = {"extra": "forbid"}
 
@@ -208,6 +216,7 @@ class CostSpec(BaseModel):
         _check_range(self.unit_price_1_usd, "unit_price_1_usd", ge=0)
         _check_range(self.unit_price_1k_usd, "unit_price_1k_usd", ge=0)
         _check_range(self.die_cost_usd, "die_cost_usd", ge=0)
+        _check_range(self.chip_cost_usd, "chip_cost_usd", ge=0)
         return self
 
 
@@ -294,6 +303,10 @@ class ResolvedSWaPC2(BaseModel):
     unit_cost_1k_usd: SourcedValue | None = None
     die_cost_usd: SourcedValue | None = Field(
         None, description="The product's stated die cost, passed through (not a unit cost)"
+    )
+    chip_cost_usd: SourcedValue | None = Field(
+        None,
+        description="The product's packaged-chip cost, passed through (not a unit cost)",
     )
     unresolved: list[str] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
@@ -529,6 +542,7 @@ def resolve_swapc2(
         unit_cost_1_usd=costs[1],
         unit_cost_1k_usd=costs[1000],
         die_cost_usd=spec.cost.die_cost_usd if spec and spec.cost else None,
+        chip_cost_usd=spec.cost.chip_cost_usd if spec and spec.cost else None,
         unresolved=unresolved,
         warnings=warnings,
     )

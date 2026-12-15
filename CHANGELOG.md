@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.58.0] - 2026-12-15
+
+A packaged-chip cost for every product that has a die cost, the 14 TSMC KPU chips among them (RFC 0001 R1.2: "plus per-unit package and test adders").
+
+### Added
+- **`CostSpec.chip_cost_usd`:** the variable cost of one packaged, tested chip, the die cost plus assembly, test and packaging (ATP).
+  - Like `die_cost_usd`, it has no margin and no NRE, so `resolve_swapc2` passes it through (`ResolvedSWaPC2.chip_cost_usd`) but never uses it as a unit cost.
+- **`atp_cost_v1`** in `scripts/swapc2_estimators.py`: chip cost = die cost x (1 + ATP fraction). `products --write` now writes it alongside the die cost.
+- **The ATP fraction, 0.3348,** from the CSET 2020 report's appendix: "dividing the ATP market of $81.5 billion by the fab market of $243.5 billion equals 33.48% percent". It is recorded as source-DB quantity `atp_cost_fraction`.
+  - The fraction is industry-wide. CSET: "We lack access to data on assembly, test, and packaging costs by node."
+  - ATP has a fixed per-package part, so the fraction likely understates it for small dies. The observation notes this.
+
+### Changed
+- **35 products gain `chip_cost_usd`,** among them the KPU chips: for example, the T64 x4 is $4.30 -> $5.74 on N16 and $4.01 -> $5.35 on N7.
+
+### Tests
+- **`test_swapc2_estimators.py`:** a chip cost exists exactly when a die cost does and equals die x 1.3348; resolution passes it through and keeps it out of the unit cost.
+
 ## [0.57.0] - 2026-12-15
 
 Die cost for every TSMC 16 nm product, the six N16 KPU chips among them, from a sourced N16 defect density (RFC 0001 R1.2, `silicon_cost_v1`).

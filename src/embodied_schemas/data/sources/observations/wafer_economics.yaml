@@ -46,6 +46,14 @@
    quote: "tolerate approximately 10% price hikes for 4nm-class wafers from around $18,000 per wafer to around $20,000 per wafer",
    notes: "A node-family figure; not mapped to tsmc_n4p in the catalog."}
 
+# --- Assembly, test and packaging (ATP) -------------------------------------
+# CSET Appendix (p.45): ATP cost per chip = foundry sale price per chip x the
+# ATP market / fab market ratio, the same for every node (note 225).
+- {subject: osat_atp, category: method, quantity: atp_cost_fraction, value: 0.3348, unit: fraction, as_of: "2018",
+   basis: model_estimate, source_id: cset_2020_ai_chips, conditions: {applies_to: "foundry sale price per chip"},
+   quote: "dividing the ATP market of $81.5 billion by the fab market of $243.5 billion equals 33.48% percent. We calculate OSAT costs for each node by multiplying the foundry sale price by this percentage.",
+   notes: "An industry-wide revenue ratio, not a per-package cost. CSET note 225: 'We lack access to data on assembly, test, and packaging costs by node. Therefore, we use the same industry-wide percentage for each node.' For a small die it likely understates ATP, which has a fixed per-package part."}
+
 # --- Defect density (TSMC disclosures) --------------------------------------
 - {subject: tsmc_n7, category: process_node, quantity: defect_density, value: 0.09, unit: per_cm2, as_of: "2019",
    basis: disclosed, source_id: anandtech_2020_08_25_tsmc_d0, conditions: {maturity: "HVM+3Q", venue: VLSI Symposium 2019},
