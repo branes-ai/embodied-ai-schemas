@@ -86,12 +86,17 @@ class TestKpuSkus:
         assert len(n16) == 6 and {(f.protocol, f.rate_mtps) for f in n16} == {("lpddr5", 4266)}
         assert check_interface("p", "tsmc_n12", "lpddr5", 4266, IP).kind is IPFindingKind.PROVEN
 
-    def test_the_h64_pair_differs_only_in_its_node(self):
-        """The N7 H64 runs at the N16 H64's rate, so the pair's memory is the same."""
+    def test_the_h64_pair_states_the_same_memory(self):
+        """The N7 H64 runs at the N16 H64's rate, and the two declare the same
+        memory subsystem (type, size, bus, bandwidth, controllers, per-tile SRAM)."""
         f = {x.product_id: x for x in KPU_LPDDR}
         n16, n7 = f[H64_N16], f[H64_N7]
-        assert (n7.protocol, n7.rate_mtps, n7.component_id) == (n16.protocol, n16.rate_mtps, n16.component_id)
-        assert n7.rate_mtps == 4266
+        assert (n7.protocol, n7.rate_mtps) == (n16.protocol, n16.rate_mtps) == ("lpddr5", 4266)
+
+        def memory(pid):
+            return PRODUCTS[pid].dies[0].blocks[0].memory.model_dump()
+
+        assert memory(H64_N7) == memory(H64_N16)
 
     @pytest.mark.parametrize("finding", KPU_LPDDR, ids=lambda f: f.product_id)
     def test_no_node_is_too_old(self, finding):

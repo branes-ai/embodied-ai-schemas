@@ -17,7 +17,7 @@ The N7 H64 auto1 runs its LPDDR5 at the N16 H64's 4266 MT/s, so the H64 pair aga
   - It is the one N7 SKU below its part's rated speed. `docs/kpu-memory-interfaces.md` records the exception.
 
 ### Tests
-- **`test_kpu_memory_ip_rule.py`:** the rated-speed rule names the N7 H64 as its exception. A new test holds the H64 pair to the same protocol, rate and part.
+- **`test_kpu_memory_ip_rule.py`:** the rated-speed rule names the N7 H64 as its exception. A new test holds the H64 pair to the same protocol and rate, and to the same declared memory subsystem.
 - **`test_silicon_ip.py`:** the N7 H64's finding is at 4266.
 
 ## [0.58.0] - 2026-12-15
