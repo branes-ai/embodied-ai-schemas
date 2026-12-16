@@ -9,7 +9,8 @@
    quote: "It supports up to 16 cores in the same cluster"}
 
 # --- Andes AnDLA I370 v2.0: deep-learning accelerator -----------------------
+# A range with no central figure: value is its midpoint (Observation contract).
 - {subject: andes_andla_i370, category: licensable_ip, quantity: mac_units,
-   value: 2048, value_min: 32, value_max: 2048, unit: count, as_of: "2026-08", basis: datasheet,
+   value: 1040, value_min: 32, value_max: 2048, unit: count, as_of: "2026-08", basis: datasheet,
    source_id: andes_2026_andla_i370_v2,
    quote: "Configurable MAC arrays (spanning 32 to 2048)"}

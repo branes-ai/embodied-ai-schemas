@@ -24,6 +24,7 @@ Every KPU die carries its own host (project owner's design): an Andes AX46MPV RI
 ### Changed
 - **`port_host` takes a die whose blocks are not all accelerator fabric as a host,** so a KPU die with its CPU block serves its module's ports. The 18 KPU module ports go from `no_host` back to their die's node: the TSMC ones proven, the 12FDX ones `no_ip`.
 - **The nine T64 modules** mirror the new SKU power, and their notes describe the on-die host instead of an unchosen module SoC. The 12FDX modules regain their "no USB 3 or MIPI D-PHY IP" `to_be_validated` line.
+- **Every die's transistor total is regenerated, not only the host's share.** Main's totals were from before graphs' generator counted tile-carried logic (#172), so they were 13 to 254 Mtx below its roll-up; the new totals are the silicon_bin plus the tiles' own logic, exactly as the generator sums them. On the H64 the die area and idle power move with them (N16: 48.4 -> 49.5 mm2 before the host).
 - **Die and chip costs follow the area,** for example the T64 x4 chip cost is $5.74 -> $6.47 on N16 and $5.35 -> $5.86 on N7; the T256 on N16 is $28.60 -> $33.17.
 - **`load_kpus()` serves a die with one KPU block beside other blocks,** leaving those blocks out of the legacy `KPUEntry`. graphs takes its KPU SKU list from it.
 
