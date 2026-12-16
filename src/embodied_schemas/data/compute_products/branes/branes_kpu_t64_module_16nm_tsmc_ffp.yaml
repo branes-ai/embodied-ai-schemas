@@ -23,7 +23,7 @@ power:
   tdp_watts: 4.3
   max_power_watts: 7.1
   min_power_watts: 2.2
-  idle_power_watts: 0.45
+  idle_power_watts: 0.5
   default_thermal_profile: 6W
   thermal_profiles:
   - name: 3W
@@ -83,8 +83,10 @@ notes: 'A KPU-T64 compute module concept for SWaP comparison against the incumbe
 
   Concept assumptions, not product decisions: the I/O list (interfaces and the carrier connectors) and
   the power-input header are placeholders chosen for a VOXL 2-class flight computer; the T64 die itself
-  states only a host interface. The module carries a host SoC that serves those I/O (Jetson, Snapdragon
-  / Dragonwing or Apple M class: one that can make a stand-alone SBC). It is not chosen, so it is not in
-  contains: the ports are no_host gaps (silicon_ip.port_host), and the module''s power, mass and cost
-  leave it out. The KPU-to-host link is not specified, so it is not checked.'
+  carries its own host. An Andes AX46MPV RISC-V multicore (4 cores, 1024-bit VLEN) runs the OS and an
+  AnDLA I370 (512 MACs) sits beside the KPU tiles; they cooperate with the tiles through shared memory,
+  messages and resource credits, as an Orin''s or IQ8275''s CPU does with its accelerators. The die''s
+  host serves those I/O, so the ports are checked on the die''s node (silicon_ip.port_host). The
+  power mirrors the SKU, whose TDP model covers the KPU tiles: the host adds its leakage, not its
+  dynamic power.'
 last_updated: '2026-12-15'

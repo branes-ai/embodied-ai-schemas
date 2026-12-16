@@ -11,8 +11,8 @@ dies:
 - die_id: kpu_compute
   die_role: compute
   process_node_id: tsmc_n7
-  die_size_mm2: 21.1
-  transistors_billion: 1.214
+  die_size_mm2: 23.9
+  transistors_billion: 1.435
   silicon_bin:
     blocks:
     - name: pe_int8
@@ -76,6 +76,33 @@ dies:
         kind: fixed
         mtx: 8.0
       notes: Top-level scheduler, host interface, DMA controllers
+    - name: host_cpu
+      circuit_class: balanced_logic
+      transistor_source:
+        kind: fixed
+        mtx: 105.0
+      notes: 'Estimate: 4 Andes AX46MPV cores (8-stage dual-issue RV64, 1024-bit VLEN RVV, BF16)
+        at 25 Mtx each plus 5 Mtx of cluster coherence. Andes publishes no area.'
+    - name: host_cpu_sram
+      circuit_class: sram_hd
+      transistor_source:
+        kind: fixed
+        mtx: 66.6
+      notes: 'Estimate: 64 KiB L1 (I + D) and 256 KiB private L2 per core, 4 cores, at the
+        die''s 0.052 Mtx/KiB. Andes states a private L2 but no sizes.'
+    - name: andla_i370
+      circuit_class: balanced_logic
+      transistor_source:
+        kind: fixed
+        mtx: 10.1
+      notes: 'Estimate: AnDLA I370, 512 MACs (Andes: 32 to 2048) at 0.012 Mtx each, the die''s
+        BF16-PE rate as a proxy for an INT16-capable MAC, plus 4 Mtx of control and DMA.'
+    - name: andla_sram
+      circuit_class: sram_hd
+      transistor_source:
+        kind: fixed
+        mtx: 6.7
+      notes: 'Estimate: 128 KiB I370 local memory (configurable; Andes states no size).'
   clocks:
     base_clock_mhz: 450.0
     boost_clock_mhz: 750.0
@@ -532,6 +559,82 @@ dies:
         cols: 8
       placement: auto
       spare_sites: 5
+  # The on-die host (user design, 2026-12-15): an Andes AX46MPV multicore runs the OS
+  # and an AnDLA I370 sits beside the KPU tiles. They cooperate with the KPU through
+  # shared memory, messages and resource credits, as an Orin's or IQ8275's CPU does with
+  # its accelerators. Figures are estimates unless marked stated.
+  - kind: cpu
+    total_effective_cores: 4
+    simd_width_lanes: 32                # VLEN 1024 (user design) / 32-bit lanes
+    multi_precision_alu:
+    - fp64
+    - fp32
+    - bf16                              # stated: "BF16 full arithmetic mode"
+    - int8
+    core_clusters:
+    - cluster_kind: homogeneous
+      num_cores: 4                       # stated: "up to 16 cores in the same cluster"
+      smt_threads: 1
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: rvv
+        circuit_class: balanced_logic
+        ops_per_core_per_clock:         # estimate: DLEN 512 (VLEN / 2), FMA = 2 ops
+          fp64: 16
+          fp32: 32
+          bf16: 64
+          int8: 128
+        energy_per_flop_fp32_pj: 1.1     # the node's balanced_logic FP32 energy
+      l1_kib_per_core: 64                 # estimate
+      l2_layout: private_per_core       # stated: "private L2 cache"
+      l2_kib_per_core: 256                # estimate
+      l2_kib_shared: 0
+    memory:                             # the KPU's LPDDR5, shared
+      memory_type: lpddr5
+      memory_size_gb: 8.0
+      memory_bus_bits: 64
+      memory_bandwidth_gbps: 34.128
+      memory_controllers: 4
+      l3_present: false                 # the AX46MPV's shared L3 is not sized here
+    noc:
+      topology: ring                    # estimate: no cluster fabric is published
+      bisection_bandwidth_gbps: 128.0
+      unit_count: 4
+      flit_size_bytes: 64
+      hop_latency_ns: 1.0
+      pj_per_flit_per_hop: 0.5
+    max_concurrent_threads: 4
+  - kind: npu                           # AnDLA I370 (v2.0)
+    num_dataflow_units: 1
+    lanes_per_unit: 1
+    multi_precision_alu:
+    - int8                              # stated: "INT16 and INT8 precision support"
+    - int16
+    compute_fabrics:
+    - dataflow_kind: weight_stationary  # estimate: Andes states no dataflow
+      circuit_class: balanced_logic
+      ops_per_unit_per_clock:
+        int8: 1024                      # 512 MACs (user design; stated range 32 to 2048), MAC = 2 ops
+        int16: 256                     # estimate: a quarter of the INT8 rate
+      energy_per_op_int8_pj: 0.13         # the node's balanced_logic INT8 energy
+    memory:
+      on_chip_bandwidth_gbps: 64.0      # estimate: a 512-bit AXI port (stated maximum) at 1 GHz
+      sram_kib_per_unit: 128
+      shared_sram_kib: 0
+      has_external_dram: true           # the KPU's LPDDR5, shared
+      external_dram_type: lpddr5
+      external_dram_size_gb: 8.0
+      external_dram_bandwidth_gbps: 34.128
+      dram_attachment: chip_attached
+      sram_access_energy_pj_per_byte: 0.15
+      coherence_protocol: none
+    noc:
+      topology: crossbar
+      bisection_bandwidth_gbps: 64.0
+      unit_count: 1
+      flit_size_bytes: 64
+      hop_latency_ns: 1.0
+      pj_per_flit_per_hop: 0.5
   interconnects: []
 performance:
   int8_tops: 49.2
@@ -563,7 +666,7 @@ power:
   tdp_watts: 1.0
   max_power_watts: 1.7
   min_power_watts: 0.4
-  idle_power_watts: 0.13
+  idle_power_watts: 0.16
   default_thermal_profile: default
   thermal_profiles:
   - name: lp
@@ -614,15 +717,15 @@ market:
 swapc2:
   cost:
     die_cost_usd:
-      value: 2.97
+      value: 3.38
       basis: estimated
       confidence: theoretical
       source: 'silicon_cost_v1: wafer_cost_usd / (gross dies x Murphy yield), tsmc_n7 (source DB (data/sources/):
         wafer_cost_usd = tsmc_n7.wafer_price@cset_2020_ai_chips (model_estimate, 2020 USD); defect_density_per_cm2
         = tsmc_n7.defect_density@anandtech_2020_08_25_tsmc_d0 (HVM+3Q))'
-      notes: 3204 gross dies, yield 0.981; die only, no package or test
+      notes: 2821 gross dies, yield 0.979; die only, no package or test
     chip_cost_usd:
-      value: 3.96
+      value: 4.51
       basis: estimated
       confidence: theoretical
       source: 'atp_cost_v1: die_cost_usd x (1 + ATP fraction); ATP fraction = osat_atp.atp_cost_fraction@cset_2020_ai_chips

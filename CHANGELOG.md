@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.61.0] - 2026-12-16
+
+Every KPU die carries its own host (project owner's design): an Andes AX46MPV RISC-V multicore with 1024-bit vectors runs the OS, and an AnDLA I370 deep-learning accelerator sits beside the KPU tiles. They cooperate with the tiles through shared memory, messages and resource credits, as an Orin's or IQ8275's CPU does with its accelerators. This replaces 0.59.0's separate, unchosen host SoC on the module: the host is on the die, so `port_host` resolves a KPU module's ports to its KPU die again.
+
+### Breaking
+- **The 20 KPU dies grow by their host.** Die area, transistors, leakage and, by up to 0.3 W, some TDPs change (T64 x4 on N16: 65.9 -> 73.5 mm2). graphs' KPU round-trip tests compare against these figures, and they match its KPU SKU generator exactly.
+
+### Added
+- **A CPU block and an NPU block on every KPU die,** after the KPU block. The configuration scales with the SKU: 4 cores and 512 MACs on the H64 and T64, 8 and 1024 on the T128, 16 and 2048 on the T256, T512 and T768. Both share the KPU's DRAM.
+- **Four host `silicon_bin` blocks** (`host_cpu`, `host_cpu_sram`, `andla_i370`, `andla_sram`) on the uncore power domain. Andes publishes no area, so they are estimates, marked in the YAMLs: 25 Mtx per core plus 5 Mtx of cluster logic; 64 KiB L1 and 256 KiB L2 per core; 0.012 Mtx per MAC plus 4 Mtx of control; MACs / 4 KiB of local memory.
+- **`CPUISAExtension.SCALAR_RISCV` and `RVV`.**
+- **Two Andes sources** in `data/sources/documents.yaml`: the AX46MPV announcement (up to 16 cores per cluster, 8-stage dual-issue, BF16, private L2) and the I370 v2.0 release (32 to 2048 MACs).
+- **Their limits as observations** (`observations/licensable_ip.yaml`, new quantity `mac_units`): 1 to 16 AX46MPV cores per cluster and 32 to 2048 I370 MACs. `test_kpu_host.py` holds every KPU die inside them.
+
+### Changed
+- **`port_host` takes a die whose blocks are not all accelerator fabric as a host,** so a KPU die with its CPU block serves its module's ports. The 18 KPU module ports go from `no_host` back to their die's node: the TSMC ones proven, the 12FDX ones `no_ip`.
+- **The nine T64 modules** mirror the new SKU power, and their notes describe the on-die host instead of an unchosen module SoC. The 12FDX modules regain their "no USB 3 or MIPI D-PHY IP" `to_be_validated` line.
+- **Every die's transistor total is regenerated, not only the host's share.** Main's totals were from before graphs' generator counted tile-carried logic (#172), so they were 13 to 254 Mtx below its roll-up; the new totals are the silicon_bin plus the tiles' own logic, exactly as the generator sums them. On the H64 the die area and idle power move with them (N16: 48.4 -> 49.5 mm2 before the host).
+- **Die and chip costs follow the area,** for example the T64 x4 chip cost is $5.74 -> $6.47 on N16 and $5.35 -> $5.86 on N7; the T256 on N16 is $28.60 -> $33.17.
+- **`load_kpus()` serves a die with one KPU block beside other blocks,** leaving those blocks out of the legacy `KPUEntry`. graphs takes its KPU SKU list from it.
+
+### Not covered
+- **The host's dynamic power is not in any TDP:** graphs' power model covers the KPU tiles, so the host adds only its leakage.
+
+### Tests
+- **`test_kpu_host.py` (new):** each KPU die has one CPU and one NPU block after the KPU block, configured by SKU, sharing the KPU's memory, with the estimated host silicon in the die.
+- **`test_kpu_io_ip_rule.py`:** module ports are hosted by the KPU die and found per node (TSMC proven, 12FDX `no_ip`); a KPU-only die serves no ports (`no_host`); a named host, a Jetson in a system and a Hailo card resolve as expected.
+
 ## [0.60.0] - 2026-12-15
 
 A pipeline record: a robot's autonomy pipeline, stage by stage at its loop rates, and its results per machine and placement (branes-ai/embodied-ai-workloads#47). embodied-ai-workloads publishes each stage's latency and energy under the definition's keys, rates and sizes, and mission-capability's energy and endurance model reads them.
@@ -60,7 +88,7 @@ A packaged-chip cost for every product that has a die cost, the 14 TSMC KPU chip
 
 ### Tests
 - **`test_swapc2_estimators.py`:** a chip cost exists exactly when a die cost does and equals die x 1.3348; resolution passes it through and keeps it out of the unit cost.
-## [0.59.0] - 2026-12-15
+## [0.59.0] - 2026-12-15 (#173; #174 reused this number)
 
 The N7 H64 auto1 runs its LPDDR5 at the N16 H64's 4266 MT/s, so the H64 pair again differs only in its process node (graphs#410).
 
@@ -73,7 +101,7 @@ The N7 H64 auto1 runs its LPDDR5 at the N16 H64's 4266 MT/s, so the H64 pair aga
 - **`test_kpu_memory_ip_rule.py`:** the rated-speed rule names the N7 H64 as its exception. A new test holds the H64 pair to the same protocol and rate, and to the same declared memory subsystem.
 - **`test_silicon_ip.py`:** the N7 H64's finding is at 4266.
 
-## [0.58.0] - 2026-12-15
+## [0.58.0] - 2026-12-15 (#172; #171 reused this number)
 
 A systolic tile can declare the sizes of its own logic: its L1 buffers, ports, control, CSRs and queues (graphs#362).
 

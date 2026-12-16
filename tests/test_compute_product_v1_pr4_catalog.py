@@ -138,8 +138,9 @@ def test_compute_product_content_matches_legacy_kpu_entry(sku_id, cps, kpus):
     assert die.clocks == kpu.clocks
     assert die.interconnects == []  # monolithic: no inter-die links
 
-    # KPUBlock content matches KPUArchitecture
-    assert len(die.blocks) == 1
+    # KPUBlock content matches KPUArchitecture; the on-die host's CPU and NPU
+    # blocks follow it and have no place in KPUEntry (test_kpu_host.py)
+    assert [str(getattr(b.kind, "value", b.kind)) for b in die.blocks] == ["kpu", "cpu", "npu"]
     block = die.blocks[0]
     assert block.kind == BlockKind.KPU
     assert block.total_tiles == kpu.kpu_architecture.total_tiles

@@ -102,6 +102,9 @@ class CPUISAExtension(str, Enum):
     SVE_BF16 = "sve_bf16"
     SVE_INT8 = "sve_int8"
     SME = "sme"  # Scalable Matrix Extension
+    # RISC-V
+    SCALAR_RISCV = "scalar_riscv"
+    RVV = "rvv"  # RISC-V Vector extension 1.0; VLEN is per implementation
 
 
 class L2Layout(str, Enum):

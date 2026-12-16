@@ -90,6 +90,7 @@ QUANTITY_UNITS: dict[str, str] = {
     "temperature": "c",
     "current": "a",
     "atp_cost_fraction": "fraction",
+    "mac_units": "count",
 }
 
 
@@ -114,6 +115,7 @@ QUANTITY_BOUNDS: dict[str, tuple[str, float]] = {
     "cuda_cores": ("gt", 0.0),
     "tensor_cores": ("gt", 0.0),
     "cpu_cores": ("gt", 0.0),
+    "mac_units": ("gt", 0.0),
     "memory_capacity": ("gt", 0.0),
     "memory_bandwidth": ("gt", 0.0),
     "memory_bus_width": ("gt", 0.0),
