@@ -24,6 +24,32 @@ A packaged-chip cost for every product that has a die cost, the 14 TSMC KPU chip
 
 ### Tests
 - **`test_swapc2_estimators.py`:** a chip cost exists exactly when a die cost does and equals die x 1.3348; resolution passes it through and keeps it out of the unit cost.
+## [0.59.0] - 2026-12-15
+
+The N7 H64 auto1 runs its LPDDR5 at the N16 H64's 4266 MT/s, so the H64 pair again differs only in its process node (graphs#410).
+
+### Changed
+- **`kpu_h64_auto1_lp5x4_7nm_tsmc_hpc`: LPDDR5 at 4266 MT/s, 34.128 GB/s**, down from 6400 MT/s and 51.2 GB/s.
+  - **Why:** the H64 exists at N16 and N7 so that graphs' E2 ladder compares two dies that differ only in their node, with deliberately identical memory. 0.54.0 held the N16 H64 at 4266, the rate the 16 nm generation has proven, and split the pair. N7 could run the part at 6400, but its H64 now matches N16 (project owner's decision, 2026-12-15).
+  - It is the one N7 SKU below its part's rated speed. `docs/kpu-memory-interfaces.md` records the exception.
+
+### Tests
+- **`test_kpu_memory_ip_rule.py`:** the rated-speed rule names the N7 H64 as its exception. A new test holds the H64 pair to the same protocol and rate, and to the same declared memory subsystem.
+- **`test_silicon_ip.py`:** the N7 H64's finding is at 4266.
+
+## [0.58.0] - 2026-12-15
+
+A systolic tile can declare the sizes of its own logic: its L1 buffers, ports, control, CSRs and queues (graphs#362).
+
+### Added
+- **`SystolicTile.logic`**: an optional list of `SystolicTileLogic` parts. Each part is a `SystolicTileLogicPart`, with `storage_bits` (held in flip-flops), `control_transistors`, `source` and `notes`.
+  - **Part names** are kpu-gen's blocks: `a_buffers`, `b_buffers`, `w_buffers`, `result_path`, `streamer_control`, `combiner`, `block_mover_load`, `block_mover_store`, `l3_port`, `noc_port`, `csrs` and `queues`.
+  - **What a part does:** branes-silicon's area model (graphs#409, `systolic_tile_logic`) derives every part except `queues` from the tile spec. A declared part replaces the derived one, so kpu-gen can state its RTL's exact sizes. `queues` can only be declared, since their widths are the command layouts', which the spec does not give.
+  - **None** (the default) leaves every part derived. No catalog tile declares any.
+  - **Rules:** a part may appear once, sizes are non-negative, and only a systolic tile has the field.
+
+### Tests
+- **`test_kpu_tile_kinds_b3.py`:** the field is optional, a declaration round-trips through validation and serialization (the tile-kind union included), and the rules hold.
 
 ## [0.57.0] - 2026-12-15
 

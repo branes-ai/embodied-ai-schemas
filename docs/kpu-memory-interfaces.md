@@ -12,7 +12,7 @@ IP visible.
 ## 1. The DRAM part sets the interface
 
 Each KPU SKU's LPDDR interface runs at the rated speed of a DRAM part in the catalog (on TSMC N16,
-held below it: see below)
+and on the N7 H64 paired with it, held below it: see below)
 (`data/board-components/dram/`). The modules carry that part as their main memory. Each part
 records when parts of its type and speed grade were first shipping (`memory.available_since`,
 sourced and quoted):
@@ -67,7 +67,7 @@ names no foundry. Such a row never counts as proof; an interface it alone suppor
 |---|---|---|---|---|
 | TSMC N16 | T64 x4 / x8 / x16, T128, T256, H64 | LPDDR5 4266 (6400 part) | prevailing | `rate_not_confirmed`: PHYs listed (OPENEDGES, Synopsys), no rate on the node |
 | TSMC N7 | T64 x4 / x8 / x16, T128, T256, T512 | LPDDR5X 8533 | prevailing | `assumed`: OPENEDGES 7nm PHY, foundry assumed TSMC N7 |
-| TSMC N7 | H64 auto1 | LPDDR5 6400 | prevailing | `rate_not_confirmed`: Synopsys PHY listed, no rate on the node |
+| TSMC N7 | H64 auto1 | LPDDR5 4266 (6400 part), N16's rate: see below | prevailing | `rate_not_confirmed`: Synopsys PHY listed, no rate on the node |
 | TSMC N7 | T768 | HBM3 3200 | prevailing, dated by JEDEC JESD238 (2022-01): no HBM3 part is in the catalog | `rate_not_confirmed` |
 | GF 12FDX | T64 x4 / x8 / x16, T128, T256, T512 | LPDDR5 6400 | `no_production_date` | `no_ip`; marked to be validated |
 
@@ -86,6 +86,12 @@ records that assumption, and the N7 LPDDR5X SKUs are `assumed` until a source na
 generation, the catalog shows LPDDR5 silicon proven only to 4266 MT/s (Dolphin), and listed to
 4800 (T2M). The N16 SKUs therefore run the 6400 part at 4266, the rate the generation has proven
 (project owner's decision, 2026-12-14). On N16 itself that rate is still `rate_not_confirmed`.
+
+**The N7 H64 holds at N16's rate.** The H64 auto1 exists at N16 and N7 so that graphs' E2 ladder
+compares two dies that differ only in their process node; its memory subsystem is deliberately
+identical on both. N7 could run the part at 6400, but the N16 H64 cannot, so the N7 H64 runs it at
+4266 too (project owner's decision, 2026-12-15). It is the one N7 SKU below its part's rated
+speed.
 
 Bandwidth is the bus width times the rate:
 

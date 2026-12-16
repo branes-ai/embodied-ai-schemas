@@ -35,6 +35,7 @@ from embodied_schemas import (
     PEFabricTile,
     SystolicKernel,
     SystolicTile,
+    SystolicTileLogicPart,
     WorkUnit,
     load_compute_products,
 )
@@ -211,6 +212,43 @@ def test_systolic_rules():
         )
     with pytest.raises(ValidationError):
         SystolicTile.model_validate(_systolic(supported_kernels=[]))
+
+
+def test_systolic_logic_is_optional():
+    assert SystolicTile.model_validate(_systolic()).logic is None
+
+
+def test_systolic_logic_round_trips():
+    """A declared part survives validation and serialization (graphs#362:
+    branes-silicon reads it in place of the part it derives)."""
+    logic = [
+        {"part": "combiner", "control_transistors": 1234, "source": "kpu-gen RTL"},
+        {"part": "queues", "storage_bits": 500},
+    ]
+    t = SystolicTile.model_validate(_systolic(logic=logic))
+    assert [p.part for p in t.logic] == [
+        SystolicTileLogicPart.COMBINER, SystolicTileLogicPart.QUEUES
+    ]
+    assert t.logic[0].storage_bits == 0 and t.logic[0].control_transistors == 1234
+    assert t.logic[1].storage_bits == 500 and t.logic[1].control_transistors == 0
+    again = SystolicTile.model_validate(t.model_dump(mode="json"))
+    assert again == t
+    assert TILE.validate_python(t.model_dump(mode="json")).logic == t.logic
+
+
+def test_systolic_logic_rules():
+    with pytest.raises(ValidationError, match="duplicate logic parts"):
+        SystolicTile.model_validate(_systolic(logic=[{"part": "csrs"}, {"part": "csrs"}]))
+    with pytest.raises(ValidationError):
+        SystolicTile.model_validate(_systolic(logic=[{"part": "router"}]))
+    with pytest.raises(ValidationError):
+        SystolicTile.model_validate(_systolic(logic=[{"part": "csrs", "storage_bits": -1}]))
+    with pytest.raises(ValidationError):
+        SystolicTile.model_validate(_systolic(logic=[{"part": "csrs", "bits": 8}]))
+    # Only a systolic tile declares it
+    pe = next(iter(legacy_kpu_blocks().values())).tiles[0].model_dump(mode="json")
+    with pytest.raises(ValidationError):
+        TILE.validate_python({**pe, "logic": [{"part": "csrs"}]})
 
 
 # ---------------------------------------------------------------------------

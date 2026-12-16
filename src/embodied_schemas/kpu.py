@@ -385,6 +385,44 @@ class SystolicKernel(str, Enum):
     ATTENTION = "attention"
 
 
+class SystolicTileLogicPart(str, Enum):
+    """A part of a systolic tile that is neither its cells nor its
+    ``local_memory`` (graphs#362). The names are kpu-gen's blocks
+    (embodied-ai-soc-generator, ``tiles/systolic``)."""
+
+    A_BUFFERS = "a_buffers"  # L1 stream buffers of the A operand
+    B_BUFFERS = "b_buffers"  # L1 stream buffers of B (output-stationary)
+    W_BUFFERS = "w_buffers"  # L1 weight buffers (weight- / input-stationary)
+    RESULT_PATH = "result_path"  # result buffers and their control
+    STREAMER_CONTROL = "streamer_control"  # the Streamer's schedule and L2 reads
+    COMBINER = "combiner"  # merge control and per-lane requantizer / SFU
+    BLOCK_MOVER_LOAD = "block_mover_load"  # the BlockMover's LOAD leg (L3 -> L2)
+    BLOCK_MOVER_STORE = "block_mover_store"  # its STORE leg (Combiner -> L3)
+    L3_PORT = "l3_port"  # the tile's L3 port
+    NOC_PORT = "noc_port"  # the tile's NoC port
+    CSRS = "csrs"  # the tile's control / status registers
+    QUEUES = "queues"  # command and in-flight queues
+
+
+class SystolicTileLogic(BaseModel):
+    """The size of one part of a systolic tile's own logic.
+
+    Storage counts as flip-flops and control as transistors, the terms
+    branes-silicon's area model (``systolic_tile_logic``) prices them in.
+    A declared part replaces the one the model derives from the tile spec,
+    so a generator can state its RTL's exact sizes. ``queues`` is the one
+    part the model cannot derive (their widths are the command layouts').
+    """
+
+    part: SystolicTileLogicPart
+    storage_bits: int = Field(0, ge=0, description="Bits held in flip-flops")
+    control_transistors: int = Field(0, ge=0, description="Transistors of control logic")
+    source: str = Field("", description="Where the figures come from, e.g. an RTL build")
+    notes: str = ""
+
+    model_config = {"extra": "forbid"}
+
+
 class SystolicTile(KPUTileBase):
     """A ``systolic`` tile: a fixed-schedule GEMM / conv array.
 
@@ -406,11 +444,21 @@ class SystolicTile(KPUTileBase):
     supported_kernels: list[SystolicKernel] = Field(
         default_factory=lambda: [SystolicKernel.GEMM, SystolicKernel.CONV2D], min_length=1
     )
+    logic: list[SystolicTileLogic] | None = Field(
+        None,
+        description="Declared sizes of the tile's own logic (L1 buffers, ports, "
+        "control, CSRs, queues). Each part replaces the area model's derived one; "
+        "None = all derived (graphs#362)",
+    )
 
     @model_validator(mode="after")
     def _check_array(self) -> "SystolicTile":
         if self.dataflow == KPUTileScheduleClass.NO_LOCAL_REUSE:
             raise ValueError(f"systolic tile {self.tile_type!r}: dataflow cannot be no_local_reuse")
+        parts = [p.part for p in self.logic or []]
+        dup = sorted({p.value for p in parts if parts.count(p) > 1})
+        if dup:
+            raise ValueError(f"systolic tile {self.tile_type!r}: duplicate logic parts {dup}")
         if self.mac.op not in (OpKind.MAC, OpKind.FMA):
             raise ValueError(
                 f"systolic tile {self.tile_type!r}: the cell unit must be a mac or fma, "
