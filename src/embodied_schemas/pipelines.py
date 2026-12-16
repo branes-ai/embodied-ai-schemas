@@ -142,8 +142,7 @@ class PipelineStage(BaseModel):
 
 
 def _unique_keys(keys: list[str], what: str) -> None:
-    seen: set[str] = set()
-    dup = sorted({k for k in keys if k in seen or seen.add(k)})
+    dup = sorted({k for k in keys if keys.count(k) > 1})
     if dup:
         raise ValueError(f"{what}: duplicate stage keys {', '.join(dup)}")
 
@@ -315,8 +314,8 @@ class PipelineResult(BaseModel):
     @property
     def power_w(self) -> float | None:
         """The measured stages' power at the mission rate, summed; None if one has none."""
-        watts = [s.power_w for s in self.stages]
-        return None if any(w is None for w in watts) else sum(watts)  # type: ignore[misc]
+        watts = [s.power_w for s in self.stages if s.power_w is not None]
+        return sum(watts) if len(watts) == len(self.stages) else None
 
     @computed_field  # type: ignore[prop-decorator]
     @property
