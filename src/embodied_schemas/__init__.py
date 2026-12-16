@@ -465,6 +465,7 @@ from embodied_schemas.silicon_ip import (
     check_ip_availability,
     check_silicon_ip_references,
     dram_component_for,
+    port_host,
     spec_for,
 )
 from embodied_schemas.loaders import (
@@ -737,6 +738,7 @@ __all__ = [
     "check_interface",
     "check_silicon_ip_references",
     "dram_component_for",
+    "port_host",
     "spec_for",
     "IO_PORTS",
     "IO_PORT_DIRECTION",

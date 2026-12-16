@@ -37,7 +37,9 @@ Two kinds of interface are checked:
   over its bus width, dated by the earliest catalog DRAM part of that type at
   that rate, else by its specification;
 - I/O: the ports a module or board states (``interfaces``), on the process
-  node of the silicon it contains, at the rate the port's name implies
+  node of the processor that serves them (``port_host``: a contained product
+  with role ``host``, else the first die with a CPU block; an accelerator such
+  as a KPU die does not serve ports), at the rate the port's name implies
   (``IO_PORTS``), dated by the earliest specification at that rate
   (``data/interface-specs/``). Ethernet is not checked: a GbE port is a MAC on
   the die and an RGMII link to a PHY chip, not an on-die SerDes PHY.
@@ -185,6 +187,7 @@ class IPFindingKind(str, Enum):
     UNPROVEN = "unproven"
     ASSUMED = "assumed"
     DIRECTION_NOT_CONFIRMED = "direction_not_confirmed"
+    NO_HOST = "no_host"  # the ports' processor is not in the catalog: no node to check
     PROVEN = "proven"
 
 
@@ -192,7 +195,9 @@ class IPFinding(BaseModel):
     """One interface of one product, checked against the IP catalog."""
 
     product_id: str
-    process_node_id: str
+    process_node_id: str | None = Field(
+        ..., description="The node checked; None for ``no_host``, which has none"
+    )
     protocol: str
     rate_mtps: float
     direction: str | None = Field(None, description="The direction the interface needs, if any")
@@ -272,17 +277,56 @@ def _die_node(product, products: Mapping[str, object]) -> str | None:
     return None
 
 
+#: Block kinds of an accelerator: a die holding only these has no processor to run a
+#: port's stack, so it serves no ports and needs a host (a KPU, an NPU card).
+ACCELERATOR_BLOCKS: frozenset[str] = frozenset({"kpu", "npu", "tpu", "cgra", "dpu"})
+
+
+def _is_host(product) -> bool:
+    """Whether a product's own dies can serve ports: some block is not an
+    accelerator fabric."""
+    kinds = {
+        getattr(block.kind, "value", block.kind)
+        for die in getattr(product, "dies", None) or []
+        for block in getattr(die, "blocks", None) or []
+    }
+    return bool(kinds - ACCELERATOR_BLOCKS)
+
+
+def port_host(product, products: Mapping[str, object]) -> str | None:
+    """The id of the product whose silicon serves a product's ports: a contained
+    product with role ``host``; else the product itself, if its dies can
+    (``ACCELERATOR_BLOCKS``); else the first contained product that can, searched
+    in depth. None when no such silicon is in the catalog: a module holding only
+    an accelerator, such as a KPU die, whose host is not named."""
+    refs = getattr(product, "contains", None) or []
+    for ref in refs:
+        if ref.role == "host" and ref.id in products:
+            return ref.id
+    if _is_host(product):
+        return product.id
+    for ref in refs:
+        inner = products.get(ref.id)
+        found = port_host(inner, products) if inner is not None else None
+        if found is not None:
+            return found
+    return None
+
+
 def _io_interfaces(
     product, products: Mapping[str, object]
-) -> list[tuple[str, str, float, str | None]]:
-    """(process node id, protocol, per-lane MT/s, direction) for each port in
-    ``IO_PORTS`` the product states, on the node of the silicon it holds."""
+) -> list[tuple[str | None, str, float, str | None, object]]:
+    """(process node id, protocol, per-lane MT/s, direction, host) for each port
+    in ``IO_PORTS`` the product states, on the node of the processor serving them
+    (``port_host``); node and host are None when it is not in the catalog."""
     ports = getattr(product, "interfaces", None)
-    node = _die_node(product, products) if ports is not None else None
-    if node is None:
+    if ports is None:
         return []
+    hid = port_host(product, products)
+    host = products.get(hid) if hid is not None else None
+    node = _die_node(host, products) if host is not None else None
     return [
-        (node, protocol, rate, IO_PORT_DIRECTION.get(port))
+        (node, protocol, rate, IO_PORT_DIRECTION.get(port), host)
         for port, (protocol, rate) in IO_PORTS.items()
         if getattr(ports, port, 0)
     ]
@@ -437,9 +481,15 @@ def check_ip_availability(
         market = getattr(product, "market", None)
         if not include_available and market is not None and market.is_available:
             continue
-        interfaces = [((*i, None), True) for i in _memory_interfaces(product)]
+        interfaces = [((*i, None, None), True) for i in _memory_interfaces(product)]
         interfaces += [(i, False) for i in _io_interfaces(product, products)]
-        for (node, protocol, rate, direction), memory in interfaces:
+        for (node, protocol, rate, direction, host), memory in interfaces:
+            if not memory and host is None:
+                findings.append(_no_host(pid, protocol, rate, direction))
+                continue
+            if not memory and host is not product and _ships(host):
+                findings.append(_host_ships(pid, node, protocol, rate, direction, host.id))
+                continue
             finding = check_interface(pid, node, protocol, rate, ip_entries, direction)
             part = dram_component_for(protocol, rate, components) if memory else None
             part = part or spec_for(protocol, rate, specs)
@@ -451,6 +501,38 @@ def check_ip_availability(
             finding.node_detail = why
             findings.append(finding)
     return findings
+
+
+def _ships(product) -> bool:
+    market = getattr(product, "market", None)
+    return market is not None and bool(market.is_available)
+
+
+def _no_host(pid: str, protocol: str, rate: float, direction: str | None) -> IPFinding:
+    return IPFinding(
+        product_id=pid,
+        process_node_id=None,
+        protocol=protocol,
+        rate_mtps=rate,
+        direction=direction,
+        kind=IPFindingKind.NO_HOST,
+        detail=f"no host processor in the catalog serves the {protocol} ports: "
+        "name it in contains (role host)",
+    )
+
+
+def _host_ships(
+    pid: str, node: str | None, protocol: str, rate: float, direction: str | None, hid: str
+) -> IPFinding:
+    return IPFinding(
+        product_id=pid,
+        process_node_id=node,
+        protocol=protocol,
+        rate_mtps=rate,
+        direction=direction,
+        kind=IPFindingKind.PROVEN,
+        detail=f"served by {hid}, which is on the market",
+    )
 
 
 def check_silicon_ip_references(

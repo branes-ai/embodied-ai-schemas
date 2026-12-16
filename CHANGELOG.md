@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.59.0] - 2026-12-15
+
+A KPU module's ports are served by its host SoC, not the KPU die: they are no longer checked on the KPU die's node. The module carries an SoC that can make a stand-alone SBC (Jetson, Snapdragon / Dragonwing or Apple M class), not yet chosen.
+
+### Breaking
+- **`IPFinding.process_node_id` is `str | None`:** None for a `no_host` finding, which has no node. No downstream repo reads it.
+
+### Added
+- **`port_host()`:** the product whose silicon serves a product's ports. It is a `contains` entry with `role: host`; else the product's own die, or the first contained product found in depth, whose blocks are not all accelerator fabric (`ACCELERATOR_BLOCKS`: KPU, NPU, TPU, CGRA, DPU).
+- **`IPFindingKind.NO_HOST`:** the ports' processor is not in the catalog. It is a gap with no node and no rule verdict.
+- **A named host on the market proves its ports** ("served by ..., which is on the market"); one not on the market is checked on its own node as before.
+
+### Changed
+- **All 18 KPU module ports are `no_host`,** where #169 had the TSMC ones proven on the KPU die's node. The catalog's USB 3 and D-PHY proofs on N16 and N7 stay; they are what a host SoC on those nodes would be built from.
+- **The nine KPU module notes** name the host SoC, say it is left out of the module's power, mass and cost, and say the KPU-to-host link is unspecified. The 12FDX modules drop their "no USB 3 or MIPI D-PHY IP" `to_be_validated` line: those ports are not on the 12FDX die.
+
+### Tests
+- **`test_kpu_io_ip_rule.py`:** every KPU module port is `no_host`; a named host serves the ports (a QCS6490 host proves them on N6); a Jetson in a system is found in depth; a Hailo M.2 card has no host. The catalog proofs are checked directly.
+
 ## [0.58.0] - 2026-12-15
 
 A packaged-chip cost for every product that has a die cost, the 14 TSMC KPU chips among them (RFC 0001 R1.2: "plus per-unit package and test adders").

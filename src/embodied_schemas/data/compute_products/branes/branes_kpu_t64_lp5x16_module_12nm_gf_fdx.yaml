@@ -76,7 +76,6 @@ to_be_validated:
 - GF 12FDX has no volume-production date in the catalog, so the prevailing-node rule cannot
   place the LPDDR5 part (2020) on it
 - no LPDDR5 PHY is known on GF 12FDX; LPDDR5 6400 is assumed, not sourced (#160)
-- no USB 3 or MIPI D-PHY IP is known on GF 12FDX, for the module's USB 3 and CSI ports (#160)
 notes: 'A KPU-T64 compute module concept for SWaP comparison against the incumbent modules (ModalAI VOXL
   2, Jetson Orin Nano / NX); the process-node variant of the T64 process-node sweep, with the 256-bit memory interface
   (4 memory packages) of the T64 memory-width sweep. Performance and power
@@ -91,6 +90,8 @@ notes: 'A KPU-T64 compute module concept for SWaP comparison against the incumbe
 
   Concept assumptions, not product decisions: the I/O list (interfaces and the carrier connectors) and
   the power-input header are placeholders chosen for a VOXL 2-class flight computer; the T64 die itself
-  states only a host interface. A KPU module needs a host processor for those I/O; whether it is on this
-  module or the carrier is open.'
-last_updated: '2026-12-14'
+  states only a host interface. The module carries a host SoC that serves those I/O (Jetson, Snapdragon
+  / Dragonwing or Apple M class: one that can make a stand-alone SBC). It is not chosen, so it is not in
+  contains: the ports are no_host gaps (silicon_ip.port_host), and the module''s power, mass and cost
+  leave it out. The KPU-to-host link is not specified, so it is not checked.'
+last_updated: '2026-12-15'
