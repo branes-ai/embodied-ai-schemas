@@ -5,7 +5,7 @@ kind: chip
 packaging:
   kind: monolithic
   num_dies: 1
-  package_type: monolithic
+  package_type: fccsp
 lifecycle: production
 dies:
 - die_id: kpu_compute
@@ -418,6 +418,29 @@ market:
   product_family: Stillwater KPU
   model_tier: entry
   is_available: false
+swapc2:
+  size:
+    dimensions_mm:
+      length_mm: 19.0
+      width_mm: 19.0
+      height_mm: 1.4
+      basis: estimated
+      confidence: theoretical
+      source: 'package_size_v1 (fccsp): balls = 631.33 + 6.1146 x 256 memory bits = 2197 (intercept of balls
+        = a + b x memory bits through ti_tda4vm.ball_count / memory_bus_width, ti_am69a.ball_count / memory_bus_width);
+        full array n = 47, edge = (n + 1) x 0.4 mm (mediatek_genio_1200.ball_pitch@mediatek_genio_1200_page);
+        height = jcet_fclcsp.height.max@jcet_fccsp_brochure'
+      notes: square full-array body; the package family is the project owner's choice (2026-12-16), the ball
+        count a two-SoC line, not a pinout
+  weight:
+    mass_g:
+      value: 1.77
+      basis: estimated
+      confidence: theoretical
+      source: 'package_mass_v1: body 361 mm2 x 0.00490 g/mm2, (amd_sfvd784.mass@amd_pk1228_mdds_sfvd784 -
+        amd_sfvd784.mass.heat_sink@amd_pk1228_mdds_sfvd784) / 23 mm^2, a bare 23 mm FCBGA as the fcCSP proxy;
+        body from package_size_v1'
+      notes: package without the cooling solution; AMD's lids are copper
 confidence: theoretical
 to_be_validated:
 - GF 12FDX has no volume-production date in the catalog, so the prevailing-node rule cannot

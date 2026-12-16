@@ -5,7 +5,7 @@ kind: chip
 packaging:
   kind: monolithic
   num_dies: 1
-  package_type: monolithic
+  package_type: cowos_s
 lifecycle: production
 dies:
 - die_id: kpu_compute
@@ -687,6 +687,32 @@ swapc2:
       source: 'atp_cost_v1: die_cost_usd x (1 + ATP fraction); ATP fraction = osat_atp.atp_cost_fraction@cset_2020_ai_chips
         (0.3348, model_estimate, 2018); die_cost_usd from silicon_cost_v1'
       notes: no margin or NRE; the ATP fraction is industry-wide, not per package
+  size:
+    dimensions_mm:
+      length_mm: 38.0
+      width_mm: 38.0
+      height_mm: 2.476
+      basis: estimated
+      confidence: theoretical
+      source: 'package_size_v1 (cowos_s): balls = 631.33 + 6.1146 x 0 memory bits = 632 (intercept of balls
+        = a + b x memory bits through ti_tda4vm.ball_count / memory_bus_width, ti_am69a.ball_count / memory_bus_width);
+        full array n = 26, edge = (n + 1) x 0.8 mm (ti_am69a.ball_pitch@ti_am69a_datasheet); interposer =
+        die + 4 HBM stacks (4096 bits / jedec_hbm3_stack.memory_bus_width@synopsys_2022_hbm3_bulletin) x 129
+        mm2 ((nvidia_ga100_package.area.interposer@techsearch_imaps_2025_hpc_packaging - nvidia_ga100_package.area.die@nvidia_2020_ampere_in_depth)
+        / nvidia_ga100_package.hbm_stacks@nvidia_2020_ampere_in_depth) = 778.1 mm2; edge >= sqrt(interposer)
+        x 1.375 (nvidia_ga100_package.body_size@techsearch_imaps_2025_hpc_packaging / sqrt(nvidia_ga100_package.area.interposer@techsearch_imaps_2025_hpc_packaging));
+        height = hailo_8.height@hailo_8_datasheet'
+      notes: square full-array body; the package family is the project owner's choice (2026-12-16), the ball
+        count a two-SoC line, not a pinout
+  weight:
+    mass_g:
+      value: 25.17
+      basis: estimated
+      confidence: theoretical
+      source: 'package_mass_v1: body 1444 mm2 x 0.01743 g/mm2, interpolated at 38 mm between amd_sfvd784.mass@amd_pk1228_mdds_sfvd784
+        / amd_sfvd784.body_size@amd_ug116_packaging^2 (23 mm) and amd_flvx1924.mass@amd_pk1108_mdds_flvx1924
+        / amd_flvx1924.body_size@amd_ug116_packaging^2 (45 mm); body from package_size_v1'
+      notes: package without the cooling solution; AMD's lids are copper
 confidence: theoretical
 notes: 'Datacenter-class KPU SKU for AI inference at scale. 768 heterogeneous
 

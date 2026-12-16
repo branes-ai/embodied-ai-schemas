@@ -509,3 +509,99 @@ def test_price_fit_skips_heatsinks_without_full_envelope():
     extended = SourceDB(list(db.documents.values()), list(db.observations.values()) + partial)
     assert "partial_sink" not in est.heatsink_subjects(extended)
     assert est.sink_price_fit(extended) == est.sink_price_fit(db)  # its $1000 is ignored
+
+
+# ---------------------------------------------------------------------------
+# package_size_v1 / package_mass_v1
+# ---------------------------------------------------------------------------
+
+from embodied_schemas.loaders import load_compute_products  # noqa: E402
+
+_PRODUCTS = load_compute_products()
+_KPUS = sorted(p for p in _PRODUCTS if p.startswith("kpu_"))
+
+
+class TestPackages:
+    def test_ball_line_runs_through_both_ti_anchors(self):
+        a, b = est.ball_line(est.source_db())
+        assert a.value + b.value * 32 == pytest.approx(827, abs=0.01)
+        assert a.value + b.value * 128 == pytest.approx(1414, abs=0.01)
+
+    @pytest.mark.parametrize("bits, body", [(32, 24), (128, 31)])
+    def test_full_array_rule_reproduces_the_ti_bodies(self, bits, body):
+        """(ceil(sqrt(balls)) + 1) x 0.8 mm, to the mm, is each anchor's stated body."""
+        a, b = est.ball_line(est.source_db())
+        n = math.ceil(math.sqrt(math.ceil(a.value + b.value * bits)))
+        assert math.floor((n + 1) * 0.8 + 0.5) == body
+
+    def test_a100_ratios(self):
+        per_stack, ratio = est._a100_ratios(est.source_db())
+        assert per_stack.value == pytest.approx((1600 - 826) / 6, abs=0.01)
+        assert ratio.value == pytest.approx(55 / 40, abs=1e-4)
+
+    @pytest.mark.parametrize("pid", _KPUS)
+    def test_every_kpu_chip_has_its_tier_package(self, pid):
+        """The project owner's choice (2026-12-16): fcCSP on the H64 and T64, a lidded
+        FCBGA on the T128 to T512, CoWoS-S on the HBM3 T768."""
+        expected = (
+            "fccsp"
+            if pid.startswith(("kpu_h64", "kpu_t64"))
+            else "cowos_s" if pid.startswith("kpu_t768") else "fcbga_lidded"
+        )
+        product = _PRODUCTS[pid]
+        assert product.packaging.package_type == expected
+        assert est.package_eligible(product)
+
+    @pytest.mark.parametrize("pid", _KPUS)
+    def test_catalog_matches_the_estimators(self, pid):
+        product = _PRODUCTS[pid]
+        size = est.package_size(product).dims
+        dims = product.swapc2.size.dimensions_mm
+        assert dims == size and dims.basis == ValueBasis.ESTIMATED
+        assert product.swapc2.weight.mass_g == est.package_mass(product, size)
+
+    @pytest.mark.parametrize("pid", _KPUS)
+    def test_the_body_holds_the_die(self, pid):
+        product = _PRODUCTS[pid]
+        size = est.package_size(product)
+        inner = size.interposer_mm2 or product.dies[0].die_size_mm2
+        assert size.dims.length_mm > math.sqrt(inner)
+
+    def test_body_grows_with_memory_width(self):
+        def edge(pid):
+            return _PRODUCTS[pid].swapc2.size.dimensions_mm.length_mm
+
+        assert (
+            edge("kpu_t64_32x32_lp5x4_16nm_tsmc_ffp")
+            < edge("kpu_t64_32x32_lp5x8_16nm_tsmc_ffp")
+            < edge("kpu_t64_32x32_lp5x16_16nm_tsmc_ffp")
+        )
+        assert (
+            edge("kpu_t128_32x32_lp5x8_16nm_tsmc_ffp")
+            < edge("kpu_t256_32x32_lp5x16_16nm_tsmc_ffp")
+            < edge("kpu_t512_32x32_lp5x32_7nm_tsmc_hpc")
+        )
+
+    def test_t768_is_sized_by_its_interposer(self):
+        size = est.package_size(_PRODUCTS["kpu_t768_16x8_hbm3x16_7nm_tsmc_hpc"])
+        assert size.interposer_mm2 == pytest.approx(262.1 + 4 * 129.0, abs=0.1)
+        assert "4 HBM stacks" in size.dims.source
+
+    def test_a_die_past_the_family_limit_is_refused(self):
+        product = _PRODUCTS["kpu_t64_32x32_lp5x4_16nm_tsmc_ffp"].model_copy(deep=True)
+        product.dies[0].die_size_mm2 = 300.0  # 17.3 mm edge, past fcCSP's 16 mm
+        with pytest.raises(ValueError, match="die_edge.max"):
+            est.package_size(product)
+
+    def test_mass_interpolation_is_held_at_the_anchors(self):
+        db = est.source_db()
+        (e0, d0, _), (e1, d1, _) = est.mass_anchors(db)
+        product = _PRODUCTS["kpu_t512_32x32_lp5x32_7nm_tsmc_hpc"]
+        size = product.swapc2.size.dimensions_mm
+        assert size.length_mm > e1  # 50 mm, past the 45 mm anchor
+        assert est.package_mass(product, size).value == pytest.approx(
+            size.length_mm**2 * d1, abs=0.01
+        )
+
+    def test_packages_check_is_clean(self):
+        assert est.run_packages(write=False) == 0

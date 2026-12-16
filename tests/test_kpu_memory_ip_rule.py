@@ -147,7 +147,7 @@ def test_every_kpu_chip_off_12fdx_has_a_die_cost():
     for pid, product in PRODUCTS.items():
         if not pid.startswith("kpu_"):
             continue
-        cost = product.swapc2.cost.die_cost_usd if product.swapc2 else None
+        cost = product.swapc2.cost.die_cost_usd if product.swapc2 and product.swapc2.cost else None
         if pid.endswith("_12nm_gf_fdx"):
             assert cost is None and "no cost estimate" in " ".join(product.to_be_validated)
         else:

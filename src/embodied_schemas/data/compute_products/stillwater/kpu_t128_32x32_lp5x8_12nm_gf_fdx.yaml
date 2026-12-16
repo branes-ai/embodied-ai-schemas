@@ -5,7 +5,7 @@ kind: chip
 packaging:
   kind: monolithic
   num_dies: 1
-  package_type: monolithic
+  package_type: fcbga_lidded
 lifecycle: production
 dies:
 - die_id: kpu_compute
@@ -370,6 +370,29 @@ market:
   product_family: Stillwater KPU
   model_tier: mid
   is_available: false
+swapc2:
+  size:
+    dimensions_mm:
+      length_mm: 31.0
+      width_mm: 31.0
+      height_mm: 2.476
+      basis: estimated
+      confidence: theoretical
+      source: 'package_size_v1 (fcbga_lidded): balls = 631.33 + 6.1146 x 128 memory bits = 1414 (intercept
+        of balls = a + b x memory bits through ti_tda4vm.ball_count / memory_bus_width, ti_am69a.ball_count
+        / memory_bus_width); full array n = 38, edge = (n + 1) x 0.8 mm (ti_am69a.ball_pitch@ti_am69a_datasheet);
+        height = hailo_8.height@hailo_8_datasheet'
+      notes: square full-array body; the package family is the project owner's choice (2026-12-16), the ball
+        count a two-SoC line, not a pinout
+  weight:
+    mass_g:
+      value: 13.97
+      basis: estimated
+      confidence: theoretical
+      source: 'package_mass_v1: body 961 mm2 x 0.01454 g/mm2, interpolated at 31 mm between amd_sfvd784.mass@amd_pk1228_mdds_sfvd784
+        / amd_sfvd784.body_size@amd_ug116_packaging^2 (23 mm) and amd_flvx1924.mass@amd_pk1108_mdds_flvx1924
+        / amd_flvx1924.body_size@amd_ug116_packaging^2 (45 mm); body from package_size_v1'
+      notes: package without the cooling solution; AMD's lids are copper
 confidence: theoretical
 to_be_validated:
 - GF 12FDX has no volume-production date in the catalog, so the prevailing-node rule cannot

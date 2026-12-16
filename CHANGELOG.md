@@ -7,6 +7,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.62.0] - 2026-12-16
+
+A package size and mass for each of the 20 KPU chips (RFC 0001 S2, "Package size: from die area and package type"). The package family is the project owner's choice per tier: fcCSP on the H64 and T64, a lidded FCBGA on the T128 to T512, and a CoWoS-class interposer on the HBM3 T768.
+
+### Added
+- **`package_size_v1`** in `scripts/swapc2_estimators.py` (`packages --check | --write`): a square body for the product's `packaging.package_type`.
+  - **Balls** grow with the off-package memory width, along the line through TI's TDA4VM (827 balls, 32-bit) and AM69A (1414, 128-bit).
+  - **Body:** the full ball array, `(ceil(sqrt(balls)) + 1) x pitch` to the mm, which reproduces both TI bodies. The pitch is 0.4 mm for fcCSP (Genio 1200) and 0.8 mm for FCBGA.
+  - **A 2.5D package** is also at least its interposer (the die plus A100's 129 mm2 per HBM site), scaled by A100's substrate-to-interposer edge ratio of 1.375.
+  - **Height** is JCET's fcLCSP maximum (1.40 mm) or Hailo-8's heat-spreader FCBGA nominal (2.476 mm).
+  - **Limits:** a die or body past Amkor's limit for the family is refused.
+- **`package_mass_v1`:** body area times the areal mass of an AMD lidded package with a declared mass (5.9454 g at 23 mm, 41.1413 g at 45 mm), interpolated in body edge. fcCSP uses the 23 mm package less its copper heat sink.
+- **`swapc2.size.dimensions_mm` and `swapc2.weight.mass_g` on the 20 KPU chips,** all `estimated`. Examples: the T64 x4 is 13 x 13 x 1.40 mm and 0.83 g; the T256 is 38 x 38 x 2.476 mm and 25.17 g; the T768 is 38 x 38 mm, set by its interposer.
+- **Sources:** 13 documents (Amkor, JCET, TI, MediaTek, Hailo, TechSearch, NVIDIA, Synopsys and AMD) and their figures in `observations/ic_packages.yaml`. New source-DB quantities: `body_size`, `die_edge`, `ball_count`, `ball_pitch`, `area` and `hbm_stacks`.
+- **`docs/kpu-memory-interfaces.md`:** a "The package" section.
+
+### Changed
+- **The KPU chips' `packaging.package_type`** goes from `monolithic` to `fccsp`, `fcbga_lidded` or `cowos_s`. `packaging.kind` stays `monolithic`. graphs' KPU SKU generator still writes `monolithic`, and its round-trip tests compare only the derived figures, so they still pass.
+
+### Not covered
+- **The ball count is a two-SoC line, not a pinout.** The KPU's own I/O, power and ground balls are not counted.
+- **No fcCSP mass is sourced,** and no 256-bit-memory package body was found for comparison.
+- **The CoWoS height** reuses the FCBGA height.
+- **The AMD masses and bodies come from different variants of one ball count**, for example the SFVD784 mass with the SFVA784 body.
+
+### Tests
+- **`test_swapc2_estimators.py` (`TestPackages`):**
+  - the ball line and the full-array rule reproduce the TI anchors;
+  - the A100 ratios;
+  - each KPU chip has its tier's package and matches the estimators;
+  - the body holds the die and grows with memory width;
+  - the T768 is sized by its interposer;
+  - a die past the family limit is refused;
+  - mass is held past the last anchor;
+  - `packages --check` is clean.
+- **`test_kpu_memory_ip_rule.py`:** the die-cost test tolerates a 12FDX chip that has a `swapc2` block without `cost`.
+
 ## [0.61.0] - 2026-12-16
 
 Every KPU die carries its own host (project owner's design): an Andes AX46MPV RISC-V multicore with 1024-bit vectors runs the OS, and an AnDLA I370 deep-learning accelerator sits beside the KPU tiles. They cooperate with the tiles through shared memory, messages and resource credits, as an Orin's or IQ8275's CPU does with its accelerators. This replaces 0.59.0's separate, unchosen host SoC on the module: the host is on the die, so `port_host` resolves a KPU module's ports to its KPU die again.

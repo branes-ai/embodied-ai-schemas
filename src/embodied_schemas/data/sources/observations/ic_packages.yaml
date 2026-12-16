@@ -1,0 +1,87 @@
+# IC packages (embodied_schemas.sources): inputs to package_size_v1 and package_mass_v1
+# (scripts/swapc2_estimators.py), which size and weigh the KPU chips' packages.
+
+# --- Package families: limits --------------------------------------------------
+- {subject: amkor_fccsp, category: ic_package, quantity: body_size, variant: max, value: 25,
+   unit: mm, as_of: "2020-04", basis: datasheet, source_id: amkor_fccsp_ds577,
+   quote: "Accommodates package sizes from 1 x 1 mm2 to 25 x 25 mm2"}
+- {subject: amkor_fccsp, category: ic_package, quantity: die_edge, variant: max, value: 16,
+   unit: mm, as_of: "2020-04", basis: datasheet, source_id: amkor_fccsp_ds577,
+   quote: "Die size: 0.5 x 0.5 mm2 to 16 x 16 mm2"}
+- {subject: amkor_fcbga, category: ic_package, quantity: body_size, variant: max, value: 67.5,
+   unit: mm, as_of: "2020-12", basis: datasheet, source_id: amkor_fcbga_ds831,
+   quote: "Package sizes from 10 mm to 67.5 mm (85 mm in qualification)"}
+- {subject: amkor_fcbga, category: ic_package, quantity: die_edge, variant: max, value: 31, unit: mm, as_of: "2020-12",
+   basis: datasheet, source_id: amkor_fcbga_ds831, quote: "Die sizes up to 31 mm"}
+
+# fcLCSP, the format with a formed "hat" heat spreader; the tallest of JCET's fcCSP formats.
+- {subject: jcet_fclcsp, category: ic_package, quantity: height, variant: max, value: 1.40, unit: mm,
+   as_of: "2022-11", basis: datasheet, source_id: jcet_fccsp_brochure,
+   quote: "Maximum overall height of 1.40mm (fcLCSP); 1.20mm (fcTCSP); 1.00mm (fcVCSP); 0.65mm (fcLGA)"}
+
+# --- Ball count against memory width: two 16 nm FCBGA SoCs of one family -----
+# Both are full arrays at 0.8 mm: 827 of (24 / 0.8 - 1)^2 = 841 and 1414 of 38^2 = 1444.
+- {subject: ti_tda4vm, category: ic_package, quantity: ball_count, value: 827, unit: count, as_of: "2026-06",
+   basis: datasheet, source_id: ti_tda4vm_datasheet, quote: "24 mm × 24 mm, 0.8-mm pitch, 827-pin FCBGA"}
+- {subject: ti_tda4vm, category: ic_package, quantity: body_size, value: 24, unit: mm, as_of: "2026-06",
+   basis: datasheet, source_id: ti_tda4vm_datasheet, quote: "24 mm × 24 mm, 0.8-mm pitch, 827-pin FCBGA"}
+- {subject: ti_tda4vm, category: ic_package, quantity: ball_pitch, value: 0.8, unit: mm, as_of: "2026-06",
+   basis: datasheet, source_id: ti_tda4vm_datasheet, quote: "24 mm × 24 mm, 0.8-mm pitch, 827-pin FCBGA"}
+- {subject: ti_tda4vm, category: ic_package, quantity: memory_bus_width, value: 32, unit: bits, as_of: "2026-06",
+   basis: datasheet, source_id: ti_tda4vm_datasheet, quote: "Up to 8GB (32-bit data) with inline ECC"}
+- {subject: ti_am69a, category: ic_package, quantity: ball_count, value: 1414, unit: count, as_of: "2026-08",
+   basis: datasheet, source_id: ti_am69a_datasheet, quote: "31mm × 31mm, 0.8-mm pitch, 1414-pin FCBGA"}
+- {subject: ti_am69a, category: ic_package, quantity: body_size, value: 31, unit: mm, as_of: "2026-08",
+   basis: datasheet, source_id: ti_am69a_datasheet, quote: "31mm × 31mm, 0.8-mm pitch, 1414-pin FCBGA"}
+- {subject: ti_am69a, category: ic_package, quantity: ball_pitch, value: 0.8, unit: mm, as_of: "2026-08",
+   basis: datasheet, source_id: ti_am69a_datasheet, quote: "31mm × 31mm, 0.8-mm pitch, 1414-pin FCBGA"}
+- {subject: ti_am69a, category: ic_package, quantity: memory_bus_width, value: 128, unit: bits, as_of: "2026-08",
+   basis: datasheet, source_id: ti_am69a_datasheet, quote: "Up to 4x32-b bus with inline ECC up to 68GB/s"}
+
+# --- Ball pitch of a flip-chip CSP-class edge SoC with 64-bit LPDDR ------------
+- {subject: mediatek_genio_1200, category: ic_package, quantity: ball_pitch, value: 0.4, unit: mm, as_of: "2026-12",
+   basis: datasheet, source_id: mediatek_genio_1200_page, quote: "15 x 15 x 0.9 mm, 0.4 mm ball pitch",
+   notes: "Listed as VFBGA, not fcCSP: used only for the pitch of a 15 mm class edge-SoC package."}
+
+# --- Lidded (heat-spreader) FCBGA height -------------------------------------------
+- {subject: hailo_8, category: ic_package, quantity: height, value: 2.476, value_min: 2.326, value_max: 2.626,
+   unit: mm, as_of: "2026-04", basis: datasheet, source_id: hailo_8_datasheet,
+   quote: "Total thickness A 2.326 2.476 2.626",
+   notes: "Min / nominal / max of the 17 x 17 mm 400-pin HFCBGA; value is the nominal."}
+
+# --- A 2.5D (CoWoS-S) HBM package: NVIDIA A100 -----------------------------------
+- {subject: nvidia_ga100_package, category: ic_package, quantity: area, variant: die, value: 826, unit: mm2,
+   as_of: "2020-05", basis: datasheet, source_id: nvidia_2020_ampere_in_depth,
+   quote: "the NVIDIA Ampere architecture-based GA100 GPU that powers A100 includes 54.2 billion transistors with a die size of 826 mm2"}
+- {subject: nvidia_ga100_package, category: ic_package, quantity: hbm_stacks, value: 6, unit: count,
+   as_of: "2020-05", basis: datasheet, source_id: nvidia_2020_ampere_in_depth,
+   quote: "6 HBM2 stacks, 12 512-bit memory controllers",
+   notes: "The full GA100; A100 enables five. The interposer carries all six sites."}
+- {subject: nvidia_ga100_package, category: ic_package, quantity: area, variant: interposer, value: 1600, unit: mm2,
+   as_of: "2025-03", basis: reported, source_id: techsearch_imaps_2025_hpc_packaging,
+   quote: "Si interposer is ∼1,600 mm2"}
+- {subject: nvidia_ga100_package, category: ic_package, quantity: body_size, value: 55, unit: mm,
+   as_of: "2025-03", basis: reported, source_id: techsearch_imaps_2025_hpc_packaging,
+   quote: "Attached to 55mm x 55mm build-up substrate"}
+- {subject: jedec_hbm3_stack, category: ic_package, quantity: memory_bus_width, value: 1024, unit: bits,
+   as_of: "2022-04", basis: reported, source_id: synopsys_2022_hbm3_bulletin,
+   quote: "HBM3 has kept the overall interface size the same for the HBM DRAMs – 1024-bits of data."}
+
+# --- Package mass: AMD material declarations, lidded flip-chip BGAs -----------------
+# The MDDS covers SFVD784 and FLGF/FLVD/FLVF1924; UG116 gives the body of SFVA784 and FLVA1924.
+# A variant of one ball count is assumed to share the body (AMD names a package by its count).
+- {subject: amd_sfvd784, category: ic_package, quantity: mass, value: 5.9454, unit: g, as_of: "2025-10-07",
+   basis: datasheet, source_id: amd_pk1228_mdds_sfvd784, quote: "5.9454 g"}
+- {subject: amd_sfvd784, category: ic_package, quantity: mass, variant: heat_sink, value: 3.351, unit: g,
+   as_of: "2025-10-07", basis: datasheet, source_id: amd_pk1228_mdds_sfvd784,
+   quote: "3.351000 56.363%",
+   notes: "The heat sink's component weight and share of the total (the sheet's copper heat-sink row)."}
+- {subject: amd_sfvd784, category: ic_package, quantity: body_size, value: 23, unit: mm, as_of: "2026-11",
+   basis: datasheet, source_id: amd_ug116_packaging, quote: "23 x 23",
+   notes: "UG116's SFVA784 body; assumed for SFVD784, the same 784-ball package."}
+- {subject: amd_flvx1924, category: ic_package, quantity: mass, value: 41.1413, unit: g, as_of: "2025-06-16",
+   basis: datasheet, source_id: amd_pk1108_mdds_flvx1924, quote: "41.1413 g",
+   notes: "A silicon-interposer package with a 26.7 g copper heat sink."}
+- {subject: amd_flvx1924, category: ic_package, quantity: body_size, value: 45, unit: mm, as_of: "2026-11",
+   basis: datasheet, source_id: amd_ug116_packaging, quote: "45 x 45",
+   notes: "UG116's FLVA1924 body; assumed for the FLGF/FLVD/FLVF1924 variants."}
