@@ -1,0 +1,15 @@
+# Licensable processor IP (embodied_schemas.sources): the configuration limits of the IP the
+# KPU dies' on-die host is built from. tests/test_kpu_host.py holds the KPU dies inside them.
+# Andes publishes no area, cache sizes or power for either, so those stay estimates.
+
+# --- Andes AX46MPV: RISC-V vector multicore ---------------------------------
+- {subject: andes_ax46mpv, category: licensable_ip, quantity: cpu_cores, variant: per_cluster,
+   value: 16, value_min: 1, value_max: 16, unit: count, as_of: "2024-10", basis: datasheet,
+   source_id: andes_2024_ax46mpv_announcement,
+   quote: "It supports up to 16 cores in the same cluster"}
+
+# --- Andes AnDLA I370 v2.0: deep-learning accelerator -----------------------
+- {subject: andes_andla_i370, category: licensable_ip, quantity: mac_units,
+   value: 2048, value_min: 32, value_max: 2048, unit: count, as_of: "2026-08", basis: datasheet,
+   source_id: andes_2026_andla_i370_v2,
+   quote: "Configurable MAC arrays (spanning 32 to 2048)"}

@@ -465,8 +465,13 @@ def _compute_product_to_kpu_entry(
     process_nm that the unified schema offloaded to ProcessNode; the
     caller passes the resolved node so we can fill those in.
 
+    A die's non-KPU blocks (the on-die host: a CPU and an NPU beside the
+    KPU tiles) have no place in KPUEntry and are left out of it; the die's
+    area, transistors and silicon_bin still include them.
+    ``load_compute_products`` returns them.
+
     Raises ValueError for shapes that KPUEntry can't represent
-    (multi-die, non-KPUBlock, mismatched process node).
+    (multi-die, not exactly one KPUBlock, mismatched process node).
     """
     if len(cp.dies) != 1:
         raise ValueError(
@@ -474,17 +479,13 @@ def _compute_product_to_kpu_entry(
             f"one die, got {len(cp.dies)} for {cp.id!r}"
         )
     die = cp.dies[0]
-    if len(die.blocks) != 1:
+    kpu_blocks = [b for b in die.blocks if isinstance(b, KPUBlock)]
+    if len(kpu_blocks) != 1:
         raise ValueError(
             f"_compute_product_to_kpu_entry: KPUEntry can only represent "
-            f"one KPUBlock per die, got {len(die.blocks)} for {cp.id!r}"
+            f"one KPUBlock per die, got {len(kpu_blocks)} for {cp.id!r}"
         )
-    block = die.blocks[0]
-    if not isinstance(block, KPUBlock):
-        raise ValueError(
-            f"_compute_product_to_kpu_entry: only KPUBlock is supported, "
-            f"got {type(block).__name__} for {cp.id!r}"
-        )
+    block = kpu_blocks[0]
     if process_node.id != die.process_node_id:
         raise ValueError(
             f"_compute_product_to_kpu_entry: process_node.id "

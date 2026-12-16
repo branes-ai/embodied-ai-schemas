@@ -586,3 +586,25 @@
     A reseller page; the original vendor is not named. States a silicon claim for TSMC 7FF and a
     10 Gbps rate, but also calls the part the "smallest USB 3.2 Gen2X1 PHY IP in 12/16nm process",
     which contradicts the node.
+- id: andes_2024_ax46mpv_announcement
+  title: Andes Announces the AndesCore 46-Series Family and the 3rd generation Vector Processor AX46MPV with Matrix Extension
+  publisher: Andes Technology (via Design & Reuse)
+  kind: article
+  url: https://us.design-reuse.com/news/56944/andes-vector-processor-ax46mpv-with-matrix-extension.html
+  accessed: "2026-12-15"
+  notes: >-
+    Press release, 2024-10-21. States "up to 16 cores in the same cluster", "the same 8-stage
+    dual-issue pipeline as its predecessor AX45MPV", "longer 2048-bit vectors", "BF16 full
+    arithmetic mode as a standard feature" and a "private L2 cache". States no VLEN or DLEN
+    value, no cache sizes, and no area, power, frequency or process node.
+- id: andes_2026_andla_i370_v2
+  title: Andes Technology Unveils Next-generation AI Solutions AndesAIRE AnDLA I370 v2.0 and NN SDK v1.2.0
+  publisher: Andes Technology (via Edge AI and Vision Alliance)
+  kind: article
+  url: https://www.edge-ai-vision.com/2026/08/andes-technology-unveils-next-generation-ai-solutions-andesaire-andla-i370-v2-0-and-nn-sdk-v1-2-0-for-advanced-vit-vlm-and-slm-at-the-edge/
+  accessed: "2026-12-15"
+  notes: >-
+    Press release, 2026-08-03. States "Configurable MAC arrays (spanning 32 to 2048)" and "an AXI
+    bus data width expandable up to 512 bits". The 2025-06-05 I370 launch release states "Up to 2
+    TOPS (Tera Operations Per Second)/GHz" and "Enhanced INT16 and INT8 precision support". Neither
+    states local-memory size, area, power or process node.

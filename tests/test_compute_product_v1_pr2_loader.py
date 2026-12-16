@@ -76,7 +76,8 @@ def test_loader_die_structure(cps):
     assert die.process_node_id == "tsmc_n16"
     assert die.die_size_mm2 > 0
     assert die.transistors_billion > 0
-    assert len(die.blocks) == 1
+    # The KPU block, then the on-die host's CPU and NPU blocks (test_kpu_host.py)
+    assert len(die.blocks) == 3
     assert die.blocks[0].kind == BlockKind.KPU
     # Monolithic v1: no inter-die interconnects
     assert die.interconnects == []

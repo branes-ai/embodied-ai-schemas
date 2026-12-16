@@ -172,7 +172,7 @@ until `data/silicon-ip/` proves them, and a row resting on an assumption sets `a
 See `docs/kpu-memory-interfaces.md`; `tests/test_kpu_memory_ip_rule.py` holds the SKUs to it.
 A module's ports (`interfaces`, mapped by `IO_PORTS`) are checked on the node of the processor
 serving them (`port_host`: a `contains` entry with `role: host`, else the first non-accelerator
-die; a KPU module's host SoC is not chosen, so its ports are `no_host` gaps), dated by
+die; a KPU die carries its own AX46MPV host, so a KPU module's ports are on its node), dated by
 the earliest specification at the port's rate (`data/interface-specs/`, one sourced
 `InterfaceSpecEntry` each); `tests/test_kpu_io_ip_rule.py` holds the modules to it.
 

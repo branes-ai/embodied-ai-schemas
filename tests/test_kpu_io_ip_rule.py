@@ -5,9 +5,8 @@ on the process node of the processor that serves them (``port_host``), at the ra
 port's name implies (``IO_PORTS``), and dated by the earliest specification at that rate
 (``data/interface-specs/``). Ethernet is not checked: its PHY is a separate chip.
 
-A KPU die is an accelerator: a KPU module's ports are served by a host SoC on the module
-(Jetson, Snapdragon / Dragonwing or Apple M class: one that can make a stand-alone SBC).
-No host is chosen yet, so every KPU module port is a ``no_host`` gap.
+A KPU die carries its own host (an Andes AX46MPV multicore and an AnDLA I370, see
+tests/test_kpu_host.py), so a KPU module's ports are checked on the KPU die's node.
 """
 
 from __future__ import annotations
@@ -66,16 +65,43 @@ class TestModules:
         assert {f.product_id for f in IO} == set(KPU_MODULES)
 
     @pytest.mark.parametrize("pid", KPU_MODULES)
-    def test_the_kpu_die_serves_no_ports(self, pid):
-        """The ports are the host SoC's: none is checked on a KPU die's node."""
-        assert port_host(PRODUCTS[pid], PRODUCTS) is None
-        assert "host SoC" in PRODUCTS[pid].notes
+    def test_the_kpu_die_hosts_the_ports(self, pid):
+        """The die's AX46MPV serves the ports: they are checked on the KPU die's node."""
+        module = PRODUCTS[pid]
+        assert port_host(module, PRODUCTS) == module.contains[0].id
+        assert "AX46MPV" in module.notes
 
-    def test_no_host_is_a_gap_with_no_node(self):
-        assert {(f.kind, f.process_node_id, f.node_verdict) for f in IO} == {
-            (IPFindingKind.NO_HOST, None, None)
-        }
-        assert all(f.is_gap and not f.is_design_error for f in IO)
+    @pytest.mark.parametrize(
+        ("node", "protocol", "kind", "verdict"),
+        [
+            ("tsmc_n16", "usb3", IPFindingKind.PROVEN, NodeVerdict.PREVAILING),
+            ("tsmc_n16", "mipi_dphy", IPFindingKind.PROVEN, NodeVerdict.PREVAILING),
+            ("tsmc_n7", "usb3", IPFindingKind.PROVEN, NodeVerdict.PREVAILING),
+            ("tsmc_n7", "mipi_dphy", IPFindingKind.PROVEN, NodeVerdict.PREVAILING),
+            ("gf_12fdx", "usb3", IPFindingKind.NO_IP, NodeVerdict.NO_PRODUCTION_DATE),
+            ("gf_12fdx", "mipi_dphy", IPFindingKind.NO_IP, NodeVerdict.NO_PRODUCTION_DATE),
+        ],
+    )
+    def test_per_node(self, node, protocol, kind, verdict):
+        found = [f for f in IO if f.process_node_id == node and f.protocol == protocol]
+        assert len(found) == 3
+        assert {(f.kind, f.node_verdict) for f in found} == {(kind, verdict)}
+
+    @pytest.mark.parametrize(
+        ("node", "protocol", "proof"),
+        [
+            ("tsmc_n16", "usb3", "guc_usb31_phy_16ffp"),
+            ("tsmc_n16", "mipi_dphy", "t2m_mipi_cdphy_rx_16ffc"),
+            ("tsmc_n7", "usb3", "t2m_usb32_gen2_phy_7ff"),
+            ("tsmc_n7", "mipi_dphy", "t2m_mipi_dphy_rx_7ff"),
+        ],
+    )
+    def test_proof(self, node, protocol, proof):
+        f = next(x for x in IO if x.process_node_id == node and x.protocol == protocol)
+        assert f.detail.endswith(f"silicon proven ({proof})")
+
+    def test_dated_by_the_spec(self):
+        assert {f.component_id for f in IO} == {"usb_3_0", "mipi_dphy_v1_2"}
 
     def test_camera_ports_need_a_receiver(self):
         cams = [f for f in IO if f.protocol == "mipi_dphy"]
@@ -119,24 +145,29 @@ class TestPortHost:
     def test_an_accelerator_card_has_no_host(self):
         assert port_host(PRODUCTS["hailo_8_m2_2242_m"], PRODUCTS) is None
 
+    def test_a_kpu_die_without_its_host_serves_no_ports(self):
+        """Strip the CPU and NPU blocks: a KPU-only die is an accelerator, and a
+        module holding it reports its ports as ``no_host``."""
+        kid = "kpu_t64_32x32_lp5x4_7nm_tsmc_hpc"
+        data = PRODUCTS[kid].model_dump()
+        data["dies"][0]["blocks"] = data["dies"][0]["blocks"][:1]
+        bare = ComputeProduct.model_validate({**data, "id": "bare"})
+        m = self._module([{"id": "bare", "role": "compute"}])
+        products = {**PRODUCTS, "bare": bare, "m": m}
+        assert port_host(m, products) is None
+        found = [
+            f
+            for f in check_ip_availability(products, IP, specs=SPECS)
+            if f.product_id == "m" and f.protocol in IO_RATE
+        ]
+        assert {(f.kind, f.process_node_id, f.node_verdict) for f in found} == {
+            (IPFindingKind.NO_HOST, None, None)
+        }
+        assert all(f.is_gap and not f.is_design_error for f in found)
+
 
 class TestCatalogProofs:
-    """The TSMC port PHYs the IP catalog proves: what a host SoC, or a KPU die
-    that took its own I/O, would be built from on these nodes."""
-
-    @pytest.mark.parametrize(
-        ("node", "protocol", "direction", "proof"),
-        [
-            ("tsmc_n16", "usb3", None, "guc_usb31_phy_16ffp"),
-            ("tsmc_n16", "mipi_dphy", "rx", "t2m_mipi_cdphy_rx_16ffc"),
-            ("tsmc_n7", "usb3", None, "t2m_usb32_gen2_phy_7ff"),
-            ("tsmc_n7", "mipi_dphy", "rx", "t2m_mipi_dphy_rx_7ff"),
-        ],
-    )
-    def test_proof(self, node, protocol, direction, proof):
-        f = check_interface("p", node, protocol, IO_RATE[protocol], IP, direction)
-        assert f.kind is IPFindingKind.PROVEN
-        assert f.detail.endswith(f"silicon proven ({proof})")
+    """The port PHYs the IP catalog proves, checked directly."""
 
     @pytest.mark.parametrize("protocol", ["usb3", "mipi_dphy"])
     def test_none_on_12fdx(self, protocol):

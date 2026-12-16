@@ -129,11 +129,11 @@ earliest specification at that rate.
 2. else the product's own die, or the first contained product found in depth, whose blocks are not
    all accelerator fabric (`ACCELERATOR_BLOCKS`: KPU, NPU, TPU, CGRA, DPU).
 
-A KPU die is an accelerator: it states only a host interface. A KPU module carries a host SoC that
-serves its I/O, one that can make a stand-alone SBC (Jetson, Snapdragon / Dragonwing or Apple M
-class). Until that SoC is chosen and named in `contains`, the module's ports are `no_host` gaps
-with no node and no rule verdict. A named host on the market proves its ports by shipping; one
-not on the market is checked against `data/silicon-ip/` on its own node.
+A KPU die carries its own host (next section), so a KPU module's ports are served by the KPU die
+and checked on its node. A module holding a KPU-only die, or any other accelerator, with no host
+named reports its ports as `no_host` gaps, with no node and no rule verdict. A named host on the
+market proves its ports by shipping; one not on the market is checked against `data/silicon-ip/`
+on its own node.
 
 The ports and their rates:
 
@@ -147,17 +147,13 @@ module lists that chip yet. The specifications are in `data/interface-specs/` wi
 sources; USB 3.2 (2017-09, 10 Gb/s lanes) is there too, so a Gen 2 port would be dated 2017 and
 ruled out on a 28 nm-generation node, the rule's lower bound.
 
-All 18 ports of the nine KPU modules are `no_host` (`tests/test_kpu_io_ip_rule.py`). The module's
-power, mass and cost leave the host SoC out too.
+What the nine modules' ports find (`tests/test_kpu_io_ip_rule.py`):
 
-The catalog's port PHYs still matter: they are what a host SoC on these nodes, or a KPU die that
-took its own I/O, would be built from. What they prove:
-
-| Node | USB 3 | CSI (D-PHY receiver) |
-|---|---|---|
-| TSMC N16 | `proven`: GUC USB 3.1 PHY, silicon proven on 16FF+ to 10 Gb/s | `proven`: T2M C/D-PHY combo Rx, silicon proven on 16FFC to 6 Gb/s per lane |
-| TSMC N7 | `proven`: T2M USB 3.2 Gen2 PHY, silicon proven on 7FF to 10 Gb/s | `proven`: T2M D-PHY Rx, silicon proven on 7nm to 6 Gb/s per lane |
-| GF 12FDX | `no_ip` | `no_ip` |
+| Node | USB 3 | CSI (D-PHY receiver) | Rule verdict |
+|---|---|---|---|
+| TSMC N16 | `proven`: GUC USB 3.1 PHY, silicon proven on 16FF+ to 10 Gb/s | `proven`: T2M C/D-PHY combo Rx, silicon proven on 16FFC to 6 Gb/s per lane | prevailing |
+| TSMC N7 | `proven`: T2M USB 3.2 Gen2 PHY, silicon proven on 7FF to 10 Gb/s | `proven`: T2M D-PHY Rx, silicon proven on 7nm to 6 Gb/s per lane | prevailing |
+| GF 12FDX | `no_ip` | `no_ip` | `no_production_date`; modules marked `to_be_validated` |
 
 Each N7 proof, and the N16 camera proof, rests on a single T2M reseller page that does not name
 the original vendor, and that is a weaker kind of source. The listed Mixel parts (Silvaco's page:
@@ -181,9 +177,38 @@ receives. A USB PHY is a transceiver, so USB ports need no direction.
 - **M31's 7nm release has no rate.** It proves the Gen2 PHY in silicon, but its row has no rate,
   so it is not counted as proof.
 
+## The on-die host
+
+Every KPU die carries the processor that runs the OS (user design, 2026-12-15): an Andes AX46MPV
+RISC-V multicore with 1024-bit vectors, and an AnDLA I370 deep-learning accelerator beside the KPU
+tiles. They cooperate with the tiles through shared memory, messages and resource credits, as an
+Orin's or IQ8275's CPU does with its accelerators. The link is on the die, so there is no host PHY
+to check. The configuration scales with the SKU:
+
+| SKU | AX46MPV cores | I370 MACs |
+|---|---|---|
+| H64, T64 (x4, x8, x16) | 4 | 512 |
+| T128 | 8 | 1024 |
+| T256, T512, T768 | 16 | 2048 |
+
+Andes states up to 16 cores per cluster, an 8-stage dual-issue pipeline, BF16, a private L2, and
+32 to 2048 MACs for the I370 v2.0. It publishes no area, cache sizes, DLEN or power. So the host's
+`silicon_bin` blocks and its CPU / NPU block figures are estimates, marked in the YAMLs:
+
+| Block | Estimate |
+|---|---|
+| `host_cpu` (balanced logic) | 25 Mtx per core + 5 Mtx of cluster coherence |
+| `host_cpu_sram` (SRAM) | 64 KiB L1 + 256 KiB L2 per core, at the die's 0.052 Mtx/KiB |
+| `andla_i370` (balanced logic) | 0.012 Mtx per MAC (the die's BF16-PE rate) + 4 Mtx of control and DMA |
+| `andla_sram` (SRAM) | MACs / 4 KiB of local memory |
+| RVV fabric | DLEN 512 (VLEN / 2): 32 FP32 and 128 INT8 ops per core per clock |
+
+graphs' KPU SKU generator rolls the blocks into die area, transistors and leakage: the host adds
+about 10-15% to a 16 nm die (T64 x4: 65.9 to 73.5 mm2) and less at 7 nm. The die and chip costs
+follow. **The TDP leaves out the host's dynamic power:** the generator's power model covers the KPU
+tiles, so the host adds only its leakage. The host blocks sit on the die's uncore power domain.
+
 ## Not covered yet
 
-The KPU-to-host link is not checked: the T64 die states a host interface but not its protocol,
-lanes or rate. Once it does, that link's PHY is the I/O that belongs on the KPU die's node.
-PCIe is not checked either: no KPU module states PCIe lanes. Only TSMC N16, N12, N7, N6 and GF 12FDX
+PCIe is not checked: no KPU module states PCIe lanes. Only TSMC N16, N12, N7, N6 and GF 12FDX
 carry generation data so far; the rule reports `no_production_date` elsewhere.
