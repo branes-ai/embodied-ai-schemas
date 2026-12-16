@@ -161,6 +161,17 @@ from embodied_schemas.mission import (
     DutyCycle,
     OperatingTemperatureRange,
 )
+from embodied_schemas.pipelines import (
+    PickCriterion,
+    PipelineEntry,
+    PipelineMethod,
+    PipelinePlacement,
+    PipelineResult,
+    PipelineStage,
+    PipelineStageResult,
+    StageCoverage,
+    StagePlacement,
+)
 from embodied_schemas.process_node import (
     ProcessNodeEntry,
     LibraryDensity,
@@ -485,6 +496,7 @@ from embodied_schemas.loaders import (
     load_capability_tiers,
     load_mission_profiles,
     load_batteries,
+    load_pipelines,
     load_process_nodes,
     load_cooling_solutions,
     load_board_components,
@@ -504,7 +516,7 @@ from embodied_schemas.loaders import (
 # It drifted before that test existed: 0.10.0 and 0.11.0 both shipped
 # reporting "0.9.0", because a release bumps pyproject and nothing pointed
 # back here.
-__version__ = "0.59.0"
+__version__ = "0.60.0"
 
 __all__ = [
     # Hardware
@@ -639,6 +651,17 @@ __all__ = [
     "ExecutionTarget",
     "EXECUTION_TARGET_INFO",
     "architecture_to_mermaid",
+    # Pipelines
+    "PickCriterion",
+    "PipelineEntry",
+    "PipelineMethod",
+    "PipelinePlacement",
+    "PipelineResult",
+    "PipelineStage",
+    "PipelineStageResult",
+    "StageCoverage",
+    "StagePlacement",
+    "load_pipelines",
     # Mission / Capability Tiers
     "CapabilityTierEntry",
     "CapabilityTierName",

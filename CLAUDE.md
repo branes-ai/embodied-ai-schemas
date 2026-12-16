@@ -78,6 +78,7 @@ mypy src/
 | `usecases.py` | Use case templates with constraints and success criteria |
 | `benchmarks.py` | Benchmark results with verdict-first output schema |
 | `constraints.py` | Tier definitions (latency, power, memory classes) |
+| `pipelines.py` | Autonomy pipelines stage by stage at their rates, and their per-stage results |
 | `loaders.py` | YAML loading with Pydantic validation |
 | `registry.py` | Unified query API for the data catalog |
 
