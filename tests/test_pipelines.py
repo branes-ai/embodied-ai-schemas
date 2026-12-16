@@ -288,6 +288,16 @@ def test_a_result_agrees_with_its_definition(isr):
     assert _isr_cpu().check_against(isr) == []
 
 
+def test_a_result_may_name_more_parameters_than_its_definition(isr):
+    stages = _isr_cpu().stages
+    stages[1].parameters = {"features": 100, "window": 10, "eliminate": "qr"}
+    assert _isr_cpu(stages=stages).check_against(isr) == []
+    stages[1].parameters = {"features": 100}  # window missing
+    assert ["'vio' at parameters" in e for e in _isr_cpu(stages=stages).check_against(isr)] == [
+        True
+    ]
+
+
 def test_check_against_names_each_disagreement(isr):
     stages = [
         _stage("imu", 100, "eskf", {"landmarks": 32}, 0.05, 0.08),  # wrong rate

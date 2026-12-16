@@ -188,7 +188,9 @@ class PipelineStageResult(BaseModel):
     rate_hz: float = Field(..., gt=0, description="The rate the stage was checked at, in Hz")
     workload: str = Field(..., description="The workload's BenchmarkResult model_id")
     parameters: dict[str, int | float | str] = Field(
-        ..., description="The stage's size, as the workload's parameters"
+        ...,
+        description="The stage's run's parameters: they include the definition's, and may "
+        "name more (eliminate: qr, batch: stacked)",
     )
     placement: StagePlacement = Field(..., description="Where the stage ran")
     backend: Backend | None = Field(None, description="The compute backend of the stage's run")
@@ -322,7 +324,11 @@ class PipelineResult(BaseModel):
     def keeps_rates(self) -> bool | None:
         """Whether the measured stages keep their rates: False when one misses its deadline
         or an executor is busy more than 1000 ms a second, True when every stage meets its
-        deadline and none is, else None (a stage without a p99)."""
+        deadline and none is, else None (a stage without a p99).
+
+        The 1000 ms budget takes the stages on one executor to run one at a time, as a
+        composed result does: stages on separate cores could share more, so False is the
+        safe answer, not a proof that no core assignment keeps the rates."""
         if any(v > 1000.0 for v in self.compute_ms_per_s.values()):
             return False
         met = [s.meets_deadline for s in self.stages]
@@ -334,8 +340,8 @@ class PipelineResult(BaseModel):
         """How this result disagrees with its pipeline definition; empty when it agrees.
 
         Every measured stage of the result is a measured stage of the definition at its
-        rate, workload and parameters, and the result accounts for every stage of the
-        definition, in stages or in not_measured.
+        rate and workload, at parameters that include the definition's, and the result
+        accounts for every stage of the definition, in stages or in not_measured.
         """
         errors: list[str] = []
         if self.pipeline_id != entry.id:
@@ -353,7 +359,8 @@ class PipelineResult(BaseModel):
                 errors.append(f"stage {s.key!r} at {s.rate_hz} Hz, defined at {d.rate_hz} Hz")
             if s.workload != d.workload:
                 errors.append(f"stage {s.key!r} measured by {s.workload!r}, not {d.workload!r}")
-            if s.parameters != d.parameters:
+            want = d.parameters or {}
+            if any(k not in s.parameters or s.parameters[k] != v for k, v in want.items()):
                 errors.append(
                     f"stage {s.key!r} at parameters {s.parameters}, defined at {d.parameters}"
                 )

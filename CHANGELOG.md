@@ -18,7 +18,7 @@ A pipeline record: a robot's autonomy pipeline, stage by stage at its loop rates
 - **Derived numbers are computed fields,** so they cannot disagree with the inputs:
   - per stage: `deadline_ms` (1000 / rate), `meets_deadline` (p99 within it), `compute_ms_per_s` (mean latency x rate) and `power_w` (energy per update above idle x rate);
   - per result: `compute_ms_per_s` per executor, `power_w` summed (None if a stage has none) and `keeps_rates` (False when a stage misses its deadline or an executor is busy more than 1000 ms a second).
-- **`PipelineResult.check_against(entry)`:** the result's disagreements with its definition: a stage at another rate, size or workload, a stage that is not measured there, and a stage the result does not account for.
+- **`PipelineResult.check_against(entry)`:** the result's disagreements with its definition: a stage at another rate or workload, or at parameters that lack or change one of the definition's (more are allowed: a run's `eliminate` or `batch`), a stage that is not measured there, and a stage the result does not account for.
 
 ### Tests
 - **`test_pipelines.py`:** the ISR stages pin embodied-ai-workloads' keys, rates and sizes; the definition and result rules; the derived numbers; `check_against`; a JSON round trip.
