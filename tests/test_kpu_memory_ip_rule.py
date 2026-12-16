@@ -31,6 +31,8 @@ PRODUCTS = load_compute_products()
 NODES = load_process_nodes()
 PARTS = load_board_components()
 FINDINGS = check_ip_availability(PRODUCTS, IP, process_nodes=NODES, components=PARTS)
+H64_N16 = "kpu_h64_auto1_lp5x4_16nm_tsmc_ffp"
+H64_N7 = "kpu_h64_auto1_lp5x4_7nm_tsmc_hpc"
 KPU_LPDDR = [
     f for f in FINDINGS if f.product_id.startswith("kpu_") and f.protocol.startswith("lpddr")
 ]
@@ -69,9 +71,10 @@ class TestKpuSkus:
 
     @pytest.mark.parametrize("finding", KPU_LPDDR, ids=lambda f: f.product_id)
     def test_rate_is_a_catalog_parts_rated_speed(self, finding):
-        """Each interface runs its part at the part's rated speed, except on N16 (below)."""
+        """Each interface runs its part at the part's rated speed, except on N16 and
+        on the N7 H64 paired with it (below)."""
         part = PARTS[finding.component_id]
-        if finding.process_node_id == "tsmc_n16":
+        if finding.process_node_id == "tsmc_n16" or finding.product_id == H64_N7:
             assert finding.rate_mtps < part.memory.max_data_rate_mtps
         else:
             assert finding.rate_mtps == pytest.approx(part.memory.max_data_rate_mtps)
@@ -82,6 +85,18 @@ class TestKpuSkus:
         n16 = [f for f in KPU_LPDDR if f.process_node_id == "tsmc_n16"]
         assert len(n16) == 6 and {(f.protocol, f.rate_mtps) for f in n16} == {("lpddr5", 4266)}
         assert check_interface("p", "tsmc_n12", "lpddr5", 4266, IP).kind is IPFindingKind.PROVEN
+
+    def test_the_h64_pair_states_the_same_memory(self):
+        """The N7 H64 runs at the N16 H64's rate, and the two declare the same
+        memory subsystem (type, size, bus, bandwidth, controllers, per-tile SRAM)."""
+        f = {x.product_id: x for x in KPU_LPDDR}
+        n16, n7 = f[H64_N16], f[H64_N7]
+        assert (n7.protocol, n7.rate_mtps) == (n16.protocol, n16.rate_mtps) == ("lpddr5", 4266)
+
+        def memory(pid):
+            return PRODUCTS[pid].dies[0].blocks[0].memory.model_dump()
+
+        assert memory(H64_N7) == memory(H64_N16)
 
     @pytest.mark.parametrize("finding", KPU_LPDDR, ids=lambda f: f.product_id)
     def test_no_node_is_too_old(self, finding):

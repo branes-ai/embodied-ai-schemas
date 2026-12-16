@@ -162,7 +162,7 @@ class TestCatalogCheck:
         """Synopsys lists LPDDR5 and HBM3 PHYs on TSMC N7, with one rate per product."""
         f = {x.product_id: x for x in check_ip_availability(products, ip)}
         h64 = f["kpu_h64_auto1_lp5x4_7nm_tsmc_hpc"]
-        assert (h64.protocol, h64.rate_mtps) == ("lpddr5", 6400)
+        assert (h64.protocol, h64.rate_mtps) == ("lpddr5", 4266)  # the N16 H64's rate
         assert h64.kind is IPFindingKind.RATE_NOT_CONFIRMED
         assert h64.ip_ids == ["synopsys_lpddr5_4_4x_phy_tsmc"]
         t768 = f["kpu_t768_16x8_hbm3x16_7nm_tsmc_hpc"]
