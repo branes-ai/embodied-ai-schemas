@@ -13,6 +13,9 @@ Estimators:
   ``V = R_vol / R``, so ``V / P = R_vol / dT``. Mass is volume times the
   heatsink's effective density (solid fraction x material density). A
   fan or pump adds a fixed mass, cost and electrical load.
+- ``atp_cost_v1``: variable cost of one packaged, tested chip: the die cost
+  plus assembly, test and packaging, at CSET's industry-wide ATP fraction of
+  the foundry price per chip. No margin or NRE, so still not a price.
 - ``silicon_cost_v1``: variable cost of one good die. Gross dies per wafer,
   times Murphy's yield model, divided into the processed-wafer price.
   Variable cost only (RFC D9): no mask, design or other NRE term.
@@ -62,6 +65,9 @@ PRODUCTS_DIR = DATA_DIR / "compute_products"
 
 COOLING_SIZING = "cooling_sizing_v1"
 SILICON_COST = "silicon_cost_v1"
+ATP_COST = "atp_cost_v1"
+#: The source-DB key of the assembly, test and packaging (ATP) cost fraction.
+ATP_FRACTION_KEY = "osat_atp.atp_cost_fraction@cset_2020_ai_chips"
 
 
 # ---------------------------------------------------------------------------
@@ -719,8 +725,35 @@ def expected_die_cost(product: ComputeProduct, nodes) -> dict:
     return product_die_cost(product, nodes).model_dump(mode="json", exclude_defaults=True)
 
 
+CHIP_COST_PATH = ["swapc2", "cost", "chip_cost_usd"]
+
+
+def chip_cost(die: SourcedValue, db: SourceDB | None = None) -> SourcedValue:
+    """``atp_cost_v1``: a packaged, tested chip's variable cost from its die cost."""
+    db = db or source_db()
+    frac = db.get(ATP_FRACTION_KEY)
+    return SourcedValue(
+        value=round(die.value * (1 + frac.value), 2),
+        basis=ValueBasis.ESTIMATED,
+        confidence=_weaker(die.confidence, DataConfidence.THEORETICAL),
+        source=(
+            f"{ATP_COST}: die_cost_usd x (1 + ATP fraction); ATP fraction = {ATP_FRACTION_KEY} "
+            f"({frac.value:g}, {frac.basis.value}, {frac.as_of}); die_cost_usd from {SILICON_COST}"
+        ),
+        notes="no margin or NRE; the ATP fraction is industry-wide, not per package",
+    )
+
+
+def expected_chip_cost(product: ComputeProduct, nodes) -> dict:
+    """The ``swapc2.cost.chip_cost_usd`` mapping the writer sets."""
+    return chip_cost(product_die_cost(product, nodes)).model_dump(
+        mode="json", exclude_defaults=True
+    )
+
+
 def run_products(write: bool) -> int:
-    """Check (or rewrite) ``swapc2.cost.die_cost_usd`` on every eligible product.
+    """Check (or rewrite) ``swapc2.cost.die_cost_usd`` and ``chip_cost_usd`` on
+    every eligible product.
 
     Uses the public process-node catalog only: a private PDK overlay
     (``PROCESS_NODE_DATA_DIR``) must never feed figures written into public data.
@@ -738,7 +771,13 @@ def run_products(write: bool) -> int:
             expected_die_cost(products[product_id], nodes),
             anchor="confidence",
         )
-        status |= _check_or_write(path, new, SILICON_COST, write)
+        new = set_nested(
+            new,
+            CHIP_COST_PATH,
+            expected_chip_cost(products[product_id], nodes),
+            anchor="confidence",
+        )
+        status |= _check_or_write(path, new, f"{SILICON_COST} / {ATP_COST}", write)
     if write:
         for product_id in eligible:
             load_and_validate(paths[product_id], ComputeProduct)

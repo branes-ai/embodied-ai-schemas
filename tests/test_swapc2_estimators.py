@@ -286,6 +286,25 @@ def test_die_cost_is_not_a_unit_cost():
     r = resolve_swapc2(p, cooling=load_cooling_solutions())
     assert r.die_cost_usd is not None
     assert r.unit_cost_1_usd is None  # no stated price; die cost does not stand in
+    assert r.chip_cost_usd is not None  # passed through, and it does not stand in either
+
+
+def test_chip_cost_is_die_cost_plus_atp():
+    """atp_cost_v1: every product with a die cost has a chip cost of die x (1 + 0.3348),
+    CSET's industry-wide assembly, test and packaging fraction."""
+    from embodied_schemas.loaders import load_compute_products
+
+    frac = est.source_db().get(est.ATP_FRACTION_KEY)
+    assert frac.value == 0.3348 and "33.48%" in frac.quote
+    costed = [p for p in load_compute_products().values() if p.swapc2 and p.swapc2.cost]
+    with_die = [p for p in costed if p.swapc2.cost.die_cost_usd is not None]
+    assert len(with_die) >= 30
+    for p in costed:
+        die, chip = p.swapc2.cost.die_cost_usd, p.swapc2.cost.chip_cost_usd
+        assert (die is None) == (chip is None), p.id
+        if die is not None:
+            assert chip.value == round(die.value * 1.3348, 2), p.id
+            assert chip.source.startswith("atp_cost_v1")
 
 
 def test_render_emits_mapping_block():

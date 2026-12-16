@@ -237,6 +237,13 @@ swapc2:
         wafer_cost_usd = tsmc_n16.wafer_price@cset_2020_ai_chips (model_estimate, 2020 USD); defect_density_per_cm2
         = tsmc_n16.defect_density@cadence_2016_tsmc_manufacturing_status (HVM start))'
       notes: 306 gross dies, yield 0.821; die only, no package or test
+    chip_cost_usd:
+      value: 21.16
+      basis: estimated
+      confidence: theoretical
+      source: 'atp_cost_v1: die_cost_usd x (1 + ATP fraction); ATP fraction = osat_atp.atp_cost_fraction@cset_2020_ai_chips
+        (0.3348, model_estimate, 2018); die_cost_usd from silicon_cost_v1'
+      notes: no margin or NRE; the ATP fraction is industry-wide, not per package
 confidence: theoretical
 notes: >
   Texas Instruments TDA4VH (Jacinto 7 Very High Performance) -- sixth
