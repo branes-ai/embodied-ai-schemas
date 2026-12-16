@@ -115,8 +115,21 @@ Product ids keep their `lp5xN` tokens (N x16 channels, for either type).
 ## Module I/O interfaces
 
 A module states its ports (`interfaces`). Each port in `IO_PORTS` is checked on the process node
-of the KPU die the module holds, at the per-lane rate the port's name implies, and dated by the
-earliest specification at that rate:
+of the processor that serves it, at the per-lane rate the port's name implies, and dated by the
+earliest specification at that rate.
+
+**Who serves the ports** (`port_host`):
+1. a contained product with `role: host`;
+2. else the product's own die, or the first contained product found in depth, whose blocks are not
+   all accelerator fabric (`ACCELERATOR_BLOCKS`: KPU, NPU, TPU, CGRA, DPU).
+
+A KPU die is an accelerator: it states only a host interface. A KPU module carries a host SoC that
+serves its I/O, one that can make a stand-alone SBC (Jetson, Snapdragon / Dragonwing or Apple M
+class). Until that SoC is chosen and named in `contains`, the module's ports are `no_host` gaps
+with no node and no rule verdict. A named host on the market proves its ports by shipping; one
+not on the market is checked against `data/silicon-ip/` on its own node.
+
+The ports and their rates:
 
 | Port | Protocol, rate checked | Why that rate | Dated by |
 |---|---|---|---|
@@ -128,18 +141,22 @@ module lists that chip yet. The specifications are in `data/interface-specs/` wi
 sources; USB 3.2 (2017-09, 10 Gb/s lanes) is there too, so a Gen 2 port would be dated 2017 and
 ruled out on a 28 nm-generation node, the rule's lower bound.
 
-What the nine modules' ports find (`tests/test_kpu_io_ip_rule.py`):
+All 18 ports of the nine KPU modules are `no_host` (`tests/test_kpu_io_ip_rule.py`). The module's
+power, mass and cost leave the host SoC out too.
 
-| Node | USB 3 | CSI (D-PHY receiver) | Rule verdict |
-|---|---|---|---|
-| TSMC N16 | `proven`: GUC USB 3.1 PHY, silicon proven on 16FF+ to 10 Gb/s | `proven`: T2M C/D-PHY combo Rx, silicon proven on 16FFC to 6 Gb/s per lane | prevailing |
-| TSMC N7 | `proven`: T2M USB 3.2 Gen2 PHY, silicon proven on 7FF to 10 Gb/s | `proven`: T2M D-PHY Rx, silicon proven on 7nm to 6 Gb/s per lane | prevailing |
-| GF 12FDX | `no_ip` | `no_ip` | `no_production_date`; modules marked `to_be_validated` |
+The catalog's port PHYs still matter: they are what a host SoC on these nodes, or a KPU die that
+took its own I/O, would be built from. What they prove:
 
-Every TSMC module port is proven. Each N7 proof, and the N16 camera proof, rests on a single T2M
-reseller page that does not name the original vendor, and that is a weaker kind of source. The
-listed Mixel parts (Silvaco's page: CSI-2 RX on 16FFC, N7 and N6, with per-part rates) back them up,
-but their silicon claim covers the page, not each part.
+| Node | USB 3 | CSI (D-PHY receiver) |
+|---|---|---|
+| TSMC N16 | `proven`: GUC USB 3.1 PHY, silicon proven on 16FF+ to 10 Gb/s | `proven`: T2M C/D-PHY combo Rx, silicon proven on 16FFC to 6 Gb/s per lane |
+| TSMC N7 | `proven`: T2M USB 3.2 Gen2 PHY, silicon proven on 7FF to 10 Gb/s | `proven`: T2M D-PHY Rx, silicon proven on 7nm to 6 Gb/s per lane |
+| GF 12FDX | `no_ip` | `no_ip` |
+
+Each N7 proof, and the N16 camera proof, rests on a single T2M reseller page that does not name
+the original vendor, and that is a weaker kind of source. The listed Mixel parts (Silvaco's page:
+CSI-2 RX on 16FFC, N7 and N6, with per-part rates) back them up, but their silicon claim covers
+the page, not each part.
 
 **PHY direction.** A camera port needs a receiver, so the check asks for `rx`
 (`IO_PORT_DIRECTION`). Each catalog row records the direction its source states
@@ -160,5 +177,7 @@ receives. A USB PHY is a transceiver, so USB ports need no direction.
 
 ## Not covered yet
 
-PCIe is not checked: no KPU module states PCIe lanes. Only TSMC N16, N12, N7, N6 and GF 12FDX
+The KPU-to-host link is not checked: the T64 die states a host interface but not its protocol,
+lanes or rate. Once it does, that link's PHY is the I/O that belongs on the KPU die's node.
+PCIe is not checked either: no KPU module states PCIe lanes. Only TSMC N16, N12, N7, N6 and GF 12FDX
 carry generation data so far; the rule reports `no_production_date` elsewhere.

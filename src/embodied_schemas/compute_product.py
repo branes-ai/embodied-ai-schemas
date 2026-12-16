@@ -550,7 +550,11 @@ class ProductRef(BaseModel):
     id: str = Field(..., description="ComputeProduct id of the contained product")
     count: int = Field(1, gt=0)
     slot: int | None = Field(None, ge=1, description="Backplane / carrier slot (1-based)")
-    role: str | None = Field(None, description="e.g. 'compute', 'switch', 'io'")
+    role: str | None = Field(
+        None,
+        description="e.g. 'compute', 'switch', 'io'; 'host' names the processor that serves "
+        "the product's ports (silicon_ip.port_host)",
+    )
     notes: str = ""
 
     model_config = {"extra": "forbid"}

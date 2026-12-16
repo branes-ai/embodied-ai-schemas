@@ -86,6 +86,8 @@ notes: 'A KPU-T64 compute module concept for SWaP comparison against the incumbe
 
   Concept assumptions, not product decisions: the I/O list (interfaces and the carrier connectors) and
   the power-input header are placeholders chosen for a VOXL 2-class flight computer; the T64 die itself
-  states only a host interface. A KPU module needs a host processor for those I/O; whether it is on this
-  module or the carrier is open.'
-last_updated: '2026-12-14'
+  states only a host interface. The module carries a host SoC that serves those I/O (Jetson, Snapdragon
+  / Dragonwing or Apple M class: one that can make a stand-alone SBC). It is not chosen, so it is not in
+  contains: the ports are no_host gaps (silicon_ip.port_host), and the module''s power, mass and cost
+  leave it out. The KPU-to-host link is not specified, so it is not checked.'
+last_updated: '2026-12-15'
