@@ -11,6 +11,7 @@ rules that keep a result consistent with its definition.
 from __future__ import annotations
 
 import json
+import math
 
 import pytest
 from pydantic import ValidationError
@@ -156,6 +157,17 @@ def test_stage_keys_are_unique_and_lowercase():
         PipelineStage(key="IMU", **s)
 
 
+@pytest.mark.parametrize("rng", [(10, math.inf), (math.nan, 10)])
+def test_a_rate_range_is_finite(rng):
+    with pytest.raises(ValidationError, match="0 < low <= high"):
+        PipelineStage(key="x", name="X", coverage="planned", rate_range_hz=rng)
+
+
+def test_a_definition_rate_is_finite():
+    with pytest.raises(ValidationError, match="finite"):
+        PipelineStage(key="x", name="X", coverage="planned", rate_hz=math.inf)
+
+
 # Derived numbers
 
 
@@ -221,6 +233,31 @@ def test_mixed_placements_split_the_busy_time():
         not_measured=["detect", "track", "map", "control"],
     )
     assert r.compute_ms_per_s == {"cpu": pytest.approx(10.0), "device": pytest.approx(40.0)}
+
+
+@pytest.mark.parametrize(
+    "mean, p99", [(-10.0, -10.0), (1.0, -1.0), (math.nan, 1.0), (1.0, math.inf)]
+)
+def test_a_stage_latency_is_finite_and_not_negative(mean, p99):
+    """A negative mean would cancel another stage's busy time, and a NaN one compares
+    False with the 1000 ms budget, so either would pass an impossible placement."""
+    with pytest.raises(ValidationError, match="must be finite and >= 0"):
+        _stage("vio", 20, "msckf", {}, mean, p99)
+
+
+def test_a_zero_latency_is_valid():
+    assert _stage("vio", 20, "msckf", {}, 0.0, 0.0).compute_ms_per_s == 0.0
+
+
+@pytest.mark.parametrize(
+    "field, value", [("rate_hz", math.inf), ("energy", math.nan), ("energy", math.inf)]
+)
+def test_a_stage_rate_and_energy_are_finite(field, value):
+    with pytest.raises(ValidationError, match="finite"):
+        if field == "rate_hz":
+            _stage("vio", value, "msckf", {}, 1.0, 1.0)
+        else:
+            _stage("vio", 20, "msckf", {}, 1.0, 1.0, energy=value)
 
 
 # Result rules

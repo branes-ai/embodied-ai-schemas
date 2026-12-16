@@ -19,6 +19,7 @@ The derived numbers are computed, not stored, so they cannot disagree with the i
 
 from __future__ import annotations
 
+import math
 from enum import Enum
 
 from pydantic import BaseModel, Field, computed_field, model_validator
@@ -87,6 +88,7 @@ class PipelineStage(BaseModel):
     rate_hz: float | None = Field(
         None,
         gt=0,
+        allow_inf_nan=False,
         description="The rate the stage runs at, and is measured and checked at, in Hz",
     )
     rate_range_hz: tuple[float, float] | None = Field(
@@ -114,7 +116,7 @@ class PipelineStage(BaseModel):
             raise ValueError(f"stage {self.key!r} needs rate_hz or rate_range_hz")
         if self.rate_range_hz is not None:
             lo, hi = self.rate_range_hz
-            if not 0 < lo <= hi:
+            if not (math.isfinite(lo) and math.isfinite(hi) and 0 < lo <= hi):
                 raise ValueError(
                     f"stage {self.key!r}: rate_range_hz must be 0 < low <= high, got {lo}, {hi}"
                 )
@@ -185,7 +187,9 @@ class PipelineStageResult(BaseModel):
     """
 
     key: str = Field(..., pattern=STAGE_KEY_PATTERN, description="The stage's key")
-    rate_hz: float = Field(..., gt=0, description="The rate the stage was checked at, in Hz")
+    rate_hz: float = Field(
+        ..., gt=0, allow_inf_nan=False, description="The rate the stage was checked at, in Hz"
+    )
     workload: str = Field(..., description="The workload's BenchmarkResult model_id")
     parameters: dict[str, int | float | str] = Field(
         ...,
@@ -205,11 +209,25 @@ class PipelineStageResult(BaseModel):
     )
     energy_per_update_mj: float | None = Field(
         None,
+        allow_inf_nan=False,
         description="Energy per update above idle, in mJ; from the stand-alone run even in a "
         "concurrent result, since one rail cannot split the energy of stages running at once",
     )
     power_source: PowerSource | None = Field(None, description="The energy's instrument")
     power_scope: PowerScope | None = Field(None, description="What the energy reading covers")
+
+    @model_validator(mode="after")
+    def _check_latency(self) -> "PipelineStageResult":
+        # LatencyMetrics takes any float; a stage's latencies are summed and compared with
+        # its deadline, so a negative or non-finite one would pass an impossible placement.
+        lat = self.latency
+        for name in ("mean_ms", "min_ms", "max_ms", "p50_ms", "p90_ms", "p95_ms", "p99_ms"):
+            v = getattr(lat, name)
+            if v is not None and not (math.isfinite(v) and v >= 0):
+                raise ValueError(
+                    f"stage {self.key!r}: latency {name} must be finite and >= 0, got {v}"
+                )
+        return self
 
     @computed_field  # type: ignore[prop-decorator]
     @property

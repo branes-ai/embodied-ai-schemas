@@ -18,6 +18,7 @@ A pipeline record: a robot's autonomy pipeline, stage by stage at its loop rates
 - **Derived numbers are computed fields,** so they cannot disagree with the inputs:
   - per stage: `deadline_ms` (1000 / rate), `meets_deadline` (p99 within it), `compute_ms_per_s` (mean latency x rate) and `power_w` (energy per update above idle x rate);
   - per result: `compute_ms_per_s` per executor, `power_w` summed (None if a stage has none) and `keeps_rates` (False when a stage misses its deadline or an executor is busy more than 1000 ms a second).
+- **Stage results reject impossible measurements:** a negative or non-finite latency, an infinite rate, or a non-finite energy. A negative mean would cancel another stage's busy time, and a NaN compares False with the budget, so either would pass an impossible placement. A negative finite energy stays valid; `power_w` clamps it to 0.
 - **`PipelineResult.check_against(entry)`:** the result's disagreements with its definition: a stage at another rate or workload, or at parameters that lack or change one of the definition's (more are allowed: a run's `eliminate` or `batch`), a stage that is not measured there, and a stage the result does not account for.
 
 ### Tests
