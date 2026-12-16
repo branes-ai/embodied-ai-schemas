@@ -22,6 +22,7 @@ from embodied_schemas.npu import NPUEntry
 from embodied_schemas.operators import OperatorEntry
 from embodied_schemas.architectures import SoftwareArchitecture
 from embodied_schemas.mission import CapabilityTierEntry, MissionProfileEntry, BatteryEntry
+from embodied_schemas.pipelines import PipelineEntry
 from embodied_schemas.process_node import ProcessNodeEntry
 from embodied_schemas.board_layout import check_board_layout
 from embodied_schemas.board_component import (
@@ -684,6 +685,19 @@ def load_batteries(data_dir: Path | None = None) -> dict[str, BatteryEntry]:
     return load_all_from_directory(data_dir / "batteries", BatteryEntry)
 
 
+def load_pipelines(data_dir: Path | None = None) -> dict[str, PipelineEntry]:
+    """Load all pipeline definitions from the catalog.
+
+    Args:
+        data_dir: Optional path to data directory. Defaults to package data.
+
+    Returns:
+        Dictionary mapping pipeline IDs to PipelineEntry instances
+    """
+    data_dir = data_dir or get_data_dir()
+    return load_all_from_directory(data_dir / "pipelines", PipelineEntry)
+
+
 def validate_data_integrity(data_dir: Path | None = None) -> list[str]:
     """Validate all data files and return a list of errors.
 
@@ -711,6 +725,7 @@ def validate_data_integrity(data_dir: Path | None = None) -> list[str]:
         ("capability-tiers", CapabilityTierEntry),
         ("mission-profiles", MissionProfileEntry),
         ("batteries", BatteryEntry),
+        ("pipelines", PipelineEntry),
         ("process-nodes", ProcessNodeEntry),
         ("cooling-solutions", CoolingSolutionEntry),
         ("board-components", BoardComponentEntry),

@@ -1,0 +1,56 @@
+# The ISR quadrotor's autonomy pipeline, stage by stage at its loop rates
+# (branes-ai/embodied-ai-workloads#47). embodied-ai-workloads publishes each
+# measured stage's latency and energy under these keys, rates and sizes, and
+# mission-capability's energy and endurance model reads them.
+id: isr_quadrotor
+name: ISR quadrotor
+description: >-
+  An intelligence, surveillance and reconnaissance (ISR) quadrotor's autonomy
+  pipeline. Energy dominates its endurance: on a 2 kg airframe at about 300 W
+  of flight power, going from 10 W to 40 W of compute costs flight time. The
+  stages before these (image capture, ISP, feature detection and KLT tracking)
+  are not linear algebra and are not listed.
+platform: quadrotor
+stages:
+  - key: imu
+    name: IMU propagation and update
+    rate_hz: 200
+    coverage: measured
+    workload: eskf
+    parameters: {landmarks: 32}
+    size: ESKF, 15 states, 32 landmarks
+  - key: vio
+    name: VIO update
+    rate_hz: 20
+    coverage: measured
+    workload: msckf
+    parameters: {features: 100, window: 10}
+    size: MSCKF, a window of 10 poses (75 states), 100 features
+  - key: detect
+    name: Detection
+    rate_range_hz: [10, 30]
+    coverage: planned
+    size: synapse's ViT encoder block
+    note: embodied-ai-workloads phase 2 (#5), on the GPUs in phase 4 (#7)
+  - key: track
+    name: Multi-target tracking
+    rate_hz: 20
+    coverage: measured
+    workload: mtt
+    parameters: {targets: 32}
+    size: 32 tracks, a 6-state constant-velocity KF each, Mahalanobis gating, greedy GNN
+  - key: map
+    name: Mapping and loop closure
+    rate_hz: 1
+    coverage: planned
+    size: a pose-graph Gauss-Newton step
+    note: embodied-ai-workloads phase 5 (#8)
+  - key: control
+    name: Control
+    rate_hz: 100
+    coverage: planned
+    size: MPC step, horizon 20
+    note: embodied-ai-workloads phase 1 (#4)
+references:
+  - https://github.com/branes-ai/embodied-ai-workloads/issues/47
+last_updated: "2026-12-15"

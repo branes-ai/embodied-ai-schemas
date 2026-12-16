@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.60.0] - 2026-12-15
+
+A pipeline record: a robot's autonomy pipeline, stage by stage at its loop rates, and its results per machine and placement (branes-ai/embodied-ai-workloads#47). embodied-ai-workloads publishes each stage's latency and energy under the definition's keys, rates and sizes, and mission-capability's energy and endurance model reads them.
+
+### Added
+- **`PipelineEntry`** (`pipelines.py`, catalog data in `data/pipelines/`, `load_pipelines()`): a pipeline's stages in order. Each `PipelineStage` has a key, a rate (`rate_hz`, or `rate_range_hz` for a stage given as a range), a `coverage` (`measured`, `planned`, `not_covered`), and, when measured, the workload's `model_id` and its size as `parameters`.
+- **`isr_quadrotor`:** the ISR pipeline of embodied-ai-workloads' pipeline view. IMU (ESKF, 200 Hz, 32 landmarks), VIO (MSCKF, 20 Hz, 100 features, a window of 10) and tracking (`mtt`, 20 Hz, 32 targets) are measured; detection (10-30 Hz), mapping (1 Hz) and control (100 Hz) are planned.
+- **`PipelineResult`:** one machine's pipeline in one placement (`cpu`, `device`, `best_per_stage`, `mixed`), either `composed` from each stage's stand-alone runs (with `picked_by` latency or energy, and the `result_ids` of every stage's run) or measured `concurrent`ly (with the whole pipeline's `measured_power`). Stages without a result are listed in `not_measured`, so they add nothing to the totals.
+- **Derived numbers are computed fields,** so they cannot disagree with the inputs:
+  - per stage: `deadline_ms` (1000 / rate), `meets_deadline` (p99 within it), `compute_ms_per_s` (mean latency x rate) and `power_w` (energy per update above idle x rate);
+  - per result: `compute_ms_per_s` per executor, `power_w` summed (None if a stage has none) and `keeps_rates` (False when a stage misses its deadline or an executor is busy more than 1000 ms a second).
+- **`PipelineResult.check_against(entry)`:** the result's disagreements with its definition: a stage at another rate, size or workload, a stage that is not measured there, and a stage the result does not account for.
+
+### Tests
+- **`test_pipelines.py`:** the ISR stages pin embodied-ai-workloads' keys, rates and sizes; the definition and result rules; the derived numbers; `check_against`; a JSON round trip.
+
 ## [0.59.0] - 2026-12-15
 
 A KPU module's ports are served by its host SoC, not the KPU die: they are no longer checked on the KPU die's node. The module carries an SoC that can make a stand-alone SBC (Jetson, Snapdragon / Dragonwing or Apple M class), not yet chosen.
