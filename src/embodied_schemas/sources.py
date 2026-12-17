@@ -388,3 +388,32 @@ def load_source_db(data_dir: Path | None = None) -> SourceDB:
     if not observations:
         raise ValueError(f"{root / 'observations'}: no observations")
     return SourceDB(documents, observations)
+
+
+def _sourced_links(node: object, path: str):
+    """(path, keys) for every SourcedValue / SourcedDimensions under ``node``."""
+    from embodied_schemas.swapc2 import SourcedDimensions, SourcedValue
+
+    if isinstance(node, (SourcedValue, SourcedDimensions)):
+        yield path, node.observations
+    elif isinstance(node, BaseModel):
+        for name in type(node).model_fields:
+            yield from _sourced_links(getattr(node, name), f"{path}.{name}")
+    elif isinstance(node, (list, tuple)):
+        for i, item in enumerate(node):
+            yield from _sourced_links(item, f"{path}[{i}]")
+    elif isinstance(node, dict):
+        for k, item in node.items():
+            yield from _sourced_links(item, f"{path}.{k}")
+
+
+def check_observation_links(entries: dict[str, BaseModel], db: SourceDB) -> list[str]:
+    """Errors for every ``observations`` key, on any SourcedValue or SourcedDimensions
+    in ``entries`` (id -> catalog entry), that is not an observation in ``db``."""
+    errors = []
+    for entry_id, entry in entries.items():
+        for path, keys in _sourced_links(entry, entry_id):
+            errors.extend(
+                f"{path}: unknown observation {k!r}" for k in keys if k not in db.observations
+            )
+    return errors

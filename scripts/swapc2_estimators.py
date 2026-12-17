@@ -136,6 +136,7 @@ def die_cost(die_mm2: float, node: ProcessNodeEntry) -> DieCost:
             f"{node.id} ({node.wafer_cost_source or node.source})"
         ),
         notes=f"{gross} gross dies, yield {y:.3f}; die only, no package or test",
+        observations=[k for k in NODE_INPUTS.get(node.id, ()) if k],
     )
     return DieCost(gross_dies=gross, yield_fraction=y, good_dies=good, cost_usd=cost)
 
@@ -163,6 +164,7 @@ class Param:
 
     value: float
     source: str
+    keys: tuple[str, ...] = ()  # the source-DB observations it is computed from
 
 
 @dataclass(frozen=True)
@@ -608,6 +610,7 @@ def product_die_cost(product: ComputeProduct, nodes: dict[str, ProcessNodeEntry]
             basis=ValueBasis.ESTIMATED,
             confidence=max((p.cost_usd.confidence for p in parts), key=_ORDER.index),
             source=" + ".join(p.cost_usd.source for p in parts),
+            observations=list(dict.fromkeys(k for p in parts for k in p.cost_usd.observations)),
         )
     return cost.model_copy(update={"value": round(cost.value, 2)})
 
@@ -746,6 +749,7 @@ def chip_cost(die: SourcedValue, db: SourceDB | None = None) -> SourcedValue:
             f"({frac.value:g}, {frac.basis.value}, {frac.as_of}); die_cost_usd from {SILICON_COST}"
         ),
         notes="no margin or NRE; the ATP fraction is industry-wide, not per package",
+        observations=[*die.observations, ATP_FRACTION_KEY],
     )
 
 
@@ -847,9 +851,14 @@ def ball_line(db: SourceDB) -> tuple[Param, Param]:
     ]
     b = (y1 - y0) / (x1 - x0)
     keys = ", ".join(f"{s}.ball_count / memory_bus_width" for s in BALL_ANCHORS)
+    obs = tuple(
+        db.find(q, s)[0].key for s in BALL_ANCHORS for q in ("ball_count", "memory_bus_width")
+    )
     return (
-        Param(round(y0 - b * x0, 2), f"intercept of balls = a + b x memory bits through {keys}"),
-        Param(round(b, 4), f"slope of balls = a + b x memory bits through {keys}"),
+        Param(
+            round(y0 - b * x0, 2), f"intercept of balls = a + b x memory bits through {keys}", obs
+        ),
+        Param(round(b, 4), f"slope of balls = a + b x memory bits through {keys}", obs),
     )
 
 
@@ -871,8 +880,14 @@ def _a100_ratios(db: SourceDB) -> tuple[Param, Param]:
     per_stack = (interposer.value - die.value) / stacks.value
     edge_ratio = body.value / math.sqrt(interposer.value)
     return (
-        Param(round(per_stack, 2), f"({interposer.key} - {die.key}) / {stacks.key}"),
-        Param(round(edge_ratio, 4), f"{body.key} / sqrt({interposer.key})"),
+        Param(
+            round(per_stack, 2),
+            f"({interposer.key} - {die.key}) / {stacks.key}",
+            (interposer.key, die.key, stacks.key),
+        ),
+        Param(
+            round(edge_ratio, 4), f"{body.key} / sqrt({interposer.key})", (body.key, interposer.key)
+        ),
     )
 
 
@@ -897,6 +912,7 @@ def package_size(product: ComputeProduct, db: SourceDB | None = None) -> Package
     family = PACKAGE_FAMILIES[product.packaging.package_type]
     (die,) = product.dies
     die_edge_max = db.get(family.die_edge_max)
+    keys = [family.die_edge_max, family.body_max, family.pitch, family.height]
     if math.sqrt(die.die_size_mm2) > die_edge_max.value:
         raise ValueError(
             f"{product.id}: a {die.die_size_mm2} mm2 die is past {die_edge_max.key} "
@@ -907,6 +923,7 @@ def package_size(product: ComputeProduct, db: SourceDB | None = None) -> Package
     hbm = str(getattr(mem.memory_type, "value", mem.memory_type)).startswith("hbm")
     off_package_bits = 0 if hbm else mem.memory_bus_bits
     balls = math.ceil(a.value + b.value * off_package_bits)
+    keys.extend(a.keys)
     n = math.ceil(math.sqrt(balls))
     pitch = db.get(family.pitch)
     edge = math.floor((n + 1) * pitch.value + 0.5)
@@ -921,6 +938,7 @@ def package_size(product: ComputeProduct, db: SourceDB | None = None) -> Package
         stack_bits = db.get(HBM_STACK_BITS)
         stacks = math.ceil(mem.memory_bus_bits / stack_bits.value)
         per_stack, ratio = _a100_ratios(db)
+        keys.extend([HBM_STACK_BITS, *per_stack.keys, *ratio.keys])
         interposer = die.die_size_mm2 + stacks * per_stack.value
         edge = max(edge, math.ceil(math.sqrt(interposer) * ratio.value))
         parts.append(
@@ -949,6 +967,7 @@ def package_size(product: ComputeProduct, db: SourceDB | None = None) -> Package
             "square full-array body; the package family is the project owner's choice "
             "(2026-12-16), the ball count a two-SoC line, not a pinout"
         ),
+        observations=list(dict.fromkeys(keys)),
     )
     return PackageSize(dims=dims, balls=balls, interposer_mm2=interposer)
 
@@ -960,6 +979,15 @@ def mass_anchors(db: SourceDB) -> list[tuple[float, float, str]]:
         (mass,) = [o for o in db.find("mass", s) if o.variant is None]
         (body,) = db.find("body_size", s)
         out.append((body.value, mass.value / body.value**2, f"{mass.key} / {body.key}^2"))
+    return out
+
+
+def mass_anchor_keys(db: SourceDB) -> list[str]:
+    """The mass and body observations of the lidded mass anchors."""
+    out = []
+    for s in MASS_ANCHORS:
+        out += [o.key for o in db.find("mass", s) if o.variant is None]
+        out += [o.key for o in db.find("body_size", s)]
     return out
 
 
@@ -979,10 +1007,13 @@ def package_mass(product: ComputeProduct, size: SourcedDimensions, db=None) -> S
         sink = db.get(f"{MASS_ANCHORS[0]}.mass.heat_sink@amd_pk1228_mdds_sfvd784")
         density = (total.value - sink.value) / e0**2
         how = f"({total.key} - {sink.key}) / ({e0:g} mm)^2, a bare 23 mm FCBGA as the fcCSP proxy"
+        (body,) = db.find("body_size", MASS_ANCHORS[0])
+        keys = [total.key, sink.key, body.key]
     else:
         t = min(max((size.length_mm - e0) / (e1 - e0), 0.0), 1.0)
         density = d0 + t * (d1 - d0)
         how = f"interpolated at {size.length_mm:g} mm between {k0} ({e0:g} mm) and {k1} ({e1:g} mm)"
+        keys = mass_anchor_keys(db)
     return SourcedValue(
         value=round(area * density, 2),
         basis=ValueBasis.ESTIMATED,
@@ -992,6 +1023,7 @@ def package_mass(product: ComputeProduct, size: SourcedDimensions, db=None) -> S
             f"body from {PACKAGE_SIZE}"
         ),
         notes="package without the cooling solution; AMD's lids are copper",
+        observations=keys,
     )
 
 

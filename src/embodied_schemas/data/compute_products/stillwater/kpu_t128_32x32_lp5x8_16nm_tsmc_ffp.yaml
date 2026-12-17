@@ -381,6 +381,9 @@ swapc2:
         wafer_cost_usd = tsmc_n16.wafer_price@cset_2020_ai_chips (model_estimate, 2020 USD); defect_density_per_cm2
         = tsmc_n16.defect_density@cadence_2016_tsmc_manufacturing_status (HVM start))'
       notes: 439 gross dies, yield 0.869; die only, no package or test
+      observations:
+      - tsmc_n16.wafer_price@cset_2020_ai_chips
+      - tsmc_n16.defect_density@cadence_2016_tsmc_manufacturing_status
     chip_cost_usd:
       value: 13.95
       basis: estimated
@@ -388,6 +391,10 @@ swapc2:
       source: 'atp_cost_v1: die_cost_usd x (1 + ATP fraction); ATP fraction = osat_atp.atp_cost_fraction@cset_2020_ai_chips
         (0.3348, model_estimate, 2018); die_cost_usd from silicon_cost_v1'
       notes: no margin or NRE; the ATP fraction is industry-wide, not per package
+      observations:
+      - tsmc_n16.wafer_price@cset_2020_ai_chips
+      - tsmc_n16.defect_density@cadence_2016_tsmc_manufacturing_status
+      - osat_atp.atp_cost_fraction@cset_2020_ai_chips
   size:
     dimensions_mm:
       length_mm: 31.0
@@ -401,6 +408,15 @@ swapc2:
         height = hailo_8.height@hailo_8_datasheet'
       notes: square full-array body; the package family is the project owner's choice (2026-12-16), the ball
         count a two-SoC line, not a pinout
+      observations:
+      - amkor_fcbga.die_edge.max@amkor_fcbga_ds831
+      - amkor_fcbga.body_size.max@amkor_fcbga_ds831
+      - ti_am69a.ball_pitch@ti_am69a_datasheet
+      - hailo_8.height@hailo_8_datasheet
+      - ti_tda4vm.ball_count@ti_tda4vm_datasheet
+      - ti_tda4vm.memory_bus_width@ti_tda4vm_datasheet
+      - ti_am69a.ball_count@ti_am69a_datasheet
+      - ti_am69a.memory_bus_width@ti_am69a_datasheet
   weight:
     mass_g:
       value: 13.97
@@ -410,6 +426,11 @@ swapc2:
         / amd_sfvd784.body_size@amd_ug116_packaging^2 (23 mm) and amd_flvx1924.mass@amd_pk1108_mdds_flvx1924
         / amd_flvx1924.body_size@amd_ug116_packaging^2 (45 mm); body from package_size_v1'
       notes: package without the cooling solution; AMD's lids are copper
+      observations:
+      - amd_sfvd784.mass@amd_pk1228_mdds_sfvd784
+      - amd_sfvd784.body_size@amd_ug116_packaging
+      - amd_flvx1924.mass@amd_pk1108_mdds_flvx1924
+      - amd_flvx1924.body_size@amd_ug116_packaging
 confidence: theoretical
 notes: 'Mid-range KPU SKU. M0.5 inverse-scaling: T128 keeps 32x32 PE arrays for
 
