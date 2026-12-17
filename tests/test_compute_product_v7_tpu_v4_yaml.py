@@ -64,10 +64,18 @@ def tpu_v4_block(tpu_v4_compute_die) -> TPUBlock:
 # Catalog: TPU v4 joins Coral in google/ vendor directory
 # ---------------------------------------------------------------------------
 
+
 def test_catalog_includes_tpu_v4(all_products):
     google_skus = sorted(s for s, cp in all_products.items() if cp.vendor == "google")
     # google_tpu_v1 added in sprint #72 PR 3 (Bucket A long-tail backfill)
-    assert google_skus == ["google_coral_edge_tpu", "google_tpu_edge_pro", "google_tpu_v1", "google_tpu_v3", "google_tpu_v4", "google_tpu_v5p"]
+    assert google_skus == [
+        "google_coral_edge_tpu",
+        "google_tpu_edge_pro",
+        "google_tpu_v1",
+        "google_tpu_v3",
+        "google_tpu_v4",
+        "google_tpu_v5p",
+    ]
 
 
 def test_catalog_has_21_total_products(all_products):
@@ -106,12 +114,15 @@ def test_other_vendors_unaffected_by_tpu_v4_addition(all_products):
     assert counts_by_vendor.get("stanford") == 1
     assert counts_by_vendor.get("xilinx") == 1
     # google grows from 1 (Coral) to 2 (Coral + TPU v4)
-    assert counts_by_vendor.get("google") == 6  # +google_tpu_edge_pro (sprint #72 PR 6, closes sprint)
+    assert (
+        counts_by_vendor.get("google") == 6
+    )  # +google_tpu_edge_pro (sprint #72 PR 6, closes sprint)
 
 
 # ---------------------------------------------------------------------------
 # TPU v4 identity / die / silicon_bin
 # ---------------------------------------------------------------------------
+
 
 def test_tpu_v4_identity(tpu_v4):
     assert tpu_v4.id == "google_tpu_v4"
@@ -152,8 +163,7 @@ def test_tpu_v4_silicon_bin_has_tpu_count_refs(tpu_v4_compute_die):
     on-chip memory tier."""
     names = {b.name for b in tpu_v4_compute_die.silicon_bin.blocks}
     assert "mxu_array" in names
-    assert "unified_buffer_sram" in names, \
-        "TPU-specific unified_buffer_sram block missing"
+    assert "unified_buffer_sram" in names, "TPU-specific unified_buffer_sram block missing"
     assert "hbm_phy" in names
     assert "ici_phy" in names
 
@@ -161,6 +171,7 @@ def test_tpu_v4_silicon_bin_has_tpu_count_refs(tpu_v4_compute_die):
 # ---------------------------------------------------------------------------
 # TPUBlock structural fields
 # ---------------------------------------------------------------------------
+
 
 def test_tpu_v4_block_is_tpu(tpu_v4_block):
     assert isinstance(tpu_v4_block, TPUBlock)
@@ -193,7 +204,7 @@ def test_tpu_v4_other_tile_energy_fields(tpu_v4_block):
     assert block.weight_tile_size_kib == 32
     assert block.weight_fifo_depth == 2
     assert block.pipeline_fill_cycles == 128
-    assert block.accumulator_size_kib_per_mxu == 2048   # 2 MiB
+    assert block.accumulator_size_kib_per_mxu == 2048  # 2 MiB
 
 
 def test_tpu_v4_ici_single_chip_surface(tpu_v4_block):
@@ -231,6 +242,7 @@ def test_tpu_v4_multi_precision_training_first(tpu_v4_block):
 # Memory: first SKU with chip-attached HBM2e
 # ---------------------------------------------------------------------------
 
+
 def test_tpu_v4_unified_buffer(tpu_v4_block):
     """32 MiB UB (collapses L1+L2 into one tier)."""
     mem = tpu_v4_block.memory
@@ -252,6 +264,7 @@ def test_tpu_v4_hbm2e_chip_attached(tpu_v4_block):
 # NoC: MULTI_CROSSBAR for 2 MXUs sharing UB
 # ---------------------------------------------------------------------------
 
+
 def test_tpu_v4_noc_is_multi_crossbar(tpu_v4_block):
     """First SKU with TPUNoCTopology.MULTI_CROSSBAR. 2 MXUs share UB."""
     noc = tpu_v4_block.noc
@@ -264,6 +277,7 @@ def test_tpu_v4_noc_is_multi_crossbar(tpu_v4_block):
 # Scheduler: TPU-specific (high systolic occupancy)
 # ---------------------------------------------------------------------------
 
+
 def test_tpu_v4_min_occupancy_is_high(tpu_v4_block):
     """TPUs need high systolic utilization. Default 0.5 (vs CGRA/DPU 0.3)."""
     assert tpu_v4_block.min_occupancy == pytest.approx(0.5)
@@ -272,6 +286,7 @@ def test_tpu_v4_min_occupancy_is_high(tpu_v4_block):
 # ---------------------------------------------------------------------------
 # Power / performance / market
 # ---------------------------------------------------------------------------
+
 
 def test_tpu_v4_single_thermal_profile(tpu_v4):
     """350W datacenter envelope, liquid cooling."""
@@ -291,7 +306,7 @@ def test_tpu_v4_chip_level_performance_matches_marketing(tpu_v4):
     assert perf.bf16_tflops == pytest.approx(275.0)
     assert perf.int8_tops == pytest.approx(550.0)
     assert perf.fp32_tflops == pytest.approx(137.5)
-    assert perf.int4_tops == 0.0   # added in v5p
+    assert perf.int4_tops == 0.0  # added in v5p
 
 
 def test_tpu_v4_datacenter_market(tpu_v4):
@@ -309,7 +324,8 @@ def test_tpu_v4_round_trips_through_serialize(tpu_v4):
     payload = tpu_v4.model_dump(mode="json")
     rebuilt = ComputeProduct.model_validate(payload)
     rebuilt_block = next(
-        b for d in rebuilt.dies
+        b
+        for d in rebuilt.dies
         if d.die_role.value == "compute"
         for b in d.blocks
         if isinstance(b, TPUBlock)

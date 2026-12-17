@@ -155,16 +155,18 @@ class TestCPUDataIntegrity:
         for cpu_id, cpu in cpus.items():
             assert cpu.cores.total_cores > 0, f"{cpu_id} has invalid total_cores"
             assert cpu.cores.total_threads > 0, f"{cpu_id} has invalid total_threads"
-            assert cpu.cores.total_threads >= cpu.cores.total_cores, \
-                f"{cpu_id} has fewer threads than cores"
+            assert (
+                cpu.cores.total_threads >= cpu.cores.total_cores
+            ), f"{cpu_id} has fewer threads than cores"
 
     def test_all_cpus_have_valid_clocks(self, cpus):
         """Test that all CPUs have valid clock speeds."""
         for cpu_id, cpu in cpus.items():
             assert cpu.clocks.base_clock_mhz > 0, f"{cpu_id} has invalid base_clock"
             assert cpu.clocks.boost_clock_mhz > 0, f"{cpu_id} has invalid boost_clock"
-            assert cpu.clocks.boost_clock_mhz >= cpu.clocks.base_clock_mhz, \
-                f"{cpu_id} has boost < base clock"
+            assert (
+                cpu.clocks.boost_clock_mhz >= cpu.clocks.base_clock_mhz
+            ), f"{cpu_id} has boost < base clock"
 
     def test_all_cpus_have_valid_power(self, cpus):
         """Test that all CPUs have valid power specs."""

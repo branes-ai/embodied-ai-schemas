@@ -51,10 +51,10 @@ from embodied_schemas.serialization import omit_if_default
 from embodied_schemas.gpu import MemoryType
 from embodied_schemas.process_node import CircuitClass
 
-
 # ---------------------------------------------------------------------------
 # Helper enums + value types
 # ---------------------------------------------------------------------------
+
 
 class GPUFabricKind(str, Enum):
     """What kind of compute fabric this is. Drives per-precision ops/clock
@@ -127,6 +127,7 @@ class ClockDomain(BaseModel):
 # Compute fabric (per-fabric SM-internal compute units)
 # ---------------------------------------------------------------------------
 
+
 class GPUComputeFabric(BaseModel):
     """One compute fabric within a GPU SM (CUDA core array, Tensor core
     array, or RT core array). A typical Ampere SM has 128 CUDA cores
@@ -143,7 +144,8 @@ class GPUComputeFabric(BaseModel):
         ..., description="Standard-cell library used for this fabric"
     )
     units_per_sm: int = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description=(
             "Number of compute units of this fabric per SM. "
             "Ampere example: 128 CUDA cores per SM, 4 Tensor cores per SM."
@@ -159,7 +161,8 @@ class GPUComputeFabric(BaseModel):
         ),
     )
     energy_per_flop_fp32_pj: float = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description=(
             "Energy per FP32 FMA in picojoules at the fabric's nominal "
             "operating point. Tensor cores are ~15% more energy-"
@@ -181,6 +184,7 @@ class GPUComputeFabric(BaseModel):
 # ---------------------------------------------------------------------------
 # Memory subsystem (GPU-shaped: cache hierarchy, coherence, energy/byte)
 # ---------------------------------------------------------------------------
+
 
 class GPUMemorySubsystem(BaseModel):
     """GPU memory hierarchy. Ampere example: per-SM unified L1 / shared
@@ -293,6 +297,7 @@ class GPUOnDieFabric(OnDieFabric):
 # Thermal profile (per-precision DVFS + efficiency)
 # ---------------------------------------------------------------------------
 
+
 class GPUThermalProfile(BaseModel):
     """One GPU operating point: clock-domain, TDP, cooling, and
     per-precision sustained efficiency / memory bottleneck factors.
@@ -375,12 +380,14 @@ class GPUThermalProfile(BaseModel):
 # The flexible dict in TheoreticalPerformance carries whichever
 # precisions the vendor reports.
 from embodied_schemas.compute_block_common import TheoreticalPerformance
+
 GPUTheoreticalPerformance = TheoreticalPerformance
 
 
 # ---------------------------------------------------------------------------
 # GPUBlock (the discriminated union member)
 # ---------------------------------------------------------------------------
+
 
 class GPUBlock(BaseModel):
     """GPU compute block. Carries the GPU-specific architectural
@@ -436,15 +443,19 @@ class GPUBlock(BaseModel):
 
     # GPU-specific scheduler attributes
     min_occupancy: float = Field(
-        0.3, ge=0.0, le=1.0,
+        0.3,
+        ge=0.0,
+        le=1.0,
         description="Minimum scheduler occupancy below which kernels stall",
     )
     max_concurrent_kernels: int = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description="Maximum number of concurrent CUDA streams the GPU can dispatch",
     )
     wave_quantization: int = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description=(
             "Wave granularity: kernels round up to multiples of this many "
             "warps. Drives wave-quantization losses in roofline analysis."

@@ -33,10 +33,10 @@ from embodied_schemas import (
     load_kpus,
 )
 
-
 # ---------------------------------------------------------------------------
 # 1. Module import / export
 # ---------------------------------------------------------------------------
+
 
 def test_compute_product_module_imports():
     """The new compute_product module exports the expected v1 symbols."""
@@ -60,9 +60,9 @@ def test_compute_product_module_imports():
         "Market",
     ]
     for name in expected:
-        assert hasattr(compute_product, name), (
-            f"compute_product module missing expected symbol: {name}"
-        )
+        assert hasattr(
+            compute_product, name
+        ), f"compute_product module missing expected symbol: {name}"
 
 
 def test_v1_block_kind_kpu_present():
@@ -78,19 +78,24 @@ def test_v1_block_kind_kpu_present():
 def test_v1_lifecycle_enum_complete():
     """LifecycleStatus enum carries the seven canonical states."""
     expected = {
-        "engineering_sample", "pilot", "production", "mature",
-        "nrnd", "ltb", "eol",
+        "engineering_sample",
+        "pilot",
+        "production",
+        "mature",
+        "nrnd",
+        "ltb",
+        "eol",
     }
     actual = {s.value for s in LifecycleStatus}
     assert actual == expected, (
-        f"LifecycleStatus mismatch: missing={expected - actual}, "
-        f"extra={actual - expected}"
+        f"LifecycleStatus mismatch: missing={expected - actual}, " f"extra={actual - expected}"
     )
 
 
 # ---------------------------------------------------------------------------
 # 2. Mechanical conversion from KPUEntry to ComputeProduct
 # ---------------------------------------------------------------------------
+
 
 def _convert_kpu_entry_to_compute_product(entry: KPUEntry) -> ComputeProduct:
     """Mechanical KPUEntry -> ComputeProduct mapping. This is the same
@@ -120,9 +125,7 @@ def _convert_kpu_entry_to_compute_product(entry: KPUEntry) -> ComputeProduct:
             package_type="monolithic",
         ),
         lifecycle=(
-            LifecycleStatus.EOL
-            if entry.market.is_discontinued
-            else LifecycleStatus.PRODUCTION
+            LifecycleStatus.EOL if entry.market.is_discontinued else LifecycleStatus.PRODUCTION
         ),
         dies=[
             Die(
@@ -173,12 +176,15 @@ def kpus():
     return load_kpus()
 
 
-@pytest.mark.parametrize("sku_id", [
-    "kpu_t64_32x32_lp5x4_16nm_tsmc_ffp",
-    "kpu_t128_32x32_lp5x8_16nm_tsmc_ffp",
-    "kpu_t256_32x32_lp5x16_16nm_tsmc_ffp",
-    "kpu_t768_16x8_hbm3x16_7nm_tsmc_hpc",
-])
+@pytest.mark.parametrize(
+    "sku_id",
+    [
+        "kpu_t64_32x32_lp5x4_16nm_tsmc_ffp",
+        "kpu_t128_32x32_lp5x8_16nm_tsmc_ffp",
+        "kpu_t256_32x32_lp5x16_16nm_tsmc_ffp",
+        "kpu_t768_16x8_hbm3x16_7nm_tsmc_hpc",
+    ],
+)
 def test_kpu_entry_round_trips_through_compute_product(sku_id, kpus):
     """Every legacy KPU SKU mechanically converts to ComputeProduct
     without data loss. This is the smoke test that PR #3's adapter will
@@ -216,8 +222,7 @@ def test_kpu_entry_round_trips_through_compute_product(sku_id, kpus):
 
     # Lifecycle derived from is_discontinued
     expected_lifecycle = (
-        LifecycleStatus.EOL if entry.market.is_discontinued
-        else LifecycleStatus.PRODUCTION
+        LifecycleStatus.EOL if entry.market.is_discontinued else LifecycleStatus.PRODUCTION
     )
     assert cp.lifecycle == expected_lifecycle
 

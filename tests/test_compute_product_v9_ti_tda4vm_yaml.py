@@ -52,6 +52,7 @@ def tda4vm_block(tda4vm) -> DSPBlock:
 # Catalog: TI TDA4VM lives in new ti/ vendor directory
 # ---------------------------------------------------------------------------
 
+
 def test_catalog_includes_ti_tda4vm(all_products):
     """At this SKU's PR baseline ti/ had 1 entry; subset semantics so
     further TI TDA4 follow-ups (graphs#223 batch 2) don't regress this."""
@@ -62,8 +63,7 @@ def test_catalog_includes_ti_tda4vm(all_products):
 def test_catalog_dsp_count_at_least_four(all_products):
     """Cadence + Synopsys + CEVA + TDA4VM >= 4 DSP SKUs."""
     dsp_count = sum(
-        1 for cp in all_products.values()
-        if cp.dies and cp.dies[0].blocks[0].kind == "dsp"
+        1 for cp in all_products.values() if cp.dies and cp.dies[0].blocks[0].kind == "dsp"
     )
     assert dsp_count >= 4
 
@@ -71,6 +71,7 @@ def test_catalog_dsp_count_at_least_four(all_products):
 # ---------------------------------------------------------------------------
 # Identity / packaging
 # ---------------------------------------------------------------------------
+
 
 def test_tda4vm_identity(tda4vm):
     assert tda4vm.id == "ti_tda4vm"
@@ -94,6 +95,7 @@ def test_tda4vm_process_node_is_16nm(tda4vm):
 # ---------------------------------------------------------------------------
 # First-SoC-integrated DSP features
 # ---------------------------------------------------------------------------
+
 
 def test_tda4vm_deployment_kind_soc_integrated(tda4vm_block):
     """**First SoC-integrated DSP SKU**. The 3 IP cores before were
@@ -121,6 +123,7 @@ def test_tda4vm_vliw_issue_width_is_8(tda4vm_block):
 # Multi-fabric: C7x DSP + MMA (C7x first)
 # ---------------------------------------------------------------------------
 
+
 def test_tda4vm_has_two_fabrics(tda4vm_block):
     """C7x DSP (VLIW) + MMA (tensor accelerator)."""
     assert len(tda4vm_block.compute_fabrics) == 2
@@ -130,7 +133,7 @@ def test_tda4vm_c7x_fabric_is_vliw_scalar(tda4vm_block):
     """**First DSPFabricKind.VLIW_SCALAR use**: C7x is VLIW (not pure SIMD)."""
     c7x = tda4vm_block.compute_fabrics[0]
     assert c7x.fabric_kind == DSPFabricKind.VLIW_SCALAR
-    assert c7x.num_units == 8                # 8 C7x cores
+    assert c7x.num_units == 8  # 8 C7x cores
     assert "fp32" in c7x.ops_per_unit_per_clock
     assert "fp16" in c7x.ops_per_unit_per_clock
     # C7x doesn't carry INT8 ops directly (MMA does)
@@ -141,28 +144,27 @@ def test_tda4vm_mma_fabric_is_tensor_matrix(tda4vm_block):
     """MMA is a tensor matrix accelerator (single unit)."""
     mma = tda4vm_block.compute_fabrics[1]
     assert mma.fabric_kind == DSPFabricKind.TENSOR_MATRIX
-    assert mma.num_units == 1                # Single MMA unit
+    assert mma.num_units == 1  # Single MMA unit
     # 8000 ops/cycle/unit = 8 TOPS @ 1.0 GHz
     assert mma.ops_per_unit_per_clock["int8"] == 8000
 
 
 def test_tda4vm_int8_peak_matches_marketed(tda4vm_block):
     """8 TOPS INT8 (TI-marketed, MMA path)."""
-    int8_peak = tda4vm_block.theoretical_performance \
-        .peak_ops_per_sec_by_precision["int8"]
+    int8_peak = tda4vm_block.theoretical_performance.peak_ops_per_sec_by_precision["int8"]
     assert int8_peak == pytest.approx(8e12, rel=0.01)
 
 
 def test_tda4vm_fp32_peak_matches_marketed(tda4vm_block):
     """80 GFLOPS FP32 (TI-marketed, C7x path)."""
-    fp32_peak = tda4vm_block.theoretical_performance \
-        .peak_ops_per_sec_by_precision["fp32"]
+    fp32_peak = tda4vm_block.theoretical_performance.peak_ops_per_sec_by_precision["fp32"]
     assert fp32_peak == pytest.approx(80e9, rel=0.01)
 
 
 # ---------------------------------------------------------------------------
 # Multi-profile DVFS (first DSP test of len > 1 thermal_profiles)
 # ---------------------------------------------------------------------------
+
 
 def test_tda4vm_multi_profile_dvfs(tda4vm_block):
     """**First DSP SKU with 2 thermal profiles**: 10W front-camera
@@ -200,6 +202,7 @@ def test_tda4vm_20w_profile_uses_active_cooling(tda4vm_block):
 # Memory hierarchy
 # ---------------------------------------------------------------------------
 
+
 def test_tda4vm_memory_l1_l2_match_hand_coded(tda4vm_block):
     """48 KB L1D per C7x core + 8 MB MSMC SRAM."""
     mem = tda4vm_block.memory
@@ -210,6 +213,7 @@ def test_tda4vm_memory_l1_l2_match_hand_coded(tda4vm_block):
 # ---------------------------------------------------------------------------
 # Chip-level power
 # ---------------------------------------------------------------------------
+
 
 def test_tda4vm_chip_power_envelope(tda4vm):
     """Default 10W; max 22W (covers 20W profile + boost headroom)."""

@@ -162,10 +162,9 @@ class TestUnpublishedStaysUnset:
     def test_no_power_envelope(self, products, product):
         assert products[product].power is None
 
-
     @pytest.mark.parametrize("system", [X5, R7X])
     def test_raptor_cooling_class_unset(self, products, system):
-        """"With air-assist" qualifies the temperature range; it is no cooling
+        """ "With air-assist" qualifies the temperature range; it is no cooling
         classification. Nor are interfaces published."""
         assert products[system].packaging.conduction_cooled is None
         assert products[system].interfaces is None

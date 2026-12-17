@@ -52,10 +52,10 @@ from embodied_schemas.kpu import (
 )
 from embodied_schemas.process_node import CircuitClass
 
-
 # ---------------------------------------------------------------------------
 # Fixtures: Jetson AGX Orin 64GB-shaped GPU block
 # ---------------------------------------------------------------------------
+
 
 @pytest.fixture
 def cuda_fabric() -> GPUComputeFabric:
@@ -142,6 +142,7 @@ def gpu_block(cuda_fabric, tensor_fabric, agx_orin_memory, agx_orin_noc) -> GPUB
 # 1. GPUBlock constructs and dispatches via discriminator
 # ---------------------------------------------------------------------------
 
+
 def test_block_kind_gpu_added_in_v2():
     assert BlockKind.GPU.value == "gpu"
     kinds = {k.value for k in BlockKind}
@@ -167,6 +168,7 @@ def test_gpu_block_total_compute_units(gpu_block):
 def test_anyblock_discriminator_dispatches_to_gpu_block(gpu_block):
     """AnyBlock should validate dict-form GPUBlock data."""
     from pydantic import TypeAdapter
+
     adapter = TypeAdapter(AnyBlock)
     payload = gpu_block.model_dump()
     parsed = adapter.validate_python(payload)
@@ -182,6 +184,7 @@ def test_anyblock_discriminator_still_dispatches_to_kpu_block():
         KPUNoCSpec,
     )
     from embodied_schemas.kpu import KPUTileSpec
+
     kpu_block = KPUBlock(
         total_tiles=64,
         multi_precision_alu=["int8", "bf16"],
@@ -220,6 +223,7 @@ def test_anyblock_discriminator_still_dispatches_to_kpu_block():
 # 2. Schema invariants
 # ---------------------------------------------------------------------------
 
+
 def test_clock_domain_rejects_inverted_ordering():
     """sustained_hz must lie between base_hz and boost_hz."""
     with pytest.raises(ValidationError, match="Clock ordering"):
@@ -238,9 +242,7 @@ def test_thermal_profile_efficiency_must_be_unit_fraction():
             name="30W",
             tdp_watts=30.0,
             cooling_solution_id="active_fan",
-            clock_domain=ClockDomain(
-                base_hz=612e6, boost_hz=1.15e9, sustained_hz=650e6
-            ),
+            clock_domain=ClockDomain(base_hz=612e6, boost_hz=1.15e9, sustained_hz=650e6),
             memory_clock_mhz=3200.0,
             efficiency_factor_by_precision={"int8": 1.5},  # invalid > 1
         )
@@ -255,9 +257,7 @@ def test_extra_fields_forbidden_on_gpu_block(gpu_block):
         )
 
 
-def test_gpu_block_requires_at_least_one_compute_fabric(
-    agx_orin_memory, agx_orin_noc
-):
+def test_gpu_block_requires_at_least_one_compute_fabric(agx_orin_memory, agx_orin_noc):
     with pytest.raises(ValidationError):
         GPUBlock(
             num_sms=16,
@@ -266,7 +266,7 @@ def test_gpu_block_requires_at_least_one_compute_fabric(
             threads_per_sm=64,
             warps_per_sm=2,
             warp_size=32,
-            compute_fabrics=[],   # empty -- violates min_length=1
+            compute_fabrics=[],  # empty -- violates min_length=1
             multi_precision_alu=["fp32"],
             memory=agx_orin_memory,
             noc=agx_orin_noc,
@@ -278,9 +278,7 @@ def test_gpu_block_requires_at_least_one_compute_fabric(
 
 def test_gpu_theoretical_performance_negative_value_rejected():
     with pytest.raises(ValidationError, match="must be >= 0"):
-        GPUTheoreticalPerformance(
-            peak_ops_per_sec_by_precision={"int8": -1.0}
-        )
+        GPUTheoreticalPerformance(peak_ops_per_sec_by_precision={"int8": -1.0})
 
 
 def test_l3_present_true_requires_nonzero_capacity(agx_orin_memory):
@@ -315,6 +313,7 @@ def test_l3_present_true_with_capacity_validates(agx_orin_memory):
 # 3. ComputeProduct end-to-end with a GPU die
 # ---------------------------------------------------------------------------
 
+
 def _agx_orin_silicon_bin() -> KPUSiliconBin:
     """Reuse KPUSiliconBin shape for v2 -- silicon_bin is general-purpose,
     only the count_ref strings are KPU-flavored. For a GPU we'd use
@@ -326,9 +325,7 @@ def _agx_orin_silicon_bin() -> KPUSiliconBin:
             SiliconBinBlock(
                 name="cuda_cores",
                 circuit_class=CircuitClass.HP_LOGIC,
-                transistor_source=TransistorSource(
-                    kind=TransistorSourceKind.FIXED, mtx=4000.0
-                ),
+                transistor_source=TransistorSource(kind=TransistorSourceKind.FIXED, mtx=4000.0),
             ),
         ]
     )
@@ -405,15 +402,15 @@ def test_compute_product_with_gpu_die_round_trips(gpu_block):
 # 4. Existing KPU YAMLs still validate (additive guarantee)
 # ---------------------------------------------------------------------------
 
+
 def test_v2_does_not_break_existing_kpu_catalog():
     """The full 12-SKU KPU ComputeProduct catalog must continue to load
     cleanly after v2 schema additions. Scoped to the KPU subset because
     later v2 PRs add GPU SKUs (e.g., nvidia_jetson_agx_orin_64gb)."""
     from embodied_schemas.loaders import load_compute_products
+
     products = load_compute_products()
-    kpu_products = {
-        sku: cp for sku, cp in products.items() if cp.vendor == "stillwater"
-    }
+    kpu_products = {sku: cp for sku, cp in products.items() if cp.vendor == "stillwater"}
     assert len(kpu_products) >= 12
     for sku_id, product in kpu_products.items():
         assert isinstance(product, ComputeProduct)

@@ -177,9 +177,7 @@ class MemoryMetrics(BaseModel):
     peak_mb: float | None = Field(None, description="Peak memory usage in MB")
     allocated_mb: float | None = Field(None, description="Allocated memory in MB")
     reserved_mb: float | None = Field(None, description="Reserved memory in MB")
-    gpu_utilization_percent: float | None = Field(
-        None, description="GPU utilization percentage"
-    )
+    gpu_utilization_percent: float | None = Field(None, description="GPU utilization percentage")
 
 
 class ThermalMetrics(BaseModel):
@@ -202,9 +200,7 @@ class AccuracyMetrics(BaseModel):
     map_50: float | None = Field(None, description="mAP@0.5")
     map_50_95: float | None = Field(None, description="mAP@0.5:0.95")
     expected_map_50: float | None = Field(None, description="Expected mAP@0.5")
-    accuracy_delta: float | None = Field(
-        None, description="Delta from expected accuracy"
-    )
+    accuracy_delta: float | None = Field(None, description="Delta from expected accuracy")
     within_tolerance: bool | None = Field(
         None, description="Whether accuracy is within acceptable tolerance"
     )
@@ -393,23 +389,13 @@ class BenchmarkResult(BaseModel):
     )
 
     # Verdict (for use case matching)
-    verdict: Verdict | None = Field(
-        None, description="Overall verdict against requirements"
-    )
-    confidence: Confidence = Field(
-        Confidence.HIGH, description="Confidence in the results"
-    )
-    summary: str | None = Field(
-        None, description="One-line summary of the result"
-    )
-    suggestion: str | None = Field(
-        None, description="Suggestion if verdict is not PASS"
-    )
+    verdict: Verdict | None = Field(None, description="Overall verdict against requirements")
+    confidence: Confidence = Field(Confidence.HIGH, description="Confidence in the results")
+    summary: str | None = Field(None, description="One-line summary of the result")
+    suggestion: str | None = Field(None, description="Suggestion if verdict is not PASS")
 
     # Reproducibility
-    reproducibility: Reproducibility | None = Field(
-        None, description="Reproducibility information"
-    )
+    reproducibility: Reproducibility | None = Field(None, description="Reproducibility information")
 
     # Metadata
     timestamp: str = Field(..., description="Benchmark timestamp (ISO 8601)")
@@ -440,16 +426,12 @@ class AnalysisResult(BaseModel):
     measured: float | None = Field(None, description="Measured or estimated value")
     required: float | None = Field(None, description="Required value (from use case)")
     unit: str = Field(..., description="Unit: ms, watts, mb, etc.")
-    margin: str | None = Field(
-        None, description="Margin from requirement: +35.7%, -10.2%, etc."
-    )
+    margin: str | None = Field(None, description="Margin from requirement: +35.7%, -10.2%, etc.")
 
     # Evidence
     evidence: str | None = Field(None, description="How this was determined")
 
     # Next steps
-    suggestion: str | None = Field(
-        None, description="Actionable suggestion if not PASS"
-    )
+    suggestion: str | None = Field(None, description="Actionable suggestion if not PASS")
 
     model_config = {"extra": "forbid"}

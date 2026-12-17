@@ -84,10 +84,10 @@ from embodied_schemas.compute_block_common import DramAttachment
 from embodied_schemas.gpu import MemoryType
 from embodied_schemas.process_node import CircuitClass, DataConfidence
 
-
 # ---------------------------------------------------------------------------
 # Helper enums
 # ---------------------------------------------------------------------------
+
 
 class CGRAFabricKind(str, Enum):
     """The dataflow scheduling discipline a CGRA fabric implements.
@@ -114,6 +114,7 @@ class CGRANoCTopology(str, Enum):
 # ---------------------------------------------------------------------------
 # Compute fabric (single PCU fabric on most CGRAs)
 # ---------------------------------------------------------------------------
+
 
 class CGRAComputeFabric(BaseModel):
     """One compute fabric on a CGRA. Plasticine v2 ships a single
@@ -142,7 +143,8 @@ class CGRAComputeFabric(BaseModel):
         ),
     )
     energy_per_op_int8_pj: float = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description=(
             "Energy per INT8 op in picojoules at the fabric's nominal "
             "operating point. CGRAs are INT8-dominant for DNN workloads; "
@@ -182,6 +184,7 @@ class CGRAComputeFabric(BaseModel):
 # ---------------------------------------------------------------------------
 # Memory subsystem (PMU-dominant + small shared L2 + host DRAM)
 # ---------------------------------------------------------------------------
+
 
 class CGRAMemorySubsystem(BaseModel):
     """CGRA memory hierarchy: PMU-dominant + small shared L2 + external
@@ -262,8 +265,7 @@ class CGRAMemorySubsystem(BaseModel):
                 missing.append("external_dram_type")
             if self.external_dram_size_gb is None or self.external_dram_size_gb <= 0:
                 missing.append("external_dram_size_gb")
-            if (self.external_dram_bandwidth_gbps is None
-                    or self.external_dram_bandwidth_gbps <= 0):
+            if self.external_dram_bandwidth_gbps is None or self.external_dram_bandwidth_gbps <= 0:
                 missing.append("external_dram_bandwidth_gbps")
             # v12 (graphs#222): dram_attachment required when external DRAM present.
             if self.dram_attachment is None:
@@ -281,8 +283,10 @@ class CGRAMemorySubsystem(BaseModel):
                 extras.append("external_dram_type")
             if self.external_dram_size_gb is not None and self.external_dram_size_gb > 0:
                 extras.append("external_dram_size_gb")
-            if (self.external_dram_bandwidth_gbps is not None
-                    and self.external_dram_bandwidth_gbps > 0):
+            if (
+                self.external_dram_bandwidth_gbps is not None
+                and self.external_dram_bandwidth_gbps > 0
+            ):
                 extras.append("external_dram_bandwidth_gbps")
             if self.dram_attachment is not None:
                 extras.append("dram_attachment")
@@ -324,7 +328,8 @@ class CGRAOnDieFabric(OnDieFabric):
         mesh_cols should be set (and their product should match
         unit_count); when topology is CROSSBAR, both should be None."""
         is_mesh = self.topology in (
-            CGRANoCTopology.MESH_2D, CGRANoCTopology.TORUS_2D,
+            CGRANoCTopology.MESH_2D,
+            CGRANoCTopology.TORUS_2D,
         )
         if is_mesh:
             if self.mesh_rows is None or self.mesh_cols is None:
@@ -362,6 +367,7 @@ class CGRAOnDieFabric(OnDieFabric):
 # Backward-compat: ``isinstance(x, CGRAThermalProfile)`` AND
 # ``isinstance(x, ThermalProfile)`` both work (same class object).
 from embodied_schemas.compute_block_common import ThermalProfile
+
 CGRAThermalProfile = ThermalProfile
 
 
@@ -378,12 +384,14 @@ CGRAThermalProfile = ThermalProfile
 # FP32); the optional ``sparse_peak_ops_per_sec_by_precision`` field
 # (GPU-specific today) defaults to None for CGRA SKUs.
 from embodied_schemas.compute_block_common import TheoreticalPerformance
+
 CGRATheoreticalPerformance = TheoreticalPerformance
 
 
 # ---------------------------------------------------------------------------
 # CGRABlock (the discriminated union member)
 # ---------------------------------------------------------------------------
+
 
 class CGRABlock(BaseModel):
     """CGRA compute block. Carries the CGRA-specific architectural
@@ -404,7 +412,8 @@ class CGRABlock(BaseModel):
 
     # PCU hierarchy
     num_pcus: int = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description=(
             "Number of Pattern Compute Units. Plasticine v2: 32. "
             "SambaNova RDU: ~1000+ (future YAML). Cerebras WSE: "
@@ -412,7 +421,8 @@ class CGRABlock(BaseModel):
         ),
     )
     macs_per_pcu: int = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description=(
             "Multiply-Accumulate units per PCU. Medium granularity is "
             "the Plasticine v2 design point (8 MACs/PCU); fine-grain "
@@ -423,7 +433,8 @@ class CGRABlock(BaseModel):
 
     # Reconfiguration overhead -- the defining CGRA characteristic
     reconfig_overhead_cycles: int = Field(
-        ..., ge=0,
+        ...,
+        ge=0,
         description=(
             "Cycles to fully reconfigure the fabric between compiled "
             "programs. Plasticine v2: ~1000 cycles. The Achilles heel "
@@ -465,7 +476,9 @@ class CGRABlock(BaseModel):
 
     # CGRA-only scheduler / mapper attributes
     min_occupancy: float = Field(
-        0.3, ge=0.0, le=1.0,
+        0.3,
+        ge=0.0,
+        le=1.0,
         description=(
             "Lower default (0.3) than NPU (0.8) because reconfig "
             "overhead amortizes only on long-running kernels; PCU "
@@ -473,7 +486,8 @@ class CGRABlock(BaseModel):
         ),
     )
     max_concurrent_models: int = Field(
-        1, gt=0,
+        1,
+        gt=0,
         description=(
             "Maximum number of compiled programs the CGRA can switch "
             "between without recompilation. Most CGRAs run one program "
@@ -482,7 +496,8 @@ class CGRABlock(BaseModel):
         ),
     )
     wave_quantization: int = Field(
-        1, gt=0,
+        1,
+        gt=0,
         description="CGRAs don't wave-quantize; default 1 keeps shape consistent",
     )
 
@@ -495,7 +510,6 @@ class CGRABlock(BaseModel):
         block declared. Mirrors NPUBlock's validator."""
         if self.noc.unit_count != self.num_pcus:
             raise ValueError(
-                f"noc.unit_count ({self.noc.unit_count}) must equal "
-                f"num_pcus ({self.num_pcus})"
+                f"noc.unit_count ({self.noc.unit_count}) must equal " f"num_pcus ({self.num_pcus})"
             )
         return self

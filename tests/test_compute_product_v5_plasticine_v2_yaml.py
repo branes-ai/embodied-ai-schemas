@@ -64,6 +64,7 @@ def plasticine_cgra_block(plasticine_compute_die) -> CGRABlock:
 # Catalog: Plasticine v2 is the first CGRA SKU (first Stanford vendor)
 # ---------------------------------------------------------------------------
 
+
 def test_catalog_includes_plasticine(all_products):
     stanford_skus = sorted(s for s, cp in all_products.items() if cp.vendor == "stanford")
     assert stanford_skus == ["stanford_plasticine_v2"]
@@ -104,6 +105,7 @@ def test_other_vendors_unaffected_by_plasticine_addition(all_products):
 # ---------------------------------------------------------------------------
 # Plasticine identity / die / silicon_bin
 # ---------------------------------------------------------------------------
+
 
 def test_plasticine_identity(plasticine):
     assert plasticine.id == "stanford_plasticine_v2"
@@ -153,6 +155,7 @@ def test_plasticine_silicon_bin_has_cgra_count_refs(plasticine_compute_die):
 # CGRABlock structural fields
 # ---------------------------------------------------------------------------
 
+
 def test_plasticine_block_is_cgra(plasticine_cgra_block):
     assert isinstance(plasticine_cgra_block, CGRABlock)
     assert plasticine_cgra_block.kind == "cgra"
@@ -194,13 +197,14 @@ def test_plasticine_multi_precision_includes_fp(plasticine_cgra_block):
     assert set(block.multi_precision_alu) == {"int8", "fp16", "fp32"}
     scaling = block.compute_fabrics[0].energy_scaling
     # FP entries are CGRA-distinctive (NPU fabrics have INT-only scaling)
-    assert scaling.get("fp16", 0) > 1.0   # FP16 is more expensive than INT8 baseline
+    assert scaling.get("fp16", 0) > 1.0  # FP16 is more expensive than INT8 baseline
     assert scaling.get("fp32", 0) > 1.0
 
 
 # ---------------------------------------------------------------------------
 # Memory: first SKU with external_dram via host_bus (v11 rename: was has_host_dram & host_dram_*)
 # ---------------------------------------------------------------------------
+
 
 def test_plasticine_memory_has_host_ddr4(plasticine_cgra_block):
     """First SKU to populate has_external_dram=True. Plasticine reaches
@@ -217,13 +221,14 @@ def test_plasticine_on_chip_sram(plasticine_cgra_block):
     """64 KiB PMU per PCU + 2 MiB shared L2 = 4 MiB total on-chip SRAM."""
     mem = plasticine_cgra_block.memory
     assert mem.pmu_kib_per_pcu == 64
-    assert mem.shared_sram_kib == 2 * 1024   # 2 MiB shared L2
+    assert mem.shared_sram_kib == 2 * 1024  # 2 MiB shared L2
     assert mem.coherence_protocol == "none"
 
 
 # ---------------------------------------------------------------------------
 # NoC: 4x8 mesh (the first MESH_2D under CGRA)
 # ---------------------------------------------------------------------------
+
 
 def test_plasticine_noc_is_mesh_2d_4x8_low_confidence(plasticine_cgra_block):
     noc = plasticine_cgra_block.noc
@@ -237,6 +242,7 @@ def test_plasticine_noc_is_mesh_2d_4x8_low_confidence(plasticine_cgra_block):
 # ---------------------------------------------------------------------------
 # Power / performance / market
 # ---------------------------------------------------------------------------
+
 
 def test_plasticine_single_thermal_profile(plasticine):
     """15W envelope, passive air cooling. No DVFS on the academic prototype."""
@@ -273,7 +279,8 @@ def test_plasticine_round_trips_through_serialize(plasticine):
     payload = plasticine.model_dump(mode="json")
     rebuilt = ComputeProduct.model_validate(payload)
     rebuilt_block = next(
-        b for d in rebuilt.dies
+        b
+        for d in rebuilt.dies
         if d.die_role.value == "compute"
         for b in d.blocks
         if isinstance(b, CGRABlock)

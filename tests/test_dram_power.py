@@ -44,8 +44,10 @@ def test_a_minimal_spec_validates_and_looks_up():
 @pytest.mark.parametrize(
     "over, match",
     [
-        ({"rails": [{"rail": "vdd1", "nominal_v": 1.8}, {"rail": "vdd1", "nominal_v": 1.8}]},
-         "listed twice"),
+        (
+            {"rails": [{"rail": "vdd1", "nominal_v": 1.8}, {"rail": "vdd1", "nominal_v": 1.8}]},
+            "listed twice",
+        ),
         ({"currents": [{"state": "idd0", "rail": "vddq", "current_ma": 1}]}, "not in rails"),
         (
             {

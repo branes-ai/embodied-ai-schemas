@@ -127,5 +127,3 @@ class TestUnsourcedStaysUnset:
     def test_resolution_needs_an_envelope(self, products, board):
         with pytest.raises(ValueError):
             resolve_swapc2(products[board], cooling=load_cooling_solutions(), products=products)
-
-

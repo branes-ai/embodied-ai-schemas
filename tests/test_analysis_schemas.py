@@ -124,11 +124,7 @@ class TestEnergyResult:
             static_energy_mj=20.0,
             average_power_w=200.0,
         )
-        component_sum = (
-            result.compute_energy_mj
-            + result.memory_energy_mj
-            + result.static_energy_mj
-        )
+        component_sum = result.compute_energy_mj + result.memory_energy_mj + result.static_energy_mj
         assert component_sum == result.total_energy_mj
 
 
@@ -252,9 +248,7 @@ class TestGraphAnalysisResult:
             fits_in_device_memory=True,
         )
 
-    def test_minimal_graph_analysis(
-        self, sample_roofline, sample_energy, sample_memory
-    ):
+    def test_minimal_graph_analysis(self, sample_roofline, sample_energy, sample_memory):
         """Test GraphAnalysisResult with required fields only."""
         result = GraphAnalysisResult(
             verdict=Verdict.PASS,
@@ -277,9 +271,7 @@ class TestGraphAnalysisResult:
         assert result.suggestions == []  # default
         assert result.warnings == []  # default
 
-    def test_full_graph_analysis(
-        self, sample_roofline, sample_energy, sample_memory
-    ):
+    def test_full_graph_analysis(self, sample_roofline, sample_energy, sample_memory):
         """Test GraphAnalysisResult with all fields."""
         result = GraphAnalysisResult(
             verdict=Verdict.FAIL,

@@ -54,6 +54,7 @@ def tpu_block(tpu_die) -> TPUBlock:
 # Process node: tsmc_n28hpm added by this PR
 # ---------------------------------------------------------------------------
 
+
 def test_tsmc_n28hpm_process_node_added():
     """tsmc_n28hpm joins gf_28nm in the catalog -- distinct TSMC vs GF
     28nm process characteristics for TPU v1 (TSMC) vs Coral Edge TPU
@@ -81,6 +82,7 @@ def test_both_28nm_nodes_now_in_catalog():
 # Identity + packaging
 # ---------------------------------------------------------------------------
 
+
 def test_identity(tpu):
     assert tpu.id == "google_tpu_v1"
     assert tpu.vendor == "google"
@@ -100,12 +102,13 @@ def test_die_geometry(tpu_die):
     and ~3 B transistors (estimated from 28nm density)."""
     assert tpu_die.die_size_mm2 == 331.0
     assert tpu_die.transistors_billion == 3.0
-    assert tpu_die.process_node_id == "tsmc_n28hpm"   # NEW process node
+    assert tpu_die.process_node_id == "tsmc_n28hpm"  # NEW process node
 
 
 # ---------------------------------------------------------------------------
 # TPUBlock shape -- single large 256x256 MXU
 # ---------------------------------------------------------------------------
+
 
 def test_single_large_mxu_canonical_tpu_v1_shape(tpu_block):
     """The defining TPU v1 feature: single 256x256 MAC array
@@ -172,6 +175,7 @@ def test_noc_single_crossbar(tpu_block):
 # Performance roll-up
 # ---------------------------------------------------------------------------
 
+
 def test_int8_tops_91_75(tpu):
     """65,536 MACs * 2 ops/MAC * 700 MHz = 91.75 TOPS (Jouppi et al.)."""
     assert tpu.performance.int8_tops == pytest.approx(91.75)
@@ -190,6 +194,7 @@ def test_low_power_envelope(tpu):
 # Cross-SKU: TPU v1 vs v4
 # ---------------------------------------------------------------------------
 
+
 def test_v1_uses_different_fabric_kind_than_v4(all_products):
     """v1 uses TPU_V1_STYLE (single 256x256 MXU); v4 uses TPU_V2_PLUS
     (2 smaller 128x128 MXUs)."""
@@ -207,6 +212,7 @@ def test_v1_uses_different_fabric_kind_than_v4(all_products):
 # ---------------------------------------------------------------------------
 # Silicon-bin reconciliation
 # ---------------------------------------------------------------------------
+
 
 def test_silicon_bin_sums_within_10_percent(tpu_die):
     """Sum within 10% of declared transistor count (rougher tolerance

@@ -91,6 +91,12 @@ QUANTITY_UNITS: dict[str, str] = {
     "current": "a",
     "atp_cost_fraction": "fraction",
     "mac_units": "count",
+    "body_size": "mm",
+    "die_edge": "mm",
+    "ball_count": "count",
+    "ball_pitch": "mm",
+    "area": "mm2",
+    "hbm_stacks": "count",
 }
 
 
@@ -116,6 +122,12 @@ QUANTITY_BOUNDS: dict[str, tuple[str, float]] = {
     "tensor_cores": ("gt", 0.0),
     "cpu_cores": ("gt", 0.0),
     "mac_units": ("gt", 0.0),
+    "body_size": ("gt", 0.0),
+    "die_edge": ("gt", 0.0),
+    "ball_count": ("gt", 0.0),
+    "ball_pitch": ("gt", 0.0),
+    "area": ("gt", 0.0),
+    "hbm_stacks": ("gt", 0.0),
     "memory_capacity": ("gt", 0.0),
     "memory_bandwidth": ("gt", 0.0),
     "memory_bus_width": ("gt", 0.0),

@@ -50,6 +50,7 @@ def sa8775p_block(sa8775p) -> DSPBlock:
 # Catalog: opens Qualcomm batch
 # ---------------------------------------------------------------------------
 
+
 def test_catalog_includes_qualcomm_sa8775p(all_products):
     """**First Qualcomm DSP SKU** -- opens batch 3 of graphs#223."""
     qualcomm_skus = sorted(s for s, cp in all_products.items() if cp.vendor == "qualcomm")
@@ -58,8 +59,7 @@ def test_catalog_includes_qualcomm_sa8775p(all_products):
 
 def test_catalog_dsp_count_at_least_eight(all_products):
     dsp_count = sum(
-        1 for cp in all_products.values()
-        if cp.dies and cp.dies[0].blocks[0].kind == "dsp"
+        1 for cp in all_products.values() if cp.dies and cp.dies[0].blocks[0].kind == "dsp"
     )
     assert dsp_count >= 8
 
@@ -67,6 +67,7 @@ def test_catalog_dsp_count_at_least_eight(all_products):
 # ---------------------------------------------------------------------------
 # First TSMC N5 DSP
 # ---------------------------------------------------------------------------
+
 
 def test_sa8775p_process_node_is_tsmc_n5(sa8775p):
     """**First DSP SKU on 5nm**. All prior DSPs are 16nm; TDA4 family
@@ -77,6 +78,7 @@ def test_sa8775p_process_node_is_tsmc_n5(sa8775p):
 # ---------------------------------------------------------------------------
 # First 3-profile DVFS DSP
 # ---------------------------------------------------------------------------
+
 
 def test_sa8775p_has_three_thermal_profiles(sa8775p_block):
     """**First 3-profile DVFS DSP**: 20W passive cockpit + 30W active
@@ -97,7 +99,7 @@ def test_sa8775p_20w_passive(sa8775p_block):
     p = next(p for p in sa8775p_block.thermal_profiles if p.name == "20W")
     assert p.tdp_watts == 20.0
     assert p.cooling_solution_id == "passive_fanless"
-    assert p.clock_mhz == 1600.0   # 67% of 2.4 GHz boost
+    assert p.clock_mhz == 1600.0  # 67% of 2.4 GHz boost
 
 
 def test_sa8775p_30w_active(sa8775p_block):
@@ -119,6 +121,7 @@ def test_sa8775p_45w_max_performance(sa8775p_block):
 # Multi-fabric: HMX tensor + HVX vector (HMX first / primary)
 # ---------------------------------------------------------------------------
 
+
 def test_sa8775p_has_two_fabrics(sa8775p_block):
     assert len(sa8775p_block.compute_fabrics) == 2
 
@@ -128,7 +131,7 @@ def test_sa8775p_hmx_fabric_is_primary(sa8775p_block):
     INT8 path (30 of 32 TOPS). Loader picks HMX for chip-level surfaces."""
     hmx = sa8775p_block.compute_fabrics[0]
     assert hmx.fabric_kind == DSPFabricKind.TENSOR_MATRIX
-    assert hmx.num_units == 2                      # Dual HMX units
+    assert hmx.num_units == 2  # Dual HMX units
     assert hmx.ops_per_unit_per_clock["int8"] == 7500
 
 
@@ -137,7 +140,7 @@ def test_sa8775p_hvx_fabric_is_secondary(sa8775p_block):
     for activations/pre/post-processing."""
     hvx = sa8775p_block.compute_fabrics[1]
     assert hvx.fabric_kind == DSPFabricKind.VECTOR_SIMD
-    assert hvx.num_units == 4                       # Quad HVX units
+    assert hvx.num_units == 4  # Quad HVX units
     assert hvx.ops_per_unit_per_clock["int8"] == 256
 
 
@@ -145,27 +148,32 @@ def test_sa8775p_hvx_fabric_is_secondary(sa8775p_block):
 # Precision peaks: 32 TOPS INT8 marketed; 64 TOPS INT4
 # ---------------------------------------------------------------------------
 
+
 def test_sa8775p_int8_peak_matches_marketed(sa8775p_block):
     """32 TOPS INT8 (Qualcomm-marketed); HMX dominates."""
-    assert sa8775p_block.theoretical_performance \
-        .peak_ops_per_sec_by_precision["int8"] == pytest.approx(32e12, rel=0.01)
+    assert sa8775p_block.theoretical_performance.peak_ops_per_sec_by_precision[
+        "int8"
+    ] == pytest.approx(32e12, rel=0.01)
 
 
 def test_sa8775p_int4_is_2x_int8(sa8775p_block):
     """64 TOPS INT4 (2x INT8 throughput)."""
-    assert sa8775p_block.theoretical_performance \
-        .peak_ops_per_sec_by_precision["int4"] == pytest.approx(64e12, rel=0.01)
+    assert sa8775p_block.theoretical_performance.peak_ops_per_sec_by_precision[
+        "int4"
+    ] == pytest.approx(64e12, rel=0.01)
 
 
 def test_sa8775p_fp16_is_8_tflops(sa8775p_block):
     """8 TFLOPS FP16 (half of INT16)."""
-    assert sa8775p_block.theoretical_performance \
-        .peak_ops_per_sec_by_precision["fp16"] == pytest.approx(8e12, rel=0.01)
+    assert sa8775p_block.theoretical_performance.peak_ops_per_sec_by_precision[
+        "fp16"
+    ] == pytest.approx(8e12, rel=0.01)
 
 
 # ---------------------------------------------------------------------------
 # Memory: LPDDR5 automotive-grade
 # ---------------------------------------------------------------------------
+
 
 def test_sa8775p_uses_lpddr5(sa8775p_block):
     mem = sa8775p_block.memory
@@ -180,6 +188,7 @@ def test_sa8775p_uses_lpddr5(sa8775p_block):
 # Common features (already validated by other DSP SKUs)
 # ---------------------------------------------------------------------------
 
+
 def test_sa8775p_deployment_kind_soc_integrated(sa8775p_block):
     assert sa8775p_block.deployment_kind == DSPDeploymentKind.SOC_INTEGRATED
 
@@ -193,7 +202,7 @@ def test_sa8775p_vliw_issue_width_is_4(sa8775p_block):
 def test_sa8775p_multi_task_scheduling(sa8775p_block):
     """Automotive multi-task: ADAS + cockpit concurrent. 16 kernels."""
     assert sa8775p_block.max_concurrent_kernels == 16
-    assert sa8775p_block.min_occupancy == 0.5    # Lower than TI's 0.70 (more flexible)
+    assert sa8775p_block.min_occupancy == 0.5  # Lower than TI's 0.70 (more flexible)
 
 
 def test_sa8775p_model_tier_high(sa8775p):

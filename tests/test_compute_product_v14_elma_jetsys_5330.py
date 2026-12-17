@@ -198,5 +198,3 @@ def test_d4_rollup_counts_the_module_at_its_default_profile(system, products):
 # ---------------------------------------------------------------------------
 # Legacy HardwareEntry
 # ---------------------------------------------------------------------------
-
-

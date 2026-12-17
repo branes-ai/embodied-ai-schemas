@@ -69,10 +69,10 @@ from embodied_schemas.compute_block_common import DramAttachment
 from embodied_schemas.gpu import MemoryType
 from embodied_schemas.process_node import CircuitClass, DataConfidence
 
-
 # ---------------------------------------------------------------------------
 # Helper enums
 # ---------------------------------------------------------------------------
+
 
 class NPUDataflowKind(str, Enum):
     """The dataflow scheduling discipline a fabric implements.
@@ -108,7 +108,7 @@ class NPUNoCTopology(str, Enum):
 class NPUSramLayout(str, Enum):
     """How shared on-chip SRAM is organized across dataflow units."""
 
-    SHARED = "shared"          # single shared SRAM bank visible to all units
+    SHARED = "shared"  # single shared SRAM bank visible to all units
     PARTITIONED = "partitioned"  # banked, one slice per cluster of units
 
 
@@ -131,6 +131,7 @@ class KVCacheStreamingKind(str, Enum):
 # ---------------------------------------------------------------------------
 # Compute fabric (single dataflow fabric on most NPUs)
 # ---------------------------------------------------------------------------
+
 
 class NPUComputeFabric(BaseModel):
     """One compute fabric on an NPU. Most NPUs ship a single fabric
@@ -159,7 +160,8 @@ class NPUComputeFabric(BaseModel):
         ),
     )
     energy_per_op_int8_pj: float = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description=(
             "Energy per INT8 op in picojoules at the fabric's nominal "
             "operating point. NPUs are INT8-dominant; FP32 baseline "
@@ -197,6 +199,7 @@ class NPUComputeFabric(BaseModel):
 # ---------------------------------------------------------------------------
 # Memory subsystem (SRAM-dominant or SRAM-only)
 # ---------------------------------------------------------------------------
+
 
 class NPUMemorySubsystem(BaseModel):
     """NPU memory hierarchy: SRAM-dominant. Hailo-8 and Coral Edge
@@ -262,8 +265,7 @@ class NPUMemorySubsystem(BaseModel):
                 missing.append("external_dram_type")
             if self.external_dram_size_gb is None or self.external_dram_size_gb <= 0:
                 missing.append("external_dram_size_gb")
-            if (self.external_dram_bandwidth_gbps is None
-                    or self.external_dram_bandwidth_gbps <= 0):
+            if self.external_dram_bandwidth_gbps is None or self.external_dram_bandwidth_gbps <= 0:
                 missing.append("external_dram_bandwidth_gbps")
             # v12 (graphs#222): dram_attachment required when external DRAM present.
             if self.dram_attachment is None:
@@ -281,8 +283,10 @@ class NPUMemorySubsystem(BaseModel):
                 extras.append("external_dram_type")
             if self.external_dram_size_gb is not None and self.external_dram_size_gb > 0:
                 extras.append("external_dram_size_gb")
-            if (self.external_dram_bandwidth_gbps is not None
-                    and self.external_dram_bandwidth_gbps > 0):
+            if (
+                self.external_dram_bandwidth_gbps is not None
+                and self.external_dram_bandwidth_gbps > 0
+            ):
                 extras.append("external_dram_bandwidth_gbps")
             if self.dram_attachment is not None:
                 extras.append("dram_attachment")
@@ -362,6 +366,7 @@ class NPUOnDieFabric(OnDieFabric):
 # AND ``isinstance(x, ThermalProfile)`` are both True because
 # they refer to the same class object.
 from embodied_schemas.compute_block_common import ThermalProfile
+
 NPUThermalProfile = ThermalProfile
 
 
@@ -385,12 +390,14 @@ NPUThermalProfile = ThermalProfile
 # the unified type's optional ``sparse_peak_ops_per_sec_by_precision``
 # field (GPU-only today) defaults to None for NPU SKUs.
 from embodied_schemas.compute_block_common import TheoreticalPerformance
+
 NPUTheoreticalPerformance = TheoreticalPerformance
 
 
 # ---------------------------------------------------------------------------
 # KV cache (transformer-capable NPUs only; issue #27)
 # ---------------------------------------------------------------------------
+
 
 class KVCacheSpec(BaseModel):
     """Describes the KV cache management surface of a transformer-
@@ -406,7 +413,8 @@ class KVCacheSpec(BaseModel):
     """
 
     max_context_length: int = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description=(
             "Maximum sequence length (in tokens) the KV cache can hold. "
             "Architectural upper bound, not a deployment knob. "
@@ -414,7 +422,8 @@ class KVCacheSpec(BaseModel):
         ),
     )
     kv_cache_kib_per_layer: int = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description=(
             "Per-transformer-layer KV cache footprint in KiB at the "
             "chip's native quantization. Derived from model class * "
@@ -424,7 +433,8 @@ class KVCacheSpec(BaseModel):
         ),
     )
     num_layers_supported: int = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description=(
             "Number of transformer layers whose KV cache the NPU can "
             "hold simultaneously (SRAM-resident + DRAM-offloaded "
@@ -481,6 +491,7 @@ class KVCacheSpec(BaseModel):
 # NPUBlock (the discriminated union member)
 # ---------------------------------------------------------------------------
 
+
 class NPUBlock(BaseModel):
     """NPU compute block. Carries the NPU-specific architectural
     description: dataflow unit hierarchy, on-chip-SRAM-dominant
@@ -500,7 +511,8 @@ class NPUBlock(BaseModel):
 
     # Dataflow unit hierarchy
     num_dataflow_units: int = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description=(
             "Number of dataflow processing elements. Hailo-8: 32. "
             "Coral Edge TPU: 1 (the systolic array is treated as a "
@@ -509,7 +521,8 @@ class NPUBlock(BaseModel):
         ),
     )
     lanes_per_unit: int = Field(
-        1, gt=0,
+        1,
+        gt=0,
         description=(
             "SIMD lane count per dataflow unit, or 1 for scalar dataflow. "
             "Most NPUs are single-lane (the parallelism comes from the "
@@ -541,7 +554,9 @@ class NPUBlock(BaseModel):
 
     # NPU-only scheduler / mapper attributes
     min_occupancy: float = Field(
-        0.8, ge=0.0, le=1.0,
+        0.8,
+        ge=0.0,
+        le=1.0,
         description=(
             "Higher default (0.8) than GPU (0.3) or CPU (0.4) because "
             "the dataflow compiler statically allocates resources. "
@@ -550,7 +565,8 @@ class NPUBlock(BaseModel):
         ),
     )
     max_concurrent_models: int = Field(
-        1, gt=0,
+        1,
+        gt=0,
         description=(
             "Maximum number of distinct compiled models the NPU can "
             "switch between without recompilation. Most edge NPUs run "
@@ -559,7 +575,8 @@ class NPUBlock(BaseModel):
         ),
     )
     wave_quantization: int = Field(
-        1, gt=0,
+        1,
+        gt=0,
         description="NPUs don't wave-quantize; default 1 keeps shape consistent",
     )
 
@@ -594,9 +611,11 @@ class NPUBlock(BaseModel):
         subsystem must have ``has_external_dram=True`` -- a KV cache
         that overflows to nowhere doesn't make sense. Catches mismatched
         YAMLs that declared DRAM-offloaded KV cache on an SRAM-only NPU."""
-        if (self.kv_cache is not None
-                and self.kv_cache.has_offload_to_dram
-                and not self.memory.has_external_dram):
+        if (
+            self.kv_cache is not None
+            and self.kv_cache.has_offload_to_dram
+            and not self.memory.has_external_dram
+        ):
             raise ValueError(
                 "kv_cache.has_offload_to_dram=True requires "
                 "memory.has_external_dram=True (KV cache cannot offload "

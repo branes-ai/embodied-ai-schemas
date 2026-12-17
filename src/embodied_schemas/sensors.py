@@ -57,12 +57,8 @@ class CameraSpec(BaseModel):
     )
     max_fps: int = Field(..., description="Maximum frame rate")
     dynamic_range_db: float | None = Field(None, description="Dynamic range in dB")
-    sensitivity_iso: list[int] | None = Field(
-        None, description="ISO sensitivity range [min, max]"
-    )
-    shutter_type: str | None = Field(
-        None, description="Shutter type: rolling, global"
-    )
+    sensitivity_iso: list[int] | None = Field(None, description="ISO sensitivity range [min, max]")
+    shutter_type: str | None = Field(None, description="Shutter type: rolling, global")
     hdr_support: bool = Field(False, description="HDR capture support")
     color_filter: str = Field("bayer", description="Color filter: bayer, mono, rgb")
 
@@ -87,9 +83,7 @@ class DepthSpec(BaseModel):
     baseline_mm: float | None = Field(
         None, description="Stereo baseline in mm (for stereo sensors)"
     )
-    indoor_outdoor: str = Field(
-        "both", description="Suitability: indoor, outdoor, both"
-    )
+    indoor_outdoor: str = Field("both", description="Suitability: indoor, outdoor, both")
 
 
 class LidarSpec(BaseModel):
@@ -102,9 +96,7 @@ class LidarSpec(BaseModel):
     accuracy_cm: float | None = Field(None, description="Range accuracy in cm")
     horizontal_fov_deg: float = Field(..., description="Horizontal field of view")
     vertical_fov_deg: float = Field(..., description="Vertical field of view")
-    angular_resolution_deg: float | None = Field(
-        None, description="Angular resolution in degrees"
-    )
+    angular_resolution_deg: float | None = Field(None, description="Angular resolution in degrees")
     scan_rate_hz: float | None = Field(None, description="Scan rate in Hz")
     wavelength_nm: int | None = Field(None, description="Laser wavelength in nm")
     eye_safe: bool = Field(True, description="Eye-safe classification")
@@ -144,9 +136,7 @@ class SensorPhysical(BaseModel):
     """Sensor physical specifications."""
 
     weight_grams: float | None = Field(None, description="Weight in grams")
-    dimensions_mm: list[float] | None = Field(
-        None, description="Dimensions [L, W, H] in mm"
-    )
+    dimensions_mm: list[float] | None = Field(None, description="Dimensions [L, W, H] in mm")
     connector: str | None = Field(None, description="Connector type")
     mounting: str | None = Field(None, description="Mounting type")
 
@@ -191,9 +181,7 @@ class SensorEntry(BaseModel):
         default_factory=list,
         description="Compatible interface types on hardware",
     )
-    suitable_for: list[str] = Field(
-        default_factory=list, description="Suitable use case IDs"
-    )
+    suitable_for: list[str] = Field(default_factory=list, description="Suitable use case IDs")
 
     # Cost and availability
     cost_usd: float | None = Field(None, description="Approximate cost in USD")

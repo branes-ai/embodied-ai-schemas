@@ -141,12 +141,8 @@ class EnvironmentalSpec(BaseModel):
     shock_g: float | None = Field(None, description="Max shock in g")
     altitude_m: float | None = Field(None, description="Max operating altitude in meters")
     # MIL-STD qualifications
-    mil_std_810: str | None = Field(
-        None, description="MIL-STD-810 revision, e.g. 810H"
-    )
-    mil_std_461: str | None = Field(
-        None, description="MIL-STD-461 revision for EMI/EMC, e.g. 461G"
-    )
+    mil_std_810: str | None = Field(None, description="MIL-STD-810 revision, e.g. 810H")
+    mil_std_461: str | None = Field(None, description="MIL-STD-461 revision for EMI/EMC, e.g. 461G")
     mil_std_704: str | None = Field(
         None, description="MIL-STD-704 revision for aircraft power, e.g. 704F"
     )
@@ -165,9 +161,7 @@ class PowerSpec(BaseModel):
             "the load_hardware() shim serves products that state a TDP but no voltage)"
         ),
     )
-    power_modes: list[PowerMode] = Field(
-        default_factory=list, description="Available power modes"
-    )
+    power_modes: list[PowerMode] = Field(default_factory=list, description="Available power modes")
     tdp_watts: float | None = Field(None, description="Thermal Design Power in watts")
     typical_power_watts: float | None = Field(
         None, description="Typical power consumption in watts"
@@ -212,9 +206,7 @@ class HardwareCapability(BaseModel):
     # Memory specifications
     memory_gb: float = Field(..., description="Total memory in GB")
     memory_type: str | None = Field(None, description="Memory type: LPDDR5, HBM2e, etc.")
-    memory_bandwidth_gbps: float | None = Field(
-        None, description="Memory bandwidth in GB/s"
-    )
+    memory_bandwidth_gbps: float | None = Field(None, description="Memory bandwidth in GB/s")
     cache_hierarchy: dict[str, float] = Field(
         default_factory=dict, description="Cache sizes in MB: L1, L2, L3"
     )
@@ -247,14 +239,10 @@ class HardwareCapability(BaseModel):
 class SoftwareSpec(BaseModel):
     """Software ecosystem specifications."""
 
-    os: list[str] = Field(
-        default_factory=list, description="Supported operating systems"
-    )
+    os: list[str] = Field(default_factory=list, description="Supported operating systems")
     sdk: str | None = Field(None, description="Primary SDK name")
     sdk_version: str | None = Field(None, description="SDK version")
-    frameworks: list[str] = Field(
-        default_factory=list, description="Supported ML frameworks"
-    )
+    frameworks: list[str] = Field(default_factory=list, description="Supported ML frameworks")
     inference_runtimes: list[str] = Field(
         default_factory=list, description="Supported inference runtimes"
     )
@@ -323,11 +311,10 @@ class HardwareEntry(BaseModel):
     last_updated: str = Field(..., description="Last update date (YYYY-MM-DD)")
 
     # For relationships
-    chip_id: str | None = Field(
-        None, description="Reference to underlying chip/SoC if applicable"
-    )
+    chip_id: str | None = Field(None, description="Reference to underlying chip/SoC if applicable")
     gpu_id: str | None = Field(
-        None, description="Reference to GPUEntry for integrated GPU specs (e.g., Jetson, Apple M-series)"
+        None,
+        description="Reference to GPUEntry for integrated GPU specs (e.g., Jetson, Apple M-series)",
     )
 
     model_config = {"extra": "forbid"}
@@ -342,9 +329,7 @@ class SlotAssignment(BaseModel):
         ...,
         description="Functional role: sbc, gpu, fpga, switch, io, psu",
     )
-    power_watts: float | None = Field(
-        None, description="Power draw of this card in watts"
-    )
+    power_watts: float | None = Field(None, description="Power draw of this card in watts")
 
 
 class SystemConfiguration(BaseModel):

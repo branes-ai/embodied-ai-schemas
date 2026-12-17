@@ -65,10 +65,10 @@ from embodied_schemas.kpu import (
 )
 from embodied_schemas.process_node import CircuitClass, DataConfidence
 
-
 # ---------------------------------------------------------------------------
 # Fixtures: Cadence-Tensilica-Vision-Q8-shaped DSP block
 # ---------------------------------------------------------------------------
+
 
 @pytest.fixture
 def cadence_q8_simd_fabric() -> DSPComputeFabric:
@@ -170,6 +170,7 @@ def dsp_block(
 # 1. DSPBlock constructs and dispatches via discriminator
 # ---------------------------------------------------------------------------
 
+
 def test_block_kind_dsp_added_in_v9():
     assert BlockKind.DSP.value == "dsp"
     kinds = {k.value for k in BlockKind}
@@ -188,6 +189,7 @@ def test_dsp_block_constructs(dsp_block):
 def test_anyblock_dispatches_to_dsp_block(dsp_block):
     """AnyBlock discriminated union should validate DSPBlock dict-form data."""
     from pydantic import TypeAdapter
+
     adapter = TypeAdapter(AnyBlock)
     payload = dsp_block.model_dump()
     parsed = adapter.validate_python(payload)
@@ -199,6 +201,7 @@ def test_anyblock_still_dispatches_other_block_kinds():
     """v9 must not break dispatch of KPU/GPU/CPU/NPU/CGRA/DPU/TPU."""
     from pydantic import TypeAdapter
     from embodied_schemas.loaders import load_compute_products
+
     products = load_compute_products()
     adapter = TypeAdapter(AnyBlock)
     by_kind = {}
@@ -212,13 +215,13 @@ def test_anyblock_still_dispatches_other_block_kinds():
         assert by_kind.get(kind), f"no {kind} block in catalog"
         block = by_kind[kind][0]
         parsed = adapter.validate_python(block.model_dump())
-        assert (parsed.kind.value if hasattr(parsed.kind, "value")
-                else str(parsed.kind)) == kind
+        assert (parsed.kind.value if hasattr(parsed.kind, "value") else str(parsed.kind)) == kind
 
 
 # ---------------------------------------------------------------------------
 # 2. Schema invariants
 # ---------------------------------------------------------------------------
+
 
 def test_external_dram_true_requires_all_fields(cadence_q8_memory):
     """has_external_dram=True with missing external_dram_* fields must fail."""
@@ -235,8 +238,7 @@ def test_external_dram_true_requires_bandwidth_kind(cadence_q8_memory):
     """has_external_dram=True without bandwidth_kind must fail (load-bearing field)."""
     payload = cadence_q8_memory.model_dump()
     payload["external_dram_bandwidth_kind"] = None
-    with pytest.raises(ValidationError,
-                       match=r"external_dram_bandwidth_kind"):
+    with pytest.raises(ValidationError, match=r"external_dram_bandwidth_kind"):
         DSPMemorySubsystem(**payload)
 
 
@@ -253,8 +255,7 @@ def test_external_dram_true_requires_access_energy(cadence_q8_memory):
     (unrealistic: SKU declares DRAM but claims free access)."""
     payload = cadence_q8_memory.model_dump()
     payload["external_dram_access_energy_pj_per_byte"] = 0.0
-    with pytest.raises(ValidationError,
-                       match=r"external_dram_access_energy_pj_per_byte"):
+    with pytest.raises(ValidationError, match=r"external_dram_access_energy_pj_per_byte"):
         DSPMemorySubsystem(**payload)
 
 
@@ -270,8 +271,7 @@ def test_external_dram_false_rejects_populated_access_energy():
 
 def test_l2_size_without_bandwidth_rejected():
     """L2 size set but bandwidth missing must fail."""
-    with pytest.raises(ValidationError,
-                       match=r"l2_size_bytes_total is set but l2_bandwidth_gbps"):
+    with pytest.raises(ValidationError, match=r"l2_size_bytes_total is set but l2_bandwidth_gbps"):
         DSPMemorySubsystem(
             l1_size_bytes_per_unit=32 * 1024,
             l2_size_bytes_total=1 * 1024 * 1024,
@@ -282,8 +282,7 @@ def test_l2_size_without_bandwidth_rejected():
 
 def test_l2_bandwidth_without_size_rejected():
     """L2 bandwidth set but size missing must fail."""
-    with pytest.raises(ValidationError,
-                       match=r"l2_bandwidth_gbps is set but l2_size_bytes_total"):
+    with pytest.raises(ValidationError, match=r"l2_bandwidth_gbps is set but l2_size_bytes_total"):
         DSPMemorySubsystem(
             l1_size_bytes_per_unit=32 * 1024,
             l2_size_bytes_total=None,
@@ -294,8 +293,7 @@ def test_l2_bandwidth_without_size_rejected():
 
 def test_dsp_compute_fabric_requires_canonical_precision():
     """DSPs must ship at least one of {INT8, INT16, FP16, FP32}."""
-    with pytest.raises(ValidationError,
-                       match=r"at least one of.*int8.*int16.*fp16.*fp32"):
+    with pytest.raises(ValidationError, match=r"at least one of.*int8.*int16.*fp16.*fp32"):
         DSPComputeFabric(
             fabric_kind=DSPFabricKind.VECTOR_SIMD,
             circuit_class=CircuitClass.BALANCED_LOGIC,
@@ -318,7 +316,10 @@ def test_dsp_compute_fabric_rejects_non_positive_ops():
 
 
 def test_dsp_block_requires_at_least_one_fabric(
-    cadence_q8_memory, cadence_q8_thermal, cadence_q8_clock, cadence_q8_perf,
+    cadence_q8_memory,
+    cadence_q8_thermal,
+    cadence_q8_clock,
+    cadence_q8_perf,
 ):
     with pytest.raises(ValidationError, match="compute_fabrics"):
         DSPBlock(
@@ -337,13 +338,15 @@ def test_dsp_block_default_thermal_profile_must_exist(dsp_block):
     """default_thermal_profile_name must match a profile in the list."""
     payload = dsp_block.model_dump()
     payload["default_thermal_profile_name"] = "nonexistent"
-    with pytest.raises(ValidationError,
-                       match=r"does not match any entry in thermal_profiles"):
+    with pytest.raises(ValidationError, match=r"does not match any entry in thermal_profiles"):
         DSPBlock(**payload)
 
 
 def test_dsp_block_standalone_ip_requires_typical_bandwidth(
-    cadence_q8_simd_fabric, cadence_q8_thermal, cadence_q8_clock, cadence_q8_perf,
+    cadence_q8_simd_fabric,
+    cadence_q8_thermal,
+    cadence_q8_clock,
+    cadence_q8_perf,
 ):
     """STANDALONE_IP with external DRAM must have bandwidth_kind='typical'.
     IP cores cannot have measured bandwidth -- depends on SoC integration."""
@@ -357,8 +360,9 @@ def test_dsp_block_standalone_ip_requires_typical_bandwidth(
         external_dram_bandwidth_kind="measured",  # wrong for IP core
         external_dram_access_energy_pj_per_byte=12.0,
     )
-    with pytest.raises(ValidationError,
-                       match=r"STANDALONE_IP requires.*external_dram_bandwidth_kind"):
+    with pytest.raises(
+        ValidationError, match=r"STANDALONE_IP requires.*external_dram_bandwidth_kind"
+    ):
         DSPBlock(
             deployment_kind=DSPDeploymentKind.STANDALONE_IP,
             compute_fabrics=[cadence_q8_simd_fabric],
@@ -372,7 +376,10 @@ def test_dsp_block_standalone_ip_requires_typical_bandwidth(
 
 
 def test_dsp_block_soc_integrated_allows_measured_or_typical(
-    cadence_q8_simd_fabric, cadence_q8_thermal, cadence_q8_clock, cadence_q8_perf,
+    cadence_q8_simd_fabric,
+    cadence_q8_thermal,
+    cadence_q8_clock,
+    cadence_q8_perf,
 ):
     """SOC_INTEGRATED can use either 'typical' or 'measured' (some SoC
     YAMLs may quote conservative typical numbers when datasheet is
@@ -402,7 +409,10 @@ def test_dsp_block_soc_integrated_allows_measured_or_typical(
 
 
 def test_dsp_block_accepts_multi_fabric(
-    cadence_q8_memory, cadence_q8_thermal, cadence_q8_clock, cadence_q8_perf,
+    cadence_q8_memory,
+    cadence_q8_thermal,
+    cadence_q8_clock,
+    cadence_q8_perf,
 ):
     """SoC DSPs typically have 2 fabrics (HVX vector + HMX tensor;
     C7x + MMA). Schema must accept length >= 2."""
@@ -436,19 +446,34 @@ def test_dsp_block_accepts_multi_fabric(
 
 
 def test_dsp_block_accepts_multi_thermal_profile(
-    cadence_q8_simd_fabric, cadence_q8_memory, cadence_q8_clock, cadence_q8_perf,
+    cadence_q8_simd_fabric,
+    cadence_q8_memory,
+    cadence_q8_clock,
+    cadence_q8_perf,
 ):
     """SA8775P ships 3 profiles (20W/30W/45W). Schema must accept."""
     profiles = [
-        DSPThermalProfile(name="20W", tdp_watts=20.0,
-                          cooling_solution_id="passive-auto",
-                          clock_mhz=1500.0, dvfs_enabled=True),
-        DSPThermalProfile(name="30W", tdp_watts=30.0,
-                          cooling_solution_id="active-auto",
-                          clock_mhz=2000.0, dvfs_enabled=True),
-        DSPThermalProfile(name="45W", tdp_watts=45.0,
-                          cooling_solution_id="active-auto",
-                          clock_mhz=2400.0, dvfs_enabled=True),
+        DSPThermalProfile(
+            name="20W",
+            tdp_watts=20.0,
+            cooling_solution_id="passive-auto",
+            clock_mhz=1500.0,
+            dvfs_enabled=True,
+        ),
+        DSPThermalProfile(
+            name="30W",
+            tdp_watts=30.0,
+            cooling_solution_id="active-auto",
+            clock_mhz=2000.0,
+            dvfs_enabled=True,
+        ),
+        DSPThermalProfile(
+            name="45W",
+            tdp_watts=45.0,
+            cooling_solution_id="active-auto",
+            clock_mhz=2400.0,
+            dvfs_enabled=True,
+        ),
     ]
     block = DSPBlock(
         deployment_kind=DSPDeploymentKind.SOC_INTEGRATED,
@@ -465,8 +490,11 @@ def test_dsp_block_accepts_multi_thermal_profile(
 
 
 def test_dsp_block_vliw_issue_width_must_be_positive(
-    cadence_q8_simd_fabric, cadence_q8_memory, cadence_q8_thermal,
-    cadence_q8_clock, cadence_q8_perf,
+    cadence_q8_simd_fabric,
+    cadence_q8_memory,
+    cadence_q8_thermal,
+    cadence_q8_clock,
+    cadence_q8_perf,
 ):
     """vliw_issue_width must be >= 1 when set (None is allowed for
     non-VLIW DSPs like Cadence Vision Q8)."""
@@ -485,8 +513,11 @@ def test_dsp_block_vliw_issue_width_must_be_positive(
 
 
 def test_dsp_block_vliw_issue_width_accepts_vliw_value(
-    cadence_q8_simd_fabric, cadence_q8_memory, cadence_q8_thermal,
-    cadence_q8_clock, cadence_q8_perf,
+    cadence_q8_simd_fabric,
+    cadence_q8_memory,
+    cadence_q8_thermal,
+    cadence_q8_clock,
+    cadence_q8_perf,
 ):
     """vliw_issue_width=8 (TI C7x) should be accepted."""
     block = DSPBlock(
@@ -521,14 +552,13 @@ def test_extra_fields_forbidden_on_dsp_block(dsp_block):
 
 def test_dsp_theoretical_performance_negative_value_rejected():
     with pytest.raises(ValidationError, match=r"must be >= 0"):
-        DSPTheoreticalPerformance(
-            peak_ops_per_sec_by_precision={"int8": -1.0}
-        )
+        DSPTheoreticalPerformance(peak_ops_per_sec_by_precision={"int8": -1.0})
 
 
 # ---------------------------------------------------------------------------
 # 3. First-of-its-kind: v8 unification used from day 1
 # ---------------------------------------------------------------------------
+
 
 def test_dsp_theoretical_performance_is_unified_type():
     """DSPBlock is the first block kind authored AFTER v8 unification.
@@ -541,6 +571,7 @@ def test_dsp_block_uses_compute_block_common_clock_domain(dsp_block):
     """DSPBlock.clock_domain uses ClockDomain from compute_block_common
     directly (the re-export from gpu_block)."""
     from embodied_schemas.gpu_block import ClockDomain as GPUClockDomain
+
     assert ClockDomain is GPUClockDomain  # same re-exported object
     assert isinstance(dsp_block.clock_domain, ClockDomain)
 
@@ -555,6 +586,7 @@ def test_dsp_memory_reuses_memory_type(cadence_q8_memory):
 # 4. ComputeProduct end-to-end with a DSP die
 # ---------------------------------------------------------------------------
 
+
 def _cadence_q8_silicon_bin() -> KPUSiliconBin:
     return KPUSiliconBin(
         blocks=[
@@ -562,7 +594,8 @@ def _cadence_q8_silicon_bin() -> KPUSiliconBin:
                 name="simd_engine",
                 circuit_class=CircuitClass.BALANCED_LOGIC,
                 transistor_source=TransistorSource(
-                    kind=TransistorSourceKind.FIXED, mtx=100.0,  # ~0.1B for IP core
+                    kind=TransistorSourceKind.FIXED,
+                    mtx=100.0,  # ~0.1B for IP core
                 ),
             ),
         ]
@@ -587,8 +620,7 @@ def test_compute_product_with_dsp_die_round_trips(dsp_block):
         name="Cadence Tensilica Vision Q8",
         vendor="cadence",
         kind=ProductKind.CHIP,
-        packaging=Packaging(kind=PackagingKind.MONOLITHIC, num_dies=1,
-                            package_type="ip_core"),
+        packaging=Packaging(kind=PackagingKind.MONOLITHIC, num_dies=1, package_type="ip_core"),
         lifecycle=LifecycleStatus.PRODUCTION,
         dies=[
             Die(
@@ -639,15 +671,16 @@ def test_compute_product_with_dsp_die_round_trips(dsp_block):
 # 5. Existing v1-v7 YAMLs still validate (additive guarantee)
 # ---------------------------------------------------------------------------
 
+
 def test_v9_does_not_break_existing_catalog():
     """v9 must keep the v7 catalog loading cleanly (every prior block
     kind continues to load). DSP count is 0 at the schema PR baseline
     (data PR adds the first one)."""
     from embodied_schemas.loaders import load_compute_products
+
     products = load_compute_products()
 
-    counts = {"kpu": 0, "gpu": 0, "cpu": 0, "npu": 0, "cgra": 0,
-              "dpu": 0, "tpu": 0, "dsp": 0}
+    counts = {"kpu": 0, "gpu": 0, "cpu": 0, "npu": 0, "cgra": 0, "dpu": 0, "tpu": 0, "dsp": 0}
     for cp in products.values():
         if not cp.dies:  # modules / boards (v14)
             continue

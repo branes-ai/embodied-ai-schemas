@@ -184,9 +184,7 @@ class ClockSpeeds(BaseModel):
 
     base_clock_mhz: int = Field(..., description="Base frequency in MHz")
     boost_clock_mhz: int = Field(..., description="Max single-core turbo in MHz")
-    all_core_boost_mhz: int | None = Field(
-        None, description="All-core turbo frequency in MHz"
-    )
+    all_core_boost_mhz: int | None = Field(None, description="All-core turbo frequency in MHz")
 
     # Hybrid clocks
     p_core_base_mhz: int | None = Field(None, description="P-core base frequency")
@@ -204,9 +202,7 @@ class CacheSpec(BaseModel):
     """CPU cache hierarchy specifications."""
 
     l1_data_kb: int | None = Field(None, description="L1 data cache per core in KB")
-    l1_instruction_kb: int | None = Field(
-        None, description="L1 instruction cache per core in KB"
-    )
+    l1_instruction_kb: int | None = Field(None, description="L1 instruction cache per core in KB")
     l2_cache_mb: float = Field(..., description="L2 cache total in MB")
     l3_cache_mb: float | None = Field(None, description="L3 cache total in MB")
 
@@ -229,12 +225,8 @@ class MemorySpec(BaseModel):
     max_memory_gb: int = Field(..., description="Maximum supported memory in GB")
     memory_channels: int = Field(..., description="Number of memory channels")
     memory_type: str = Field(..., description="Memory type: DDR5, DDR4, LPDDR5X, etc.")
-    max_memory_speed_mts: int = Field(
-        ..., description="Max memory speed in MT/s (megatransfers)"
-    )
-    memory_bandwidth_gbps: float | None = Field(
-        None, description="Peak memory bandwidth in GB/s"
-    )
+    max_memory_speed_mts: int = Field(..., description="Max memory speed in MT/s (megatransfers)")
+    memory_bandwidth_gbps: float | None = Field(None, description="Peak memory bandwidth in GB/s")
 
     # ECC support
     ecc_support: bool = Field(False, description="ECC memory support")
@@ -293,20 +285,12 @@ class PowerSpec(BaseModel):
     """CPU power consumption specifications."""
 
     tdp_watts: int = Field(..., description="Thermal Design Power in watts")
-    base_power_watts: int | None = Field(
-        None, description="Base power (PBP) in watts"
-    )
-    max_turbo_power_watts: int | None = Field(
-        None, description="Max turbo power (MTP) in watts"
-    )
+    base_power_watts: int | None = Field(None, description="Base power (PBP) in watts")
+    max_turbo_power_watts: int | None = Field(None, description="Max turbo power (MTP) in watts")
 
     # Configurable TDP
-    configurable_tdp_down_watts: int | None = Field(
-        None, description="Minimum configurable TDP"
-    )
-    configurable_tdp_up_watts: int | None = Field(
-        None, description="Maximum configurable TDP"
-    )
+    configurable_tdp_down_watts: int | None = Field(None, description="Minimum configurable TDP")
+    configurable_tdp_up_watts: int | None = Field(None, description="Maximum configurable TDP")
 
     # Efficiency
     idle_power_watts: float | None = Field(None, description="Idle power consumption")
@@ -325,9 +309,7 @@ class PlatformSpec(BaseModel):
     pcie_version: str = Field(..., description="PCIe version: 4.0, 5.0, etc.")
 
     # Chipset lanes (additional from chipset)
-    chipset_pcie_lanes: int | None = Field(
-        None, description="Additional PCIe lanes from chipset"
-    )
+    chipset_pcie_lanes: int | None = Field(None, description="Additional PCIe lanes from chipset")
 
     # CXL support
     cxl_support: bool = Field(False, description="CXL support")
@@ -346,9 +328,7 @@ class IntegratedGraphics(BaseModel):
     """Integrated GPU specifications (for CPUs with iGPU)."""
 
     has_igpu: bool = Field(..., description="Has integrated graphics")
-    igpu_name: str | None = Field(
-        None, description="iGPU name: Intel UHD 770, Radeon 780M, etc."
-    )
+    igpu_name: str | None = Field(None, description="iGPU name: Intel UHD 770, Radeon 780M, etc.")
     igpu_cores: int | None = Field(None, description="GPU execution units/cores")
     igpu_base_mhz: int | None = Field(None, description="iGPU base frequency")
     igpu_boost_mhz: int | None = Field(None, description="iGPU boost frequency")

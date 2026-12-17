@@ -57,10 +57,10 @@ from embodied_schemas.power_domain import (
 from embodied_schemas.gpu import Foundry, MemoryType
 from embodied_schemas.process_node import CircuitClass, DataConfidence
 
-
 # ---------------------------------------------------------------------------
 # Tile fabric
 # ---------------------------------------------------------------------------
+
 
 class KPUTileScheduleClass(str, Enum):
     """Scheduling discipline for a KPU tile -- determines dataflow pattern."""
@@ -115,7 +115,7 @@ class TilePlacementAffinity(str, Enum):
     """Where on the die a tile class prefers to be placed."""
 
     ANY = "any"
-    IO_EDGE = "io_edge"          # e.g. an ISP next to the MIPI PHYs
+    IO_EDGE = "io_edge"  # e.g. an ISP next to the MIPI PHYs
     MEMORY_EDGE = "memory_edge"  # next to a DRAM controller
     CENTER = "center"
 
@@ -146,8 +146,14 @@ def tile_class_slug(tile_type: str) -> str:
 # key order exactly as it was before the base class existed.
 _TILE_DUMP_HEAD = ("tile_kind", "tile_type", "tile_class_id", "num_tiles")
 _TILE_DUMP_TAIL = (
-    "notes", "datapath", "footprint", "local_memory", "power_domain_id",
-    "placement", "interconnect", "tile_class_ref",
+    "notes",
+    "datapath",
+    "footprint",
+    "local_memory",
+    "power_domain_id",
+    "placement",
+    "interconnect",
+    "tile_class_ref",
 )
 
 
@@ -266,12 +272,8 @@ class KPUTileSpec(KPUTileBase):
         KPUTileScheduleClass.OUTPUT_STATIONARY,
         description="Dataflow scheduling class",
     )
-    pipeline_fill_cycles: int = Field(
-        0, ge=0, description="Cycles to fill the tile pipeline"
-    )
-    pipeline_drain_cycles: int = Field(
-        0, ge=0, description="Cycles to drain the tile pipeline"
-    )
+    pipeline_fill_cycles: int = Field(0, ge=0, description="Cycles to fill the tile pipeline")
+    pipeline_drain_cycles: int = Field(0, ge=0, description="Cycles to drain the tile pipeline")
     # --- Phase B1 (graphs#268) --------------------------------------------
     datapath: PEDatapath | None = Field(
         None,
@@ -297,14 +299,14 @@ class KPUTileSpec(KPUTileBase):
                 f"{self.pe_circuit_class.value}"
             )
         derived = {
-            prec: ops * self.pes_per_tile
-            for prec, ops in dp.legacy_precision_ops_per_pe().items()
+            prec: ops * self.pes_per_tile for prec, ops in dp.legacy_precision_ops_per_pe().items()
         }
         declared = self.ops_per_tile_per_clock
         missing = sorted(set(declared) - set(derived))
         extra = sorted(set(derived) - set(declared))
         mismatched = sorted(
-            p for p in set(declared) & set(derived)
+            p
+            for p in set(declared) & set(derived)
             if not math.isclose(declared[p], derived[p], rel_tol=1e-9)
         )
         if missing or extra or mismatched:
@@ -323,7 +325,6 @@ class KPUTileSpec(KPUTileBase):
                 f"with ops_per_tile_per_clock ({'; '.join(detail)})"
             )
         return self
-
 
     @model_validator(mode="after")
     def _check_interconnect(self) -> "KPUTileSpec":
@@ -532,8 +533,10 @@ class FixedFunctionTile(KPUTileBase):
 def _tile_kind_of(value: Any) -> str:
     """Union tag of a tile: its ``tile_kind``, defaulting to pe_fabric (every
     catalog YAML predates the field)."""
-    kind = value.get("tile_kind", KPUTileKind.PE_FABRIC) if isinstance(value, dict) else (
-        getattr(value, "tile_kind", KPUTileKind.PE_FABRIC)
+    kind = (
+        value.get("tile_kind", KPUTileKind.PE_FABRIC)
+        if isinstance(value, dict)
+        else (getattr(value, "tile_kind", KPUTileKind.PE_FABRIC))
     )
     return kind.value if isinstance(kind, Enum) else str(kind)
 
@@ -552,6 +555,7 @@ AnyKPUTile = Annotated[
 # ---------------------------------------------------------------------------
 # NoC + memory subsystem
 # ---------------------------------------------------------------------------
+
 
 class KPUNoCSpec(BaseModel):
     """KPU on-chip network."""
@@ -656,7 +660,7 @@ SPARE_SITE = "."
 class CheckerboardPlacement(str, Enum):
     """How tile classes are assigned to compute sites."""
 
-    AUTO = "auto"          # the floorplan placer decides (graphs Phase D)
+    AUTO = "auto"  # the floorplan placer decides (graphs Phase D)
     EXPLICIT = "explicit"  # ``placement_map`` fixes every site
 
 
@@ -817,9 +821,7 @@ class KPUArchitectureBase(BaseModel):
     Not used directly in any catalog document.
     """
 
-    total_tiles: int = Field(
-        ..., gt=0, description="Total tiles across all tile classes"
-    )
+    total_tiles: int = Field(..., gt=0, description="Total tiles across all tile classes")
     tiles: list[AnyKPUTile] = Field(
         ...,
         description="Per-tile-class specifications (heterogeneous tile mix): "
@@ -1023,13 +1025,14 @@ class KPUArchitecture(KPUArchitectureBase):
 # Silicon bin (per-block transistor decomposition)
 # ---------------------------------------------------------------------------
 
+
 class TransistorSourceKind(str, Enum):
     """How a silicon_bin block's transistor count is derived."""
 
-    FIXED = "fixed"                # absolute Mtx
-    PER_PE = "per_pe"              # Mtx per PE in named tile class
-    PER_KIB = "per_kib"            # Mtx per KiB of SRAM
-    PER_ROUTER = "per_router"      # Mtx per NoC router
+    FIXED = "fixed"  # absolute Mtx
+    PER_PE = "per_pe"  # Mtx per PE in named tile class
+    PER_KIB = "per_kib"  # Mtx per KiB of SRAM
+    PER_ROUTER = "per_router"  # Mtx per NoC router
     PER_CONTROLLER = "per_controller"  # Mtx per memory controller
 
 
@@ -1051,12 +1054,8 @@ class TransistorSource(BaseModel):
     """
 
     kind: TransistorSourceKind = Field(...)
-    mtx: float | None = Field(
-        None, ge=0, description="Fixed Mtx (kind=FIXED)"
-    )
-    per_unit_mtx: float | None = Field(
-        None, ge=0, description="Mtx per unit (kind=PER_*)"
-    )
+    mtx: float | None = Field(None, ge=0, description="Fixed Mtx (kind=FIXED)")
+    per_unit_mtx: float | None = Field(None, ge=0, description="Mtx per unit (kind=PER_*)")
     count_ref: str | None = Field(
         None,
         description=(
@@ -1078,9 +1077,7 @@ class TransistorSource(BaseModel):
         """
         if self.kind == TransistorSourceKind.FIXED:
             if self.mtx is None:
-                raise ValueError(
-                    "kind=FIXED requires 'mtx' to be set"
-                )
+                raise ValueError("kind=FIXED requires 'mtx' to be set")
             if self.per_unit_mtx is not None or self.count_ref is not None:
                 raise ValueError(
                     "kind=FIXED must not set 'per_unit_mtx' or 'count_ref'; "
@@ -1089,17 +1086,12 @@ class TransistorSource(BaseModel):
         else:
             # PER_PE, PER_KIB, PER_ROUTER, PER_CONTROLLER all require both.
             if self.per_unit_mtx is None:
-                raise ValueError(
-                    f"kind={self.kind.value} requires 'per_unit_mtx' to be set"
-                )
+                raise ValueError(f"kind={self.kind.value} requires 'per_unit_mtx' to be set")
             if not self.count_ref:
-                raise ValueError(
-                    f"kind={self.kind.value} requires 'count_ref' to be set"
-                )
+                raise ValueError(f"kind={self.kind.value} requires 'count_ref' to be set")
             if self.mtx is not None:
                 raise ValueError(
-                    f"kind={self.kind.value} must not set 'mtx'; "
-                    f"that is only for kind=FIXED"
+                    f"kind={self.kind.value} must not set 'mtx'; " f"that is only for kind=FIXED"
                 )
         return self
 
@@ -1136,6 +1128,7 @@ class KPUSiliconBin(BaseModel):
 # ---------------------------------------------------------------------------
 # Roll-up blocks (generator-derived; hand-authored for now)
 # ---------------------------------------------------------------------------
+
 
 class KPUDieSpec(BaseModel):
     """Roll-up die-level numbers.
@@ -1372,9 +1365,7 @@ class KPUThermalProfile(BaseModel):
     name: str = Field(..., description="Profile label, e.g., '15W', '30W'")
     tdp_watts: float = Field(..., gt=0)
     clock_mhz: float = Field(..., gt=0)
-    cooling_solution_id: str = Field(
-        ..., description="References data/cooling-solutions/<id>.yaml"
-    )
+    cooling_solution_id: str = Field(..., description="References data/cooling-solutions/<id>.yaml")
 
     # Optional per-precision calibration data. Both maps key on lowercase
     # precision names ('int4', 'int8', 'bf16', 'fp32', etc.) and carry
@@ -1402,7 +1393,8 @@ class KPUThermalProfile(BaseModel):
         ),
     )
     activity_factor: float | None = Field(
-        None, gt=0,
+        None,
+        gt=0,
         description=(
             "Multiplier on the WorkloadAssumption's compute_duty_cycle "
             "for THIS profile only. Lets the architect tune a single "
@@ -1414,7 +1406,8 @@ class KPUThermalProfile(BaseModel):
         ),
     )
     vdd_v: float | None = Field(
-        None, gt=0,
+        None,
+        gt=0,
         description=(
             "Core supply voltage for THIS operating point in volts. "
             "Default None = use ProcessNode.nominal_vdd_v. Dynamic power "
@@ -1508,9 +1501,7 @@ def check_profile_domain_references(
 class KPUPowerSpec(BaseModel):
     """Power envelope rolled up across thermal profiles."""
 
-    tdp_watts: float = Field(
-        ..., gt=0, description="Default thermal-profile TDP"
-    )
+    tdp_watts: float = Field(..., gt=0, description="Default thermal-profile TDP")
     max_power_watts: float = Field(..., gt=0)
     min_power_watts: float = Field(..., gt=0)
     idle_power_watts: float | None = Field(None, ge=0)
@@ -1560,6 +1551,7 @@ class KPUMarket(BaseModel):
 # Top-level entry
 # ---------------------------------------------------------------------------
 
+
 class KPUEntry(BaseModel):
     """Complete KPU SKU catalog entry.
 
@@ -1586,13 +1578,9 @@ class KPUEntry(BaseModel):
     kpu_architecture: KPUArchitecture = Field(
         ..., description="Architectural topology (tiles, NoC, memory)"
     )
-    silicon_bin: KPUSiliconBin = Field(
-        ..., description="Per-block transistor decomposition"
-    )
+    silicon_bin: KPUSiliconBin = Field(..., description="Per-block transistor decomposition")
     clocks: KPUClocks = Field(...)
-    performance: KPUTheoreticalPerformance = Field(
-        ..., description="Roll-up peak performance"
-    )
+    performance: KPUTheoreticalPerformance = Field(..., description="Roll-up peak performance")
     power: KPUPowerSpec = Field(...)
     market: KPUMarket = Field(...)
 

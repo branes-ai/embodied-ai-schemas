@@ -19,9 +19,12 @@ NO_PUBLISHED_BITCELL = {"gf_12fdx"}
 
 def _sram(mtx, cell, cls=CircuitClass.SRAM_HD, transistors=6):
     return LibraryDensity(
-        circuit_class=cls, mtx_per_mm2=mtx, bitcell_um2=cell,
+        circuit_class=cls,
+        mtx_per_mm2=mtx,
+        bitcell_um2=cell,
         bitcell_transistors=transistors,
-        confidence=DataConfidence.THEORETICAL, source="test",
+        confidence=DataConfidence.THEORETICAL,
+        source="test",
     )
 
 
@@ -45,12 +48,17 @@ def test_a_bitcell_count_alone_is_for_sram_only():
     without one leaves it unset, so it survives a JSON round trip."""
     with pytest.raises(ValidationError, match="bitcell_transistors is for SRAM"):
         LibraryDensity(
-            circuit_class=CircuitClass.BALANCED_LOGIC, mtx_per_mm2=90.0,
-            bitcell_transistors=8, confidence=DataConfidence.THEORETICAL, source="test",
+            circuit_class=CircuitClass.BALANCED_LOGIC,
+            mtx_per_mm2=90.0,
+            bitcell_transistors=8,
+            confidence=DataConfidence.THEORETICAL,
+            source="test",
         )
     logic = LibraryDensity(
-        circuit_class=CircuitClass.BALANCED_LOGIC, mtx_per_mm2=90.0,
-        confidence=DataConfidence.THEORETICAL, source="test",
+        circuit_class=CircuitClass.BALANCED_LOGIC,
+        mtx_per_mm2=90.0,
+        confidence=DataConfidence.THEORETICAL,
+        source="test",
     )
     assert logic.bitcell_transistors is None
     again = LibraryDensity.model_validate(logic.model_dump(mode="json"))

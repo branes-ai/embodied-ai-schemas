@@ -96,10 +96,10 @@ from embodied_schemas.compute_block_common import (
     TheoreticalPerformance,
 )
 
-
 # ---------------------------------------------------------------------------
 # Helper enums
 # ---------------------------------------------------------------------------
+
 
 class DSPFabricKind(str, Enum):
     """The DSP fabric role within the chip.
@@ -142,6 +142,7 @@ class DSPDeploymentKind(str, Enum):
 # 2 for multi-fabric SoCs)
 # ---------------------------------------------------------------------------
 
+
 class DSPComputeFabric(BaseModel):
     """One compute fabric on a DSP. Most DSPs ship 2 fabrics
     (vector + tensor); Cadence Vision Q8 is the atypical single-fabric
@@ -160,7 +161,8 @@ class DSPComputeFabric(BaseModel):
         ..., description="Standard-cell library used for this fabric"
     )
     num_units: int = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description=(
             "Number of fabric units (SIMD lanes / MAC array elements / "
             "VLIW slots). Cadence Vision Q8: 32 SIMD units. TI TDA4VM "
@@ -179,7 +181,8 @@ class DSPComputeFabric(BaseModel):
         ),
     )
     energy_per_op_fp32_pj: float = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description=(
             "Energy per FP32 op in picojoules at the fabric's nominal "
             "operating point. FP32 is the canonical DSP baseline "
@@ -209,8 +212,7 @@ class DSPComputeFabric(BaseModel):
         Also rejects non-positive ops values (catches the same class
         of bug the DPU loader fix in ``graphs#202`` addressed)."""
         non_positive = [
-            precision for precision, value in self.ops_per_unit_per_clock.items()
-            if value <= 0
+            precision for precision, value in self.ops_per_unit_per_clock.items() if value <= 0
         ]
         if non_positive:
             raise ValueError(
@@ -233,6 +235,7 @@ class DSPComputeFabric(BaseModel):
 # Memory subsystem (L1 per-unit + optional L2 shared + external DRAM)
 # ---------------------------------------------------------------------------
 
+
 class DSPMemorySubsystem(BaseModel):
     """DSP memory hierarchy: L1 per-unit + optional L2 shared + external
     DRAM. Unlike TPU's Unified Buffer collapse, DSPs preserve the L1/L2
@@ -248,7 +251,8 @@ class DSPMemorySubsystem(BaseModel):
 
     # L1 per-unit
     l1_size_bytes_per_unit: int = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description=(
             "Per-unit L1 data cache + scratchpad size in bytes. Cadence "
             "Vision Q8: 32 KiB. TI C7x: 48 KiB (32 KiB cache + 16 KiB "
@@ -258,7 +262,8 @@ class DSPMemorySubsystem(BaseModel):
 
     # L2 shared (optional)
     l2_size_bytes_total: int | None = Field(
-        default=None, ge=0,
+        default=None,
+        ge=0,
         description=(
             "Total L2 size in bytes (shared across units). Cadence "
             "Vision Q8: 1 MiB. TDA4VM MSMC: 8 MiB. None for IP cores "
@@ -266,7 +271,8 @@ class DSPMemorySubsystem(BaseModel):
         ),
     )
     l2_bandwidth_gbps: float | None = Field(
-        default=None, ge=0,
+        default=None,
+        ge=0,
         description="On-chip L2 bandwidth. None when l2_size_bytes_total is None.",
     )
 
@@ -291,7 +297,8 @@ class DSPMemorySubsystem(BaseModel):
     # for IP cores assumes chip-attached LPDDR on the host SoC).
     dram_attachment: DramAttachment | None = Field(default=None)
     external_dram_access_energy_pj_per_byte: float = Field(
-        0.0, ge=0,
+        0.0,
+        ge=0,
         description="Energy per byte for external DRAM access. ~12 pJ/byte for LPDDR5.",
     )
 
@@ -316,8 +323,7 @@ class DSPMemorySubsystem(BaseModel):
                 missing.append("external_dram_type")
             if self.external_dram_size_gb is None or self.external_dram_size_gb <= 0:
                 missing.append("external_dram_size_gb")
-            if (self.external_dram_bandwidth_gbps is None
-                    or self.external_dram_bandwidth_gbps <= 0):
+            if self.external_dram_bandwidth_gbps is None or self.external_dram_bandwidth_gbps <= 0:
                 missing.append("external_dram_bandwidth_gbps")
             if self.external_dram_bandwidth_kind is None:
                 missing.append("external_dram_bandwidth_kind")
@@ -342,8 +348,10 @@ class DSPMemorySubsystem(BaseModel):
                 extras.append("external_dram_type")
             if self.external_dram_size_gb is not None and self.external_dram_size_gb > 0:
                 extras.append("external_dram_size_gb")
-            if (self.external_dram_bandwidth_gbps is not None
-                    and self.external_dram_bandwidth_gbps > 0):
+            if (
+                self.external_dram_bandwidth_gbps is not None
+                and self.external_dram_bandwidth_gbps > 0
+            ):
                 extras.append("external_dram_bandwidth_gbps")
             if self.external_dram_bandwidth_kind is not None:
                 extras.append("external_dram_bandwidth_kind")
@@ -366,13 +374,9 @@ class DSPMemorySubsystem(BaseModel):
         has_size = self.l2_size_bytes_total is not None and self.l2_size_bytes_total > 0
         has_bw = self.l2_bandwidth_gbps is not None and self.l2_bandwidth_gbps > 0
         if has_size and not has_bw:
-            raise ValueError(
-                "l2_size_bytes_total is set but l2_bandwidth_gbps is None/0"
-            )
+            raise ValueError("l2_size_bytes_total is set but l2_bandwidth_gbps is None/0")
         if has_bw and not has_size:
-            raise ValueError(
-                "l2_bandwidth_gbps is set but l2_size_bytes_total is None/0"
-            )
+            raise ValueError("l2_bandwidth_gbps is set but l2_size_bytes_total is None/0")
         return self
 
 
@@ -395,6 +399,7 @@ class DSPMemorySubsystem(BaseModel):
 # Backward-compat: ``isinstance(x, DSPThermalProfile)`` AND
 # ``isinstance(x, ThermalProfile)`` both work (same class object).
 from embodied_schemas.compute_block_common import ThermalProfile
+
 DSPThermalProfile = ThermalProfile
 
 
@@ -414,6 +419,7 @@ DSPTheoreticalPerformance = TheoreticalPerformance
 # ---------------------------------------------------------------------------
 # DSPBlock (the discriminated union member)
 # ---------------------------------------------------------------------------
+
 
 class DSPBlock(BaseModel):
     """DSP compute block. Carries the DSP-specific architectural
@@ -495,7 +501,9 @@ class DSPBlock(BaseModel):
 
     # DSP-only scheduler / mapper attributes
     min_occupancy: float = Field(
-        0.7, ge=0.0, le=1.0,
+        0.7,
+        ge=0.0,
+        le=1.0,
         description=(
             "DSPs are moderately efficient (better than CGRA/DPU FPGAs "
             "but less rigid than fixed TPUs/NPUs). Default 0.7 matches "
@@ -503,14 +511,16 @@ class DSPBlock(BaseModel):
         ),
     )
     max_concurrent_kernels: int = Field(
-        4, gt=0,
+        4,
+        gt=0,
         description=(
             "DSPs typically run 1-4 concurrent kernels. SoC-integrated "
             "DSPs may run more if SDK supports kernel queuing."
         ),
     )
     wave_quantization: int = Field(
-        4, gt=0,
+        4,
+        gt=0,
         description=(
             "SIMD lane group quantization. Informs roofline. Cadence "
             "Vision Q8 + most DSPs: 4 (matches threads_per_unit in the "
@@ -518,7 +528,8 @@ class DSPBlock(BaseModel):
         ),
     )
     vliw_issue_width: int | None = Field(
-        default=None, ge=1,
+        default=None,
+        ge=1,
         description=(
             "VLIW issue width if the DSP is VLIW. Must be >= 1 when set "
             "(non-VLIW DSPs use None). Informational only -- matters for "
@@ -562,9 +573,11 @@ class DSPBlock(BaseModel):
         enforced because some SoC YAMLs may legitimately quote
         conservative 'typical' numbers when the datasheet doesn't
         publish a single value."""
-        if (self.deployment_kind == DSPDeploymentKind.STANDALONE_IP
-                and self.memory.has_external_dram
-                and self.memory.external_dram_bandwidth_kind != "typical"):
+        if (
+            self.deployment_kind == DSPDeploymentKind.STANDALONE_IP
+            and self.memory.has_external_dram
+            and self.memory.external_dram_bandwidth_kind != "typical"
+        ):
             raise ValueError(
                 f"deployment_kind=STANDALONE_IP requires "
                 f"external_dram_bandwidth_kind='typical' (IP cores "

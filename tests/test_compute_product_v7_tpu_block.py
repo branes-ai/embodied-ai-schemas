@@ -64,10 +64,10 @@ from embodied_schemas.kpu import (
 )
 from embodied_schemas.process_node import CircuitClass, DataConfidence
 
-
 # ---------------------------------------------------------------------------
 # Fixtures: TPU-v4-shaped TPU block
 # ---------------------------------------------------------------------------
+
 
 @pytest.fixture
 def tpu_v4_fabric() -> TPUComputeFabric:
@@ -102,7 +102,7 @@ def tpu_v4_memory() -> TPUMemorySubsystem:
     """32 MiB UB + 32 GiB HBM2e at 1.2 TB/s."""
     return TPUMemorySubsystem(
         on_chip_bandwidth_gbps=2000.0,
-        unified_buffer_size_kib=32 * 1024,    # 32 MiB
+        unified_buffer_size_kib=32 * 1024,  # 32 MiB
         unified_buffer_access_energy_pj_per_byte=0.5,
         has_external_dram=True,
         dram_attachment=DramAttachment.CHIP_ATTACHED,
@@ -157,6 +157,7 @@ def tpu_block(tpu_v4_fabric, tpu_v4_tile_energies, tpu_v4_memory, tpu_v4_noc) ->
 # 1. TPUBlock constructs and dispatches via discriminator
 # ---------------------------------------------------------------------------
 
+
 def test_block_kind_tpu_added_in_v7():
     assert BlockKind.TPU.value == "tpu"
     kinds = {k.value for k in BlockKind}
@@ -180,6 +181,7 @@ def test_tpu_block_constructs(tpu_block):
 def test_anyblock_dispatches_to_tpu_block(tpu_block):
     """AnyBlock discriminated union should validate TPUBlock dict-form data."""
     from pydantic import TypeAdapter
+
     adapter = TypeAdapter(AnyBlock)
     payload = tpu_block.model_dump()
     parsed = adapter.validate_python(payload)
@@ -191,6 +193,7 @@ def test_anyblock_still_dispatches_other_block_kinds():
     """v7 must not break dispatch of KPU/GPU/CPU/NPU/CGRA/DPU."""
     from pydantic import TypeAdapter
     from embodied_schemas.loaders import load_compute_products
+
     products = load_compute_products()
     adapter = TypeAdapter(AnyBlock)
     by_kind = {}
@@ -204,13 +207,13 @@ def test_anyblock_still_dispatches_other_block_kinds():
         assert by_kind.get(kind), f"no {kind} block in catalog"
         block = by_kind[kind][0]
         parsed = adapter.validate_python(block.model_dump())
-        assert (parsed.kind.value if hasattr(parsed.kind, "value")
-                else str(parsed.kind)) == kind
+        assert (parsed.kind.value if hasattr(parsed.kind, "value") else str(parsed.kind)) == kind
 
 
 # ---------------------------------------------------------------------------
 # 2. Schema invariants
 # ---------------------------------------------------------------------------
+
 
 def test_external_dram_true_requires_all_fields(tpu_v4_memory):
     """has_external_dram=True with missing external_dram_* fields must fail."""
@@ -237,7 +240,7 @@ def test_tpu_compute_fabric_requires_int_or_bf16():
         TPUComputeFabric(
             fabric_kind=TPUFabricKind.TPU_V2_PLUS,
             circuit_class=CircuitClass.BALANCED_LOGIC,
-            ops_per_unit_per_clock={"fp32": 2},   # invalid -- no INT/BF16
+            ops_per_unit_per_clock={"fp32": 2},  # invalid -- no INT/BF16
             energy_per_op_bf16_pj=0.225,
         )
 
@@ -250,7 +253,7 @@ def test_tpu_compute_fabric_rejects_non_positive_ops():
         TPUComputeFabric(
             fabric_kind=TPUFabricKind.TPU_V2_PLUS,
             circuit_class=CircuitClass.BALANCED_LOGIC,
-            ops_per_unit_per_clock={"bf16": 0},   # invalid -- zero cap
+            ops_per_unit_per_clock={"bf16": 0},  # invalid -- zero cap
             energy_per_op_bf16_pj=0.225,
         )
 
@@ -258,7 +261,7 @@ def test_tpu_compute_fabric_rejects_non_positive_ops():
 def test_tpu_block_noc_unit_count_must_match(tpu_block):
     """noc.unit_count must equal num_mxus."""
     payload = tpu_block.model_dump()
-    payload["noc"]["unit_count"] = 4   # doesn't match num_mxus=2
+    payload["noc"]["unit_count"] = 4  # doesn't match num_mxus=2
     with pytest.raises(ValidationError, match=r"noc\.unit_count.*must equal num_mxus"):
         TPUBlock(**payload)
 
@@ -266,7 +269,7 @@ def test_tpu_block_noc_unit_count_must_match(tpu_block):
 def test_tpu_block_mxu_dim_rejects_non_canonical_values(tpu_block):
     """MXU dimensions must be in the canonical TPU set {64, 128, 256, 512}."""
     payload = tpu_block.model_dump()
-    payload["mxu_dim_rows"] = 100   # not in canonical set
+    payload["mxu_dim_rows"] = 100  # not in canonical set
     with pytest.raises(ValidationError, match=r"mxu_dim_rows.*not in the canonical TPU set"):
         TPUBlock(**payload)
 
@@ -276,19 +279,23 @@ def test_tpu_block_accepts_v1_size_256x256(tpu_v4_fabric, tpu_v4_tile_energies, 
     v1_noc = TPUOnDieFabric(
         topology=TPUNoCTopology.CROSSBAR,
         bisection_bandwidth_gbps=500.0,
-        unit_count=1,   # v1 has 1 MXU
+        unit_count=1,  # v1 has 1 MXU
         flit_size_bytes=32,
         hop_latency_ns=1.0,
         pj_per_flit_per_hop=2.0,
     )
     block = TPUBlock(
-        num_mxus=1, mxu_dim_rows=256, mxu_dim_cols=256,
-        weight_tile_size_kib=64, weight_fifo_depth=4,
+        num_mxus=1,
+        mxu_dim_rows=256,
+        mxu_dim_cols=256,
+        weight_tile_size_kib=64,
+        weight_fifo_depth=4,
         pipeline_fill_cycles=256,
         accumulator_size_kib_per_mxu=4096,
         tile_energy_coefficients=tpu_v4_tile_energies,
         compute_fabrics=[tpu_v4_fabric],
-        memory=tpu_v4_memory, noc=v1_noc,
+        memory=tpu_v4_memory,
+        noc=v1_noc,
     )
     assert block.mxu_dim_rows == 256
     assert block.mxu_dim_cols == 256
@@ -313,15 +320,19 @@ def test_tpu_block_ici_consistency_bandwidth_without_port(tpu_block):
 def test_tpu_block_no_ici_is_valid(tpu_v4_fabric, tpu_v4_tile_energies, tpu_v4_memory, tpu_v4_noc):
     """tpu_edge_pro will have ici_port_count=0 (no pod). Schema must accept this."""
     block = TPUBlock(
-        num_mxus=2, mxu_dim_rows=128, mxu_dim_cols=128,
-        weight_tile_size_kib=32, weight_fifo_depth=2,
+        num_mxus=2,
+        mxu_dim_rows=128,
+        mxu_dim_cols=128,
+        weight_tile_size_kib=32,
+        weight_fifo_depth=2,
         pipeline_fill_cycles=128,
         accumulator_size_kib_per_mxu=2048,
         tile_energy_coefficients=tpu_v4_tile_energies,
-        ici_port_count=0,   # no ICI
+        ici_port_count=0,  # no ICI
         ici_bandwidth_per_port_gbps=0.0,
         compute_fabrics=[tpu_v4_fabric],
-        memory=tpu_v4_memory, noc=tpu_v4_noc,
+        memory=tpu_v4_memory,
+        noc=tpu_v4_noc,
     )
     assert block.ici_port_count == 0
     assert block.ici_bandwidth_per_port_gbps == 0.0
@@ -335,7 +346,7 @@ def test_thermal_profile_efficiency_must_be_unit_fraction():
             cooling_solution_id="liquid_cooled",
             clock_mhz=1050.0,
             dvfs_enabled=False,
-            efficiency_factor_by_precision={"bf16": 1.5},   # invalid
+            efficiency_factor_by_precision={"bf16": 1.5},  # invalid
         )
 
 
@@ -347,25 +358,29 @@ def test_extra_fields_forbidden_on_tpu_block(tpu_block):
 def test_tpu_block_requires_at_least_one_fabric(tpu_v4_tile_energies, tpu_v4_memory, tpu_v4_noc):
     with pytest.raises(ValidationError, match="compute_fabrics"):
         TPUBlock(
-            num_mxus=2, mxu_dim_rows=128, mxu_dim_cols=128,
-            weight_tile_size_kib=32, weight_fifo_depth=2,
-            pipeline_fill_cycles=128, accumulator_size_kib_per_mxu=2048,
+            num_mxus=2,
+            mxu_dim_rows=128,
+            mxu_dim_cols=128,
+            weight_tile_size_kib=32,
+            weight_fifo_depth=2,
+            pipeline_fill_cycles=128,
+            accumulator_size_kib_per_mxu=2048,
             tile_energy_coefficients=tpu_v4_tile_energies,
-            compute_fabrics=[],   # empty
-            memory=tpu_v4_memory, noc=tpu_v4_noc,
+            compute_fabrics=[],  # empty
+            memory=tpu_v4_memory,
+            noc=tpu_v4_noc,
         )
 
 
 def test_tpu_theoretical_performance_negative_value_rejected():
     with pytest.raises(ValidationError, match=r"must be >= 0"):
-        TPUTheoreticalPerformance(
-            peak_ops_per_sec_by_precision={"bf16": -1.0}
-        )
+        TPUTheoreticalPerformance(peak_ops_per_sec_by_precision={"bf16": -1.0})
 
 
 # ---------------------------------------------------------------------------
 # 3. Fifth cross-block-kind type reuse
 # ---------------------------------------------------------------------------
+
 
 def test_tpu_on_die_fabric_reuses_data_confidence(tpu_v4_noc):
     """TPUOnDieFabric.confidence reuses DataConfidence (same as
@@ -386,14 +401,13 @@ def test_memory_type_covers_all_5_tpu_sku_memories():
     """Cover-test: MemoryType has all the memories the 5 TPU SKUs use."""
     expected = {"hbm", "hbm2", "hbm3", "ddr3", "lpddr4x"}
     available = {m.value.lower() for m in MemoryType}
-    assert expected.issubset(available), (
-        f"MemoryType missing: {expected - available}"
-    )
+    assert expected.issubset(available), f"MemoryType missing: {expected - available}"
 
 
 # ---------------------------------------------------------------------------
 # 4. ComputeProduct end-to-end with a TPU die
 # ---------------------------------------------------------------------------
+
 
 def _tpu_v4_silicon_bin() -> KPUSiliconBin:
     return KPUSiliconBin(
@@ -402,7 +416,8 @@ def _tpu_v4_silicon_bin() -> KPUSiliconBin:
                 name="mxu_array",
                 circuit_class=CircuitClass.BALANCED_LOGIC,
                 transistor_source=TransistorSource(
-                    kind=TransistorSourceKind.FIXED, mtx=50000.0,   # ~50B for full v4 chip
+                    kind=TransistorSourceKind.FIXED,
+                    mtx=50000.0,  # ~50B for full v4 chip
                 ),
             ),
         ]
@@ -428,14 +443,15 @@ def test_compute_product_with_tpu_die_round_trips(tpu_block):
         name="Google TPU v4",
         vendor="google",
         kind=ProductKind.CHIP,
-        packaging=Packaging(kind=PackagingKind.MONOLITHIC, num_dies=1,
-                            package_type="datacenter_oam"),
+        packaging=Packaging(
+            kind=PackagingKind.MONOLITHIC, num_dies=1, package_type="datacenter_oam"
+        ),
         lifecycle=LifecycleStatus.PRODUCTION,
         dies=[
             Die(
                 die_id="tpu_v4_die",
                 die_role=DieRole.COMPUTE,
-                process_node_id="tsmc_n7",   # already in catalog
+                process_node_id="tsmc_n7",  # already in catalog
                 die_size_mm2=600.0,
                 transistors_billion=50.0,
                 silicon_bin=_tpu_v4_silicon_bin(),
@@ -480,10 +496,12 @@ def test_compute_product_with_tpu_die_round_trips(tpu_block):
 # 5. Existing v1-v6 YAMLs still validate (additive guarantee)
 # ---------------------------------------------------------------------------
 
+
 def test_v7_does_not_break_existing_catalog():
     """v7 must keep the v6 catalog loading cleanly (12 KPU + 2 GPU +
     1 CPU + 3 NPU + 1 CGRA + 1 DPU = 20 ComputeProducts)."""
     from embodied_schemas.loaders import load_compute_products
+
     products = load_compute_products()
 
     counts = {"kpu": 0, "gpu": 0, "cpu": 0, "npu": 0, "cgra": 0, "dpu": 0, "tpu": 0}

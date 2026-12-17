@@ -227,7 +227,8 @@ def test_systolic_logic_round_trips():
     ]
     t = SystolicTile.model_validate(_systolic(logic=logic))
     assert [p.part for p in t.logic] == [
-        SystolicTileLogicPart.COMBINER, SystolicTileLogicPart.QUEUES
+        SystolicTileLogicPart.COMBINER,
+        SystolicTileLogicPart.QUEUES,
     ]
     assert t.logic[0].storage_bits == 0 and t.logic[0].control_transistors == 1234
     assert t.logic[1].storage_bits == 500 and t.logic[1].control_transistors == 0

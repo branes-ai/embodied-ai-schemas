@@ -101,15 +101,17 @@ def epyc_io_block(epyc_io_die) -> IOBlock:
 # node per AMD Oct 2024 but not yet in catalog) + tsmc_n6 (Turin IOD).
 # ---------------------------------------------------------------------------
 
+
 def test_process_nodes_present():
     nodes = load_process_nodes()
     assert "tsmc_n4p" in nodes  # Zen 5c CCDs (placeholder; N3E pending)
-    assert "tsmc_n6" in nodes   # Turin IOD
+    assert "tsmc_n6" in nodes  # Turin IOD
 
 
 # ---------------------------------------------------------------------------
 # Top-level identity and packaging
 # ---------------------------------------------------------------------------
+
 
 def test_identity(epyc):
     assert epyc.id == "amd_epyc_9965_sp5"
@@ -122,13 +124,14 @@ def test_packaging_still_13_dies(epyc):
     chiplet count (12 CCDs + 1 IOD). The dies[] aggregation (2 entries)
     is the schema's modeling convention."""
     assert epyc.packaging.kind == PackagingKind.CHIPLET
-    assert epyc.packaging.num_dies == 13       # same chiplet count as 9654
+    assert epyc.packaging.num_dies == 13  # same chiplet count as 9654
     assert epyc.packaging.package_type == "sp5"
 
 
 # ---------------------------------------------------------------------------
 # Multi-die structure (v13 rewrite)
 # ---------------------------------------------------------------------------
+
 
 def test_dies_aggregation_is_two_entries(epyc):
     """v13: dies[] aggregates the 12 CCDs into 1 compute die + 1 IOD die."""
@@ -148,7 +151,7 @@ def test_compute_die_geometry(epyc_compute_die):
 def test_io_die_geometry(epyc_io_die):
     """IO die: NEW Turin IOD (distinct from Genoa IOD). 400 mm^2,
     ~13 B tx, process node tsmc_n6."""
-    assert epyc_io_die.die_id == "turin_iod"   # distinct from Genoa's "genoa_iod"
+    assert epyc_io_die.die_id == "turin_iod"  # distinct from Genoa's "genoa_iod"
     assert epyc_io_die.die_size_mm2 == 400.0
     assert epyc_io_die.transistors_billion == 13.0
     assert epyc_io_die.process_node_id == "tsmc_n6"
@@ -169,6 +172,7 @@ def test_die_sums_preserve_prior_headline_values(epyc):
 # IFOP interconnects (v13 new modeling)
 # ---------------------------------------------------------------------------
 
+
 def test_compute_die_has_ifop_interconnects(epyc_compute_die):
     """v13 new: compute die's interconnects[] models the 12 IFOP links
     to the Turin IOD (same SerDes as Genoa, same per-link bandwidth)."""
@@ -177,7 +181,7 @@ def test_compute_die_has_ifop_interconnects(epyc_compute_die):
     assert ifop.interconnect_id == "ifop_compute_to_iod"
     assert ifop.level == InterconnectLevel.DIE_TO_DIE
     assert ifop.topology == TopologyKind.POINT_TO_POINT
-    assert ifop.num_links == 12   # one IFOP per CCD (12 CCDs in Turin Dense)
+    assert ifop.num_links == 12  # one IFOP per CCD (12 CCDs in Turin Dense)
     assert ifop.coherent is True
     assert ifop.per_link_bandwidth_gbps == pytest.approx(36.0)
 
@@ -191,6 +195,7 @@ def test_io_die_interconnects_empty(epyc_io_die):
 # ---------------------------------------------------------------------------
 # CPUBlock shape -- single homogeneous cluster of 192 Zen 5c cores
 # ---------------------------------------------------------------------------
+
 
 def test_cpu_block_headline(epyc_cpu_block):
     assert epyc_cpu_block.total_effective_cores == 192
@@ -212,7 +217,7 @@ def test_zen5_l1d_enlarged_to_48kib(epyc_cpu_block):
     """Zen 5 enlarged L1D from 32 KB (Zen 4) to 48 KB. Cross-arch invariant."""
     cluster = epyc_cpu_block.core_clusters[0]
     assert cluster.l1_kib_per_core == 48
-    assert cluster.l2_kib_per_core == 1024   # L2 unchanged
+    assert cluster.l2_kib_per_core == 1024  # L2 unchanged
 
 
 def test_zen5_avx512_fabric(epyc_cpu_block):
@@ -234,8 +239,8 @@ def test_cpu_block_memory_ddr5_6000(epyc_cpu_block):
     mem = epyc_cpu_block.memory
     assert mem.memory_type == MemoryType.DDR5
     assert mem.memory_controllers == 12
-    assert mem.memory_bandwidth_gbps == 576.0       # 12 * 6000 MT/s * 8 B
-    assert mem.l3_total_kib == 393216               # 384 MiB
+    assert mem.memory_bandwidth_gbps == 576.0  # 12 * 6000 MT/s * 8 B
+    assert mem.l3_total_kib == 393216  # 384 MiB
     assert mem.coherence_protocol == "directory_mesi"
 
 
@@ -248,6 +253,7 @@ def test_cpu_block_noc_has_12_ccds(epyc_cpu_block):
 # ---------------------------------------------------------------------------
 # IOBlock shape (v13 NEW) -- Turin IOD with DDR5-6000 + CXL 2.0
 # ---------------------------------------------------------------------------
+
 
 def test_io_block_kind_dispatches(epyc_io_block):
     """v13: discriminator dispatches to IOBlock."""
@@ -269,7 +275,7 @@ def test_io_block_coherence_fabric_is_infinity_fabric(epyc_io_block):
     """INFINITY_FABRIC topology (same family as Genoa, wider routers)."""
     fabric = epyc_io_block.coherence_fabric
     assert fabric.topology == IOFabricTopology.INFINITY_FABRIC
-    assert fabric.unit_count == 12   # one stop per CCD
+    assert fabric.unit_count == 12  # one stop per CCD
     assert fabric.bisection_bandwidth_gbps == 2048.0
 
 
@@ -298,12 +304,13 @@ def test_io_block_security_and_management(epyc_io_block):
     assert epyc_io_block.security_processor_kind == "AMD PSP"
     assert epyc_io_block.power_management_controller is True
     assert epyc_io_block.boot_rom_present is True
-    assert epyc_io_block.idle_power_watts == 45.0   # vs Genoa IOD's 40.0
+    assert epyc_io_block.idle_power_watts == 45.0  # vs Genoa IOD's 40.0
 
 
 # ---------------------------------------------------------------------------
 # Cross-SKU distinct-IOD invariants (Turin IOD vs Genoa IOD)
 # ---------------------------------------------------------------------------
+
 
 def test_io_die_distinct_from_genoa_iod(all_products):
     """Turin IOD is silicon-level distinct from Genoa IOD. Pin the
@@ -372,6 +379,7 @@ def test_io_block_distinct_from_genoa_io_block(all_products):
 # Power + market
 # ---------------------------------------------------------------------------
 
+
 def test_power_envelope_500w(epyc):
     """Turin Dense: 500W TDP, cTDP 400-550W (higher than Genoa / Bergamo's 360W)."""
     assert epyc.power.tdp_watts == 500.0
@@ -391,6 +399,7 @@ def test_market(epyc):
 # ---------------------------------------------------------------------------
 # Performance roll-up + cross-SKU comparisons
 # ---------------------------------------------------------------------------
+
 
 def test_performance_rollup(epyc):
     """192 cores * 16 ops/cycle * 3.4 GHz = 10.44 TFLOPS FP32."""
@@ -414,6 +423,7 @@ def test_turin_dense_roughly_2x_bergamo(all_products):
 # ---------------------------------------------------------------------------
 # Silicon-bin reconciliation (per-die after v13)
 # ---------------------------------------------------------------------------
+
 
 def test_compute_die_silicon_bin_sums_to_compute_tx(epyc_compute_die):
     """Compute die's silicon_bin Mtx sum must match compute die's

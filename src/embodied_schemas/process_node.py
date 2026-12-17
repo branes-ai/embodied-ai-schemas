@@ -150,9 +150,7 @@ class MetalStack(BaseModel):
         None,
         description="The tiers, e.g. '1x M1-M3 (40 nm pitch), 2x M4-M7, 4x M8-M9, 2 thick'",
     )
-    backside_power: BacksidePower = Field(
-        BacksidePower.NONE, description="Backside power delivery"
-    )
+    backside_power: BacksidePower = Field(BacksidePower.NONE, description="Backside power delivery")
     confidence: DataConfidence = Field(..., description="Provenance confidence")
     source: str = Field(..., description="Citation")
     notes: str | None = Field(None, description="Caveats, e.g. what the layer count counts")
@@ -173,13 +171,13 @@ class IOPad(BaseModel):
     pitch_um: float | None = Field(None, gt=0, allow_inf_nan=False, description="Pad pitch (um)")
     width_um: float | None = Field(None, gt=0, allow_inf_nan=False, description="Pad width (um)")
     height_um: float | None = Field(None, gt=0, allow_inf_nan=False, description="Pad height (um)")
-    arrangement: PadArrangement | None = Field(None,description="Inline or staggered")
+    arrangement: PadArrangement | None = Field(None, description="Inline or staggered")
     bump_pitch_um: float | None = Field(
         None, gt=0, allow_inf_nan=False, description="Flip-chip bump pitch (um)"
     )
-    confidence: DataConfidence = Field(...,description="Provenance confidence")
-    source: str = Field(...,description="Citation")
-    notes: str | None = Field(None,description="Caveats")
+    confidence: DataConfidence = Field(..., description="Provenance confidence")
+    source: str = Field(..., description="Citation")
+    notes: str | None = Field(None, description="Caveats")
 
     model_config = {"extra": "forbid"}
 
@@ -211,8 +209,8 @@ class GateDelays(BaseModel):
     nand2_fo4: dict[Corner, CornerDelay] = Field(
         default_factory=dict, description="NAND2 FO4 delay per corner"
     )
-    confidence: DataConfidence = Field(...,description="Provenance confidence")
-    source: str = Field(...,description="Citation")
+    confidence: DataConfidence = Field(..., description="Provenance confidence")
+    source: str = Field(..., description="Citation")
     notes: str | None = Field(
         None, description="Caveats, e.g. a ring oscillator's stage delay, not an FO4"
     )
@@ -229,9 +227,7 @@ class LibraryDensity(BaseModel):
     """
 
     circuit_class: CircuitClass = Field(..., description="Library classification")
-    mtx_per_mm2: float = Field(
-        ..., gt=0, description="Transistor density in millions per mm^2"
-    )
+    mtx_per_mm2: float = Field(..., gt=0, description="Transistor density in millions per mm^2")
     library_name: str | None = Field(
         None,
         description="Foundry's library name, e.g., '9T-HD', 'HPC+', 'ULL-LVT'",
@@ -292,8 +288,7 @@ class LibraryDensity(BaseModel):
         """An array of bitcells alone reaches bitcell_transistors / bitcell_um2:
         no SRAM density can exceed its own bitcell's (graphs#371)."""
         logic_only = {
-            name for name in ("track_height", "mgates_per_mm2")
-            if getattr(self, name) is not None
+            name for name in ("track_height", "mgates_per_mm2") if getattr(self, name) is not None
         }
         if logic_only and self.circuit_class not in LOGIC_CLASSES:
             raise ValueError(
@@ -303,7 +298,8 @@ class LibraryDensity(BaseModel):
         is_sram = self.circuit_class in BITCELL_CLASSES
         if not is_sram:
             given = {
-                name for name in ("bitcell_um2", "bitcell_transistors")
+                name
+                for name in ("bitcell_um2", "bitcell_transistors")
                 if getattr(self, name) is not None
             }
             if given:
@@ -346,9 +342,7 @@ class ProcessNodeEntry(BaseModel):
     node_name: str = Field(
         ..., description="Foundry's marketing name, e.g., 'N16', '12FDX', '8LPP'"
     )
-    node_nm: int = Field(
-        ..., gt=0, description="Marketing-rounded process node in nanometers"
-    )
+    node_nm: int = Field(..., gt=0, description="Marketing-rounded process node in nanometers")
 
     # Topology
     transistor_topology: TransistorTopology = Field(
@@ -369,9 +363,7 @@ class ProcessNodeEntry(BaseModel):
         default_factory=list,
         description="Threshold-voltage options offered, e.g., ['LVT','SVT','HVT','RVT']",
     )
-    nominal_vdd_v: float = Field(
-        ..., gt=0, description="Nominal core supply voltage in volts"
-    )
+    nominal_vdd_v: float = Field(..., gt=0, description="Nominal core supply voltage in volts")
 
     # Per-library data
     densities: dict[CircuitClass, LibraryDensity] = Field(
@@ -447,7 +439,8 @@ class ProcessNodeEntry(BaseModel):
         ),
     )
     dram_io_pj_per_byte: float | None = Field(
-        None, ge=0,
+        None,
+        ge=0,
         description=(
             "PHY-side DRAM I/O energy in pJ per byte transferred at the chip "
             "package boundary. Excludes the DRAM die's internal energy. "
@@ -521,9 +514,7 @@ class ProcessNodeEntry(BaseModel):
         description="When the generation reached volume production; the prevailing-node rule "
         "(availability.py) dates the node by it",
     )
-    source: str = Field(
-        ..., description="Top-level citation for the entry as a whole"
-    )
+    source: str = Field(..., description="Top-level citation for the entry as a whole")
     confidence: DataConfidence = Field(
         ..., description="Roll-up confidence; weakest of any library entry"
     )
@@ -594,9 +585,7 @@ class ProcessNodeEntry(BaseModel):
         """True if this node has a library entry for ``circuit_class``."""
         return circuit_class in self.densities
 
-    def composite_density(
-        self, area_mm2_by_class: dict[CircuitClass, float]
-    ) -> float:
+    def composite_density(self, area_mm2_by_class: dict[CircuitClass, float]) -> float:
         """Area-weighted composite density across the supplied block areas.
 
         Used by the composite_density_envelope validator: a real chip's

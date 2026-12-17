@@ -42,6 +42,7 @@ def qrb5165_block(qrb5165) -> DSPBlock:
 # Catalog: second Qualcomm DSP
 # ---------------------------------------------------------------------------
 
+
 def test_qualcomm_vendor_has_at_least_two_skus(all_products):
     qualcomm_skus = {s for s, cp in all_products.items() if cp.vendor == "qualcomm"}
     assert {"qualcomm_sa8775p", "qualcomm_qrb5165"}.issubset(qualcomm_skus)
@@ -49,8 +50,7 @@ def test_qualcomm_vendor_has_at_least_two_skus(all_products):
 
 def test_catalog_dsp_count_at_least_nine(all_products):
     dsp_count = sum(
-        1 for cp in all_products.values()
-        if cp.dies and cp.dies[0].blocks[0].kind == "dsp"
+        1 for cp in all_products.values() if cp.dies and cp.dies[0].blocks[0].kind == "dsp"
     )
     assert dsp_count >= 9
 
@@ -59,6 +59,7 @@ def test_catalog_dsp_count_at_least_nine(all_products):
 # QRB5165-specific: 7nm, 15 TOPS, single profile, HTA+HVX
 # ---------------------------------------------------------------------------
 
+
 def test_qrb5165_process_node_is_tsmc_n7(qrb5165):
     """7nm TSMC (Snapdragon 865 generation; vs SA8775P's 5nm)."""
     assert qrb5165.dies[0].process_node_id == "tsmc_n7"
@@ -66,8 +67,7 @@ def test_qrb5165_process_node_is_tsmc_n7(qrb5165):
 
 def test_qrb5165_int8_peak_is_15_tops(qrb5165_block):
     """Qualcomm-marketed 15 TOPS INT8 (vs SA8775P's 32)."""
-    int8_peak = qrb5165_block.theoretical_performance \
-        .peak_ops_per_sec_by_precision["int8"]
+    int8_peak = qrb5165_block.theoretical_performance.peak_ops_per_sec_by_precision["int8"]
     assert int8_peak == pytest.approx(15e12, rel=0.01)
 
 
@@ -108,6 +108,7 @@ def test_qrb5165_default_thermal_profile(qrb5165_block):
 # Memory: LPDDR5 quad-channel (smaller than SA8775P)
 # ---------------------------------------------------------------------------
 
+
 def test_qrb5165_lpddr5_quad_channel(qrb5165_block):
     """44 GB/s LPDDR5 (vs SA8775P's 90 GB/s)."""
     mem = qrb5165_block.memory
@@ -121,6 +122,7 @@ def test_qrb5165_lpddr5_quad_channel(qrb5165_block):
 # ---------------------------------------------------------------------------
 # Common features
 # ---------------------------------------------------------------------------
+
 
 def test_qrb5165_deployment_kind_soc_integrated(qrb5165_block):
     assert qrb5165_block.deployment_kind == DSPDeploymentKind.SOC_INTEGRATED

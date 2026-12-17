@@ -132,9 +132,7 @@ class TestStillFlagged:
         assert f.ip_ids == ["openedges_lpddr5x_5_4x_4_phy"]
 
 
-@pytest.mark.parametrize(
-    "pid", [p for p in PRODUCTS if "kpu_" in p and p.endswith("_12nm_gf_fdx")]
-)
+@pytest.mark.parametrize("pid", [p for p in PRODUCTS if "kpu_" in p and p.endswith("_12nm_gf_fdx")])
 def test_12fdx_designs_are_marked_to_be_validated(pid):
     """GF 12FDX has neither a production date nor a known PHY: kept, but marked."""
     tbv = " ".join(PRODUCTS[pid].to_be_validated)
@@ -147,7 +145,7 @@ def test_every_kpu_chip_off_12fdx_has_a_die_cost():
     for pid, product in PRODUCTS.items():
         if not pid.startswith("kpu_"):
             continue
-        cost = product.swapc2.cost.die_cost_usd if product.swapc2 else None
+        cost = product.swapc2.cost.die_cost_usd if product.swapc2 and product.swapc2.cost else None
         if pid.endswith("_12nm_gf_fdx"):
             assert cost is None and "no cost estimate" in " ".join(product.to_be_validated)
         else:

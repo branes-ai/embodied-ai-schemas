@@ -50,6 +50,7 @@ def npm11_block(npm11) -> DSPBlock:
 # Catalog: CEVA NPM11 lives in new ceva/ vendor directory
 # ---------------------------------------------------------------------------
 
+
 def test_catalog_includes_ceva_neupro_npm11(all_products):
     ceva_skus = sorted(s for s, cp in all_products.items() if cp.vendor == "ceva")
     assert ceva_skus == ["ceva_neupro_m_npm11"]
@@ -60,8 +61,7 @@ def test_catalog_dsp_count_at_least_three(all_products):
     this SKU's PR baseline. Subset semantics so further DSP follow-ups
     (graphs#223) don't regress this test."""
     dsp_count = sum(
-        1 for cp in all_products.values()
-        if cp.dies and cp.dies[0].blocks[0].kind == "dsp"
+        1 for cp in all_products.values() if cp.dies and cp.dies[0].blocks[0].kind == "dsp"
     )
     assert dsp_count >= 3
 
@@ -69,6 +69,7 @@ def test_catalog_dsp_count_at_least_three(all_products):
 # ---------------------------------------------------------------------------
 # Identity / packaging
 # ---------------------------------------------------------------------------
+
 
 def test_npm11_identity(npm11):
     assert npm11.id == "ceva_neupro_m_npm11"
@@ -89,6 +90,7 @@ def test_npm11_process_node(npm11):
 # ---------------------------------------------------------------------------
 # DSPBlock content: tensor + vector multi-fabric (tensor FIRST)
 # ---------------------------------------------------------------------------
+
 
 def test_npm11_deployment_kind_standalone_ip(npm11_block):
     assert npm11_block.deployment_kind == DSPDeploymentKind.STANDALONE_IP
@@ -124,28 +126,26 @@ def test_npm11_vector_fabric_is_second(npm11_block):
 
 def test_npm11_int8_peak_matches_marketed(npm11_block):
     """64 tensor units * 312 ops/cycle * 1.0 GHz = 19.97 TOPS (~20 marketed)."""
-    int8_peak = npm11_block.theoretical_performance \
-        .peak_ops_per_sec_by_precision["int8"]
+    int8_peak = npm11_block.theoretical_performance.peak_ops_per_sec_by_precision["int8"]
     assert int8_peak == pytest.approx(20e12, rel=0.01)
 
 
 def test_npm11_int4_peak_is_2x_int8(npm11_block):
     """INT4: 2x INT8 throughput (40 TOPS) -- NeuPro-M's INT4 capability."""
-    int4_peak = npm11_block.theoretical_performance \
-        .peak_ops_per_sec_by_precision["int4"]
+    int4_peak = npm11_block.theoretical_performance.peak_ops_per_sec_by_precision["int4"]
     assert int4_peak == pytest.approx(40e12, rel=0.01)
 
 
 def test_npm11_fp16_peak_matches_marketed(npm11_block):
     """64 vector units * 156 ops/cycle * 1.0 GHz = 9.98 TFLOPS (~10 marketed)."""
-    fp16_peak = npm11_block.theoretical_performance \
-        .peak_ops_per_sec_by_precision["fp16"]
+    fp16_peak = npm11_block.theoretical_performance.peak_ops_per_sec_by_precision["fp16"]
     assert fp16_peak == pytest.approx(10e12, rel=0.01)
 
 
 # ---------------------------------------------------------------------------
 # Memory subsystem
 # ---------------------------------------------------------------------------
+
 
 def test_npm11_memory_typical_chip_attached(npm11_block):
     mem = npm11_block.memory
@@ -166,6 +166,7 @@ def test_npm11_l1_l2_consistent(npm11_block):
 # Single thermal profile
 # ---------------------------------------------------------------------------
 
+
 def test_npm11_single_thermal_profile(npm11_block):
     assert len(npm11_block.thermal_profiles) == 1
     assert npm11_block.default_thermal_profile_name == "2W"
@@ -182,6 +183,7 @@ def test_npm11_default_precision(npm11_block):
 # ---------------------------------------------------------------------------
 # Chip-level power
 # ---------------------------------------------------------------------------
+
 
 def test_npm11_chip_power_envelope(npm11):
     assert npm11.power.tdp_watts == 2.0

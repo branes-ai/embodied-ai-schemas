@@ -265,9 +265,7 @@ class Registry:
             return []
 
         return [
-            self.hardware[hw_id]
-            for hw_id in model.compatible_hardware
-            if hw_id in self.hardware
+            self.hardware[hw_id] for hw_id in model.compatible_hardware if hw_id in self.hardware
         ]
 
     def get_compatible_models(self, hardware_id: str) -> list[ModelEntry]:
@@ -533,8 +531,7 @@ class Registry:
         Returns:
             List of CPUEntry instances for that socket
         """
-        return [cpu for cpu in self.cpus
-                if cpu.platform and cpu.platform.socket.value == socket]
+        return [cpu for cpu in self.cpus if cpu.platform and cpu.platform.socket.value == socket]
 
     def get_architecture_operators(self, arch_id: str) -> list[OperatorEntry]:
         """Get all operator entries referenced by an architecture.
@@ -582,8 +579,7 @@ class Registry:
         Returns:
             List of SoftwareArchitecture instances for that platform
         """
-        return [arch for arch in self.architectures
-                if arch.platform_type == platform_type]
+        return [arch for arch in self.architectures if arch.platform_type == platform_type]
 
     # =========================================================================
     # NPU Query Methods
@@ -623,10 +619,7 @@ class Registry:
         Returns:
             List of NPUEntry instances within the range
         """
-        return [
-            npu for npu in self.npus
-            if min_tops <= npu.compute.peak_tops_int8 <= max_tops
-        ]
+        return [npu for npu in self.npus if min_tops <= npu.compute.peak_tops_int8 <= max_tops]
 
     def get_npus_by_efficiency(self, min_tops_per_watt: float) -> list[NPUEntry]:
         """Get all NPUs meeting a minimum efficiency threshold.
@@ -638,7 +631,8 @@ class Registry:
             List of NPUEntry instances meeting the threshold
         """
         return [
-            npu for npu in self.npus
+            npu
+            for npu in self.npus
             if npu.efficiency_tops_per_watt is not None
             and npu.efficiency_tops_per_watt >= min_tops_per_watt
         ]
@@ -694,10 +688,7 @@ class Registry:
         # Extract architecture key from ID (e.g., 'intel_raptor_lake' -> 'raptor_lake')
         arch_key = arch_id.split("_", 1)[-1] if "_" in arch_id else arch_id
 
-        return [
-            cpu for cpu in self.cpus
-            if cpu.architecture.value == arch_key
-        ]
+        return [cpu for cpu in self.cpus if cpu.architecture.value == arch_key]
 
     # =========================================================================
     # Capability Tier Query Methods
@@ -719,7 +710,9 @@ class Registry:
                 return tier
         return None
 
-    def get_profiles_for_tier(self, tier_name: str | CapabilityTierName) -> list[MissionProfileEntry]:
+    def get_profiles_for_tier(
+        self, tier_name: str | CapabilityTierName
+    ) -> list[MissionProfileEntry]:
         """Get all mission profiles for a capability tier.
 
         Args:
@@ -734,10 +727,7 @@ class Registry:
             except ValueError:
                 return []
 
-        return [
-            profile for profile in self.mission_profiles
-            if profile.tier == tier_name
-        ]
+        return [profile for profile in self.mission_profiles if profile.tier == tier_name]
 
     def get_batteries_for_tier(self, tier_name: str | CapabilityTierName) -> list[BatteryEntry]:
         """Get all batteries suitable for a capability tier.
@@ -754,10 +744,7 @@ class Registry:
             except ValueError:
                 return []
 
-        return [
-            battery for battery in self.batteries
-            if battery.typical_tier == tier_name
-        ]
+        return [battery for battery in self.batteries if battery.typical_tier == tier_name]
 
     def find_batteries_for_mission(
         self,

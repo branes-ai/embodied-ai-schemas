@@ -233,9 +233,7 @@ class DataflowEdge(BaseModel):
     source_port: str = Field(..., description="Output port name on source operator")
     target_op: str = Field(..., description="Target operator instance ID")
     target_port: str = Field(..., description="Input port name on target operator")
-    queue_size: int = Field(
-        1, description="Buffer depth for asynchronous edges (1 = synchronous)"
-    )
+    queue_size: int = Field(1, description="Buffer depth for asynchronous edges (1 = synchronous)")
 
 
 class OperatorInstance(BaseModel):
@@ -254,9 +252,7 @@ class OperatorInstance(BaseModel):
     rate_hz: float | None = Field(
         None, description="Execution rate in Hz (None = event-driven/triggered)"
     )
-    priority: int = Field(
-        0, description="Scheduling priority (higher = more urgent)"
-    )
+    priority: int = Field(0, description="Scheduling priority (higher = more urgent)")
     execution_target: str | None = Field(
         None, description="Execution target: cpu, gpu, npu, dsp, etc."
     )
@@ -322,9 +318,7 @@ class SoftwareArchitecture(BaseModel):
     operators: list[OperatorInstance] = Field(
         ..., description="Operator instances in this architecture"
     )
-    dataflow: list[DataflowEdge] = Field(
-        ..., description="Dataflow connections between operators"
-    )
+    dataflow: list[DataflowEdge] = Field(..., description="Dataflow connections between operators")
 
     # Timing requirements
     end_to_end_latency_ms: float | None = Field(
@@ -335,12 +329,8 @@ class SoftwareArchitecture(BaseModel):
     )
 
     # Resource envelope
-    power_budget_w: float | None = Field(
-        None, description="Total power budget in watts"
-    )
-    memory_budget_mb: float | None = Field(
-        None, description="Total memory budget in megabytes"
-    )
+    power_budget_w: float | None = Field(None, description="Total power budget in watts")
+    memory_budget_mb: float | None = Field(None, description="Total memory budget in megabytes")
 
     # Variants
     variants: list[ArchitectureVariant] = Field(
@@ -349,9 +339,7 @@ class SoftwareArchitecture(BaseModel):
     )
 
     # Metadata
-    reference_impl: str | None = Field(
-        None, description="Reference implementation path or URL"
-    )
+    reference_impl: str | None = Field(None, description="Reference implementation path or URL")
     tags: list[str] = Field(
         default_factory=list, description="Searchable tags: real-time, perception, etc."
     )

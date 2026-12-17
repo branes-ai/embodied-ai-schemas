@@ -608,3 +608,101 @@
     bus data width expandable up to 512 bits". The 2025-06-05 I370 launch release states "Up to 2
     TOPS (Tera Operations Per Second)/GHz" and "Enhanced INT16 and INT8 precision support". Neither
     states local-memory size, area, power or process node.
+- id: amkor_fccsp_ds577
+  title: Flip Chip CSP (fcCSP) data sheet DS577I-EN
+  publisher: Amkor Technology
+  kind: datasheet
+  url: https://amkormarcomexternal.blob.core.windows.net/amkordotcom/wp-content/uploads/2018/02/fcCSP_DS577.pdf
+  accessed: "2026-12-16"
+  notes: >-
+    Rev date 04/20. States "Accommodates package sizes from 1 x 1 mm2 to 25 x 25 mm2", "Die size:
+    0.5 x 0.5 mm2 to 16 x 16 mm2" and "No technological limitation to BGA ball count".
+- id: amkor_fcbga_ds831
+  title: Flip Chip BGA (FCBGA) data sheet DS831F-EN
+  publisher: Amkor Technology
+  kind: datasheet
+  url: https://amkormarcomexternal.blob.core.windows.net/amkordotcom/wp-content/uploads/2018/02/FCBGA_DS831.pdf
+  accessed: "2026-12-16"
+  notes: >-
+    Rev date 12/20. Die sizes up to 31 mm; package sizes 10 to 67.5 mm; 0.4 to 1.0 mm pitch; bare
+    die, lidded or stiffener ring. Its ball-count table is the full array, (body / pitch - 1)^2.
+- id: jcet_fccsp_brochure
+  title: fcCSP - Flip Chip Chip Scale Package
+  publisher: JCET Group
+  kind: datasheet
+  url: https://www.jcetglobal.com/uploads/fcCSP_18Nov2022.pdf
+  accessed: "2026-12-16"
+  notes: Body sizes 3 x 3 to 17 x 19 mm; package thickness 0.55 to 1.4 mm by format.
+- id: ti_tda4vm_datasheet
+  title: TDA4VM Jacinto Processors for ADAS and Autonomous Vehicles (SPRSP36L)
+  publisher: Texas Instruments
+  kind: datasheet
+  url: https://www.ti.com/lit/ds/symlink/tda4vm.pdf
+  accessed: "2026-12-16"
+  notes: 16 nm FinFET SoC; 827-pin 24 x 24 mm FCBGA at 0.8 mm pitch; 32-bit LPDDR4.
+- id: ti_am69a_datasheet
+  title: AM69A Processors (SPRSP92F)
+  publisher: Texas Instruments
+  kind: datasheet
+  url: https://www.ti.com/lit/ds/symlink/am69a.pdf
+  accessed: "2026-12-16"
+  notes: 16 nm FinFET SoC; 1414-pin 31 x 31 mm FCBGA at 0.8 mm pitch; 4 x 32-bit LPDDR4.
+- id: mediatek_genio_1200_page
+  title: MediaTek Genio 1200
+  publisher: MediaTek
+  kind: product_page
+  url: https://www.mediatek.com/products/iot/genio-iot/genio-1200
+  accessed: "2026-12-16"
+  notes: 6 nm SoC; "15 x 15 x 0.9 mm, 0.4 mm ball pitch"; x64 LPDDR4X.
+- id: hailo_8_datasheet
+  title: Hailo-8 AI Processor datasheet, Rev 1.9.2
+  publisher: Hailo
+  kind: datasheet
+  url: https://hailo.ai/hailo-files/hailo-8-datasheet-en/
+  accessed: "2026-12-16"
+  notes: 400-pin 17 x 17 mm HFCBGA (heat-spreader FCBGA) at 0.8 mm pitch; total thickness 2.326 / 2.476 / 2.626 mm.
+- id: techsearch_imaps_2025_hpc_packaging
+  title: TechSearch International, IMAPS 2025 Device Packaging Conference presentation
+  publisher: TechSearch International (via IMAPS)
+  kind: report
+  url: https://imapsource.org/article/153867.pdf
+  accessed: "2026-12-16"
+  notes: A100 on CoWoS-S, "Si interposer is ~1,600 mm2", "Attached to 55mm x 55mm build-up substrate", "Package has 2,743 balls".
+- id: nvidia_2020_ampere_in_depth
+  title: NVIDIA Ampere Architecture In-Depth
+  publisher: NVIDIA (developer blog)
+  kind: article
+  url: https://developer.nvidia.com/blog/nvidia-ampere-architecture-in-depth
+  accessed: "2026-12-16"
+  notes: 2020-05-14. GA100 die 826 mm2 on TSMC N7; the full GA100 has 6 HBM2 stacks, A100 enables 5.
+- id: synopsys_2022_hbm3_bulletin
+  title: What Designers Need to Know About HBM3
+  publisher: Synopsys (technical bulletin)
+  kind: article
+  url: https://www.synopsys.com/designware-ip/technical-bulletin/hbm3-ip-dwtb.html
+  accessed: "2026-12-16"
+  notes: 2022-04-16. HBM3 keeps the 1024-bit data interface of an HBM DRAM.
+- id: amd_ug116_packaging
+  title: Versal / UltraScale packaging and pinouts (UG116)
+  publisher: AMD
+  kind: datasheet
+  url: https://docs.amd.com/r/en-US/ug116/SFVA784-and-SBVA784
+  accessed: "2026-12-16"
+  notes: >-
+    v10.22. Package dimensions per package: SFVA784 23 x 23 mm
+    (https://docs.amd.com/r/en-US/ug116/SFVA784-and-SBVA784) and FLVA1924 45 x 45 mm
+    (https://docs.amd.com/r/en-US/ug116/FLVA1924).
+- id: amd_pk1228_mdds_sfvd784
+  title: 100% Material Declaration Data Sheet for Zynq UltraScale+ SFVD784 (PK1228 v1.0)
+  publisher: AMD
+  kind: datasheet
+  url: https://docs.amd.com/api/khub/documents/RvGMLYqbnTeKg4Arjqz5bA/content
+  accessed: "2026-12-16"
+  notes: 2025-10-07. Average weight 5.9454 g, of which the copper heat sink is 3.351000 g.
+- id: amd_pk1108_mdds_flvx1924
+  title: 100% Material Declaration Data Sheet for UltraScale/UltraScale+ FLGF-FLVD-FLVF1924 (PK1108 v1.2)
+  publisher: AMD
+  kind: datasheet
+  url: https://docs.amd.com/api/khub/documents/VrOyNF7pHbwx2iOgwlbv9Q/content
+  accessed: "2026-12-16"
+  notes: 2025-06-16. A silicon-interposer package with a copper heat sink; average weight 41.1413 g.

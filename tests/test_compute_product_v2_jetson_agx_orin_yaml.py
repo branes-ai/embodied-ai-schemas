@@ -45,21 +45,18 @@ def agx_orin(all_products) -> ComputeProduct:
 # Catalog-level: GPU SKU sits alongside the 12 v1 KPU SKUs
 # ---------------------------------------------------------------------------
 
+
 def test_catalog_now_includes_gpu_sku(all_products):
     """v1 had 12 KPU products; v2 first data PR adds 1 GPU. Total >= 13."""
     assert len(all_products) >= 13
-    nvidia_skus = [
-        sku for sku, cp in all_products.items() if cp.vendor == "nvidia"
-    ]
+    nvidia_skus = [sku for sku, cp in all_products.items() if cp.vendor == "nvidia"]
     assert "nvidia_jetson_agx_orin_64gb" in nvidia_skus
 
 
 def test_kpu_skus_still_load_after_gpu_addition(all_products):
     """Additive guarantee: adding nvidia/ vendor directory must not
     perturb stillwater/ KPU loading."""
-    stillwater_skus = [
-        sku for sku, cp in all_products.items() if cp.vendor == "stillwater"
-    ]
+    stillwater_skus = [sku for sku, cp in all_products.items() if cp.vendor == "stillwater"]
     assert len(stillwater_skus) >= 12
     for sku, cp in all_products.items():
         if cp.vendor == "stillwater":
@@ -69,6 +66,7 @@ def test_kpu_skus_still_load_after_gpu_addition(all_products):
 # ---------------------------------------------------------------------------
 # AGX Orin identity / packaging / lifecycle
 # ---------------------------------------------------------------------------
+
 
 def test_agx_orin_identity(agx_orin):
     assert agx_orin.id == "nvidia_jetson_agx_orin_64gb"
@@ -112,6 +110,7 @@ def test_agx_orin_silicon_bin_reconciles_with_die_total(agx_orin):
 # GPUBlock structural fields (the migration source of truth)
 # ---------------------------------------------------------------------------
 
+
 def test_agx_orin_block_is_gpu(agx_orin):
     block = agx_orin.dies[0].blocks[0]
     assert isinstance(block, GPUBlock)
@@ -137,13 +136,11 @@ def test_agx_orin_compute_fabrics(agx_orin):
     kinds = {f.fabric_kind for f in block.compute_fabrics}
     assert {GPUFabricKind.CUDA_CORE, GPUFabricKind.TENSOR_CORE} == kinds
 
-    cuda = next(f for f in block.compute_fabrics
-                if f.fabric_kind == GPUFabricKind.CUDA_CORE)
+    cuda = next(f for f in block.compute_fabrics if f.fabric_kind == GPUFabricKind.CUDA_CORE)
     assert cuda.units_per_sm == 128
     assert cuda.ops_per_unit_per_clock["fp32"] == 2  # FMA
 
-    tensor = next(f for f in block.compute_fabrics
-                  if f.fabric_kind == GPUFabricKind.TENSOR_CORE)
+    tensor = next(f for f in block.compute_fabrics if f.fabric_kind == GPUFabricKind.TENSOR_CORE)
     assert tensor.units_per_sm == 4
     assert tensor.ops_per_unit_per_clock["fp16"] == 256
     assert tensor.ops_per_unit_per_clock["int8"] == 512
@@ -171,7 +168,7 @@ def test_agx_orin_noc_is_crossbar(agx_orin):
     """SM-to-L2 crossbar with 16 SMs as ports."""
     noc = agx_orin.dies[0].blocks[0].noc
     assert noc.topology == GPUNoCTopology.CROSSBAR
-    assert noc.unit_count == 16   # v10 rename: was controller_count
+    assert noc.unit_count == 16  # v10 rename: was controller_count
     assert noc.flit_size_bytes == 32
     assert noc.bisection_bandwidth_gbps == pytest.approx(2048.0)
 

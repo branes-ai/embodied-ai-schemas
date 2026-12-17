@@ -86,10 +86,10 @@ from embodied_schemas.compute_block_common import DramAttachment
 from embodied_schemas.gpu import MemoryType
 from embodied_schemas.process_node import CircuitClass, DataConfidence
 
-
 # ---------------------------------------------------------------------------
 # Helper enums
 # ---------------------------------------------------------------------------
+
 
 class DPUFabricKind(str, Enum):
     """The DPU AI-engine generation / fabric architecture.
@@ -121,6 +121,7 @@ class DPUNoCTopology(str, Enum):
 # Compute fabric (single AIE-ML fabric on most DPUs)
 # ---------------------------------------------------------------------------
 
+
 class DPUComputeFabric(BaseModel):
     """One compute fabric on a DPU. Vitis AI B4096 ships a single
     AIE-ML v1 fabric (64 tiles, 128 INT8 ops/tile/clock). Heterogeneous-
@@ -147,7 +148,8 @@ class DPUComputeFabric(BaseModel):
         ),
     )
     energy_per_op_int8_pj: float = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description=(
             "Energy per INT8 op in picojoules at the fabric's nominal "
             "operating point. DPUs are INT8-dominant for DNN workloads; "
@@ -166,7 +168,8 @@ class DPUComputeFabric(BaseModel):
         ),
     )
     fpga_fabric_overhead_factor: float = Field(
-        1.0, ge=1.0,
+        1.0,
+        ge=1.0,
         description=(
             "Multiplier applied to fabric energy for FPGA-fabric "
             "overhead vs equivalent ASIC implementation. Models the "
@@ -187,8 +190,7 @@ class DPUComputeFabric(BaseModel):
         Also rejects non-positive ops values; zero or negative
         ops/unit/clock is not a meaningful capacity number."""
         non_positive = [
-            precision for precision, value in self.ops_per_unit_per_clock.items()
-            if value <= 0
+            precision for precision, value in self.ops_per_unit_per_clock.items() if value <= 0
         ]
         if non_positive:
             raise ValueError(
@@ -209,6 +211,7 @@ class DPUComputeFabric(BaseModel):
 # ---------------------------------------------------------------------------
 # Memory subsystem (scratchpad-dominant + shared L2 + chip-attached DDR)
 # ---------------------------------------------------------------------------
+
 
 class DPUMemorySubsystem(BaseModel):
     """DPU memory hierarchy: per-tile scratchpad + shared L2 + chip-
@@ -274,8 +277,7 @@ class DPUMemorySubsystem(BaseModel):
                 missing.append("external_dram_type")
             if self.external_dram_size_gb is None or self.external_dram_size_gb <= 0:
                 missing.append("external_dram_size_gb")
-            if (self.external_dram_bandwidth_gbps is None
-                    or self.external_dram_bandwidth_gbps <= 0):
+            if self.external_dram_bandwidth_gbps is None or self.external_dram_bandwidth_gbps <= 0:
                 missing.append("external_dram_bandwidth_gbps")
             # v12 (graphs#222): dram_attachment required when external DRAM present.
             if self.dram_attachment is None:
@@ -293,8 +295,10 @@ class DPUMemorySubsystem(BaseModel):
                 extras.append("external_dram_type")
             if self.external_dram_size_gb is not None and self.external_dram_size_gb > 0:
                 extras.append("external_dram_size_gb")
-            if (self.external_dram_bandwidth_gbps is not None
-                    and self.external_dram_bandwidth_gbps > 0):
+            if (
+                self.external_dram_bandwidth_gbps is not None
+                and self.external_dram_bandwidth_gbps > 0
+            ):
                 extras.append("external_dram_bandwidth_gbps")
             if self.dram_attachment is not None:
                 extras.append("dram_attachment")
@@ -372,6 +376,7 @@ class DPUOnDieFabric(OnDieFabric):
 # Backward-compat: ``isinstance(x, DPUThermalProfile)`` AND
 # ``isinstance(x, ThermalProfile)`` both work (same class object).
 from embodied_schemas.compute_block_common import ThermalProfile
+
 DPUThermalProfile = ThermalProfile
 
 
@@ -388,12 +393,14 @@ DPUThermalProfile = ThermalProfile
 # in AIE-ML); the unified type's flexible dict carries whichever
 # precisions the SKU YAML reports.
 from embodied_schemas.compute_block_common import TheoreticalPerformance
+
 DPUTheoreticalPerformance = TheoreticalPerformance
 
 
 # ---------------------------------------------------------------------------
 # DPUBlock (the discriminated union member)
 # ---------------------------------------------------------------------------
+
 
 class DPUBlock(BaseModel):
     """DPU compute block. Carries the DPU-specific architectural
@@ -415,7 +422,8 @@ class DPUBlock(BaseModel):
 
     # AIE tile hierarchy
     num_aie_tiles: int = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description=(
             "Number of AI Engine tiles. Vitis AI B4096 config: 64. "
             "AMD Versal AI Core / Premium: more tiles + heterogeneous "
@@ -423,7 +431,8 @@ class DPUBlock(BaseModel):
         ),
     )
     macs_per_tile: int = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description=(
             "Multiply-Accumulate units per AIE tile. Vitis AI B4096: "
             "64 MACs/tile (4096 total). AIE-ML v2 uses different MAC "
@@ -431,7 +440,8 @@ class DPUBlock(BaseModel):
         ),
     )
     simd_lanes_per_tile: int = Field(
-        1, gt=0,
+        1,
+        gt=0,
         description=(
             "SIMD vector lane count per AIE tile. AIE-ML tiles have "
             "wide vector datapaths (e.g. 8-wide); 1 is the default "
@@ -449,7 +459,8 @@ class DPUBlock(BaseModel):
         ),
     )
     bitstream_load_time_ms: float | None = Field(
-        default=None, ge=0,
+        default=None,
+        ge=0,
         description=(
             "Typical FPGA bitstream load time in milliseconds. "
             "Vitis AI VE2302: ~1000-3000 ms (seconds-range). "
@@ -482,7 +493,9 @@ class DPUBlock(BaseModel):
 
     # DPU-only scheduler / mapper attributes
     min_occupancy: float = Field(
-        0.3, ge=0.0, le=1.0,
+        0.3,
+        ge=0.0,
+        le=1.0,
         description=(
             "Lower default (0.3) similar to CGRA -- FPGA fabric overhead "
             "means tile utilization varies more than fixed-function "
@@ -490,7 +503,8 @@ class DPUBlock(BaseModel):
         ),
     )
     max_concurrent_models: int = Field(
-        4, gt=0,
+        4,
+        gt=0,
         description=(
             "Maximum compiled models the DPU can run simultaneously "
             "by partitioning AIE tiles. Vitis AI default: 4. Higher "
@@ -498,7 +512,8 @@ class DPUBlock(BaseModel):
         ),
     )
     wave_quantization: int = Field(
-        2, gt=0,
+        2,
+        gt=0,
         description=(
             "AIE tiles are allocated in pairs per Xilinx documentation. "
             "Default 2 reflects this; future AIE-HD SKUs may use larger "

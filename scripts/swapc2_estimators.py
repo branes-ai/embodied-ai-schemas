@@ -16,6 +16,10 @@ Estimators:
 - ``atp_cost_v1``: variable cost of one packaged, tested chip: the die cost
   plus assembly, test and packaging, at CSET's industry-wide ATP fraction of
   the foundry price per chip. No margin or NRE, so still not a price.
+- ``package_size_v1``: a square package body for a product's package family
+  (``packaging.package_type``): the full ball array for a ball count that grows with
+  the off-package memory width, and for a 2.5D package at least the HBM interposer.
+- ``package_mass_v1``: body area times the areal mass of a sourced package.
 - ``silicon_cost_v1``: variable cost of one good die. Gross dies per wafer,
   times Murphy's yield model, divided into the processed-wafer price.
   Variable cost only (RFC D9): no mask, design or other NRE term.
@@ -30,6 +34,7 @@ Run:
     python scripts/swapc2_estimators.py cooling --write   # rewrite the fields
     python scripts/swapc2_estimators.py nodes --check     # process-node inputs vs source DB
     python scripts/swapc2_estimators.py products --check  # die cost on eligible products
+    python scripts/swapc2_estimators.py packages --check  # package size and mass
     python scripts/swapc2_estimators.py silicon <die_mm2> <process_node_id>
 """
 
@@ -55,7 +60,7 @@ from embodied_schemas.loaders import (
 )
 from embodied_schemas.process_node import DataConfidence, ProcessNodeEntry
 from embodied_schemas.sources import SourceDB, load_source_db
-from embodied_schemas.swapc2 import SourcedValue, ValueBasis
+from embodied_schemas.swapc2 import SourcedDimensions, SourcedValue, ValueBasis
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = REPO_ROOT / "src" / "embodied_schemas" / "data"
@@ -784,6 +789,252 @@ def run_products(write: bool) -> int:
     return status
 
 
+# ---------------------------------------------------------------------------
+# package_size_v1 / package_mass_v1
+# ---------------------------------------------------------------------------
+
+PACKAGE_SIZE = "package_size_v1"
+PACKAGE_MASS = "package_mass_v1"
+
+
+@dataclass(frozen=True)
+class PackageFamily:
+    """The source-DB keys a package family is sized and weighed from."""
+
+    pitch: str  # ball pitch, mm
+    height: str  # total height including balls, mm
+    die_edge_max: str  # the OSAT's largest die edge for the family, mm
+    body_max: str  # the OSAT's largest body, mm
+    interposer: bool = False
+
+
+#: ``packaging.package_type`` -> family. A product is sized when its type is here.
+PACKAGE_FAMILIES = {
+    "fccsp": PackageFamily(
+        pitch="mediatek_genio_1200.ball_pitch@mediatek_genio_1200_page",
+        height="jcet_fclcsp.height.max@jcet_fccsp_brochure",
+        die_edge_max="amkor_fccsp.die_edge.max@amkor_fccsp_ds577",
+        body_max="amkor_fccsp.body_size.max@amkor_fccsp_ds577",
+    ),
+    "fcbga_lidded": PackageFamily(
+        pitch="ti_am69a.ball_pitch@ti_am69a_datasheet",
+        height="hailo_8.height@hailo_8_datasheet",
+        die_edge_max="amkor_fcbga.die_edge.max@amkor_fcbga_ds831",
+        body_max="amkor_fcbga.body_size.max@amkor_fcbga_ds831",
+    ),
+    "cowos_s": PackageFamily(
+        pitch="ti_am69a.ball_pitch@ti_am69a_datasheet",
+        height="hailo_8.height@hailo_8_datasheet",
+        die_edge_max="amkor_fcbga.die_edge.max@amkor_fcbga_ds831",
+        body_max="amkor_fcbga.body_size.max@amkor_fcbga_ds831",
+        interposer=True,
+    ),
+}
+
+#: The two-point ball-count line: same vendor, family and node, 32- and 128-bit memory.
+BALL_ANCHORS = ("ti_tda4vm", "ti_am69a")
+HBM_STACK_BITS = "jedec_hbm3_stack.memory_bus_width@synopsys_2022_hbm3_bulletin"
+A100 = "nvidia_ga100_package"
+#: Lidded flip-chip packages with a stated mass and body, smallest first.
+MASS_ANCHORS = ("amd_sfvd784", "amd_flvx1924")
+
+
+def ball_line(db: SourceDB) -> tuple[Param, Param]:
+    """``balls = a + b x memory bits`` through the two TI anchors."""
+    (x0, y0), (x1, y1) = [
+        (db.find("memory_bus_width", s)[0].value, db.find("ball_count", s)[0].value)
+        for s in BALL_ANCHORS
+    ]
+    b = (y1 - y0) / (x1 - x0)
+    keys = ", ".join(f"{s}.ball_count / memory_bus_width" for s in BALL_ANCHORS)
+    return (
+        Param(round(y0 - b * x0, 2), f"intercept of balls = a + b x memory bits through {keys}"),
+        Param(round(b, 4), f"slope of balls = a + b x memory bits through {keys}"),
+    )
+
+
+def _kpu_memory(product: ComputeProduct):
+    """The memory of the product's single die's first block that declares one."""
+    for block in product.dies[0].blocks:
+        mem = getattr(block, "memory", None)
+        if mem is not None and getattr(mem, "memory_bus_bits", None):
+            return mem
+    raise ValueError(f"{product.id}: no block states a memory bus width")
+
+
+def _a100_ratios(db: SourceDB) -> tuple[Param, Param]:
+    """Interposer area per HBM stack site and substrate edge / interposer edge, from A100."""
+    die = db.get(f"{A100}.area.die@nvidia_2020_ampere_in_depth")
+    stacks = db.get(f"{A100}.hbm_stacks@nvidia_2020_ampere_in_depth")
+    interposer = db.get(f"{A100}.area.interposer@techsearch_imaps_2025_hpc_packaging")
+    body = db.get(f"{A100}.body_size@techsearch_imaps_2025_hpc_packaging")
+    per_stack = (interposer.value - die.value) / stacks.value
+    edge_ratio = body.value / math.sqrt(interposer.value)
+    return (
+        Param(round(per_stack, 2), f"({interposer.key} - {die.key}) / {stacks.key}"),
+        Param(round(edge_ratio, 4), f"{body.key} / sqrt({interposer.key})"),
+    )
+
+
+@dataclass(frozen=True)
+class PackageSize:
+    dims: SourcedDimensions
+    balls: int
+    interposer_mm2: float | None
+
+
+def package_size(product: ComputeProduct, db: SourceDB | None = None) -> PackageSize:
+    """``package_size_v1``: a square body for the product's ``packaging.package_type``.
+
+    Balls: ``a + b x`` the off-package memory width (the TI line; HBM on the
+    interposer adds none). Body edge: the full array that holds them,
+    ``(n + 1) x pitch`` with ``n = ceil(sqrt(balls))``, rounded to the mm (Amkor's
+    full-array table; it reproduces both TI bodies). A 2.5D package is at least the
+    interposer (die + A100's area per HBM site) scaled by A100's substrate / interposer
+    edge ratio. Raises when the die or the body is past the family's OSAT limit.
+    """
+    db = db or source_db()
+    family = PACKAGE_FAMILIES[product.packaging.package_type]
+    (die,) = product.dies
+    die_edge_max = db.get(family.die_edge_max)
+    if math.sqrt(die.die_size_mm2) > die_edge_max.value:
+        raise ValueError(
+            f"{product.id}: a {die.die_size_mm2} mm2 die is past {die_edge_max.key} "
+            f"({die_edge_max.value:g} mm)"
+        )
+    mem = _kpu_memory(product)
+    a, b = ball_line(db)
+    hbm = str(getattr(mem.memory_type, "value", mem.memory_type)).startswith("hbm")
+    off_package_bits = 0 if hbm else mem.memory_bus_bits
+    balls = math.ceil(a.value + b.value * off_package_bits)
+    n = math.ceil(math.sqrt(balls))
+    pitch = db.get(family.pitch)
+    edge = math.floor((n + 1) * pitch.value + 0.5)
+    parts = [
+        f"balls = {a.value:g} + {b.value:g} x {off_package_bits} memory bits = {balls} "
+        f"({a.source}); full array n = {n}, edge = (n + 1) x {pitch.value:g} mm ({pitch.key})"
+    ]
+    interposer = None
+    if family.interposer:
+        if not hbm:
+            raise ValueError(f"{product.id}: a 2.5D package is modeled only for HBM memory")
+        stack_bits = db.get(HBM_STACK_BITS)
+        stacks = math.ceil(mem.memory_bus_bits / stack_bits.value)
+        per_stack, ratio = _a100_ratios(db)
+        interposer = die.die_size_mm2 + stacks * per_stack.value
+        edge = max(edge, math.ceil(math.sqrt(interposer) * ratio.value))
+        parts.append(
+            f"interposer = die + {stacks} HBM stacks ({mem.memory_bus_bits} bits / "
+            f"{stack_bits.key}) x {per_stack.value:g} mm2 ({per_stack.source}) = "
+            f"{interposer:.1f} mm2; edge >= sqrt(interposer) x {ratio.value:g} ({ratio.source})"
+        )
+    if edge <= math.sqrt(die.die_size_mm2):
+        raise ValueError(
+            f"{product.id}: a {edge} mm body does not hold the "
+            f"{math.sqrt(die.die_size_mm2):.1f} mm die edge"
+        )
+    body_max = db.get(family.body_max)
+    if edge > body_max.value:
+        raise ValueError(f"{product.id}: a {edge} mm body is past {body_max.key}")
+    height = db.get(family.height)
+    parts.append(f"height = {height.key}")
+    dims = SourcedDimensions(
+        length_mm=float(edge),
+        width_mm=float(edge),
+        height_mm=height.value,
+        basis=ValueBasis.ESTIMATED,
+        confidence=DataConfidence.THEORETICAL,
+        source=f"{PACKAGE_SIZE} ({product.packaging.package_type}): " + "; ".join(parts),
+        notes=(
+            "square full-array body; the package family is the project owner's choice "
+            "(2026-12-16), the ball count a two-SoC line, not a pinout"
+        ),
+    )
+    return PackageSize(dims=dims, balls=balls, interposer_mm2=interposer)
+
+
+def mass_anchors(db: SourceDB) -> list[tuple[float, float, str]]:
+    """(body edge mm, areal mass g / mm2, keys) for each lidded mass anchor."""
+    out = []
+    for s in MASS_ANCHORS:
+        (mass,) = [o for o in db.find("mass", s) if o.variant is None]
+        (body,) = db.find("body_size", s)
+        out.append((body.value, mass.value / body.value**2, f"{mass.key} / {body.key}^2"))
+    return out
+
+
+def package_mass(product: ComputeProduct, size: SourcedDimensions, db=None) -> SourcedValue:
+    """``package_mass_v1``: body area x areal mass of an AMD package with a stated mass.
+
+    Lidded FCBGA and 2.5D: the areal mass interpolated in body edge between the two
+    lidded anchors (23 and 45 mm), held at the end values outside them. fcCSP: the
+    23 mm anchor without its heat sink, as no fcCSP mass is sourced.
+    """
+    db = db or source_db()
+    ptype = product.packaging.package_type
+    area = size.length_mm * size.width_mm
+    (e0, d0, k0), (e1, d1, k1) = mass_anchors(db)
+    if ptype == "fccsp":
+        (total,) = [o for o in db.find("mass", MASS_ANCHORS[0]) if o.variant is None]
+        sink = db.get(f"{MASS_ANCHORS[0]}.mass.heat_sink@amd_pk1228_mdds_sfvd784")
+        density = (total.value - sink.value) / e0**2
+        how = f"({total.key} - {sink.key}) / ({e0:g} mm)^2, a bare 23 mm FCBGA as the fcCSP proxy"
+    else:
+        t = min(max((size.length_mm - e0) / (e1 - e0), 0.0), 1.0)
+        density = d0 + t * (d1 - d0)
+        how = f"interpolated at {size.length_mm:g} mm between {k0} ({e0:g} mm) and {k1} ({e1:g} mm)"
+    return SourcedValue(
+        value=round(area * density, 2),
+        basis=ValueBasis.ESTIMATED,
+        confidence=DataConfidence.THEORETICAL,
+        source=(
+            f"{PACKAGE_MASS}: body {area:g} mm2 x {density:.5f} g/mm2, {how}; "
+            f"body from {PACKAGE_SIZE}"
+        ),
+        notes="package without the cooling solution; AMD's lids are copper",
+    )
+
+
+SIZE_PATH = ["swapc2", "size", "dimensions_mm"]
+MASS_PATH = ["swapc2", "weight", "mass_g"]
+
+
+def package_eligible(product: ComputeProduct) -> bool:
+    return (
+        product.packaging is not None
+        and product.packaging.package_type in PACKAGE_FAMILIES
+        and len(product.dies) == 1
+        and product.dies[0].die_size_mm2 is not None
+    )
+
+
+def run_packages(write: bool) -> int:
+    """Check (or rewrite) ``swapc2.size.dimensions_mm`` and ``swapc2.weight.mass_g`` on
+    every product whose ``packaging.package_type`` is a sized family."""
+    products = load_compute_products()
+    paths = _paths_by_id(PRODUCTS_DIR)
+    status = 0
+    eligible = sorted(p for p, cp in products.items() if package_eligible(cp))
+    for product_id in eligible:
+        product = products[product_id]
+        size = package_size(product).dims
+        values = (
+            (SIZE_PATH, size.model_dump(mode="json", exclude_defaults=True)),
+            (MASS_PATH, package_mass(product, size).model_dump(mode="json", exclude_defaults=True)),
+        )
+        new = paths[product_id].read_text(encoding="utf-8")
+        # Twice: a pass that creates a parent block (``size:``) dumps the leaf at the
+        # parent's indent, and so wraps it differently from a pass that replaces it.
+        for _ in range(2):
+            for path, value in values:
+                new = set_nested(new, path, value, anchor="confidence")
+        status |= _check_or_write(paths[product_id], new, f"{PACKAGE_SIZE} / {PACKAGE_MASS}", write)
+    if write:
+        for product_id in eligible:
+            load_and_validate(paths[product_id], ComputeProduct)
+    return status
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -791,6 +1042,7 @@ def main(argv: list[str] | None = None) -> int:
         ("cooling", "per-W sizing of the cooling catalog"),
         ("nodes", "silicon-cost inputs on the process-node catalog"),
         ("products", "die cost on the compute-product catalog"),
+        ("packages", "package size and mass on the compute-product catalog"),
     ):
         cmd = sub.add_parser(name, help=help_text)
         mode = cmd.add_mutually_exclusive_group(required=True)
@@ -807,6 +1059,8 @@ def main(argv: list[str] | None = None) -> int:
         return run_nodes(write=args.write)
     if args.cmd == "products":
         return run_products(write=args.write)
+    if args.cmd == "packages":
+        return run_packages(write=args.write)
     node = load_process_nodes()[args.process_node_id]
     cost = die_cost(args.die_mm2, node)
     print(

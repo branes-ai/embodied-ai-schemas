@@ -58,10 +58,10 @@ from embodied_schemas.kpu import (
 )
 from embodied_schemas.process_node import CircuitClass, DataConfidence
 
-
 # ---------------------------------------------------------------------------
 # Fixtures: Hailo-8-shaped NPU block
 # ---------------------------------------------------------------------------
+
 
 @pytest.fixture
 def hailo8_fabric() -> NPUComputeFabric:
@@ -125,6 +125,7 @@ def npu_block(hailo8_fabric, hailo8_memory, hailo8_noc) -> NPUBlock:
 # 1. NPUBlock constructs and dispatches via discriminator
 # ---------------------------------------------------------------------------
 
+
 def test_block_kind_npu_added_in_v4():
     assert BlockKind.NPU.value == "npu"
     kinds = {k.value for k in BlockKind}
@@ -141,6 +142,7 @@ def test_npu_block_constructs(npu_block):
 def test_anyblock_dispatches_to_npu_block(npu_block):
     """AnyBlock discriminated union should validate NPUBlock dict-form data."""
     from pydantic import TypeAdapter
+
     adapter = TypeAdapter(AnyBlock)
     payload = npu_block.model_dump()
     parsed = adapter.validate_python(payload)
@@ -154,6 +156,7 @@ def test_anyblock_still_dispatches_other_block_kinds():
     round-trips via AnyBlock."""
     from pydantic import TypeAdapter
     from embodied_schemas.loaders import load_compute_products
+
     products = load_compute_products()
     adapter = TypeAdapter(AnyBlock)
     by_kind = {}
@@ -168,13 +171,13 @@ def test_anyblock_still_dispatches_other_block_kinds():
         assert by_kind.get(kind), f"no {kind} block in catalog"
         block = by_kind[kind][0]
         parsed = adapter.validate_python(block.model_dump())
-        assert (parsed.kind.value if hasattr(parsed.kind, "value")
-                else str(parsed.kind)) == kind
+        assert (parsed.kind.value if hasattr(parsed.kind, "value") else str(parsed.kind)) == kind
 
 
 # ---------------------------------------------------------------------------
 # 2. Schema invariants
 # ---------------------------------------------------------------------------
+
 
 def test_external_dram_true_requires_all_fields(hailo8_memory):
     """has_external_dram=True with missing dram_* fields must fail."""
@@ -201,7 +204,7 @@ def test_external_dram_true_with_full_fields_validates(hailo8_memory):
     payload["external_dram_type"] = MemoryType.LPDDR4X
     payload["external_dram_size_gb"] = 4.0
     payload["external_dram_bandwidth_gbps"] = 12.8
-    payload["dram_attachment"] = DramAttachment.CHIP_ATTACHED   # v12 requirement
+    payload["dram_attachment"] = DramAttachment.CHIP_ATTACHED  # v12 requirement
     mem = NPUMemorySubsystem(**payload)
     assert mem.has_external_dram is True
     assert mem.external_dram_size_gb == 4.0
@@ -250,7 +253,7 @@ def test_npu_block_noc_unit_count_must_match(npu_block, hailo8_noc):
     payload = npu_block.model_dump()
     # Tweak the NoC unit_count to mismatch
     payload["noc"]["unit_count"] = 16  # doesn't match num_dataflow_units=32
-    payload["noc"]["mesh_rows"] = 4    # to keep mesh-dim invariant satisfied
+    payload["noc"]["mesh_rows"] = 4  # to keep mesh-dim invariant satisfied
     payload["noc"]["mesh_cols"] = 4
     with pytest.raises(ValidationError, match="noc.unit_count.*must equal num_dataflow_units"):
         NPUBlock(**payload)
@@ -278,22 +281,24 @@ def test_npu_block_requires_at_least_one_fabric(hailo8_memory, hailo8_noc):
         NPUBlock(
             num_dataflow_units=32,
             lanes_per_unit=1,
-            compute_fabrics=[],   # empty -- min_length=1
-            memory=hailo8_memory, noc=hailo8_noc,
-            min_occupancy=0.85, max_concurrent_models=1, wave_quantization=1,
+            compute_fabrics=[],  # empty -- min_length=1
+            memory=hailo8_memory,
+            noc=hailo8_noc,
+            min_occupancy=0.85,
+            max_concurrent_models=1,
+            wave_quantization=1,
         )
 
 
 def test_npu_theoretical_performance_negative_value_rejected():
     with pytest.raises(ValidationError, match="must be >= 0"):
-        NPUTheoreticalPerformance(
-            peak_ops_per_sec_by_precision={"int8": -1.0}
-        )
+        NPUTheoreticalPerformance(peak_ops_per_sec_by_precision={"int8": -1.0})
 
 
 # ---------------------------------------------------------------------------
 # 3. Second cross-block-kind type reuse (DataConfidence from process_node)
 # ---------------------------------------------------------------------------
+
 
 def test_npu_on_die_fabric_reuses_data_confidence(hailo8_noc):
     """NPUOnDieFabric.confidence uses DataConfidence from process_node
@@ -312,6 +317,7 @@ def test_npu_on_die_fabric_reuses_data_confidence(hailo8_noc):
 # 4. ComputeProduct end-to-end with an NPU die
 # ---------------------------------------------------------------------------
 
+
 def _hailo8_silicon_bin() -> KPUSiliconBin:
     """Reuse KPUSiliconBin shape (silicon_bin is general per design doc)."""
     return KPUSiliconBin(
@@ -320,7 +326,8 @@ def _hailo8_silicon_bin() -> KPUSiliconBin:
                 name="dataflow_units",
                 circuit_class=CircuitClass.BALANCED_LOGIC,
                 transistor_source=TransistorSource(
-                    kind=TransistorSourceKind.FIXED, mtx=1200.0,
+                    kind=TransistorSourceKind.FIXED,
+                    mtx=1200.0,
                 ),
             ),
         ]
@@ -347,8 +354,7 @@ def test_compute_product_with_npu_die_round_trips(npu_block):
         name="Hailo-8",
         vendor="hailo",
         kind=ProductKind.CHIP,
-        packaging=Packaging(kind=PackagingKind.MONOLITHIC, num_dies=1,
-                            package_type="m_dot_2"),
+        packaging=Packaging(kind=PackagingKind.MONOLITHIC, num_dies=1, package_type="m_dot_2"),
         lifecycle=LifecycleStatus.PRODUCTION,
         dies=[
             Die(
@@ -398,26 +404,24 @@ def test_compute_product_with_npu_die_round_trips(npu_block):
 # 5. Existing KPU + GPU + CPU YAMLs still validate (additive guarantee)
 # ---------------------------------------------------------------------------
 
+
 def test_v4_does_not_break_existing_catalog():
     """v4 must keep the 12-KPU + 2-GPU + 1-CPU catalog loading cleanly."""
     from embodied_schemas.loaders import load_compute_products
+
     products = load_compute_products()
 
     kpu_count = sum(
-        1 for cp in products.values()
-        if cp.dies and isinstance(cp.dies[0].blocks[0], KPUBlock)
+        1 for cp in products.values() if cp.dies and isinstance(cp.dies[0].blocks[0], KPUBlock)
     )
     gpu_count = sum(
-        1 for cp in products.values()
-        if cp.dies and isinstance(cp.dies[0].blocks[0], GPUBlock)
+        1 for cp in products.values() if cp.dies and isinstance(cp.dies[0].blocks[0], GPUBlock)
     )
     cpu_count = sum(
-        1 for cp in products.values()
-        if cp.dies and isinstance(cp.dies[0].blocks[0], CPUBlock)
+        1 for cp in products.values() if cp.dies and isinstance(cp.dies[0].blocks[0], CPUBlock)
     )
     npu_count = sum(
-        1 for cp in products.values()
-        if cp.dies and isinstance(cp.dies[0].blocks[0], NPUBlock)
+        1 for cp in products.values() if cp.dies and isinstance(cp.dies[0].blocks[0], NPUBlock)
     )
 
     assert kpu_count == 20
@@ -436,6 +440,7 @@ def test_v4_does_not_break_existing_catalog():
 # ---------------------------------------------------------------------------
 # 6. KVCacheSpec (issue #27) -- transformer-capable NPU surface
 # ---------------------------------------------------------------------------
+
 
 @pytest.fixture
 def hailo10h_kv_cache() -> KVCacheSpec:
@@ -466,7 +471,7 @@ def test_kv_cache_spec_quantization_keys_validator():
             max_context_length=8192,
             kv_cache_kib_per_layer=256,
             num_layers_supported=32,
-            quantization={"key": "int8", "value": "int8"},   # wrong tier names
+            quantization={"key": "int8", "value": "int8"},  # wrong tier names
             streaming_strategy=KVCacheStreamingKind.RING_BUFFER,
             has_offload_to_dram=True,
         )
@@ -476,7 +481,7 @@ def test_kv_cache_spec_quantization_keys_validator():
             max_context_length=8192,
             kv_cache_kib_per_layer=256,
             num_layers_supported=32,
-            quantization={"k": "int8"},   # missing 'v'
+            quantization={"k": "int8"},  # missing 'v'
             streaming_strategy=KVCacheStreamingKind.RING_BUFFER,
             has_offload_to_dram=True,
         )
@@ -498,9 +503,7 @@ def test_npu_block_kv_cache_defaults_to_none(npu_block):
     assert npu_block.kv_cache is None
 
 
-def test_npu_block_accepts_kv_cache_when_dram_present(
-    hailo8_fabric, hailo8_noc, hailo10h_kv_cache
-):
+def test_npu_block_accepts_kv_cache_when_dram_present(hailo8_fabric, hailo8_noc, hailo10h_kv_cache):
     """KV cache with offload=True is valid when memory.has_external_dram=True
     (Hailo-10H shape)."""
     hailo10h_memory = NPUMemorySubsystem(
@@ -544,7 +547,7 @@ def test_npu_block_rejects_dram_offload_without_external_dram(
             lanes_per_unit=1,
             compute_fabrics=[hailo8_fabric],
             multi_precision_alu=["int8", "int4"],
-            memory=hailo8_memory,        # has_external_dram=False
+            memory=hailo8_memory,  # has_external_dram=False
             noc=hailo8_noc,
             min_occupancy=0.85,
             max_concurrent_models=1,
@@ -553,9 +556,7 @@ def test_npu_block_rejects_dram_offload_without_external_dram(
         )
 
 
-def test_npu_block_accepts_in_sram_kv_cache_without_dram(
-    hailo8_fabric, hailo8_memory, hailo8_noc
-):
+def test_npu_block_accepts_in_sram_kv_cache_without_dram(hailo8_fabric, hailo8_memory, hailo8_noc):
     """Groq-LPU shape: KV cache lives entirely in on-chip SRAM
     (has_offload_to_dram=False), so SRAM-only NPU memory is OK."""
     in_sram_cache = KVCacheSpec(
@@ -571,7 +572,7 @@ def test_npu_block_accepts_in_sram_kv_cache_without_dram(
         lanes_per_unit=1,
         compute_fabrics=[hailo8_fabric],
         multi_precision_alu=["int8", "int4"],
-        memory=hailo8_memory,    # no external DRAM
+        memory=hailo8_memory,  # no external DRAM
         noc=hailo8_noc,
         min_occupancy=0.85,
         max_concurrent_models=1,
@@ -586,6 +587,7 @@ def test_npu_block_with_kv_cache_round_trips_through_anyblock(
 ):
     """AnyBlock dispatch + KVCacheSpec round-trip through JSON."""
     from pydantic import TypeAdapter
+
     hailo10h_memory = NPUMemorySubsystem(
         on_chip_bandwidth_gbps=200.0,
         sram_kib_per_unit=512,

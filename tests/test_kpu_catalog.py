@@ -62,9 +62,7 @@ LEGACY_KPU_SKU_IDS = (
 #: (graphs#268 D8). They left the legacy contract on purpose -- its tiles are
 #: no longer all ``KPUTileSpec`` -- so they get their own list rather than
 #: silently dropping out of it.
-MIGRATED_KPU_SKU_IDS = (
-    "kpu_t768_16x8_hbm3x16_7nm_tsmc_hpc",
-)
+MIGRATED_KPU_SKU_IDS = ("kpu_t768_16x8_hbm3x16_7nm_tsmc_hpc",)
 
 #: The heterogeneous reference design (graphs#268 E1), at both its nodes.
 HETEROGENEOUS_KPU_SKU_IDS = (
@@ -110,9 +108,7 @@ def test_the_id_lists_cover_the_catalog_and_do_not_overlap():
     backward-compatibility contract applies to it.
     """
     catalog = set(kpu_blocks())
-    lists = (
-        set(LEGACY_KPU_SKU_IDS), set(MIGRATED_KPU_SKU_IDS), set(HETEROGENEOUS_KPU_SKU_IDS)
-    )
+    lists = (set(LEGACY_KPU_SKU_IDS), set(MIGRATED_KPU_SKU_IDS), set(HETEROGENEOUS_KPU_SKU_IDS))
     assert sum(len(ids) for ids in lists) == len(set().union(*lists)), "a SKU is in two lists"
     classified = set().union(*lists)
     assert classified == catalog, (

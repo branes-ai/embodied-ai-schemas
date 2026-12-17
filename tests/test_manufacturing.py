@@ -37,9 +37,7 @@ def test_a_logic_library_takes_a_track_height_and_a_gate_density(cls):
     assert (lib.track_height, lib.mgates_per_mm2) == (6.0, 20.0)
 
 
-@pytest.mark.parametrize(
-    "cls", [CircuitClass.SRAM_HD, CircuitClass.REGISTER_FILE, CircuitClass.IO]
-)
+@pytest.mark.parametrize("cls", [CircuitClass.SRAM_HD, CircuitClass.REGISTER_FILE, CircuitClass.IO])
 @pytest.mark.parametrize("field", ["track_height", "mgates_per_mm2"])
 def test_a_track_height_or_gate_density_is_for_logic_only(cls, field):
     with pytest.raises(ValidationError, match="for logic libraries only"):
@@ -70,17 +68,24 @@ def test_the_description_round_trips():
     full = node.model_copy(
         update={
             "metal_stack": MetalStack(
-                layers=13, stack="1x M1-M4", backside_power=BacksidePower.NONE,
-                confidence=T, source="t",
+                layers=13,
+                stack="1x M1-M4",
+                backside_power=BacksidePower.NONE,
+                confidence=T,
+                source="t",
             ),
             "io_pad": IOPad(
-                pitch_um=40.0, arrangement=PadArrangement.STAGGERED, bump_pitch_um=130.0,
-                confidence=T, source="t",
+                pitch_um=40.0,
+                arrangement=PadArrangement.STAGGERED,
+                bump_pitch_um=130.0,
+                confidence=T,
+                source="t",
             ),
             "delay": GateDelays(
                 fo4_inverter_ps=10.0,
                 nand2_fo4={Corner.TT: CornerDelay(ps=12.0, vdd_v=0.75, temp_c=25.0)},
-                confidence=T, source="t",
+                confidence=T,
+                source="t",
             ),
         }
     )

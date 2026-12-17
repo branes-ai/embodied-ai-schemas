@@ -175,6 +175,9 @@ serving them (`port_host`: a `contains` entry with `role: host`, else the first 
 die; a KPU die carries its own AX46MPV host, so a KPU module's ports are on its node), dated by
 the earliest specification at the port's rate (`data/interface-specs/`, one sourced
 `InterfaceSpecEntry` each); `tests/test_kpu_io_ip_rule.py` holds the modules to it.
+A KPU chip's package family is `packaging.package_type` (the owner's per-tier choice: `fccsp`,
+`fcbga_lidded`, `cowos_s`); `scripts/swapc2_estimators.py packages` writes its estimated size and
+mass (`package_size_v1`, `package_mass_v1`) from `observations/ic_packages.yaml`.
 
 ### Adding Models
 

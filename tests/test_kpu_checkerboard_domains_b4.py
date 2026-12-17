@@ -108,8 +108,11 @@ def _arch() -> dict:
             "array_rows": 32,
             "array_cols": 32,
             "circuit_class": "balanced_logic",
-            "mac": {"unit_id": "mac", "op": "mac", "modes": [{"operand_format": "int8",
-                                                             "accumulate_format": "int32"}]},
+            "mac": {
+                "unit_id": "mac",
+                "op": "mac",
+                "modes": [{"operand_format": "int8", "accumulate_format": "int32"}],
+            },
         },
         {
             "tile_kind": "fixed_function",
@@ -211,7 +214,7 @@ def test_legacy_skus_carry_only_the_default_cluster_partition(sku):
 
     shapes = {(r.rows, r.cols) for d in clusters for r in d.site_ranges}
     assert len(shapes) == 1
-    (edge_r, edge_c), = shapes
+    ((edge_r, edge_c),) = shapes
     family = sku.split("_")[1]  # t64, t128, ...
     # Exact, per family, rather than a range: a range -- whether the design's
     # 8-64 or the shipped 8-48 -- would still accept a T256 partitioned into
@@ -253,7 +256,8 @@ def test_heterogeneous_kpu_entries_carry_their_checkerboard():
         arch = e.kpu_architecture
         assert arch.checkerboard is not None
         assert {t.tile_kind for t in arch.tiles} == {
-            KPUTileKind.PE_FABRIC, KPUTileKind.SYSTOLIC,
+            KPUTileKind.PE_FABRIC,
+            KPUTileKind.SYSTOLIC,
             KPUTileKind.FIXED_FUNCTION,
         }
         assert KPUEntry.model_validate(e.model_dump(mode="json")) == e
@@ -404,9 +408,13 @@ def test_placement_map_footprint_tiling():
 
 
 def test_power_domain_shape():
-    pd = PowerDomain(domain_id="c", kind="cluster", site_ranges=[
-        {"row_min": 0, "row_max": 1, "col_min": 0, "col_max": 3},
-    ])
+    pd = PowerDomain(
+        domain_id="c",
+        kind="cluster",
+        site_ranges=[
+            {"row_min": 0, "row_max": 1, "col_min": 0, "col_max": 3},
+        ],
+    )
     assert pd.sites() == {(r, c) for r in range(2) for c in range(4)}
     assert pd.site_ranges[0].sites == 8 and pd.site_ranges[0].fits(2, 4)
     assert not pd.site_ranges[0].fits(2, 3)
@@ -416,15 +424,23 @@ def test_power_domain_shape():
         ({"domain_id": "t", "kind": "tile_class"}, "a tile_class domain needs members"),
         ({"domain_id": "c", "kind": "cluster"}, "a cluster domain needs site_ranges"),
         (
-            {"domain_id": "t", "kind": "tile_class", "members": ["a"],
-             "site_ranges": [{"row_min": 0, "row_max": 0, "col_min": 0, "col_max": 0}]},
+            {
+                "domain_id": "t",
+                "kind": "tile_class",
+                "members": ["a"],
+                "site_ranges": [{"row_min": 0, "row_max": 0, "col_min": 0, "col_max": 0}],
+            },
             "site_ranges apply only to a cluster domain, not tile_class",
         ),
         (
-            {"domain_id": "c", "kind": "cluster", "site_ranges": [
-                {"row_min": 0, "row_max": 1, "col_min": 0, "col_max": 1},
-                {"row_min": 1, "row_max": 2, "col_min": 1, "col_max": 2},
-            ]},
+            {
+                "domain_id": "c",
+                "kind": "cluster",
+                "site_ranges": [
+                    {"row_min": 0, "row_max": 1, "col_min": 0, "col_max": 1},
+                    {"row_min": 1, "row_max": 2, "col_min": 1, "col_max": 2},
+                ],
+            },
             "site_ranges overlap",
         ),
         ({"domain_id": "t", "kind": "tile_class", "members": ["a", "a"]}, "members repeat"),
@@ -462,8 +478,11 @@ def test_power_domain_references():
     assert uniform["checkerboard"] is None
     rows, cols = uniform["noc"]["mesh_rows"], uniform["noc"]["mesh_cols"]
     uniform["power_domains"] = [
-        {"domain_id": "c_0_0", "kind": "cluster",
-         "site_ranges": [{"row_min": 0, "row_max": 1, "col_min": 0, "col_max": 1}]},
+        {
+            "domain_id": "c_0_0",
+            "kind": "cluster",
+            "site_ranges": [{"row_min": 0, "row_max": 1, "col_min": 0, "col_max": 1}],
+        },
     ]
     KPUArchitecture.model_validate(uniform)  # fits the 8x8 mesh
     uniform["power_domains"][0]["site_ranges"][0]["col_max"] = cols

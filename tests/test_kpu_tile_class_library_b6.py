@@ -50,11 +50,17 @@ T64 = load_compute_products()[T64_ID]
 
 EXPECTED = {
     KPUTileKind.PE_FABRIC: {
-        "pe_int8_mac_i32", "pe_bf16_fma", "pe_lns16_mac", "pe_fp16_lerp", "pe_minplus_i16",
+        "pe_int8_mac_i32",
+        "pe_bf16_fma",
+        "pe_lns16_mac",
+        "pe_fp16_lerp",
+        "pe_minplus_i16",
     },
     KPUTileKind.SYSTOLIC: {"systolic_int8_ws"},
     KPUTileKind.FIXED_FUNCTION: {
-        "ff_isp_raw2yuv", "ff_vio_stereo_inertial", "ff_stereo_sgm",
+        "ff_isp_raw2yuv",
+        "ff_vio_stereo_inertial",
+        "ff_stereo_sgm",
     },
 }
 
@@ -197,7 +203,8 @@ def test_load_kpus_warns_on_unrepresentable_kpu_products(tmp_path):
     two_blocks["dies"][0]["blocks"].append(second)
     _write(products, "two_blocks.yaml", two_blocks)
     gpu = next(
-        c for c in load_compute_products().values()
+        c
+        for c in load_compute_products().values()
         if not any(isinstance(b, KPUBlock) for d in c.dies for b in d.blocks)
     )
     _write(products, "gpu.yaml", gpu.model_dump(mode="json"))
@@ -346,9 +353,15 @@ def test_int8_mac_class_is_the_legacy_int8_primary_tile():
 def test_a_heterogeneous_sku_built_from_the_library():
     base = T64.dies[0].blocks[0].to_architecture().model_dump(mode="json")
     mix = {
-        "pe_int8_mac_i32": 24, "pe_bf16_fma": 8, "pe_lns16_mac": 8, "pe_fp16_lerp": 4,
-        "pe_minplus_i16": 6, "systolic_int8_ws": 4, "ff_isp_raw2yuv": 1,
-        "ff_vio_stereo_inertial": 1, "ff_stereo_sgm": 1,
+        "pe_int8_mac_i32": 24,
+        "pe_bf16_fma": 8,
+        "pe_lns16_mac": 8,
+        "pe_fp16_lerp": 4,
+        "pe_minplus_i16": 6,
+        "systolic_int8_ws": 4,
+        "ff_isp_raw2yuv": 1,
+        "ff_vio_stereo_inertial": 1,
+        "ff_stereo_sgm": 1,
     }
     tiles = [LIBRARY[cid].instantiate(n).model_dump(mode="json") for cid, n in mix.items()]
     arch = KPUArchitecture.model_validate(
@@ -360,7 +373,9 @@ def test_a_heterogeneous_sku_built_from_the_library():
 
     perf = derive_kpu_performance(arch.tiles, 500.0)
     assert set(perf.fixed_function_throughput) == {
-        "isp.raw_to_yuv", "vio.stereo_inertial", "stereo.sgm",
+        "isp.raw_to_yuv",
+        "vio.stereo_inertial",
+        "stereo.sgm",
     }
     assert {"lns16", "lns8", "int8", "bf16", "fp32"} <= set(perf.peak_ops_per_sec_by_precision)
     block = KPUBlock.from_architecture(arch)

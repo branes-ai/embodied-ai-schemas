@@ -62,6 +62,7 @@ def xeon_cpu_block(xeon_compute_die) -> CPUBlock:
 # Identity + packaging
 # ---------------------------------------------------------------------------
 
+
 def test_identity(xeon):
     assert xeon.id == "intel_xeon_platinum_8592plus"
     assert xeon.vendor == "intel"
@@ -71,7 +72,7 @@ def test_identity(xeon):
 def test_packaging_is_2_tile_xcc(xeon):
     """Emerald Rapids XCC = 2 tiles (vs SPR's 4-tile XCC)."""
     assert xeon.packaging.kind == PackagingKind.CHIPLET
-    assert xeon.packaging.num_dies == 2     # Emerald consolidated SPR's 4 tiles
+    assert xeon.packaging.num_dies == 2  # Emerald consolidated SPR's 4 tiles
     assert xeon.packaging.package_type == "lga4677"
 
 
@@ -79,12 +80,13 @@ def test_die_geometry(xeon_compute_die):
     """2 tiles * ~763 mm^2 = 1526 mm^2; 2 * 31 B tx = 62 B."""
     assert xeon_compute_die.die_size_mm2 == 1526.0
     assert xeon_compute_die.transistors_billion == 62.0
-    assert xeon_compute_die.process_node_id == "intel_7"   # same node as 8490H
+    assert xeon_compute_die.process_node_id == "intel_7"  # same node as 8490H
 
 
 # ---------------------------------------------------------------------------
 # 2-tile vs 4-tile cross-SKU comparison with 8490H
 # ---------------------------------------------------------------------------
+
 
 def test_emerald_consolidated_to_fewer_tiles_than_sapphire(all_products):
     """Emerald Rapids reduced tile count from SPR's 4 -> 2 while
@@ -105,6 +107,7 @@ def test_emerald_consolidated_to_fewer_tiles_than_sapphire(all_products):
 # ---------------------------------------------------------------------------
 # CPUBlock shape
 # ---------------------------------------------------------------------------
+
 
 def test_cpu_block_64_cores(xeon_cpu_block):
     """64 cores -> 128 threads with SMT=2."""
@@ -129,6 +132,7 @@ def test_cpu_block_homogeneous_cluster(xeon_cpu_block):
 # Multi-fabric: AVX-512 + AMX (same as 8490H)
 # ---------------------------------------------------------------------------
 
+
 def test_avx512_and_amx_fabrics_present(xeon_cpu_block):
     """Same dual-fabric layout as 8490H (Emerald Rapids inherits SPR's
     AMX silicon path unchanged)."""
@@ -146,18 +150,16 @@ def test_amx_ops_unchanged_from_sapphire(xeon_cpu_block, all_products):
     tiles per core, same 16x16 BF16 / INT8 matmul. The Emerald Rapids
     speedup comes from clock and L3, not AMX path itself."""
     cluster = xeon_cpu_block.core_clusters[0]
-    amx = next(
-        f for f in cluster.compute_fabrics
-        if f.isa_extension == CPUISAExtension.AMX_BF16
-    )
-    assert amx.ops_per_core_per_clock["bf16"] == 2048   # 2 tiles * 1024
+    amx = next(f for f in cluster.compute_fabrics if f.isa_extension == CPUISAExtension.AMX_BF16)
+    assert amx.ops_per_core_per_clock["bf16"] == 2048  # 2 tiles * 1024
     assert amx.ops_per_core_per_clock["int8"] == 4096
 
     # Cross-SKU same-path check
     spr = all_products.get("intel_xeon_platinum_8490h")
     if spr is not None:
         spr_amx = next(
-            f for f in spr.dies[0].blocks[0].core_clusters[0].compute_fabrics
+            f
+            for f in spr.dies[0].blocks[0].core_clusters[0].compute_fabrics
             if f.isa_extension == CPUISAExtension.AMX_BF16
         )
         assert amx.ops_per_core_per_clock == spr_amx.ops_per_core_per_clock
@@ -167,10 +169,11 @@ def test_amx_ops_unchanged_from_sapphire(xeon_cpu_block, all_products):
 # Emerald Rapids deltas: bigger L3, faster memory
 # ---------------------------------------------------------------------------
 
+
 def test_l3_is_5mb_per_core(xeon_cpu_block):
     """The defining Emerald Rapids feature: 5 MB L3 per core, vs
     Sapphire Rapids' 1.875 MB. Total 320 MB."""
-    assert xeon_cpu_block.memory.l3_total_kib == 327680   # 320 MiB
+    assert xeon_cpu_block.memory.l3_total_kib == 327680  # 320 MiB
 
 
 def test_l3_2_85x_larger_than_sapphire(all_products):
@@ -191,7 +194,7 @@ def test_ddr5_5600(xeon_cpu_block):
     mem = xeon_cpu_block.memory
     assert mem.memory_type == MemoryType.DDR5
     assert mem.memory_controllers == 8
-    assert mem.memory_bandwidth_gbps == pytest.approx(358.4)   # 8 * 5600 * 8
+    assert mem.memory_bandwidth_gbps == pytest.approx(358.4)  # 8 * 5600 * 8
 
 
 def test_memory_bandwidth_faster_than_sapphire(all_products):
@@ -210,6 +213,7 @@ def test_memory_bandwidth_faster_than_sapphire(all_products):
 # ---------------------------------------------------------------------------
 # Power + market
 # ---------------------------------------------------------------------------
+
 
 def test_same_tdp_as_sapphire(xeon, all_products):
     """Both 8490H and 8592+ at 350W. Power envelope is unchanged --
@@ -242,6 +246,7 @@ def test_market(xeon):
 # Performance roll-up
 # ---------------------------------------------------------------------------
 
+
 def test_amx_bf16_uplift_over_sapphire(xeon, all_products):
     """64 cores * 3.2 GHz / (60 cores * 2.9 GHz) = 1.177, so Emerald's
     AMX BF16 peak should be ~17.7% higher than Sapphire's at the same
@@ -262,6 +267,7 @@ def test_performance_rollup(xeon):
 # ---------------------------------------------------------------------------
 # Silicon-bin reconciliation
 # ---------------------------------------------------------------------------
+
 
 def test_silicon_bin_sums(xeon_compute_die):
     """62000 Mtx in emr_compute_tiles = 62 B tx total."""

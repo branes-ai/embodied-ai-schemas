@@ -66,6 +66,7 @@ def thor_gpu_block(thor_compute_die) -> GPUBlock:
 # Process node: tsmc_n4p added by this PR
 # ---------------------------------------------------------------------------
 
+
 def test_tsmc_n4p_process_node_present():
     """N4P is the new process node introduced for Blackwell-Tegra."""
     nodes = load_process_nodes()
@@ -82,6 +83,7 @@ def test_tsmc_n4p_process_node_present():
 # ---------------------------------------------------------------------------
 # Catalog: Thor sits alongside Orin AGX as the second GPU SKU
 # ---------------------------------------------------------------------------
+
 
 def test_catalog_now_includes_two_gpu_skus(all_products):
     """Tighten to ==2: a future GPU SKU addition is a deliberate
@@ -112,6 +114,7 @@ def test_kpu_skus_unaffected_by_thor_addition(all_products):
 # ---------------------------------------------------------------------------
 # Thor identity / die / silicon_bin reconciliation
 # ---------------------------------------------------------------------------
+
 
 def test_thor_identity(thor):
     assert thor.id == "nvidia_jetson_agx_thor_128gb"
@@ -150,6 +153,7 @@ def test_thor_silicon_bin_reconciles_with_die_total(thor_compute_die):
 # GPUBlock structural fields
 # ---------------------------------------------------------------------------
 
+
 def test_thor_block_is_gpu(thor_gpu_block):
     assert isinstance(thor_gpu_block, GPUBlock)
     assert thor_gpu_block.kind == "gpu"
@@ -171,12 +175,10 @@ def test_thor_sm_hierarchy(thor_gpu_block):
 def test_thor_compute_fabrics(thor_gpu_block):
     block = thor_gpu_block
     assert len(block.compute_fabrics) == 2
-    cuda = next(f for f in block.compute_fabrics
-                if f.fabric_kind == GPUFabricKind.CUDA_CORE)
+    cuda = next(f for f in block.compute_fabrics if f.fabric_kind == GPUFabricKind.CUDA_CORE)
     assert cuda.units_per_sm == 128
     assert cuda.energy_per_flop_fp32_pj == pytest.approx(1.3, rel=0.05)
-    tensor = next(f for f in block.compute_fabrics
-                  if f.fabric_kind == GPUFabricKind.TENSOR_CORE)
+    tensor = next(f for f in block.compute_fabrics if f.fabric_kind == GPUFabricKind.TENSOR_CORE)
     assert tensor.units_per_sm == 4
     # Blackwell 5th-gen TC: 64 FP16 ops/clock per TC (different from
     # Ampere's 256 -- Blackwell rebalanced toward more SMs at lower
@@ -204,7 +206,7 @@ def test_thor_noc_is_2d_mesh(thor_gpu_block):
     AGX Orin (16 SMs) uses CROSSBAR; Thor switches to MESH_2D."""
     noc = thor_gpu_block.noc
     assert noc.topology == GPUNoCTopology.MESH_2D
-    assert noc.unit_count == 20   # v10 rename: was controller_count
+    assert noc.unit_count == 20  # v10 rename: was controller_count
     assert noc.bisection_bandwidth_gbps == pytest.approx(4096.0)
 
 
@@ -221,7 +223,8 @@ def test_thor_round_trips_through_serialize(thor):
     payload = thor.model_dump(mode="json")
     rebuilt = ComputeProduct.model_validate(payload)
     rebuilt_block = next(
-        b for d in rebuilt.dies
+        b
+        for d in rebuilt.dies
         if d.die_role.value == "compute"
         for b in d.blocks
         if isinstance(b, GPUBlock)

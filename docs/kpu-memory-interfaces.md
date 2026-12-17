@@ -208,6 +208,52 @@ about 10-15% to a 16 nm die (T64 x4: 65.9 to 73.5 mm2) and less at 7 nm. The die
 follow. **The TDP leaves out the host's dynamic power:** the generator's power model covers the KPU
 tiles, so the host adds only its leakage. The host blocks sit on the die's uncore power domain.
 
+## The package
+
+The package family is the project owner's choice (2026-12-16), stated per tier in
+`packaging.package_type`:
+
+| Tier | Package | Why |
+|---|---|---|
+| H64, T64 (x4, x8, x16) | `fccsp` | flip-chip CSP, the edge-SoC class |
+| T128, T256, T512 | `fcbga_lidded` | lidded flip-chip BGA for the wide LPDDR buses |
+| T768 | `cowos_s` | a CoWoS-class silicon interposer, which HBM3 needs |
+
+`scripts/swapc2_estimators.py packages` writes `swapc2.size.dimensions_mm`
+(`package_size_v1`) and `swapc2.weight.mass_g` (`package_mass_v1`), all `estimated`,
+from `data/sources/observations/ic_packages.yaml`:
+
+- **Balls** grow with the off-package memory width along the line through TI's two 16 nm
+  FCBGA SoCs: TDA4VM, 827 balls with 32-bit LPDDR4, and AM69A, 1414 with 128-bit. HBM on
+  the interposer adds no balls.
+- **Body:** the full array that holds the balls, `(ceil(sqrt(balls)) + 1) x pitch`, to the
+  mm, which gives back both TI bodies (24 and 31 mm). The pitch is 0.4 mm for fcCSP
+  (MediaTek Genio 1200) and 0.8 mm for FCBGA (the TI parts).
+- **2.5D:** the interposer is the die plus A100's interposer area per HBM site,
+  (1600 - 826) / 6 = 129 mm2, and the body at least the interposer edge times A100's
+  55 mm substrate / 40 mm interposer edge ratio.
+- **Height:** JCET's fcLCSP maximum (1.40 mm) and Hailo-8's heat-spreader FCBGA nominal
+  (2.476 mm).
+- **Mass:** body area times the areal mass of AMD packages with a declared mass, interpolated
+  between a 23 mm and a 45 mm lidded package and held at the ends. fcCSP uses the 23 mm
+  package without its copper heat sink, as no fcCSP mass is sourced.
+- **Limits:** a die past the family's OSAT die limit (Amkor: 16 mm fcCSP, 31 mm FCBGA) or a
+  body past its body limit is refused.
+
+| SKU | Package | Body (mm) | Mass (g) |
+|---|---|---|---|
+| H64, T64 x4 | fcCSP | 13 x 13 x 1.40 | 0.83 |
+| T64 x8 | fcCSP | 16 x 16 x 1.40 | 1.26 |
+| T64 x16 | fcCSP | 19 x 19 x 1.40 | 1.77 |
+| T128 | lidded FCBGA | 31 x 31 x 2.476 | 13.97 |
+| T256 | lidded FCBGA | 38 x 38 x 2.476 | 25.17 |
+| T512 | lidded FCBGA | 50 x 50 x 2.476 | 50.79 |
+| T768 | CoWoS-S | 39 x 39 x 2.476 | 27.14 |
+
+The ball count is a two-SoC line, not a pinout: the KPU's own I/O, power and ground
+balls are not counted. The body does not depend on the node, so a SKU's three nodes share
+one package.
+
 ## Not covered yet
 
 PCIe is not checked: no KPU module states PCIe lanes. Only TSMC N16, N12, N7, N6 and GF 12FDX

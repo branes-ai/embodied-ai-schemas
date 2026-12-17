@@ -32,7 +32,6 @@ from embodied_schemas import (
     load_kpus,
 )
 
-
 EXPECTED_SKU_IDS = {
     "kpu_t64_32x32_lp5x4_12nm_gf_fdx",
     "kpu_t64_32x32_lp5x4_16nm_tsmc_ffp",
@@ -73,6 +72,7 @@ def kpus():
 # Catalog completeness
 # ---------------------------------------------------------------------------
 
+
 def test_catalog_has_all_20_kpu_skus(cps):
     """Every expected KPU SKU has a ComputeProduct YAML. (Originally
     asserted "no extra SKUs", but v2 added a Jetson AGX Orin GPU SKU
@@ -101,14 +101,15 @@ def test_compute_products_kpu_subset_matches_legacy_kpus(cps, kpus):
 def test_all_entries_are_compute_product_instances(cps):
     """Loader returns Pydantic instances, not dicts."""
     for sku_id, cp in cps.items():
-        assert isinstance(cp, ComputeProduct), (
-            f"cps[{sku_id!r}] is {type(cp).__name__}, not ComputeProduct"
-        )
+        assert isinstance(
+            cp, ComputeProduct
+        ), f"cps[{sku_id!r}] is {type(cp).__name__}, not ComputeProduct"
 
 
 # ---------------------------------------------------------------------------
 # Content equivalence (parametrized over all 12 SKUs)
 # ---------------------------------------------------------------------------
+
 
 @pytest.mark.parametrize("sku_id", sorted(EXPECTED_SKU_IDS))
 def test_compute_product_content_matches_legacy_kpu_entry(sku_id, cps, kpus):
@@ -168,8 +169,7 @@ def test_compute_product_content_matches_legacy_kpu_entry(sku_id, cps, kpus):
 
     # Lifecycle derived from is_discontinued
     expected_lifecycle = (
-        LifecycleStatus.EOL if kpu.market.is_discontinued
-        else LifecycleStatus.PRODUCTION
+        LifecycleStatus.EOL if kpu.market.is_discontinued else LifecycleStatus.PRODUCTION
     )
     assert cp.lifecycle == expected_lifecycle
 
@@ -182,6 +182,7 @@ def test_compute_product_content_matches_legacy_kpu_entry(sku_id, cps, kpus):
 # Sweep-axis coverage (sanity-check that the catalog covers what PR #14
 # established: tile-count x process-node combinations)
 # ---------------------------------------------------------------------------
+
 
 def test_tile_count_coverage(cps):
     """The KPU subset of the catalog covers the uniform tile counts
@@ -197,9 +198,14 @@ def test_tile_count_coverage(cps):
         for cp in cps.values()
         if cp.dies and cp.dies[0].blocks[0].kind == BlockKind.KPU
     }
-    assert tile_counts == {45, 64, 128, 256, 512, 768}, (
-        f"unexpected tile_count set: {sorted(tile_counts)}"
-    )
+    assert tile_counts == {
+        45,
+        64,
+        128,
+        256,
+        512,
+        768,
+    }, f"unexpected tile_count set: {sorted(tile_counts)}"
 
 
 def test_process_node_coverage(cps):
@@ -209,9 +215,9 @@ def test_process_node_coverage(cps):
     is too if any GPU SKUs exist."""
     nodes = {cp.dies[0].process_node_id for cp in cps.values() if cp.dies}
     expected_kpu_nodes = {"tsmc_n16", "gf_12fdx", "tsmc_n7"}
-    assert expected_kpu_nodes.issubset(nodes), (
-        f"missing expected KPU process nodes; got: {sorted(nodes)}"
-    )
+    assert expected_kpu_nodes.issubset(
+        nodes
+    ), f"missing expected KPU process nodes; got: {sorted(nodes)}"
     if any(cp.vendor == "nvidia" for cp in cps.values()):
         assert "samsung_8lpp" in nodes
 
@@ -222,9 +228,6 @@ def test_model_tier_coverage(cps):
     prototype in the catalog; v5 CGRA sprint). The ``ip_core`` tier
     was added with Cadence Vision Q8 (first licensable IP product
     in the catalog; v9 DSP sprint)."""
-    expected_tiers = {"entry", "mid", "high", "enthusiast", "datacenter",
-                      "research", "ip_core"}
+    expected_tiers = {"entry", "mid", "high", "enthusiast", "datacenter", "research", "ip_core"}
     tiers = {cp.market.model_tier for cp in cps.values()}
-    assert tiers.issubset(expected_tiers), (
-        f"unexpected model_tier(s): {tiers - expected_tiers}"
-    )
+    assert tiers.issubset(expected_tiers), f"unexpected model_tier(s): {tiers - expected_tiers}"

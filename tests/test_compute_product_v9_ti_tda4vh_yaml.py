@@ -43,6 +43,7 @@ def tda4vh_block(tda4vh) -> DSPBlock:
 # Catalog: third TI TDA4 family member
 # ---------------------------------------------------------------------------
 
+
 def test_ti_vendor_has_three_skus(all_products):
     ti_skus = set(s for s, cp in all_products.items() if cp.vendor == "ti")
     assert {"ti_tda4vm", "ti_tda4al", "ti_tda4vh"}.issubset(ti_skus)
@@ -50,8 +51,7 @@ def test_ti_vendor_has_three_skus(all_products):
 
 def test_catalog_dsp_count_at_least_six(all_products):
     dsp_count = sum(
-        1 for cp in all_products.values()
-        if cp.dies and cp.dies[0].blocks[0].kind == "dsp"
+        1 for cp in all_products.values() if cp.dies and cp.dies[0].blocks[0].kind == "dsp"
     )
     assert dsp_count >= 6
 
@@ -60,17 +60,16 @@ def test_catalog_dsp_count_at_least_six(all_products):
 # Scale: 4x TDA4VM (32 TOPS, 4 MMAv2 units, 32 C7x cores)
 # ---------------------------------------------------------------------------
 
+
 def test_tda4vh_int8_peak_is_32_tops(tda4vh_block):
     """**4x TDA4VM** (4x MMAv2 units): 32 TOPS INT8."""
-    int8_peak = tda4vh_block.theoretical_performance \
-        .peak_ops_per_sec_by_precision["int8"]
+    int8_peak = tda4vh_block.theoretical_performance.peak_ops_per_sec_by_precision["int8"]
     assert int8_peak == pytest.approx(32e12, rel=0.01)
 
 
 def test_tda4vh_fp32_peak_is_320_gflops(tda4vh_block):
     """**4x TDA4VM** (4x C7x cluster): 320 GFLOPS FP32."""
-    fp32_peak = tda4vh_block.theoretical_performance \
-        .peak_ops_per_sec_by_precision["fp32"]
+    fp32_peak = tda4vh_block.theoretical_performance.peak_ops_per_sec_by_precision["fp32"]
     assert fp32_peak == pytest.approx(320e9, rel=0.01)
 
 
@@ -91,6 +90,7 @@ def test_tda4vh_has_4_mma_units(tda4vh_block):
 # ---------------------------------------------------------------------------
 # Memory: first LPDDR5 DSP SKU
 # ---------------------------------------------------------------------------
+
 
 def test_tda4vh_uses_lpddr5(tda4vh_block):
     """**First DSP SKU with LPDDR5** (vs LPDDR4x in TDA4VM/AL).
@@ -117,6 +117,7 @@ def test_tda4vh_main_memory_is_16_gb(tda4vh_block):
 # Thermal: 20W + 35W (higher than TDA4VM's 10W + 20W)
 # ---------------------------------------------------------------------------
 
+
 def test_tda4vh_thermal_profiles_are_20w_and_35w(tda4vh_block):
     """Higher thermal envelope than TDA4VM (10W + 20W) or TDA4AL (10W + 18W)."""
     assert len(tda4vh_block.thermal_profiles) == 2
@@ -139,6 +140,7 @@ def test_tda4vh_35w_profile_for_full_l3_l4_autonomy(tda4vh_block):
 # Scheduler attributes: multi-accelerator deltas
 # ---------------------------------------------------------------------------
 
+
 def test_tda4vh_lower_min_occupancy(tda4vh_block):
     """0.60 (vs TDA4VM/AL's 0.70) -- multi-accelerator coordination cost."""
     assert tda4vh_block.min_occupancy == 0.60
@@ -157,6 +159,7 @@ def test_tda4vh_wave_quantization_is_8(tda4vh_block):
 # ---------------------------------------------------------------------------
 # Common features (already validated by TDA4VM)
 # ---------------------------------------------------------------------------
+
 
 def test_tda4vh_deployment_kind_soc_integrated(tda4vh_block):
     assert tda4vh_block.deployment_kind == DSPDeploymentKind.SOC_INTEGRATED

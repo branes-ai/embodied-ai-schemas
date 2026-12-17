@@ -49,6 +49,7 @@ def ev7x_block(ev7x) -> DSPBlock:
 # Catalog: Synopsys EV7x lives in new synopsys/ vendor directory
 # ---------------------------------------------------------------------------
 
+
 def test_catalog_includes_synopsys_arc_ev7x(all_products):
     synopsys_skus = sorted(s for s, cp in all_products.items() if cp.vendor == "synopsys")
     assert synopsys_skus == ["synopsys_arc_ev7x"]
@@ -59,8 +60,7 @@ def test_catalog_dsp_count_is_now_two(all_products):
     to at least 2 at this SKU's PR baseline. Subset semantics so
     further DSP follow-ups (graphs#223) don't regress this test."""
     dsp_count = sum(
-        1 for cp in all_products.values()
-        if cp.dies and cp.dies[0].blocks[0].kind == "dsp"
+        1 for cp in all_products.values() if cp.dies and cp.dies[0].blocks[0].kind == "dsp"
     )
     assert dsp_count >= 2
 
@@ -68,6 +68,7 @@ def test_catalog_dsp_count_is_now_two(all_products):
 # ---------------------------------------------------------------------------
 # Identity / packaging
 # ---------------------------------------------------------------------------
+
 
 def test_ev7x_identity(ev7x):
     assert ev7x.id == "synopsys_arc_ev7x"
@@ -88,6 +89,7 @@ def test_ev7x_process_node(ev7x):
 # ---------------------------------------------------------------------------
 # DSPBlock content: multi-fabric (the first one in the catalog)
 # ---------------------------------------------------------------------------
+
 
 def test_ev7x_deployment_kind_standalone_ip(ev7x_block):
     """IP cores must use STANDALONE_IP (verified by v9 validator)."""
@@ -125,21 +127,20 @@ def test_ev7x_second_fabric_is_dnn_tensor(ev7x_block):
 
 def test_ev7x_int8_peak_matches_marketed(ev7x_block):
     """128 units * 273 ops/cycle * 1.0 GHz = 34.94 TOPS (~35 marketed)."""
-    int8_peak = ev7x_block.theoretical_performance \
-        .peak_ops_per_sec_by_precision["int8"]
+    int8_peak = ev7x_block.theoretical_performance.peak_ops_per_sec_by_precision["int8"]
     assert int8_peak == pytest.approx(35e12, rel=0.01)
 
 
 def test_ev7x_fp32_peak_matches_marketed(ev7x_block):
     """4 VPUs * 2.2 GFLOPS = 8.8 GFLOPS marketed."""
-    fp32_peak = ev7x_block.theoretical_performance \
-        .peak_ops_per_sec_by_precision["fp32"]
+    fp32_peak = ev7x_block.theoretical_performance.peak_ops_per_sec_by_precision["fp32"]
     assert fp32_peak == pytest.approx(8.8e9, rel=0.01)
 
 
 # ---------------------------------------------------------------------------
 # Memory subsystem: typical-integration + chip_attached (v11+v12)
 # ---------------------------------------------------------------------------
+
 
 def test_ev7x_memory_typical_chip_attached(ev7x_block):
     """IP cores must use external_dram_bandwidth_kind: typical AND
@@ -164,6 +165,7 @@ def test_ev7x_l1_l2_consistent(ev7x_block):
 # Single thermal profile (multi-profile exercised by automotive SoCs later)
 # ---------------------------------------------------------------------------
 
+
 def test_ev7x_single_thermal_profile(ev7x_block):
     """IP core has 1 thermal profile."""
     assert len(ev7x_block.thermal_profiles) == 1
@@ -186,6 +188,7 @@ def test_ev7x_not_vliw(ev7x_block):
 # ---------------------------------------------------------------------------
 # Chip-level power
 # ---------------------------------------------------------------------------
+
 
 def test_ev7x_chip_power_envelope(ev7x):
     assert ev7x.power.tdp_watts == 5.0
