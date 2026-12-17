@@ -262,6 +262,17 @@ class PipelineResult(BaseModel):
     id: str = Field(..., description="Unique result id")
     pipeline_id: str = Field(..., description="The PipelineEntry id")
     hardware_id: str = Field(..., description="Hardware id from the catalog")
+    power_mode: str | None = Field(
+        None,
+        description="The power mode the stages' runs share (BenchmarkConditions.power_mode): "
+        "25W; None when it is not recorded",
+    )
+    clocks: str | None = Field(
+        None,
+        description="The clock setting the stages' runs share (BenchmarkConditions.clocks): "
+        "fixed when the CPU and accelerator clocks were pinned (jetson_clocks), dvfs when "
+        "the governors scaled them; None when it is not recorded",
+    )
     method: PipelineMethod = Field(..., description="Composed or measured concurrently")
     placement: PipelinePlacement = Field(..., description="How the stages are placed")
     picked_by: PickCriterion | None = Field(
