@@ -56,6 +56,7 @@ def tpu_block(tpu_die) -> TPUBlock:
 # Hypothetical-SKU invariants
 # ---------------------------------------------------------------------------
 
+
 def test_lifecycle_is_engineering_sample(tpu):
     """Edge Pro is HYPOTHETICAL -- no physical silicon exists. Uses
     engineering_sample lifecycle (Plasticine v2 precedent for
@@ -86,6 +87,7 @@ def test_die_on_tsmc_n7(tpu_die):
 # Single MXU layout (vs v3/v4/v5p's 2-MXU per-die convention)
 # ---------------------------------------------------------------------------
 
+
 def test_single_mxu_layout(tpu_block):
     """Edge Pro uses a single 128x128 systolic array, not the
     2-MXU per-die convention used by v3/v4/v5p. The graphs factory
@@ -98,6 +100,7 @@ def test_single_mxu_layout(tpu_block):
 # ---------------------------------------------------------------------------
 # LPDDR5 memory (first non-HBM TPU since v1's DDR3)
 # ---------------------------------------------------------------------------
+
 
 def test_lpddr5_memory(tpu_block):
     """Edge Pro uses LPDDR5 (edge memory subsystem) at 128 GB/s,
@@ -118,6 +121,7 @@ def test_unified_buffer_2_mib(tpu_block):
 # ---------------------------------------------------------------------------
 # DVFS profile set (first DVFS-capable TPU in the catalog)
 # ---------------------------------------------------------------------------
+
 
 def test_three_dvfs_profiles(tpu):
     """First TPU in the catalog with multiple thermal profiles.
@@ -154,6 +158,7 @@ def test_dvfs_vdd_range(tpu):
 # Precision support: BF16 + INT8 + FP32 (no FP8 / INT4)
 # ---------------------------------------------------------------------------
 
+
 def test_no_fp8_no_int4(tpu_block):
     """Edge Pro lacks v5p's FP8 + INT4 paths. v4-era ISA."""
     assert "fp8" not in tpu_block.multi_precision_alu
@@ -169,13 +174,13 @@ def test_supports_bf16_int8_fp32(tpu_block):
 # Cross-SKU invariants
 # ---------------------------------------------------------------------------
 
+
 def test_only_other_engineering_sample_is_plasticine(all_products):
     """Engineering-sample SKUs in the catalog: TPU Edge Pro
     (hypothetical TPU), Stanford Plasticine v2 (academic CGRA) and the
     Branes KPU-T64 module concepts (#125)."""
     eng_samples = [
-        cp.id for cp in all_products.values()
-        if cp.lifecycle == LifecycleStatus.ENGINEERING_SAMPLE
+        cp.id for cp in all_products.values() if cp.lifecycle == LifecycleStatus.ENGINEERING_SAMPLE
     ]
     assert set(eng_samples) == {
         "google_tpu_edge_pro",
@@ -211,14 +216,15 @@ def test_edge_pro_first_non_hbm_tpu_since_v1(all_products):
         if cp is None:
             continue
         mem_type = cp.dies[0].blocks[0].memory.external_dram_type
-        assert mem_type != edge_mem, (
-            f"{sku} unexpectedly shares memory type with Edge Pro ({edge_mem.value})"
-        )
+        assert (
+            mem_type != edge_mem
+        ), f"{sku} unexpectedly shares memory type with Edge Pro ({edge_mem.value})"
 
 
 # ---------------------------------------------------------------------------
 # Performance (derivable from the systolic array config)
 # ---------------------------------------------------------------------------
+
 
 def test_performance_rollup(tpu):
     """16,384 PEs * ops/cycle * 850 MHz.
@@ -233,6 +239,7 @@ def test_performance_rollup(tpu):
 # ---------------------------------------------------------------------------
 # Silicon-bin reconciliation
 # ---------------------------------------------------------------------------
+
 
 def test_silicon_bin_sums_within_5_percent(tpu_die):
     total_mtx = sum(

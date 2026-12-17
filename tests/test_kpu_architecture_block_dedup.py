@@ -34,10 +34,19 @@ from embodied_schemas import (
 # so every legacy key keeps its position.
 ADDED_KEYS = ["checkerboard", "power_domains"]
 LEGACY_BLOCK_KEY_ORDER = [
-    "kind", "total_tiles", "multi_precision_alu", "tiles", "noc", "memory",
+    "kind",
+    "total_tiles",
+    "multi_precision_alu",
+    "tiles",
+    "noc",
+    "memory",
 ] + ADDED_KEYS
 LEGACY_ARCH_KEY_ORDER = [
-    "total_tiles", "tiles", "noc", "memory", "multi_precision_alu",
+    "total_tiles",
+    "tiles",
+    "noc",
+    "memory",
+    "multi_precision_alu",
 ] + ADDED_KEYS
 
 
@@ -104,7 +113,8 @@ def test_serializer_honours_dump_options():
 
 def test_discriminated_union_still_dispatches_to_kpu_block():
     cp = next(
-        cp for cp in load_compute_products().values()
+        cp
+        for cp in load_compute_products().values()
         if any(isinstance(b, KPUBlock) for d in cp.dies for b in d.blocks)
     )
     again = ComputeProduct.model_validate(cp.model_dump(mode="json"))

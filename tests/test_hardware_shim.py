@@ -182,8 +182,11 @@ class TestLifecycleAndMemory:
         outer = products["elma_jetsys_5330_orin"]
         ref = outer.contains[0]
         module = products[ref.id].model_copy(
-            update={"memory": None, "dies": [],
-                    "contains": [ref.model_copy(update={"id": chip_id})]}
+            update={
+                "memory": None,
+                "dies": [],
+                "contains": [ref.model_copy(update={"id": chip_id})],
+            }
         )
         outer = outer.model_copy(update={"memory": None, "dies": []})
         catalog = {**products, outer.id: outer, module.id: module}

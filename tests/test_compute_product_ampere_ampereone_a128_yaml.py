@@ -62,6 +62,7 @@ def amp_cpu_block(amp_compute_die) -> CPUBlock:
 # Identity and packaging
 # ---------------------------------------------------------------------------
 
+
 def test_identity(amp):
     assert amp.id == "ampere_ampereone_a128_30"
     assert amp.vendor == "ampere"
@@ -90,6 +91,7 @@ def test_same_physical_die_as_a192(amp_compute_die, all_products):
 # Active-cores binning: 128 cores active out of 192 physical
 # ---------------------------------------------------------------------------
 
+
 def test_cpu_block_128_cores_active(amp_cpu_block):
     """128 cores active (vs A192's 192). No SMT, so threads == cores."""
     assert amp_cpu_block.total_effective_cores == 128
@@ -106,8 +108,7 @@ def test_silicon_bin_reflects_full_192_cores(amp_compute_die):
     Mtx as A192-32X.
     """
     cores_block = next(
-        b for b in amp_compute_die.silicon_bin.blocks
-        if b.name == "ampere_custom_cores"
+        b for b in amp_compute_die.silicon_bin.blocks if b.name == "ampere_custom_cores"
     )
     # 192 cores * 200 Mtx = 38400 Mtx (same as A192-32X)
     assert cores_block.transistor_source.mtx == 38400.0
@@ -128,6 +129,7 @@ def test_silicon_bin_sums(amp_compute_die):
 # ---------------------------------------------------------------------------
 # Architectural details inherited from A192 (NEON, no SVE, 2 MB L2, etc.)
 # ---------------------------------------------------------------------------
+
 
 def test_neon_fabric_same_as_a192(amp_cpu_block):
     """Same NEON-only ARM v8.6 fabric -- A128-30 is the same core design
@@ -172,6 +174,7 @@ def test_mesh_128_active_stops(amp_cpu_block):
 # Power / clock differences from A192
 # ---------------------------------------------------------------------------
 
+
 def test_lower_clock_than_a192(amp, all_products):
     """A128-30 boost is 3.0 GHz (per "-30" suffix), vs A192-32X's 3.2 GHz."""
     a192 = all_products.get("ampere_ampereone_a192_32x")
@@ -199,6 +202,7 @@ def test_market(amp):
 # ---------------------------------------------------------------------------
 # Performance roll-up scales with active cores * clock
 # ---------------------------------------------------------------------------
+
 
 def test_performance_rollup(amp):
     """128 cores * 8 ops * 3.0 GHz = 3.07 TFLOPS FP32."""

@@ -593,6 +593,18 @@ class TestPackages:
         with pytest.raises(ValueError, match="die_edge.max"):
             est.package_size(product)
 
+    def test_a_body_smaller_than_its_die_is_refused(self):
+        product = _PRODUCTS["kpu_t64_32x32_lp5x4_16nm_tsmc_ffp"].model_copy(deep=True)
+        product.dies[0].die_size_mm2 = 200.0  # 14.1 mm edge: within fcCSP, past the 13 mm body
+        with pytest.raises(ValueError, match="does not hold"):
+            est.package_size(product)
+
+    def test_t768_body_rounds_the_interposer_minimum_up(self):
+        db = est.source_db()
+        size = est.package_size(_PRODUCTS["kpu_t768_16x8_hbm3x16_7nm_tsmc_hpc"], db)
+        _, ratio = est._a100_ratios(db)
+        assert size.dims.length_mm >= math.sqrt(size.interposer_mm2) * ratio.value
+
     def test_mass_interpolation_is_held_at_the_anchors(self):
         db = est.source_db()
         (e0, d0, _), (e1, d1, _) = est.mass_anchors(db)

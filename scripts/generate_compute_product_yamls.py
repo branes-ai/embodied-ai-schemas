@@ -36,7 +36,6 @@ from embodied_schemas import (
     load_kpus,
 )
 
-
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DATA_ROOT = REPO_ROOT / "src" / "embodied_schemas" / "data"
 OUT_DIR = DATA_ROOT / "compute_products"
@@ -62,9 +61,7 @@ def kpu_entry_to_compute_product(entry: KPUEntry) -> ComputeProduct:
             package_type="monolithic",
         ),
         lifecycle=(
-            LifecycleStatus.EOL
-            if entry.market.is_discontinued
-            else LifecycleStatus.PRODUCTION
+            LifecycleStatus.EOL if entry.market.is_discontinued else LifecycleStatus.PRODUCTION
         ),
         dies=[
             Die(

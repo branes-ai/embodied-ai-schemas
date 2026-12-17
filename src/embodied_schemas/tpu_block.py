@@ -92,10 +92,10 @@ from embodied_schemas.compute_block_common import DramAttachment
 from embodied_schemas.gpu import MemoryType
 from embodied_schemas.process_node import CircuitClass, DataConfidence
 
-
 # ---------------------------------------------------------------------------
 # Helper enums
 # ---------------------------------------------------------------------------
+
 
 class TPUFabricKind(str, Enum):
     """The TPU systolic fabric generation / architecture.
@@ -126,6 +126,7 @@ class TPUNoCTopology(str, Enum):
 # Tile energy coefficients (TPU-specific architectural decomposition)
 # ---------------------------------------------------------------------------
 
+
 class TPUTileEnergyCoefficients(BaseModel):
     """Per-byte / per-element energy coefficients for the TPU tile
     energy model. The TPU community uses a fine-grained decomposition
@@ -138,7 +139,8 @@ class TPUTileEnergyCoefficients(BaseModel):
     """
 
     mac_energy_pj: float = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description=(
             "Energy per MAC operation at the fabric's nominal "
             "precision (typically BF16 for training TPUs). TPU v4 7nm: "
@@ -146,54 +148,52 @@ class TPUTileEnergyCoefficients(BaseModel):
         ),
     )
     weight_memory_energy_pj_per_byte: float = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description=(
             "Energy per byte from external DRAM (HBM/DDR) into the "
             "weight FIFO. TPU v4 HBM2e: ~10 pJ/byte."
         ),
     )
     weight_fifo_energy_pj_per_byte: float = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description=(
             "Energy per byte from weight FIFO into the MXU. On-chip "
             "SRAM cost; ~0.5 pJ/byte at 7nm."
         ),
     )
     unified_buffer_read_energy_pj_per_byte: float = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description="Energy per byte read from the Unified Buffer.",
     )
     unified_buffer_write_energy_pj_per_byte: float = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description="Energy per byte written to the Unified Buffer.",
     )
     accumulator_read_energy_pj_per_element: float = Field(
-        ..., gt=0,
-        description=(
-            "Energy per element read from per-MXU accumulator (32-bit "
-            "element)."
-        ),
+        ...,
+        gt=0,
+        description=("Energy per element read from per-MXU accumulator (32-bit " "element)."),
     )
     accumulator_write_energy_pj_per_element: float = Field(
-        ..., gt=0,
-        description=(
-            "Energy per element written to per-MXU accumulator (32-bit "
-            "element)."
-        ),
+        ...,
+        gt=0,
+        description=("Energy per element written to per-MXU accumulator (32-bit " "element)."),
     )
     weight_shift_in_energy_pj_per_element: float = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description=(
-            "Energy per element shifted into the systolic array's "
-            "weight shift register."
+            "Energy per element shifted into the systolic array's " "weight shift register."
         ),
     )
     activation_stream_energy_pj_per_element: float = Field(
-        ..., gt=0,
-        description=(
-            "Energy per element streamed into the systolic array's "
-            "activation input."
-        ),
+        ...,
+        gt=0,
+        description=("Energy per element streamed into the systolic array's " "activation input."),
     )
 
     model_config = {"extra": "forbid"}
@@ -202,6 +202,7 @@ class TPUTileEnergyCoefficients(BaseModel):
 # ---------------------------------------------------------------------------
 # Compute fabric (single systolic fabric on TPUs)
 # ---------------------------------------------------------------------------
+
 
 class TPUComputeFabric(BaseModel):
     """One compute fabric on a TPU. TPU v4 ships a single systolic
@@ -229,7 +230,8 @@ class TPUComputeFabric(BaseModel):
         ),
     )
     energy_per_op_bf16_pj: float = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description=(
             "Energy per BF16 op in picojoules at the fabric's nominal "
             "operating point. TPUs are BF16-dominant for training "
@@ -260,8 +262,7 @@ class TPUComputeFabric(BaseModel):
         Also rejects non-positive ops values (catches the same class
         of bug the DPU loader fix in graphs#202 addressed)."""
         non_positive = [
-            precision for precision, value in self.ops_per_unit_per_clock.items()
-            if value <= 0
+            precision for precision, value in self.ops_per_unit_per_clock.items() if value <= 0
         ]
         if non_positive:
             raise ValueError(
@@ -282,6 +283,7 @@ class TPUComputeFabric(BaseModel):
 # ---------------------------------------------------------------------------
 # Memory subsystem (Unified Buffer + HBM)
 # ---------------------------------------------------------------------------
+
 
 class TPUMemorySubsystem(BaseModel):
     """TPU memory hierarchy: Unified Buffer (UB) + HBM. The UB
@@ -338,8 +340,7 @@ class TPUMemorySubsystem(BaseModel):
                 missing.append("external_dram_type")
             if self.external_dram_size_gb is None or self.external_dram_size_gb <= 0:
                 missing.append("external_dram_size_gb")
-            if (self.external_dram_bandwidth_gbps is None
-                    or self.external_dram_bandwidth_gbps <= 0):
+            if self.external_dram_bandwidth_gbps is None or self.external_dram_bandwidth_gbps <= 0:
                 missing.append("external_dram_bandwidth_gbps")
             # v12 (graphs#222): dram_attachment required when external DRAM present.
             if self.dram_attachment is None:
@@ -357,8 +358,10 @@ class TPUMemorySubsystem(BaseModel):
                 extras.append("external_dram_type")
             if self.external_dram_size_gb is not None and self.external_dram_size_gb > 0:
                 extras.append("external_dram_size_gb")
-            if (self.external_dram_bandwidth_gbps is not None
-                    and self.external_dram_bandwidth_gbps > 0):
+            if (
+                self.external_dram_bandwidth_gbps is not None
+                and self.external_dram_bandwidth_gbps > 0
+            ):
                 extras.append("external_dram_bandwidth_gbps")
             if self.dram_attachment is not None:
                 extras.append("dram_attachment")
@@ -412,6 +415,7 @@ class TPUOnDieFabric(OnDieFabric):
 # Backward-compat: ``isinstance(x, TPUThermalProfile)`` AND
 # ``isinstance(x, ThermalProfile)`` both work (same class object).
 from embodied_schemas.compute_block_common import ThermalProfile
+
 TPUThermalProfile = ThermalProfile
 
 
@@ -428,12 +432,14 @@ TPUThermalProfile = ThermalProfile
 # the unified type's flexible dict carries whichever precisions the
 # SKU YAML reports.
 from embodied_schemas.compute_block_common import TheoreticalPerformance
+
 TPUTheoreticalPerformance = TheoreticalPerformance
 
 
 # ---------------------------------------------------------------------------
 # TPUBlock (the discriminated union member)
 # ---------------------------------------------------------------------------
+
 
 class TPUBlock(BaseModel):
     """TPU compute block. Carries the TPU-specific architectural
@@ -455,7 +461,8 @@ class TPUBlock(BaseModel):
 
     # MXU hierarchy
     num_mxus: int = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description=(
             "Number of Matrix Multiplier Units. TPU v1: 1 (single "
             "256x256 MXU). TPU v3/v4/v5p: 2 (two 128x128 MXUs). "
@@ -463,14 +470,15 @@ class TPUBlock(BaseModel):
         ),
     )
     mxu_dim_rows: int = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description=(
-            "Rows in each systolic array. TPU v1: 256. TPU v2+: 128. "
-            "Edge TPU Pro: 128."
+            "Rows in each systolic array. TPU v1: 256. TPU v2+: 128. " "Edge TPU Pro: 128."
         ),
     )
     mxu_dim_cols: int = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description=(
             "Columns in each systolic array. TPU v1: 256. TPU v2+: "
             "128. Edge TPU Pro: 128. Typically equal to mxu_dim_rows "
@@ -480,28 +488,31 @@ class TPUBlock(BaseModel):
 
     # Tile energy decomposition (TPU-specific architectural model)
     weight_tile_size_kib: int = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description=(
             "Per-MXU weight prefetch buffer size in KiB. TPU v4: 32 "
             "KiB. Decouples DRAM bandwidth from MXU throughput."
         ),
     )
     weight_fifo_depth: int = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description=(
-            "Number of weight tiles buffered in the FIFO. TPU v4: 2 "
-            "(double-buffered)."
+            "Number of weight tiles buffered in the FIFO. TPU v4: 2 " "(double-buffered)."
         ),
     )
     pipeline_fill_cycles: int = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description=(
             "Cycles to fill the systolic pipeline (typically = "
             "max(mxu_dim_rows, mxu_dim_cols)). TPU v4: 128."
         ),
     )
     accumulator_size_kib_per_mxu: int = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description=(
             "Per-MXU accumulator size in KiB (32-bit elements). TPU "
             "v4: 2 MiB. Sized to hold the output of one full systolic "
@@ -518,7 +529,8 @@ class TPUBlock(BaseModel):
 
     # Inter-Chip Interconnect (ICI) single-chip surface
     ici_port_count: int = Field(
-        0, ge=0,
+        0,
+        ge=0,
         description=(
             "Number of ICI ports on the chip. TPU v4: 6 (for 3D "
             "torus). tpu_edge_pro: 0 (single-chip; no pod). Datacenter "
@@ -527,7 +539,8 @@ class TPUBlock(BaseModel):
         ),
     )
     ici_bandwidth_per_port_gbps: float = Field(
-        0.0, ge=0,
+        0.0,
+        ge=0,
         description=(
             "Per-ICI-port bandwidth in GB/s. TPU v4: ~400 GB/s per "
             "port. 0 when ici_port_count=0."
@@ -565,7 +578,9 @@ class TPUBlock(BaseModel):
 
     # TPU-only scheduler / mapper attributes
     min_occupancy: float = Field(
-        0.5, ge=0.0, le=1.0,
+        0.5,
+        ge=0.0,
+        le=1.0,
         description=(
             "TPUs need high systolic utilization to be efficient; "
             "higher default (0.5) than NPU (0.8 -- wait, NPU is 0.8; "
@@ -574,7 +589,8 @@ class TPUBlock(BaseModel):
         ),
     )
     max_concurrent_models: int = Field(
-        1, gt=0,
+        1,
+        gt=0,
         description=(
             "TPUs typically run one large model/batch at a time. The "
             "TPU pod itself can run multiple models via partitioning, "
@@ -582,7 +598,8 @@ class TPUBlock(BaseModel):
         ),
     )
     wave_quantization: int = Field(
-        1, gt=0,
+        1,
+        gt=0,
         description="TPUs don't wave-quantize; default 1 keeps shape consistent",
     )
 
@@ -595,8 +612,7 @@ class TPUBlock(BaseModel):
         block declared. Mirrors NPU/CGRA/DPU validators."""
         if self.noc.unit_count != self.num_mxus:
             raise ValueError(
-                f"noc.unit_count ({self.noc.unit_count}) must equal "
-                f"num_mxus ({self.num_mxus})"
+                f"noc.unit_count ({self.noc.unit_count}) must equal " f"num_mxus ({self.num_mxus})"
             )
         return self
 

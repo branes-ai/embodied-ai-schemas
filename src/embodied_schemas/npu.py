@@ -69,12 +69,8 @@ class ComputeSpec(BaseModel):
     peak_tflops_bf16: float | None = Field(None, description="Peak BF16 TFLOPS")
 
     # Architecture
-    compute_units: int | None = Field(
-        None, description="Number of compute units/cores/engines"
-    )
-    mac_units: int | None = Field(
-        None, description="Total MAC (multiply-accumulate) units"
-    )
+    compute_units: int | None = Field(None, description="Number of compute units/cores/engines")
+    mac_units: int | None = Field(None, description="Total MAC (multiply-accumulate) units")
     vector_units: int | None = Field(None, description="Vector processing units")
 
     # Supported precisions
@@ -84,9 +80,7 @@ class ComputeSpec(BaseModel):
 
     # Sparsity
     sparse_support: bool = Field(False, description="Hardware sparse acceleration")
-    sparse_speedup: float | None = Field(
-        None, description="Speedup factor with 50% sparsity"
-    )
+    sparse_speedup: float | None = Field(None, description="Speedup factor with 50% sparsity")
 
     model_config = {"extra": "forbid"}
 
@@ -99,20 +93,14 @@ class MemorySpec(BaseModel):
     l2_cache_mb: float | None = Field(None, description="L2 cache in MB")
 
     # External memory (if applicable)
-    external_memory_gb: float | None = Field(
-        None, description="External memory (DRAM/HBM) in GB"
-    )
+    external_memory_gb: float | None = Field(None, description="External memory (DRAM/HBM) in GB")
     external_memory_type: str | None = Field(
         None, description="External memory type: LPDDR4, HBM2, etc."
     )
-    memory_bandwidth_gbps: float | None = Field(
-        None, description="Memory bandwidth in GB/s"
-    )
+    memory_bandwidth_gbps: float | None = Field(None, description="Memory bandwidth in GB/s")
 
     # Host memory access
-    uses_host_memory: bool = Field(
-        False, description="Uses host system memory for model weights"
-    )
+    uses_host_memory: bool = Field(False, description="Uses host system memory for model weights")
 
     model_config = {"extra": "forbid"}
 
@@ -121,16 +109,12 @@ class PowerSpec(BaseModel):
     """NPU power specifications."""
 
     tdp_watts: float = Field(..., description="Thermal design power in watts")
-    typical_power_watts: float | None = Field(
-        None, description="Typical power during inference"
-    )
+    typical_power_watts: float | None = Field(None, description="Typical power during inference")
     idle_power_watts: float | None = Field(None, description="Idle power consumption")
     peak_power_watts: float | None = Field(None, description="Peak power consumption")
 
     # Efficiency metrics (computed if not provided)
-    tops_per_watt: float | None = Field(
-        None, description="INT8 TOPS per watt efficiency"
-    )
+    tops_per_watt: float | None = Field(None, description="INT8 TOPS per watt efficiency")
 
     model_config = {"extra": "forbid"}
 

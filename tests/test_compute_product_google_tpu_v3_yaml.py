@@ -55,6 +55,7 @@ def tpu_block(tpu_die) -> TPUBlock:
 # Identity + packaging
 # ---------------------------------------------------------------------------
 
+
 def test_identity(tpu):
     assert tpu.id == "google_tpu_v3"
     assert tpu.vendor == "google"
@@ -79,6 +80,7 @@ def test_die_geometry_n16(tpu_die):
 # ---------------------------------------------------------------------------
 # TPUBlock shape
 # ---------------------------------------------------------------------------
+
 
 def test_2_mxus_128x128_modeled(tpu_block):
     """Per-die model: 2 MXUs at 128x128. The chip-level performance
@@ -108,7 +110,7 @@ def test_hbm2_chip_attached(tpu_block):
     """v3 introduced HBM to the TPU family (32 GiB HBM2)."""
     mem = tpu_block.memory
     assert mem.has_external_dram is True
-    assert mem.external_dram_type == MemoryType.HBM2   # NOT HBM2e (that's v4)
+    assert mem.external_dram_type == MemoryType.HBM2  # NOT HBM2e (that's v4)
     assert mem.external_dram_size_gb == 32.0
     assert mem.external_dram_bandwidth_gbps == 900.0
 
@@ -116,7 +118,7 @@ def test_hbm2_chip_attached(tpu_block):
 def test_unified_buffer_16_mib(tpu_block):
     """v3 has 16 MiB UB (smaller than v4's 32 MiB; v3 had less
     generous on-chip SRAM, partly compensated by HBM intro)."""
-    assert tpu_block.memory.unified_buffer_size_kib == 16384   # 16 MiB
+    assert tpu_block.memory.unified_buffer_size_kib == 16384  # 16 MiB
 
 
 def test_2d_torus_ici_topology(tpu_block):
@@ -129,6 +131,7 @@ def test_2d_torus_ici_topology(tpu_block):
 # ---------------------------------------------------------------------------
 # Cross-SKU invariants
 # ---------------------------------------------------------------------------
+
 
 def test_v3_uses_same_fabric_as_v4(all_products):
     """v3 and v4 share TPU_V2_PLUS fabric kind (same architecture
@@ -182,6 +185,7 @@ def test_v3_hbm2_v4_hbm2e(all_products):
 # Performance roll-up
 # ---------------------------------------------------------------------------
 
+
 def test_chip_level_bf16_123_tflops(tpu):
     """Google-published per-chip BF16 throughput: 123 TFLOPS."""
     assert tpu.performance.bf16_tflops == pytest.approx(123.2)
@@ -202,6 +206,7 @@ def test_no_int4(tpu):
 # ---------------------------------------------------------------------------
 # Silicon-bin reconciliation
 # ---------------------------------------------------------------------------
+
 
 def test_silicon_bin_sums_within_5_percent(tpu_die):
     """Sum within 5% of declared transistor count."""

@@ -98,6 +98,7 @@ def epyc_io_block(epyc_io_die) -> IOBlock:
 # Process nodes: both tsmc_n5 (CCDs) and tsmc_n6 (IOD) now visible at the Die level
 # ---------------------------------------------------------------------------
 
+
 def test_process_nodes_present():
     """v13: both N5 and N6 process nodes resolve at the die level."""
     nodes = load_process_nodes()
@@ -108,6 +109,7 @@ def test_process_nodes_present():
 # ---------------------------------------------------------------------------
 # Top-level identity and packaging
 # ---------------------------------------------------------------------------
+
 
 def test_identity(epyc):
     assert epyc.id == "amd_epyc_9754_sp5"
@@ -120,13 +122,14 @@ def test_packaging_still_9_dies(epyc):
     chiplet count (8 CCDs + 1 IOD). The dies[] aggregation (2 entries)
     is the schema's modeling convention, distinct from physical reality."""
     assert epyc.packaging.kind == PackagingKind.CHIPLET
-    assert epyc.packaging.num_dies == 9   # one fewer than 9654 (8+1 vs 12+1)
+    assert epyc.packaging.num_dies == 9  # one fewer than 9654 (8+1 vs 12+1)
     assert epyc.packaging.package_type == "sp5"  # same SP5 socket as 9654
 
 
 # ---------------------------------------------------------------------------
 # Multi-die structure (v13 rewrite)
 # ---------------------------------------------------------------------------
+
 
 def test_dies_aggregation_is_two_entries(epyc):
     """v13: dies[] aggregates the 8 CCDs into 1 compute die + 1 IOD die."""
@@ -147,7 +150,7 @@ def test_io_die_geometry(epyc_io_die):
     """IO die: Genoa IOD (REUSED unchanged from 9654). 397 mm^2,
     ~12 B tx, process node tsmc_n6 (previously hidden in YAML
     comments; now visible at die level)."""
-    assert epyc_io_die.die_id == "genoa_iod"   # same die_id as 9654
+    assert epyc_io_die.die_id == "genoa_iod"  # same die_id as 9654
     assert epyc_io_die.die_size_mm2 == 397.0
     assert epyc_io_die.transistors_billion == 12.0
     assert epyc_io_die.process_node_id == "tsmc_n6"
@@ -168,6 +171,7 @@ def test_die_sums_preserve_prior_headline_values(epyc):
 # IFOP interconnects (v13 new modeling)
 # ---------------------------------------------------------------------------
 
+
 def test_compute_die_has_ifop_interconnects(epyc_compute_die):
     """v13 new: compute die's interconnects[] models the 8 IFOP links
     to the IOD (vs 12 on Genoa -- one IFOP per CCD, CCD count drops)."""
@@ -176,7 +180,7 @@ def test_compute_die_has_ifop_interconnects(epyc_compute_die):
     assert ifop.interconnect_id == "ifop_compute_to_iod"
     assert ifop.level == InterconnectLevel.DIE_TO_DIE
     assert ifop.topology == TopologyKind.POINT_TO_POINT
-    assert ifop.num_links == 8   # one IFOP per CCD (vs 12 on Genoa)
+    assert ifop.num_links == 8  # one IFOP per CCD (vs 12 on Genoa)
     assert ifop.coherent is True
     assert ifop.per_link_bandwidth_gbps == pytest.approx(36.0)
 
@@ -191,10 +195,11 @@ def test_io_die_interconnects_empty(epyc_io_die):
 # CPUBlock shape -- single homogeneous cluster of 128 Zen 4c cores
 # ---------------------------------------------------------------------------
 
+
 def test_cpu_block_headline(epyc_cpu_block):
-    assert epyc_cpu_block.total_effective_cores == 128   # vs 9654's 96
+    assert epyc_cpu_block.total_effective_cores == 128  # vs 9654's 96
     assert epyc_cpu_block.max_concurrent_threads == 256  # SMT=2
-    assert epyc_cpu_block.simd_width_lanes == 16         # full AVX-512
+    assert epyc_cpu_block.simd_width_lanes == 16  # full AVX-512
 
 
 def test_cpu_block_homogeneous_cluster(epyc_cpu_block):
@@ -230,10 +235,10 @@ def test_cpu_block_memory_smaller_l3(epyc_cpu_block):
     """Bergamo trades L3 for cores: 128 MB total vs Genoa's 384 MB."""
     mem = epyc_cpu_block.memory
     assert mem.memory_type == MemoryType.DDR5
-    assert mem.memory_controllers == 12             # same as 9654 (shared IOD)
+    assert mem.memory_controllers == 12  # same as 9654 (shared IOD)
     assert mem.memory_bandwidth_gbps == pytest.approx(460.8)
     assert mem.l3_present is True
-    assert mem.l3_total_kib == 131072               # 128 MiB (vs 393216 on 9654)
+    assert mem.l3_total_kib == 131072  # 128 MiB (vs 393216 on 9654)
     assert mem.coherence_protocol == "directory_mesi"
 
 
@@ -246,6 +251,7 @@ def test_cpu_block_noc_has_8_ccds(epyc_cpu_block):
 # ---------------------------------------------------------------------------
 # IOBlock shape (v13 NEW) -- byte-identical to 9654 (shared physical IOD)
 # ---------------------------------------------------------------------------
+
 
 def test_io_block_kind_dispatches(epyc_io_block):
     """v13: discriminator dispatches to IOBlock."""
@@ -267,7 +273,7 @@ def test_io_block_coherence_fabric_is_infinity_fabric(epyc_io_block):
     """Same INFINITY_FABRIC topology as 9654 (shared IOD silicon)."""
     fabric = epyc_io_block.coherence_fabric
     assert fabric.topology == IOFabricTopology.INFINITY_FABRIC
-    assert fabric.unit_count == 12   # IOD-internal fabric stops; 9754 only populates 8
+    assert fabric.unit_count == 12  # IOD-internal fabric stops; 9754 only populates 8
     assert fabric.bisection_bandwidth_gbps == 2048.0
 
 
@@ -299,6 +305,7 @@ def test_io_block_security_and_management(epyc_io_block):
 # ---------------------------------------------------------------------------
 # Cross-SKU shared-IOD invariant (Bergamo reuses Genoa IOD silicon)
 # ---------------------------------------------------------------------------
+
 
 def test_io_die_matches_9654_genoa_iod(all_products):
     """The Genoa IOD is REUSED unchanged in Bergamo. The genoa_iod
@@ -371,13 +378,14 @@ def test_die_size_smaller_than_9654(all_products):
 # Power + market
 # ---------------------------------------------------------------------------
 
+
 def test_power_envelope_same_as_9654(epyc):
     """Same SP5 thermal envelope as Genoa: 360W TDP, cTDP 320-400W."""
     assert epyc.power.tdp_watts == 360.0
     assert epyc.power.max_power_watts == 400.0
     assert epyc.power.min_power_watts == 320.0
     prof = epyc.power.thermal_profiles[0]
-    assert prof.clock_mhz == 2650.0      # all-core sustained boost (lower than 9654's 3550)
+    assert prof.clock_mhz == 2650.0  # all-core sustained boost (lower than 9654's 3550)
 
 
 def test_market(epyc):
@@ -392,6 +400,7 @@ def test_market(epyc):
 # Performance roll-up (peak at 2.65 GHz all-core)
 # ---------------------------------------------------------------------------
 
+
 def test_performance_rollup(epyc):
     """Bergamo's chip-level peak is within 1% of Genoa's despite +33%
     cores and -25% clock -- the trade-off cancels at the chip level."""
@@ -403,6 +412,7 @@ def test_performance_rollup(epyc):
 # ---------------------------------------------------------------------------
 # Silicon-bin reconciliation (per-die after v13)
 # ---------------------------------------------------------------------------
+
 
 def test_compute_die_silicon_bin_sums_to_compute_tx(epyc_compute_die):
     """Compute die's silicon_bin Mtx sum must match compute die's

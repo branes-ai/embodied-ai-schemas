@@ -53,6 +53,7 @@ def tpu_block(tpu_die) -> TPUBlock:
 # Identity + packaging
 # ---------------------------------------------------------------------------
 
+
 def test_identity(tpu):
     assert tpu.id == "google_tpu_v5p"
     assert tpu.vendor == "google"
@@ -70,6 +71,7 @@ def test_die_geometry_n4p(tpu_die):
 # ---------------------------------------------------------------------------
 # New precision support: FP8 + INT4 (first in TPU catalog)
 # ---------------------------------------------------------------------------
+
 
 def test_fp8_supported(tpu_block):
     """v5p added native FP8 MAC support -- the headline v5p
@@ -98,6 +100,7 @@ def test_full_precision_set(tpu_block):
 # HBM3 (first in TPU catalog)
 # ---------------------------------------------------------------------------
 
+
 def test_hbm3_first_in_tpu_catalog(tpu_block):
     """v5p upgraded to HBM3. v3 = HBM2, v4 = HBM2e."""
     mem = tpu_block.memory
@@ -117,6 +120,7 @@ def test_unified_buffer_48_mib(tpu_block):
 # Architecture lineage
 # ---------------------------------------------------------------------------
 
+
 def test_uses_tpu_v2_plus_fabric_kind(tpu_block):
     """v5p inherits the v2/v3/v4 fabric architecture (TPU_V2_PLUS)."""
     fab = tpu_block.compute_fabrics[0]
@@ -135,6 +139,7 @@ def test_6_ici_ports_3d_torus(tpu_block):
 # ---------------------------------------------------------------------------
 # Cross-SKU invariants vs v4
 # ---------------------------------------------------------------------------
+
 
 def test_v5p_chip_perf_roughly_1_67x_v4(all_products):
     """Google's marketed v5p uplift: 459 TFLOPS BF16 vs v4's 275 =
@@ -177,9 +182,9 @@ def test_fp8_not_on_v3_or_v4(all_products):
         cp = all_products.get(sku)
         if cp is None:
             continue
-        assert "fp8" not in cp.dies[0].blocks[0].multi_precision_alu, (
-            f"{sku} unexpectedly has fp8 -- v5p's exclusive feature"
-        )
+        assert (
+            "fp8" not in cp.dies[0].blocks[0].multi_precision_alu
+        ), f"{sku} unexpectedly has fp8 -- v5p's exclusive feature"
 
 
 def test_int4_not_on_v3_or_v4(all_products):
@@ -194,6 +199,7 @@ def test_int4_not_on_v3_or_v4(all_products):
 # ---------------------------------------------------------------------------
 # Performance roll-up
 # ---------------------------------------------------------------------------
+
 
 def test_chip_level_performance(tpu):
     """Google-published v5p chip-level peaks."""
@@ -210,6 +216,7 @@ def test_int8_is_2x_bf16(tpu):
 # ---------------------------------------------------------------------------
 # Silicon-bin reconciliation
 # ---------------------------------------------------------------------------
+
 
 def test_silicon_bin_sums_within_5_percent(tpu_die):
     total_mtx = sum(

@@ -70,13 +70,14 @@ def i7_cpu_block(i7_compute_die) -> CPUBlock:
 # Process node: intel_7 added by this PR
 # ---------------------------------------------------------------------------
 
+
 def test_intel_7_process_node_present():
     """Intel 7 is the new foundry directory's first process node."""
     nodes = load_process_nodes()
     assert "intel_7" in nodes
     n = nodes["intel_7"]
     assert n.foundry.value == "intel"
-    assert n.node_nm == 10   # Intel 7 == 10ESF; despite the "7" suffix
+    assert n.node_nm == 10  # Intel 7 == 10ESF; despite the "7" suffix
     # SRAM bitcell is slightly behind TSMC N5 (0.0312 um^2 vs 0.021)
     # Bitcell density, 6 / 0.0312 (graphs#371)
     assert n.densities["sram_hd"].mtx_per_mm2 == 192.3
@@ -87,6 +88,7 @@ def test_intel_foundry_directory_exists():
     """First-of-its-kind: intel/ vendor directory under process-nodes/."""
     from pathlib import Path
     from embodied_schemas.loaders import get_data_dir
+
     intel_dir = get_data_dir() / "process-nodes" / "intel"
     assert intel_dir.is_dir(), f"Expected intel/ process-node directory at {intel_dir}"
     yamls = list(intel_dir.glob("*.yaml"))
@@ -97,6 +99,7 @@ def test_intel_foundry_directory_exists():
 # ---------------------------------------------------------------------------
 # Catalog: i7 sits alongside KPU + GPU SKUs
 # ---------------------------------------------------------------------------
+
 
 def test_catalog_now_includes_one_cpu_sku(all_products):
     """v3 first data PR added the first CPU SKU; sprint #68 added the
@@ -133,9 +136,9 @@ def test_catalog_has_15_total_products(all_products):
     # S3 also added the Xeon W-11865MRE and Core i7-1185GRE: 13 CPU.
     expected_subset = {"kpu": 20, "gpu": 10, "cpu": 13}  # + Jetson TX2 (S3): 10 GPU
     for kind, count in expected_subset.items():
-        assert counts_by_kind.get(kind, 0) == count, (
-        f"unexpected catalog composition: {counts_by_kind}"
-    )
+        assert (
+            counts_by_kind.get(kind, 0) == count
+        ), f"unexpected catalog composition: {counts_by_kind}"
 
 
 def test_kpu_and_gpu_skus_unaffected_by_cpu_addition(all_products):
@@ -150,6 +153,7 @@ def test_kpu_and_gpu_skus_unaffected_by_cpu_addition(all_products):
 # ---------------------------------------------------------------------------
 # i7-12700K identity / die / silicon_bin reconciliation
 # ---------------------------------------------------------------------------
+
 
 def test_i7_identity(i7):
     assert i7.id == "intel_core_i7_12700k"
@@ -187,6 +191,7 @@ def test_i7_silicon_bin_reconciles_with_die_total(i7_compute_die):
 # CPUBlock structural fields
 # ---------------------------------------------------------------------------
 
+
 def test_i7_block_is_cpu(i7_cpu_block):
     assert isinstance(i7_cpu_block, CPUBlock)
     assert i7_cpu_block.kind == "cpu"
@@ -199,15 +204,15 @@ def test_i7_hybrid_clusters(i7_cpu_block):
     kinds = {c.cluster_kind for c in block.core_clusters}
     assert kinds == {CoreClusterKind.PERFORMANCE, CoreClusterKind.EFFICIENT}
 
-    p_cluster = next(c for c in block.core_clusters
-                     if c.cluster_kind == CoreClusterKind.PERFORMANCE)
-    e_cluster = next(c for c in block.core_clusters
-                     if c.cluster_kind == CoreClusterKind.EFFICIENT)
+    p_cluster = next(
+        c for c in block.core_clusters if c.cluster_kind == CoreClusterKind.PERFORMANCE
+    )
+    e_cluster = next(c for c in block.core_clusters if c.cluster_kind == CoreClusterKind.EFFICIENT)
 
     assert p_cluster.num_cores == 8
-    assert p_cluster.smt_threads == 2     # P-core SMT
+    assert p_cluster.smt_threads == 2  # P-core SMT
     assert e_cluster.num_cores == 4
-    assert e_cluster.smt_threads == 1     # E-core no SMT
+    assert e_cluster.smt_threads == 1  # E-core no SMT
 
     # Effective cores = 8 + int(4 * 0.6) = 10
     assert block.total_effective_cores == 10
@@ -220,18 +225,16 @@ def test_i7_l2_layouts_differ_per_cluster(i7_cpu_block):
     E-cores share 2 MB across the 4-cluster (SHARED_PER_CLUSTER).
     This is the L2Layout enum's whole reason for existing."""
     block = i7_cpu_block
-    p = next(c for c in block.core_clusters
-             if c.cluster_kind == CoreClusterKind.PERFORMANCE)
-    e = next(c for c in block.core_clusters
-             if c.cluster_kind == CoreClusterKind.EFFICIENT)
+    p = next(c for c in block.core_clusters if c.cluster_kind == CoreClusterKind.PERFORMANCE)
+    e = next(c for c in block.core_clusters if c.cluster_kind == CoreClusterKind.EFFICIENT)
 
     assert p.l2_layout == L2Layout.PRIVATE_PER_CORE
-    assert p.l2_kib_per_core == 1280   # 1.25 MB
+    assert p.l2_kib_per_core == 1280  # 1.25 MB
     assert p.l2_kib_shared == 0
 
     assert e.l2_layout == L2Layout.SHARED_PER_CLUSTER
     assert e.l2_kib_per_core == 0
-    assert e.l2_kib_shared == 2048     # 2 MB shared across 4 E-cores
+    assert e.l2_kib_shared == 2048  # 2 MB shared across 4 E-cores
 
 
 def test_i7_avx_vnni_fabric_on_both_clusters(i7_cpu_block):
@@ -243,13 +246,11 @@ def test_i7_avx_vnni_fabric_on_both_clusters(i7_cpu_block):
         fabric = cluster.compute_fabrics[0]
         assert fabric.isa_extension == CPUISAExtension.AVX_VNNI
 
-    p = next(c for c in i7_cpu_block.core_clusters
-             if c.cluster_kind == CoreClusterKind.PERFORMANCE)
-    e = next(c for c in i7_cpu_block.core_clusters
-             if c.cluster_kind == CoreClusterKind.EFFICIENT)
-    assert p.compute_fabrics[0].ops_per_core_per_clock["fp32"] == 16   # 2 FMA pipes
-    assert e.compute_fabrics[0].ops_per_core_per_clock["fp32"] == 8    # 1 FMA pipe
-    assert p.compute_fabrics[0].ops_per_core_per_clock["int8"] == 64   # AVX-VNNI
+    p = next(c for c in i7_cpu_block.core_clusters if c.cluster_kind == CoreClusterKind.PERFORMANCE)
+    e = next(c for c in i7_cpu_block.core_clusters if c.cluster_kind == CoreClusterKind.EFFICIENT)
+    assert p.compute_fabrics[0].ops_per_core_per_clock["fp32"] == 16  # 2 FMA pipes
+    assert e.compute_fabrics[0].ops_per_core_per_clock["fp32"] == 8  # 1 FMA pipe
+    assert p.compute_fabrics[0].ops_per_core_per_clock["int8"] == 64  # AVX-VNNI
     assert e.compute_fabrics[0].ops_per_core_per_clock["int8"] == 32
 
 
@@ -271,7 +272,7 @@ def test_i7_noc_is_double_ring(i7_cpu_block):
     """Alder Lake uses a double ring bus (data + snoop)."""
     noc = i7_cpu_block.noc
     assert noc.topology == CPUNoCTopology.DOUBLE_RING
-    assert noc.unit_count == 12   # 8 P + 4 E ring stops (v10 rename: was stop_count)
+    assert noc.unit_count == 12  # 8 P + 4 E ring stops (v10 rename: was stop_count)
 
 
 def test_i7_simd_efficiency_carries_op_kind_map(i7_cpu_block):
@@ -288,7 +289,8 @@ def test_i7_round_trips_through_serialize(i7):
     payload = i7.model_dump(mode="json")
     rebuilt = ComputeProduct.model_validate(payload)
     rebuilt_block = next(
-        b for d in rebuilt.dies
+        b
+        for d in rebuilt.dies
         if d.die_role.value == "compute"
         for b in d.blocks
         if isinstance(b, CPUBlock)

@@ -148,8 +148,7 @@ class TestGPUEfficiency:
         assert max(nvidia_effs.values()) == efficiencies["nvidia_l40_pcie_48gb_gddr6"]
 
         # Consumer GPUs: RTX 4090 should be most efficient
-        consumer_nvidia = {k: v for k, v in efficiencies.items()
-                         if "nvidia_rtx" in k}
+        consumer_nvidia = {k: v for k, v in efficiencies.items() if "nvidia_rtx" in k}
         assert max(consumer_nvidia.values()) == efficiencies["nvidia_rtx_4090_pcie_24gb_gddr6x"]
 
 
@@ -182,7 +181,9 @@ class TestGPUDataIntegrity:
             # AI accelerators (like Qualcomm) don't have pixel/texture rates
             if gpu.vendor.value != "qualcomm":
                 assert gpu.performance.pixel_rate_gpixels > 0, f"{gpu_id} has invalid pixel_rate"
-                assert gpu.performance.texture_rate_gtexels > 0, f"{gpu_id} has invalid texture_rate"
+                assert (
+                    gpu.performance.texture_rate_gtexels > 0
+                ), f"{gpu_id} has invalid texture_rate"
 
     def test_all_gpus_have_valid_memory(self, gpus):
         """Test that all GPUs have valid memory specs."""

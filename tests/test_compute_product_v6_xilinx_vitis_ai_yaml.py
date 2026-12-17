@@ -67,6 +67,7 @@ def vitis_ai_dpu_block(vitis_ai_compute_die) -> DPUBlock:
 # Catalog: Vitis AI is the first DPU SKU (first Xilinx vendor)
 # ---------------------------------------------------------------------------
 
+
 def test_catalog_includes_vitis_ai(all_products):
     xilinx_skus = sorted(s for s, cp in all_products.items() if cp.vendor == "xilinx")
     assert xilinx_skus == ["xilinx_vitis_ai_b4096"]
@@ -109,6 +110,7 @@ def test_other_vendors_unaffected_by_xilinx_addition(all_products):
 # ---------------------------------------------------------------------------
 # Vitis AI identity / die / silicon_bin
 # ---------------------------------------------------------------------------
+
 
 def test_vitis_ai_identity(vitis_ai):
     assert vitis_ai.id == "xilinx_vitis_ai_b4096"
@@ -153,14 +155,14 @@ def test_vitis_ai_silicon_bin_has_dpu_count_refs(vitis_ai_compute_die):
     DPU-unique (no other architecture has FPGA glue logic in the bin)."""
     names = {b.name for b in vitis_ai_compute_die.silicon_bin.blocks}
     assert "aie_tile_array" in names
-    assert "fpga_fabric_overhead" in names, \
-        "DPU-specific fpga_fabric_overhead block missing"
+    assert "fpga_fabric_overhead" in names, "DPU-specific fpga_fabric_overhead block missing"
     assert "ddr4_phy" in names
 
 
 # ---------------------------------------------------------------------------
 # DPUBlock structural fields
 # ---------------------------------------------------------------------------
+
 
 def test_vitis_ai_block_is_dpu(vitis_ai_dpu_block):
     assert isinstance(vitis_ai_dpu_block, DPUBlock)
@@ -223,6 +225,7 @@ def test_vitis_ai_multi_precision_includes_native_fp16(vitis_ai_dpu_block):
 # Memory: first DPU with populated external_dram_* (chip-attached DDR4)
 # ---------------------------------------------------------------------------
 
+
 def test_vitis_ai_memory_has_chip_attached_ddr4(vitis_ai_dpu_block):
     """First DPU SKU to populate has_external_dram=True. Versal VE2302
     has on-die DDR4 controllers (NPU-style chip-attached, distinct from
@@ -247,6 +250,7 @@ def test_vitis_ai_on_chip_sram(vitis_ai_dpu_block):
 # NoC: 8x8 AIE_MESH for 64 tiles
 # ---------------------------------------------------------------------------
 
+
 def test_vitis_ai_noc_is_aie_mesh_8x8(vitis_ai_dpu_block):
     """First SKU in catalog with DPUNoCTopology.AIE_MESH."""
     noc = vitis_ai_dpu_block.noc
@@ -260,6 +264,7 @@ def test_vitis_ai_noc_is_aie_mesh_8x8(vitis_ai_dpu_block):
 # ---------------------------------------------------------------------------
 # Scheduler: DPU-specific multi-model concurrency + wave quantization
 # ---------------------------------------------------------------------------
+
 
 def test_vitis_ai_supports_multi_model_concurrency(vitis_ai_dpu_block):
     """DPUs partition AIE tiles to run multiple compiled models
@@ -279,6 +284,7 @@ def test_vitis_ai_wave_quantization_is_pair(vitis_ai_dpu_block):
 # Power / performance / market
 # ---------------------------------------------------------------------------
 
+
 def test_vitis_ai_single_thermal_profile(vitis_ai):
     """20W envelope, active-fan cooling. No DVFS on edge VE2302."""
     power = vitis_ai.power
@@ -297,7 +303,7 @@ def test_vitis_ai_chip_level_performance_matches_marketing(vitis_ai):
     perf = vitis_ai.performance
     assert perf.int8_tops == pytest.approx(10.24)
     assert perf.fp32_tflops == pytest.approx(0.32, rel=0.05)
-    assert perf.int4_tops == 0.0   # not supported on AIE-ML v1
+    assert perf.int4_tops == 0.0  # not supported on AIE-ML v1
     assert perf.bf16_tflops == 0.0
 
 
@@ -315,7 +321,8 @@ def test_vitis_ai_round_trips_through_serialize(vitis_ai):
     payload = vitis_ai.model_dump(mode="json")
     rebuilt = ComputeProduct.model_validate(payload)
     rebuilt_block = next(
-        b for d in rebuilt.dies
+        b
+        for d in rebuilt.dies
         if d.die_role.value == "compute"
         for b in d.blocks
         if isinstance(b, DPUBlock)

@@ -55,10 +55,10 @@ from embodied_schemas.gpu import MemoryType
 from embodied_schemas.gpu_block import ClockDomain  # cross-block-kind reuse
 from embodied_schemas.process_node import CircuitClass
 
-
 # ---------------------------------------------------------------------------
 # Helper enums
 # ---------------------------------------------------------------------------
+
 
 class CoreClusterKind(str, Enum):
     """What kind of core cluster this is. PERFORMANCE / EFFICIENT
@@ -138,6 +138,7 @@ class CPUNoCTopology(str, Enum):
 # Compute fabric (per-fabric SIMD / matrix unit on a CPU core)
 # ---------------------------------------------------------------------------
 
+
 class CPUComputeFabric(BaseModel):
     """One compute fabric on a CPU core (AVX2, AVX-512, AVX-VNNI, AMX,
     NEON, SVE, SME). A single core can host multiple fabrics; carry
@@ -165,7 +166,8 @@ class CPUComputeFabric(BaseModel):
         ),
     )
     energy_per_flop_fp32_pj: float = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description=(
             "Energy per FP32 FMA in picojoules at the fabric's nominal "
             "operating point. AVX-VNNI INT8 typically 0.3x of FP32 "
@@ -188,6 +190,7 @@ class CPUComputeFabric(BaseModel):
 # Core cluster (the new abstraction for hybrid CPUs)
 # ---------------------------------------------------------------------------
 
+
 class CoreClusterSpec(BaseModel):
     """One core cluster within a CPU. The first sub-type that maps
     cleanly to ARM big.LITTLE, Apple M-series performance/efficiency
@@ -207,11 +210,13 @@ class CoreClusterSpec(BaseModel):
     cluster_kind: CoreClusterKind = Field(...)
     num_cores: int = Field(..., gt=0)
     smt_threads: int = Field(
-        1, ge=1,
+        1,
+        ge=1,
         description="Hardware threads per core (SMT/HyperThreading). 1=no SMT.",
     )
     aggregate_weight: float = Field(
-        1.0, gt=0,
+        1.0,
+        gt=0,
         description=(
             "Multiplier when rolling effective_cores across clusters. "
             "1.0 for PERFORMANCE / HOMOGENEOUS / BIG; ~0.6 for "
@@ -221,7 +226,8 @@ class CoreClusterSpec(BaseModel):
     )
 
     compute_fabrics: list[CPUComputeFabric] = Field(
-        ..., min_length=1,
+        ...,
+        min_length=1,
         description=(
             "All SIMD / matrix fabrics this cluster's cores can issue "
             "into. A Sapphire Rapids P-cluster carries AVX2 + AVX-512 "
@@ -232,21 +238,24 @@ class CoreClusterSpec(BaseModel):
 
     # Per-core L1 (always private)
     l1_kib_per_core: int = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description="Per-core L1 capacity in KiB (data + instruction split aggregated)",
     )
 
     # Per-cluster L2 (layout-dependent)
     l2_layout: L2Layout = Field(...)
     l2_kib_per_core: int = Field(
-        0, ge=0,
+        0,
+        ge=0,
         description=(
             "Per-core L2 in KiB. Set when l2_layout == PRIVATE_PER_CORE; "
             "0 otherwise. Intel P-core: 1280 (1.25 MB)."
         ),
     )
     l2_kib_shared: int = Field(
-        0, ge=0,
+        0,
+        ge=0,
         description=(
             "Cluster-shared L2 in KiB. Set when l2_layout == "
             "SHARED_PER_CLUSTER; 0 otherwise. Intel E-cluster of 4 "
@@ -300,6 +309,7 @@ class CoreClusterSpec(BaseModel):
 # Memory subsystem (chip-shared L3 + DRAM only; per-cluster L1/L2 is on CoreClusterSpec)
 # ---------------------------------------------------------------------------
 
+
 class CPUMemorySubsystem(BaseModel):
     """CPU memory hierarchy at the chip-shared level. Per-cluster L1
     and L2 live on ``CoreClusterSpec``; this type carries only the
@@ -329,8 +339,7 @@ class CPUMemorySubsystem(BaseModel):
     l4_kind: str = Field(
         "",
         description=(
-            "'edram' (Intel Crystalwell), 'hbm' (Xeon Max), or '' "
-            "when l4_present=False"
+            "'edram' (Intel Crystalwell), 'hbm' (Xeon Max), or '' " "when l4_present=False"
         ),
     )
 
@@ -354,9 +363,7 @@ class CPUMemorySubsystem(BaseModel):
     def _validate_l3_consistency(self) -> "CPUMemorySubsystem":
         """l3_present and l3_total_kib must agree (mirrors GPUMemorySubsystem)."""
         if self.l3_present and self.l3_total_kib <= 0:
-            raise ValueError(
-                f"l3_present=True requires l3_total_kib > 0; got {self.l3_total_kib}"
-            )
+            raise ValueError(f"l3_present=True requires l3_total_kib > 0; got {self.l3_total_kib}")
         if not self.l3_present and self.l3_total_kib > 0:
             raise ValueError(
                 f"l3_present=False requires l3_total_kib == 0; got {self.l3_total_kib}"
@@ -369,21 +376,15 @@ class CPUMemorySubsystem(BaseModel):
         and must be empty when not present (catches typo'd YAMLs that
         toggled one field without the other)."""
         if self.l4_present and self.l4_total_kib <= 0:
-            raise ValueError(
-                f"l4_present=True requires l4_total_kib > 0; got {self.l4_total_kib}"
-            )
+            raise ValueError(f"l4_present=True requires l4_total_kib > 0; got {self.l4_total_kib}")
         if not self.l4_present and self.l4_total_kib > 0:
             raise ValueError(
                 f"l4_present=False requires l4_total_kib == 0; got {self.l4_total_kib}"
             )
         if self.l4_present and not self.l4_kind:
-            raise ValueError(
-                "l4_present=True requires non-empty l4_kind ('edram', 'hbm', etc.)"
-            )
+            raise ValueError("l4_present=True requires non-empty l4_kind ('edram', 'hbm', etc.)")
         if not self.l4_present and self.l4_kind:
-            raise ValueError(
-                f"l4_present=False requires empty l4_kind; got {self.l4_kind!r}"
-            )
+            raise ValueError(f"l4_present=False requires empty l4_kind; got {self.l4_kind!r}")
         return self
 
 
@@ -422,6 +423,7 @@ class CPUOnDieFabric(OnDieFabric):
 # Thermal profile -- first cross-block-kind type sharing (reuses ClockDomain)
 # ---------------------------------------------------------------------------
 
+
 class CPUThermalProfile(BaseModel):
     """One CPU thermal/power-limit operating point.
 
@@ -440,9 +442,7 @@ class CPUThermalProfile(BaseModel):
 
     name: str = Field(..., description="Profile label, e.g., '125W-PL1', '241W-PL2'")
     tdp_watts: float = Field(..., gt=0, description="Power limit at this profile")
-    cooling_solution_id: str = Field(
-        ..., description="References data/cooling-solutions/<id>.yaml"
-    )
+    cooling_solution_id: str = Field(..., description="References data/cooling-solutions/<id>.yaml")
 
     # Per-cluster DVFS. Cluster name (matches CoreClusterSpec.cluster_kind.value
     # OR a free-form id when the CPU has multiple clusters of the same kind).
@@ -466,8 +466,7 @@ class CPUThermalProfile(BaseModel):
         for prec, value in self.efficiency_factor_by_precision.items():
             if not 0.0 <= value <= 1.0:
                 raise ValueError(
-                    f"efficiency_factor_by_precision[{prec!r}] = {value} "
-                    f"is outside [0, 1]"
+                    f"efficiency_factor_by_precision[{prec!r}] = {value} " f"is outside [0, 1]"
                 )
         return self
 
@@ -485,12 +484,14 @@ class CPUThermalProfile(BaseModel):
 # ``sparse_peak_ops_per_sec_by_precision`` field (GPU-specific today)
 # defaults to None for CPU SKUs.
 from embodied_schemas.compute_block_common import TheoreticalPerformance
+
 CPUTheoreticalPerformance = TheoreticalPerformance
 
 
 # ---------------------------------------------------------------------------
 # CPUBlock (the discriminated union member)
 # ---------------------------------------------------------------------------
+
 
 class CPUBlock(BaseModel):
     """CPU compute block. Carries the CPU-specific architectural
@@ -515,7 +516,8 @@ class CPUBlock(BaseModel):
 
     # Core hierarchy
     core_clusters: list[CoreClusterSpec] = Field(
-        ..., min_length=1,
+        ...,
+        min_length=1,
         description=(
             "All core clusters on this CPU. Homogeneous CPUs have one "
             "(cluster_kind=HOMOGENEOUS); Intel hybrid has 2 "
@@ -524,7 +526,8 @@ class CPUBlock(BaseModel):
         ),
     )
     total_effective_cores: int = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description=(
             "Roll-up effective core count, weighted by "
             "core_clusters[].aggregate_weight. For Alder Lake i7-12700K: "
@@ -533,7 +536,8 @@ class CPUBlock(BaseModel):
         ),
     )
     simd_width_lanes: int = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description=(
             "FP32 SIMD lane count of the dominant fabric. AVX2: 8 "
             "(256-bit / 32-bit lane). AVX-512: 16. NEON: 4. SVE: "
@@ -573,14 +577,16 @@ class CPUBlock(BaseModel):
     )
     min_occupancy: float = Field(0.4, ge=0.0, le=1.0)
     max_concurrent_threads: int = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description=(
             "Maximum runnable threads. = sum(num_cores * smt_threads) "
             "across clusters. For i7-12700K: 8*2 + 4*1 = 20."
         ),
     )
     wave_quantization: int = Field(
-        1, gt=0,
+        1,
+        gt=0,
         description="CPUs don't wave-quantize; default 1 keeps shape consistent with GPU",
     )
 
@@ -591,7 +597,6 @@ class CPUBlock(BaseModel):
         for op_kind, value in self.simd_efficiency_by_op_kind.items():
             if not 0.0 <= value <= 1.0:
                 raise ValueError(
-                    f"simd_efficiency_by_op_kind[{op_kind!r}] = {value} "
-                    f"must be in [0, 1]"
+                    f"simd_efficiency_by_op_kind[{op_kind!r}] = {value} " f"must be in [0, 1]"
                 )
         return self

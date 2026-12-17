@@ -47,7 +47,6 @@ from embodied_schemas.compute_product import (
 )
 from embodied_schemas.kpu_tile_class import KPUTileClassEntry
 
-
 T = TypeVar("T", bound=BaseModel)
 
 
@@ -341,9 +340,7 @@ def load_process_nodes(
             still applies on top.
     """
     base_dir = data_dir or get_data_dir()
-    result = load_all_from_directory(
-        base_dir / "process-nodes", ProcessNodeEntry
-    )
+    result = load_all_from_directory(base_dir / "process-nodes", ProcessNodeEntry)
     if not include_overlay:
         # Public catalog only: anything written into public data (e.g. the
         # SWaP-C² die-cost writer) must never draw on confidential PDK entries.

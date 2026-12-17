@@ -113,22 +113,22 @@ from embodied_schemas.serialization import omit_if_default
 from embodied_schemas.swapc2 import SWaPC2Spec
 from embodied_schemas.thermal import PackageThermalSpec
 
-
 # ---------------------------------------------------------------------------
 # Top-level enums
 # ---------------------------------------------------------------------------
+
 
 class ProductKind(str, Enum):
     """High-level product category. v1 only ships ``CHIP``; ``MCM`` /
     ``CHIPLET`` / ``BOARD`` / ``SYSTEM`` are reserved for v2+ when chiplet,
     multi-die, board-level, and rack-level products land."""
 
-    CHIP = "chip"           # monolithic single-die product
-    MCM = "mcm"             # multi-chip module (deferred to v2)
-    CHIPLET = "chiplet"     # chiplet package (deferred to v2)
-    MODULE = "module"       # SoM / COM (SMARC, Jetson), M.2 card, OAM / SXM (v14)
-    BOARD = "board"         # board-level product
-    SYSTEM = "system"       # rack / chassis level
+    CHIP = "chip"  # monolithic single-die product
+    MCM = "mcm"  # multi-chip module (deferred to v2)
+    CHIPLET = "chiplet"  # chiplet package (deferred to v2)
+    MODULE = "module"  # SoM / COM (SMARC, Jetson), M.2 card, OAM / SXM (v14)
+    BOARD = "board"  # board-level product
+    SYSTEM = "system"  # rack / chassis level
 
     @property
     def is_silicon(self) -> bool:
@@ -157,9 +157,9 @@ class LifecycleStatus(str, Enum):
     PILOT = "pilot"
     PRODUCTION = "production"
     MATURE = "mature"
-    NRND = "nrnd"           # Not Recommended for New Designs
-    LTB = "ltb"             # Last-Time Buy window open
-    EOL = "eol"             # End of Life
+    NRND = "nrnd"  # Not Recommended for New Designs
+    LTB = "ltb"  # Last-Time Buy window open
+    EOL = "eol"  # End of Life
 
 
 class DieRole(str, Enum):
@@ -177,6 +177,7 @@ class DieRole(str, Enum):
 # ---------------------------------------------------------------------------
 # Block discriminated union
 # ---------------------------------------------------------------------------
+
 
 class BlockKind(str, Enum):
     """Discriminator for ``Block`` subclasses. v1 ships ``KPU``; v2
@@ -204,7 +205,12 @@ class BlockKind(str, Enum):
 # before subclass fields, which would put ``kind`` last; the catalog YAMLs
 # (and the graphs generator's YAML output) have always led with ``kind``.
 _KPU_BLOCK_DUMP_ORDER = (
-    "kind", "total_tiles", "multi_precision_alu", "tiles", "noc", "memory",
+    "kind",
+    "total_tiles",
+    "multi_precision_alu",
+    "tiles",
+    "noc",
+    "memory",
 )
 
 
@@ -287,6 +293,7 @@ AnyBlock = Annotated[
 # Interconnect (basic v1 shape)
 # ---------------------------------------------------------------------------
 
+
 class InterconnectLevel(str, Enum):
     """Scope of an Interconnect. v1 reserves ``NOC_INTRA_DIE`` though the
     KPU monolithic case keeps the NoC inside ``KPUBlock``; future levels
@@ -344,6 +351,7 @@ class Interconnect(BaseModel):
 # Die
 # ---------------------------------------------------------------------------
 
+
 class Die(BaseModel):
     """One die within a ComputeProduct. v1 monolithic KPU has exactly one
     die; chiplet products in v2 will have multiple dies with potentially
@@ -365,9 +373,7 @@ class Die(BaseModel):
             "by convention."
         ),
     )
-    die_role: DieRole = Field(
-        ..., description="What this die is for. v1 KPU always uses COMPUTE."
-    )
+    die_role: DieRole = Field(..., description="What this die is for. v1 KPU always uses COMPUTE.")
     # The next five are None when the vendor does not publish them (#134):
     # a gap, never a guess. A die with a KPU block must state all five.
     process_node_id: str | None = Field(
@@ -431,6 +437,7 @@ _DIE_FIGURES = ("process_node_id", "die_size_mm2", "transistors_billion", "silic
 # Packaging, Power, Market
 # ---------------------------------------------------------------------------
 
+
 class Packaging(BaseModel):
     """Physical packaging metadata. v1 KPU always uses
     ``num_dies=1`` and ``MONOLITHIC``; chiplet products in v2 set
@@ -464,15 +471,19 @@ class Packaging(BaseModel):
     # v14 additive fields are left out of dumps while unset (``serialization``).
     @model_serializer(mode="wrap")
     def _omit_unset_additions(self, handler: SerializerFunctionWrapHandler):
-        return omit_if_default(self, handler, (
-            "form_factor",
-            "mounting",
-            "vita_standard",
-            "sosa_profile",
-            "conduction_cooled",
-            "conformal_coated",
-            "thermal",
-        ))
+        return omit_if_default(
+            self,
+            handler,
+            (
+                "form_factor",
+                "mounting",
+                "vita_standard",
+                "sosa_profile",
+                "conduction_cooled",
+                "conformal_coated",
+                "thermal",
+            ),
+        )
 
 
 class Power(BaseModel):
@@ -519,9 +530,7 @@ class Market(BaseModel):
 
     launch_date: str | None = Field(None)
     launch_msrp_usd: float | None = Field(None)
-    target_market: str = Field(
-        ..., description="edge / embodied / datacenter (free-form in v1)"
-    )
+    target_market: str = Field(..., description="edge / embodied / datacenter (free-form in v1)")
     product_family: str = Field(...)
     model_tier: str = Field(
         ...,
@@ -574,18 +583,14 @@ class EnabledUnits(BaseModel):
     physical: int | None = Field(
         None, gt=0, description="Units on the die; None when the vendor does not publish it"
     )
-    source: str | None = Field(
-        None, description="Source-DB observation key(s) behind `enabled`"
-    )
+    source: str | None = Field(None, description="Source-DB observation key(s) behind `enabled`")
 
     model_config = {"extra": "forbid"}
 
     @model_validator(mode="after")
     def _physical_covers_enabled(self) -> EnabledUnits:
         if self.physical is not None and self.physical < self.enabled:
-            raise ValueError(
-                f"{self.unit}: physical {self.physical} < enabled {self.enabled}"
-            )
+            raise ValueError(f"{self.unit}: physical {self.physical} < enabled {self.enabled}")
         return self
 
 
@@ -625,6 +630,7 @@ class MemorySummary(BaseModel):
 # ---------------------------------------------------------------------------
 # Top-level ComputeProduct
 # ---------------------------------------------------------------------------
+
 
 class ComputeProduct(BaseModel):
     """Unified compute product schema, v1 (KPU-only).
@@ -744,19 +750,23 @@ class ComputeProduct(BaseModel):
     # v14 additive fields are left out of dumps while unset (``serialization``).
     @model_serializer(mode="wrap")
     def _omit_unset_additions(self, handler: SerializerFunctionWrapHandler):
-        return omit_if_default(self, handler, (
-            "contains",
-            "swapc2",
-            "memory",
-            "environmental",
-            "interfaces",
-            "software",
-            "product_url",
-            "sku",
-            "board",
-            "power",
-            "to_be_validated",
-        ))
+        return omit_if_default(
+            self,
+            handler,
+            (
+                "contains",
+                "swapc2",
+                "memory",
+                "environmental",
+                "interfaces",
+                "software",
+                "product_url",
+                "sku",
+                "board",
+                "power",
+                "to_be_validated",
+            ),
+        )
 
     @model_validator(mode="after")
     def _check_structure(self) -> ComputeProduct:
@@ -768,9 +778,7 @@ class ComputeProduct(BaseModel):
             raise ValueError(f"a {self.kind.value} product needs dies or contains")
         if any(ref.id == self.id for ref in self.contains):
             raise ValueError(f"product {self.id!r} contains itself")
-        if self.power is None and any(
-            isinstance(b, KPUBlock) for d in self.dies for b in d.blocks
-        ):
+        if self.power is None and any(isinstance(b, KPUBlock) for d in self.dies for b in d.blocks):
             raise ValueError(f"{self.id}: a product with a KPU block needs a power envelope")
         if self.board is not None and self.kind.is_silicon:
             raise ValueError(f"a {self.kind.value} product has no board; board is for modules")
@@ -876,6 +884,7 @@ class ComputeProduct(BaseModel):
 # ---------------------------------------------------------------------------
 # D4: peak aggregation over compute blocks
 # ---------------------------------------------------------------------------
+
 
 class PeakAggregation(BaseModel):
     """Peak ops/s of a product's compute blocks, in three forms (RFC D4).

@@ -54,7 +54,7 @@ class MemoryType(str, Enum):
     LPDDR4X = "lpddr4x"
     LPDDR5 = "lpddr5"
     LPDDR5X = "lpddr5x"
-    DDR3 = "ddr3"   # Added for TPU v1 (28nm, DDR3); historical / legacy SKUs
+    DDR3 = "ddr3"  # Added for TPU v1 (28nm, DDR3); historical / legacy SKUs
     DDR4 = "ddr4"
     DDR5 = "ddr5"
     UNIFIED = "unified"  # Shared system memory
@@ -231,9 +231,7 @@ class ClockSpeeds(BaseModel):
     )
 
     # Overclocking headroom (optional, for enthusiast data)
-    typical_oc_boost_mhz: int | None = Field(
-        None, description="Typical overclock boost frequency"
-    )
+    typical_oc_boost_mhz: int | None = Field(None, description="Typical overclock boost frequency")
 
 
 # =============================================================================
@@ -289,9 +287,7 @@ class TheoreticalPerformance(BaseModel):
     int4_tops: float | None = Field(None, description="Peak INT4 TOPS")
 
     # Tensor/Matrix throughput (with sparsity if applicable)
-    tensor_tflops_fp16: float | None = Field(
-        None, description="Tensor core FP16 TFLOPS (dense)"
-    )
+    tensor_tflops_fp16: float | None = Field(None, description="Tensor core FP16 TFLOPS (dense)")
     tensor_tflops_fp16_sparse: float | None = Field(
         None, description="Tensor core FP16 TFLOPS with 2:4 sparsity"
     )
@@ -319,18 +315,14 @@ class PowerSpec(BaseModel):
     max_power_watts: int | None = Field(
         None, description="Maximum power limit (power limit max) in watts"
     )
-    min_power_watts: int | None = Field(
-        None, description="Minimum power limit in watts"
-    )
+    min_power_watts: int | None = Field(None, description="Minimum power limit in watts")
 
     # Operating power states
     idle_power_watts: float | None = Field(None, description="Idle power consumption in watts")
     gaming_power_watts: float | None = Field(
         None, description="Typical gaming power consumption in watts"
     )
-    video_playback_watts: float | None = Field(
-        None, description="Video playback power consumption"
-    )
+    video_playback_watts: float | None = Field(None, description="Video playback power consumption")
 
     # Power delivery
     power_connectors: list[PowerConnector] = Field(
@@ -372,15 +364,9 @@ class EfficiencyMetrics(BaseModel):
     perf_per_watt_tflops: float | None = Field(
         None, description="FP32 TFLOPS per watt (efficiency)"
     )
-    perf_per_mm2_tflops: float | None = Field(
-        None, description="FP32 TFLOPS per mm² die area"
-    )
-    bandwidth_per_watt_gbps: float | None = Field(
-        None, description="Memory bandwidth per watt"
-    )
-    transistors_per_tflop_million: float | None = Field(
-        None, description="Transistor efficiency"
-    )
+    perf_per_mm2_tflops: float | None = Field(None, description="FP32 TFLOPS per mm² die area")
+    bandwidth_per_watt_gbps: float | None = Field(None, description="Memory bandwidth per watt")
+    transistors_per_tflop_million: float | None = Field(None, description="Transistor efficiency")
 
 
 # =============================================================================
@@ -544,9 +530,7 @@ class GPUEntry(BaseModel):
     # Metadata
     notes: str = Field("", description="Additional notes")
     datasheet_url: str | None = Field(None, description="Link to datasheet/spec page")
-    techpowerup_url: str | None = Field(
-        None, description="Link to TechPowerUp GPU Database entry"
-    )
+    techpowerup_url: str | None = Field(None, description="Link to TechPowerUp GPU Database entry")
     last_updated: str = Field(..., description="Last update date (YYYY-MM-DD)")
 
     model_config = {"extra": "forbid"}
@@ -607,9 +591,7 @@ class GPUArchitectureSummary(BaseModel):
     successor: str | None = Field(None, description="Next architecture ID")
 
     # Key improvements
-    key_features: list[str] = Field(
-        default_factory=list, description="Key architectural features"
-    )
+    key_features: list[str] = Field(default_factory=list, description="Key architectural features")
 
     # SM/CU architecture changes
     fp32_per_sm: int | None = Field(None, description="FP32 units per SM/CU")

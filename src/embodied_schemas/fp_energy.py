@@ -66,8 +66,8 @@ def _fit(width_power: int) -> tuple[float, float]:
     op = "mult" if width_power == 2 else "add"
     m_lo, m_hi = SIGNIFICAND_BITS["fp16"], SIGNIFICAND_BITS["fp32"]
     e_lo, e_hi = HOROWITZ_45NM_PJ["fp16"][op], HOROWITZ_45NM_PJ["fp32"][op]
-    slope = (e_hi - e_lo) / (m_hi ** width_power - m_lo ** width_power)
-    return e_lo - slope * m_lo ** width_power, slope
+    slope = (e_hi - e_lo) / (m_hi**width_power - m_lo**width_power)
+    return e_lo - slope * m_lo**width_power, slope
 
 
 def fma_pj_45nm(fmt: str) -> float:
@@ -81,7 +81,7 @@ def fma_pj_45nm(fmt: str) -> float:
     total = 0.0
     for power in (2, 1):
         constant, slope = _fit(power)
-        total += constant + slope * m ** power
+        total += constant + slope * m**power
     return total
 
 
@@ -103,8 +103,13 @@ def derived_energy_pj(fp32_pj: float, fmt: str) -> float:
 
 def derivation_source(circuit_class: str, fmt: str) -> str:
     """The ``energy_per_op_sources`` text for a derived entry."""
-    how = ("FP16/FP32 FMA energy" if fmt == "fp16"
-           else "BF16/FP32 FMA energy, BF16 fitted by significand width")
-    return (f"DERIVED: {circuit_class}:fp32 x {ratio_to_fp32(fmt):.3f}, {how} from "
-            "Horowitz ISSCC 2014 Fig. 1.1.9 (doi:10.1109/ISSCC.2014.6757323); "
-            "see embodied_schemas.fp_energy")
+    how = (
+        "FP16/FP32 FMA energy"
+        if fmt == "fp16"
+        else "BF16/FP32 FMA energy, BF16 fitted by significand width"
+    )
+    return (
+        f"DERIVED: {circuit_class}:fp32 x {ratio_to_fp32(fmt):.3f}, {how} from "
+        "Horowitz ISSCC 2014 Fig. 1.1.9 (doi:10.1109/ISSCC.2014.6757323); "
+        "see embodied_schemas.fp_energy"
+    )

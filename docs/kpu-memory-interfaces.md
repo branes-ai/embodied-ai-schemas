@@ -248,7 +248,7 @@ from `data/sources/observations/ic_packages.yaml`:
 | T128 | lidded FCBGA | 31 x 31 x 2.476 | 13.97 |
 | T256 | lidded FCBGA | 38 x 38 x 2.476 | 25.17 |
 | T512 | lidded FCBGA | 50 x 50 x 2.476 | 50.79 |
-| T768 | CoWoS-S | 38 x 38 x 2.476 | 25.17 |
+| T768 | CoWoS-S | 39 x 39 x 2.476 | 27.14 |
 
 The ball count is a two-SoC line, not a pinout: the KPU's own I/O, power and ground
 balls are not counted. The body does not depend on the node, so a SKU's three nodes share

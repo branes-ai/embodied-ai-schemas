@@ -48,9 +48,7 @@ class Constraint(BaseModel):
     target_value: float | None = Field(None, description="Target value")
 
     # Classification
-    tier: str | None = Field(
-        None, description="Tier classification: real_time, low_power, etc."
-    )
+    tier: str | None = Field(None, description="Tier classification: real_time, low_power, etc.")
     criticality: ConstraintCriticality = Field(
         ConstraintCriticality.MEDIUM, description="How critical this constraint is"
     )
@@ -88,24 +86,16 @@ class PerceptionRequirement(BaseModel):
     field_of_view_deg: float | None = Field(
         None, description="Minimum horizontal field of view in degrees"
     )
-    frame_rate_fps: float | None = Field(
-        None, description="Minimum frame rate for perception"
-    )
+    frame_rate_fps: float | None = Field(None, description="Minimum frame rate for perception")
 
 
 class PlatformSpec(BaseModel):
     """Platform specification for the use case."""
 
     type: PlatformType = Field(..., description="Platform type")
-    size_class: str | None = Field(
-        None, description="Size class: micro, small, medium, large"
-    )
-    indoor_outdoor: str = Field(
-        "both", description="Operating environment: indoor, outdoor, both"
-    )
-    autonomous_level: int | None = Field(
-        None, description="Autonomy level (1-5, SAE-style)"
-    )
+    size_class: str | None = Field(None, description="Size class: micro, small, medium, large")
+    indoor_outdoor: str = Field("both", description="Operating environment: indoor, outdoor, both")
+    autonomous_level: int | None = Field(None, description="Autonomy level (1-5, SAE-style)")
 
 
 class RecommendedConfig(BaseModel):
@@ -130,9 +120,7 @@ class UseCaseEntry(BaseModel):
     platform: PlatformSpec = Field(..., description="Platform specification")
 
     # Perception requirements
-    perception: PerceptionRequirement = Field(
-        ..., description="Perception capability requirements"
-    )
+    perception: PerceptionRequirement = Field(..., description="Perception capability requirements")
 
     # Constraints (keyed by dimension: latency, power, memory, accuracy, cost, weight)
     constraints: dict[str, Constraint] = Field(
@@ -171,8 +159,6 @@ class UseCaseEntry(BaseModel):
     # Metadata
     last_updated: str = Field(..., description="Last update date (YYYY-MM-DD)")
     maintainer: str | None = Field(None, description="Maintainer contact")
-    references: list[str] = Field(
-        default_factory=list, description="Reference documents or URLs"
-    )
+    references: list[str] = Field(default_factory=list, description="Reference documents or URLs")
 
     model_config = {"extra": "forbid"}

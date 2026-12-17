@@ -243,9 +243,7 @@ class MissionProfileEntry(BaseModel):
 
     model_config = {"extra": "forbid"}
 
-    def estimate_average_power_multiplier(
-        self, allocation: PowerAllocation | None = None
-    ) -> float:
+    def estimate_average_power_multiplier(self, allocation: PowerAllocation | None = None) -> float:
         """Estimate average power as multiplier of rated power.
 
         Returns a value < 1.0 representing the fraction of rated power
@@ -280,9 +278,7 @@ class BatteryEntry(BaseModel):
     max_discharge_rate_c: float = Field(
         1.0, description="Maximum continuous discharge rate (C-rate)"
     )
-    peak_discharge_rate_c: float = Field(
-        2.0, description="Peak discharge rate (short bursts)"
-    )
+    peak_discharge_rate_c: float = Field(2.0, description="Peak discharge rate (short bursts)")
 
     # Longevity
     cycle_life: int = Field(500, description="Expected cycle life at 80% DoD")
@@ -324,9 +320,7 @@ class BatteryEntry(BaseModel):
         """Peak discharge power in watts."""
         return self.capacity_wh * self.peak_discharge_rate_c
 
-    def estimate_runtime_hours(
-        self, average_power_w: float, safety_margin: float = 0.9
-    ) -> float:
+    def estimate_runtime_hours(self, average_power_w: float, safety_margin: float = 0.9) -> float:
         """Estimate runtime at a given average power draw.
 
         Args:

@@ -62,10 +62,10 @@ from embodied_schemas.kpu import (
 from embodied_schemas.process_node import CircuitClass
 from embodied_schemas.loaders import load_compute_products
 
-
 # ---------------------------------------------------------------------------
 # Fixtures: Genoa-IOD-shaped IOBlock
 # ---------------------------------------------------------------------------
+
 
 @pytest.fixture
 def genoa_io_memory() -> IOMemorySubsystem:
@@ -86,7 +86,7 @@ def genoa_io_fabric() -> IOOnDieFabric:
     return IOOnDieFabric(
         topology=IOFabricTopology.INFINITY_FABRIC,
         bisection_bandwidth_gbps=2048.0,
-        unit_count=12,             # one mesh stop per CCD
+        unit_count=12,  # one mesh stop per CCD
         flit_size_bytes=32,
         hop_latency_ns=5.0,
         pj_per_flit_per_hop=18.0,
@@ -121,6 +121,7 @@ def genoa_io_block(genoa_io_memory, genoa_io_fabric) -> IOBlock:
 # ---------------------------------------------------------------------------
 # 1. IOBlock constructs and dispatches via discriminator
 # ---------------------------------------------------------------------------
+
 
 def test_block_kind_io_added_in_v13():
     """BlockKind.IO is the 9th member of the enum. v13's headline."""
@@ -179,6 +180,7 @@ def test_anyblock_still_dispatches_other_block_kinds():
 # ---------------------------------------------------------------------------
 # 2. Schema invariants
 # ---------------------------------------------------------------------------
+
 
 def test_io_memory_requires_positive_channels(genoa_io_memory):
     """memory_controllers > 0 required."""
@@ -251,13 +253,14 @@ def test_inter_socket_link_extra_forbid():
             name="X",
             bandwidth_per_link_gbps=100.0,
             link_count=2,
-            energy_pj_per_byte=1.0,   # typo / not a real field
+            energy_pj_per_byte=1.0,  # typo / not a real field
         )
 
 
 # ---------------------------------------------------------------------------
 # 3. No `performance` field on IOBlock (the design choice)
 # ---------------------------------------------------------------------------
+
 
 def test_io_block_has_no_performance_field(genoa_io_block):
     """Architectural decision: IOBlock has no peak ops/sec. Its
@@ -291,12 +294,14 @@ def test_io_block_distinct_from_compute_blocks_in_field_set():
 # 4. PCIeGen re-export from compute_block_common
 # ---------------------------------------------------------------------------
 
+
 def test_pciegen_reexported_from_compute_block_common():
     """v13 adds PCIeGen to compute_block_common's re-exports so IOBlock
     can use it without importing from embodied_schemas.gpu directly
     (would create a circular dep risk once IOBlock joins AnyBlock)."""
     from embodied_schemas.compute_block_common import PCIeGen as CBC_PCIeGen
     from embodied_schemas.gpu import PCIeGen as Source_PCIeGen
+
     # Re-export is the same class object, not a subclass
     assert CBC_PCIeGen is Source_PCIeGen
 
@@ -311,6 +316,7 @@ def test_pciegen_enum_values_unchanged():
 # 5. Die + IOBlock + DieRole.IO pairing
 # ---------------------------------------------------------------------------
 
+
 def test_die_with_role_io_pairs_with_io_block(genoa_io_block):
     """A Die with die_role=DieRole.IO can carry an IOBlock in blocks[].
     This is the canonical pattern this sprint enables: chiplet
@@ -322,17 +328,19 @@ def test_die_with_role_io_pairs_with_io_block(genoa_io_block):
         process_node_id="tsmc_n6",
         die_size_mm2=397.0,
         transistors_billion=12.0,
-        silicon_bin=KPUSiliconBin(blocks=[
-            SiliconBinBlock(
-                name="genoa_iod_silicon",
-                circuit_class=CircuitClass.BALANCED_LOGIC,
-                transistor_source=TransistorSource(
-                    kind=TransistorSourceKind.FIXED,
-                    mtx=12000.0,
+        silicon_bin=KPUSiliconBin(
+            blocks=[
+                SiliconBinBlock(
+                    name="genoa_iod_silicon",
+                    circuit_class=CircuitClass.BALANCED_LOGIC,
+                    transistor_source=TransistorSource(
+                        kind=TransistorSourceKind.FIXED,
+                        mtx=12000.0,
+                    ),
+                    notes="Genoa IOD: IMC + PCIe Gen5 + IF + PSP",
                 ),
-                notes="Genoa IOD: IMC + PCIe Gen5 + IF + PSP",
-            ),
-        ]),
+            ]
+        ),
         clocks=KPUClocks(base_clock_mhz=2000.0, boost_clock_mhz=2000.0),
         blocks=[genoa_io_block],
     )
@@ -346,6 +354,7 @@ def test_die_with_role_io_pairs_with_io_block(genoa_io_block):
 # ---------------------------------------------------------------------------
 # 6. Catalog composition: no existing SKU uses IOBlock yet
 # ---------------------------------------------------------------------------
+
 
 def test_io_block_skus_in_catalog():
     """Tracks which SKUs have been re-authored to use IOBlock.
@@ -384,12 +393,13 @@ def test_anyblock_union_count():
     """v13 brings the AnyBlock union to 9 members (8 compute + 1 IO)."""
     # Inspect the Annotated type to count members
     from typing import get_args, get_origin, Union
+
     # AnyBlock is Annotated[Union[...], Field(...)]
     annotated_args = get_args(AnyBlock)
     union_type = annotated_args[0]
     union_members = get_args(union_type)
-    assert len(union_members) == 9, (
-        f"AnyBlock has {len(union_members)} members; expected 9 after v13 IOBlock"
-    )
+    assert (
+        len(union_members) == 9
+    ), f"AnyBlock has {len(union_members)} members; expected 9 after v13 IOBlock"
     member_names = {m.__name__ for m in union_members}
     assert "IOBlock" in member_names

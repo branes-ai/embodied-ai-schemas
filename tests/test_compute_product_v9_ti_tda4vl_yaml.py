@@ -42,6 +42,7 @@ def tda4vl_block(tda4vl) -> DSPBlock:
 # Catalog: closes TI TDA4 family (4 SKUs)
 # ---------------------------------------------------------------------------
 
+
 def test_ti_vendor_has_all_four_tda4_skus(all_products):
     """**Closes TI TDA4 family** (graphs#223 batch 2 complete)."""
     ti_skus = {s for s, cp in all_products.items() if cp.vendor == "ti"}
@@ -50,8 +51,7 @@ def test_ti_vendor_has_all_four_tda4_skus(all_products):
 
 def test_catalog_dsp_count_at_least_seven(all_products):
     dsp_count = sum(
-        1 for cp in all_products.values()
-        if cp.dies and cp.dies[0].blocks[0].kind == "dsp"
+        1 for cp in all_products.values() if cp.dies and cp.dies[0].blocks[0].kind == "dsp"
     )
     assert dsp_count >= 7
 
@@ -60,17 +60,16 @@ def test_catalog_dsp_count_at_least_seven(all_products):
 # Scale: half of TDA4VM (4 TOPS, 4 C7x cores, 1 MMAv2 unit)
 # ---------------------------------------------------------------------------
 
+
 def test_tda4vl_int8_peak_is_4_tops(tda4vl_block):
     """Half of TDA4VM's 8 TOPS."""
-    int8_peak = tda4vl_block.theoretical_performance \
-        .peak_ops_per_sec_by_precision["int8"]
+    int8_peak = tda4vl_block.theoretical_performance.peak_ops_per_sec_by_precision["int8"]
     assert int8_peak == pytest.approx(4e12, rel=0.01)
 
 
 def test_tda4vl_fp32_peak_is_40_gflops(tda4vl_block):
     """Half of TDA4VM's 80 GFLOPS."""
-    fp32_peak = tda4vl_block.theoretical_performance \
-        .peak_ops_per_sec_by_precision["fp32"]
+    fp32_peak = tda4vl_block.theoretical_performance.peak_ops_per_sec_by_precision["fp32"]
     assert fp32_peak == pytest.approx(40e9, rel=0.01)
 
 
@@ -93,6 +92,7 @@ def test_tda4vl_mma_v2_at_half_capacity(tda4vl_block):
 # ---------------------------------------------------------------------------
 # Thermal: 7W + 12W (lowest of all TDA4 variants; both passive)
 # ---------------------------------------------------------------------------
+
 
 def test_tda4vl_thermal_profiles_are_7w_and_12w(tda4vl_block):
     """Lowest thermal envelope in the TDA4 family."""
@@ -117,6 +117,7 @@ def test_tda4vl_both_profiles_use_passive_cooling(tda4vl_block):
 # Memory: smaller (4 GiB vs TDA4VM's 8 GiB) but same LPDDR4x bandwidth
 # ---------------------------------------------------------------------------
 
+
 def test_tda4vl_main_memory_is_4_gb(tda4vl_block):
     """Cost-sensitive: 4 GiB (half of TDA4VM's 8 GiB)."""
     assert tda4vl_block.memory.external_dram_size_gb == 4.0
@@ -130,6 +131,7 @@ def test_tda4vl_bandwidth_matches_tda4vm(tda4vl_block):
 # ---------------------------------------------------------------------------
 # Common features (already validated by other TDA4 SKUs)
 # ---------------------------------------------------------------------------
+
 
 def test_tda4vl_deployment_kind_soc_integrated(tda4vl_block):
     assert tda4vl_block.deployment_kind == DSPDeploymentKind.SOC_INTEGRATED

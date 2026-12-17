@@ -119,7 +119,9 @@ class TestCheckInterface:
 
     def test_a_rate_just_above_the_stated_maximum_is_not_proven(self):
         entries = {"x": _entry([_row(4266)])}
-        assert check_interface("p", "tsmc_n16", "lpddr5", 4266, entries).kind is IPFindingKind.PROVEN
+        assert (
+            check_interface("p", "tsmc_n16", "lpddr5", 4266, entries).kind is IPFindingKind.PROVEN
+        )
         above = check_interface("p", "tsmc_n16", "lpddr5", 4266.5, entries)
         assert above.kind is IPFindingKind.RATE_NOT_CONFIRMED
 

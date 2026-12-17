@@ -54,9 +54,7 @@ class LatencyTierSpec(BaseModel):
     max_ms: float = Field(..., description="Maximum latency in ms")
     fps_equivalent: float = Field(..., description="Equivalent FPS")
     description: str = Field(..., description="Human-readable description")
-    typical_use_cases: list[str] = Field(
-        default_factory=list, description="Typical use cases"
-    )
+    typical_use_cases: list[str] = Field(default_factory=list, description="Typical use cases")
 
 
 class PowerClassSpec(BaseModel):
@@ -78,15 +76,9 @@ class ImplicationRule(BaseModel):
     """
 
     condition: str = Field(..., description="The triggering condition")
-    implies: list[str] = Field(
-        default_factory=list, description="Constraints that are implied"
-    )
-    prefers: list[str] = Field(
-        default_factory=list, description="Constraints that are preferred"
-    )
-    avoids: list[str] = Field(
-        default_factory=list, description="Constraints to avoid"
-    )
+    implies: list[str] = Field(default_factory=list, description="Constraints that are implied")
+    prefers: list[str] = Field(default_factory=list, description="Constraints that are preferred")
+    avoids: list[str] = Field(default_factory=list, description="Constraints to avoid")
     not_allowed: list[str] = Field(
         default_factory=list, description="Constraints that are not allowed"
     )

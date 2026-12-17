@@ -28,7 +28,6 @@ from embodied_schemas import (
     load_kpus,
 )
 
-
 T256_ID = "kpu_t256_32x32_lp5x16_16nm_tsmc_ffp"
 
 
@@ -46,11 +45,11 @@ def kpus():
 # 1. Loader finds + parses the new YAML
 # ---------------------------------------------------------------------------
 
+
 def test_loader_finds_t256(cps):
     """The new YAML is discovered and parses cleanly."""
     assert T256_ID in cps, (
-        f"{T256_ID} not in compute_products catalog. "
-        f"Available: {sorted(cps)}"
+        f"{T256_ID} not in compute_products catalog. " f"Available: {sorted(cps)}"
     )
 
 
@@ -86,6 +85,7 @@ def test_loader_die_structure(cps):
 # ---------------------------------------------------------------------------
 # 2. Content-equivalence with legacy KPUEntry for the same SKU
 # ---------------------------------------------------------------------------
+
 
 def test_content_equivalent_to_legacy_kpu_entry(cps, kpus):
     """The new ComputeProduct YAML carries the same data as the legacy
@@ -134,8 +134,7 @@ def test_content_equivalent_to_legacy_kpu_entry(cps, kpus):
 
     # Lifecycle derived from is_discontinued
     expected_lifecycle = (
-        LifecycleStatus.EOL if kpu.market.is_discontinued
-        else LifecycleStatus.PRODUCTION
+        LifecycleStatus.EOL if kpu.market.is_discontinued else LifecycleStatus.PRODUCTION
     )
     assert cp.lifecycle == expected_lifecycle
 
@@ -147,6 +146,7 @@ def test_content_equivalent_to_legacy_kpu_entry(cps, kpus):
 # ---------------------------------------------------------------------------
 # 3. Loader is graceful on missing / empty directory
 # ---------------------------------------------------------------------------
+
 
 def test_loader_graceful_on_missing_directory(tmp_path):
     """Loader returns {} when data/compute_products/ does not exist.

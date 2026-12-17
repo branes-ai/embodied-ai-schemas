@@ -61,6 +61,7 @@ def hailo10h_npu_block(hailo10h_compute_die) -> NPUBlock:
 # Catalog: Hailo-10H is the second NPU SKU (joins Hailo-8 under hailo/)
 # ---------------------------------------------------------------------------
 
+
 def test_catalog_now_includes_both_hailo_skus(all_products):
     hailo_skus = sorted(s for s, cp in all_products.items() if cp.vendor == "hailo" and cp.dies)
     assert hailo_skus == ["hailo_hailo_10h", "hailo_hailo_8", "hailo_hailo_8l"]
@@ -96,6 +97,7 @@ def test_other_vendors_unaffected_by_hailo10h_addition(all_products):
 # ---------------------------------------------------------------------------
 # Hailo-10H identity / die / silicon_bin
 # ---------------------------------------------------------------------------
+
 
 def test_hailo10h_identity(hailo10h):
     assert hailo10h.id == "hailo_hailo_10h"
@@ -133,6 +135,7 @@ def test_hailo10h_silicon_bin_reconciles_with_die_total(hailo10h_compute_die):
 # ---------------------------------------------------------------------------
 # NPUBlock structural fields (transformer-specific)
 # ---------------------------------------------------------------------------
+
 
 def test_hailo10h_block_is_npu(hailo10h_npu_block):
     assert isinstance(hailo10h_npu_block, NPUBlock)
@@ -173,6 +176,7 @@ def test_hailo10h_no_fp_precisions(hailo10h_npu_block):
 # Memory: this is the first NPU SKU with external DRAM
 # ---------------------------------------------------------------------------
 
+
 def test_hailo10h_memory_has_lpddr4x(hailo10h_npu_block):
     """Hailo-10H is the first NPU SKU to populate has_external_dram=True."""
     mem = hailo10h_npu_block.memory
@@ -186,7 +190,7 @@ def test_hailo10h_on_chip_sram(hailo10h_npu_block):
     """40 * 512 KiB private + 12 MiB shared = 32 MiB total."""
     mem = hailo10h_npu_block.memory
     assert mem.sram_kib_per_unit == 512
-    assert mem.shared_sram_kib == 12 * 1024   # 12 MiB shared L2 (KV-cache-sized)
+    assert mem.shared_sram_kib == 12 * 1024  # 12 MiB shared L2 (KV-cache-sized)
     assert mem.shared_sram_layout == NPUSramLayout.SHARED
     assert mem.coherence_protocol == "none"
 
@@ -194,6 +198,7 @@ def test_hailo10h_on_chip_sram(hailo10h_npu_block):
 # ---------------------------------------------------------------------------
 # KVCacheSpec: first SKU to populate the v4+ extension
 # ---------------------------------------------------------------------------
+
 
 def test_hailo10h_kv_cache_populated(hailo10h_npu_block):
     """Hailo-10H is the first SKU to populate kv_cache (the
@@ -224,6 +229,7 @@ def test_hailo10h_kv_cache_dram_offload_consistent_with_memory(hailo10h_npu_bloc
 # NoC: 8x5 mesh for 40 units (vs Hailo-8's 8x4 for 32)
 # ---------------------------------------------------------------------------
 
+
 def test_hailo10h_noc_is_mesh_2d_8x5_low_confidence(hailo10h_npu_block):
     noc = hailo10h_npu_block.noc
     assert noc.topology == NPUNoCTopology.MESH_2D
@@ -236,6 +242,7 @@ def test_hailo10h_noc_is_mesh_2d_8x5_low_confidence(hailo10h_npu_block):
 # ---------------------------------------------------------------------------
 # Power / performance / market
 # ---------------------------------------------------------------------------
+
 
 def test_hailo10h_single_thermal_profile(hailo10h):
     """Same 2.5W envelope as Hailo-8 (more units balanced by lower clock)."""
@@ -264,7 +271,8 @@ def test_hailo10h_round_trips_through_serialize(hailo10h):
     payload = hailo10h.model_dump(mode="json")
     rebuilt = ComputeProduct.model_validate(payload)
     rebuilt_block = next(
-        b for d in rebuilt.dies
+        b
+        for d in rebuilt.dies
         if d.die_role.value == "compute"
         for b in d.blocks
         if isinstance(b, NPUBlock)

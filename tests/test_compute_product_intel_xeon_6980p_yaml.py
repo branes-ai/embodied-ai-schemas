@@ -61,6 +61,7 @@ def xeon_cpu_block(xeon_compute_die) -> CPUBlock:
 # Process node: intel_3 is NEW in this PR
 # ---------------------------------------------------------------------------
 
+
 def test_intel_3_process_node_added():
     """Intel 3 is the second Intel process node in the catalog
     (after intel_7 added with the i7-12700k in #24)."""
@@ -85,6 +86,7 @@ def test_intel_3_process_node_added():
 # Identity + packaging
 # ---------------------------------------------------------------------------
 
+
 def test_identity(xeon):
     assert xeon.id == "intel_xeon_6980p"
     assert xeon.vendor == "intel"
@@ -97,19 +99,20 @@ def test_packaging_is_4_tile_mcm(xeon):
     SPR/EMR's LGA-4677."""
     assert xeon.packaging.kind == PackagingKind.CHIPLET
     assert xeon.packaging.num_dies == 4
-    assert xeon.packaging.package_type == "lga4710"   # NEW socket vs SPR/EMR
+    assert xeon.packaging.package_type == "lga4710"  # NEW socket vs SPR/EMR
 
 
 def test_die_geometry_on_intel_3(xeon_compute_die):
     """First Intel 3 SKU. 4 * 580 mm^2 tile estimate = 2320 mm^2."""
     assert xeon_compute_die.die_size_mm2 == 2320.0
     assert xeon_compute_die.transistors_billion == 80.0
-    assert xeon_compute_die.process_node_id == "intel_3"   # NEW process node
+    assert xeon_compute_die.process_node_id == "intel_3"  # NEW process node
 
 
 # ---------------------------------------------------------------------------
 # CPUBlock shape
 # ---------------------------------------------------------------------------
+
 
 def test_cpu_block_128_cores(xeon_cpu_block):
     """128 cores -> 256 threads with SMT=2 (first 256-thread Xeon
@@ -135,6 +138,7 @@ def test_cpu_block_homogeneous_cluster(xeon_cpu_block):
 # Multi-fabric: AVX-512 + AMX (Granite Rapids adds AMX_FP16)
 # ---------------------------------------------------------------------------
 
+
 def test_avx512_and_amx_fabrics_present(xeon_cpu_block):
     """Same dual-fabric layout as 8490H/8592+."""
     cluster = xeon_cpu_block.core_clusters[0]
@@ -152,10 +156,7 @@ def test_amx_adds_fp16_path(xeon_cpu_block):
     The new FP16 path surfaces through the existing AMX fabric's
     ops_per_core_per_clock dict."""
     cluster = xeon_cpu_block.core_clusters[0]
-    amx = next(
-        f for f in cluster.compute_fabrics
-        if f.isa_extension == CPUISAExtension.AMX_BF16
-    )
+    amx = next(f for f in cluster.compute_fabrics if f.isa_extension == CPUISAExtension.AMX_BF16)
     # NEW: Granite Rapids AMX accepts FP16 inputs natively
     assert amx.ops_per_core_per_clock["fp16"] == 2048
     # The pre-existing BF16 and INT8 paths are unchanged
@@ -171,15 +172,18 @@ def test_amx_fp16_not_on_prior_xeons(all_products):
         if cp is None:
             continue
         amx = next(
-            (f for f in cp.dies[0].blocks[0].core_clusters[0].compute_fabrics
-             if f.isa_extension == CPUISAExtension.AMX_BF16),
+            (
+                f
+                for f in cp.dies[0].blocks[0].core_clusters[0].compute_fabrics
+                if f.isa_extension == CPUISAExtension.AMX_BF16
+            ),
             None,
         )
         if amx is None:
             continue
-        assert "fp16" not in amx.ops_per_core_per_clock, (
-            f"{sku} unexpectedly has AMX_FP16 -- that's Granite Rapids' addition"
-        )
+        assert (
+            "fp16" not in amx.ops_per_core_per_clock
+        ), f"{sku} unexpectedly has AMX_FP16 -- that's Granite Rapids' addition"
 
 
 def test_intel_3_lower_energy_than_intel_7(xeon_cpu_block, all_products):
@@ -187,7 +191,8 @@ def test_intel_3_lower_energy_than_intel_7(xeon_cpu_block, all_products):
     energy at the same fabric width. AVX-512: 1.25 pJ on Intel 3 vs
     1.5 pJ on Intel 7. AMX: 0.65 pJ vs 0.75 pJ."""
     gnr_avx = next(
-        f for f in xeon_cpu_block.core_clusters[0].compute_fabrics
+        f
+        for f in xeon_cpu_block.core_clusters[0].compute_fabrics
         if f.isa_extension == CPUISAExtension.AVX512_BF16
     )
     assert gnr_avx.energy_per_flop_fp32_pj == pytest.approx(1.25)
@@ -196,7 +201,8 @@ def test_intel_3_lower_energy_than_intel_7(xeon_cpu_block, all_products):
     if emr is None:
         return
     emr_avx = next(
-        f for f in emr.dies[0].blocks[0].core_clusters[0].compute_fabrics
+        f
+        for f in emr.dies[0].blocks[0].core_clusters[0].compute_fabrics
         if f.isa_extension == CPUISAExtension.AVX512_BF16
     )
     assert gnr_avx.energy_per_flop_fp32_pj < emr_avx.energy_per_flop_fp32_pj
@@ -205,6 +211,7 @@ def test_intel_3_lower_energy_than_intel_7(xeon_cpu_block, all_products):
 # ---------------------------------------------------------------------------
 # Memory subsystem: 12-channel DDR5-6400 (return to 12-ch vs SPR/EMR's 8)
 # ---------------------------------------------------------------------------
+
 
 def test_memory_12_channel_ddr5_6400(xeon_cpu_block):
     """Granite Rapids-AP returns to 12-channel layout (SPR/EMR were
@@ -231,12 +238,13 @@ def test_memory_channels_match_amd_epyc(all_products):
 
 def test_l3_504_mb(xeon_cpu_block):
     """Intel-published L3 for the 6980P: 504 MiB total."""
-    assert xeon_cpu_block.memory.l3_total_kib == 516096   # 504 MiB
+    assert xeon_cpu_block.memory.l3_total_kib == 516096  # 504 MiB
 
 
 # ---------------------------------------------------------------------------
 # Power + market
 # ---------------------------------------------------------------------------
+
 
 def test_500w_tdp(xeon):
     """6980P top bin: 500W (highest Xeon TDP in the catalog)."""
@@ -249,13 +257,14 @@ def test_500w_tdp(xeon):
 def test_market(xeon):
     """Xeon 6 brand launched September 2024."""
     assert xeon.market.launch_date == "2024-09-25"
-    assert xeon.market.product_family == "Xeon 6"      # brand rename
+    assert xeon.market.product_family == "Xeon 6"  # brand rename
     assert xeon.market.launch_msrp_usd == 17800.0
 
 
 # ---------------------------------------------------------------------------
 # Performance roll-up: 2x Emerald Rapids at peak
 # ---------------------------------------------------------------------------
+
 
 def test_perf_2x_emerald_rapids(xeon, all_products):
     """128 cores * 3.2 GHz / (64 cores * 3.2 GHz) = exactly 2x.
@@ -278,6 +287,7 @@ def test_performance_rollup(xeon):
 # ---------------------------------------------------------------------------
 # Silicon-bin reconciliation
 # ---------------------------------------------------------------------------
+
 
 def test_silicon_bin_sums(xeon_compute_die):
     """80000 Mtx in gnr_compute_tiles = 80 B tx total."""

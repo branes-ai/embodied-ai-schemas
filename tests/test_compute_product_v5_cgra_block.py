@@ -58,10 +58,10 @@ from embodied_schemas.kpu import (
 )
 from embodied_schemas.process_node import CircuitClass, DataConfidence
 
-
 # ---------------------------------------------------------------------------
 # Fixtures: Plasticine-v2-shaped CGRA block
 # ---------------------------------------------------------------------------
+
 
 @pytest.fixture
 def plasticine_fabric() -> CGRAComputeFabric:
@@ -81,7 +81,7 @@ def plasticine_memory() -> CGRAMemorySubsystem:
     return CGRAMemorySubsystem(
         on_chip_bandwidth_gbps=40.0,
         pmu_kib_per_pcu=64,
-        shared_sram_kib=2048,    # 2 MB shared L2
+        shared_sram_kib=2048,  # 2 MB shared L2
         shared_sram_layout="shared",
         has_external_dram=True,
         dram_attachment=DramAttachment.HOST_BUS,
@@ -132,6 +132,7 @@ def cgra_block(plasticine_fabric, plasticine_memory, plasticine_noc) -> CGRABloc
 # 1. CGRABlock constructs and dispatches via discriminator
 # ---------------------------------------------------------------------------
 
+
 def test_block_kind_cgra_added_in_v5():
     assert BlockKind.CGRA.value == "cgra"
     kinds = {k.value for k in BlockKind}
@@ -151,6 +152,7 @@ def test_cgra_block_constructs(cgra_block):
 def test_anyblock_dispatches_to_cgra_block(cgra_block):
     """AnyBlock discriminated union should validate CGRABlock dict-form data."""
     from pydantic import TypeAdapter
+
     adapter = TypeAdapter(AnyBlock)
     payload = cgra_block.model_dump()
     parsed = adapter.validate_python(payload)
@@ -163,6 +165,7 @@ def test_anyblock_still_dispatches_other_block_kinds():
     the catalog and round-trips via AnyBlock."""
     from pydantic import TypeAdapter
     from embodied_schemas.loaders import load_compute_products
+
     products = load_compute_products()
     adapter = TypeAdapter(AnyBlock)
     by_kind = {}
@@ -177,13 +180,13 @@ def test_anyblock_still_dispatches_other_block_kinds():
         assert by_kind.get(kind), f"no {kind} block in catalog"
         block = by_kind[kind][0]
         parsed = adapter.validate_python(block.model_dump())
-        assert (parsed.kind.value if hasattr(parsed.kind, "value")
-                else str(parsed.kind)) == kind
+        assert (parsed.kind.value if hasattr(parsed.kind, "value") else str(parsed.kind)) == kind
 
 
 # ---------------------------------------------------------------------------
 # 2. Schema invariants
 # ---------------------------------------------------------------------------
+
 
 def test_external_dram_true_requires_all_fields(plasticine_memory):
     """has_external_dram=True with missing external_dram_* fields must fail."""
@@ -211,7 +214,7 @@ def test_external_dram_false_with_all_cleared_validates(plasticine_memory):
     payload["external_dram_type"] = None
     payload["external_dram_size_gb"] = None
     payload["external_dram_bandwidth_gbps"] = None
-    payload["dram_attachment"] = None   # v12 requirement: clear when no external_dram
+    payload["dram_attachment"] = None  # v12 requirement: clear when no external_dram
     mem = CGRAMemorySubsystem(**payload)
     assert mem.has_external_dram is False
 
@@ -267,7 +270,7 @@ def test_cgra_block_noc_unit_count_must_match(cgra_block):
     """noc.unit_count must equal num_pcus."""
     payload = cgra_block.model_dump()
     payload["noc"]["unit_count"] = 16  # doesn't match num_pcus=32
-    payload["noc"]["mesh_rows"] = 4    # to keep mesh-dim invariant satisfied
+    payload["noc"]["mesh_rows"] = 4  # to keep mesh-dim invariant satisfied
     payload["noc"]["mesh_cols"] = 4
     with pytest.raises(ValidationError, match="noc.unit_count.*must equal num_pcus"):
         CGRABlock(**payload)
@@ -293,18 +296,21 @@ def test_extra_fields_forbidden_on_cgra_block(cgra_block):
 def test_cgra_block_requires_at_least_one_fabric(plasticine_memory, plasticine_noc):
     with pytest.raises(ValidationError, match="compute_fabrics"):
         CGRABlock(
-            num_pcus=32, macs_per_pcu=8, reconfig_overhead_cycles=1000,
+            num_pcus=32,
+            macs_per_pcu=8,
+            reconfig_overhead_cycles=1000,
             compute_fabrics=[],
-            memory=plasticine_memory, noc=plasticine_noc,
-            min_occupancy=0.3, max_concurrent_models=1, wave_quantization=1,
+            memory=plasticine_memory,
+            noc=plasticine_noc,
+            min_occupancy=0.3,
+            max_concurrent_models=1,
+            wave_quantization=1,
         )
 
 
 def test_cgra_theoretical_performance_negative_value_rejected():
     with pytest.raises(ValidationError, match="must be >= 0"):
-        CGRATheoreticalPerformance(
-            peak_ops_per_sec_by_precision={"int8": -1.0}
-        )
+        CGRATheoreticalPerformance(peak_ops_per_sec_by_precision={"int8": -1.0})
 
 
 def test_reconfig_overhead_can_be_zero():
@@ -318,19 +324,28 @@ def test_reconfig_overhead_can_be_zero():
     )
     mem = CGRAMemorySubsystem(
         on_chip_bandwidth_gbps=40.0,
-        pmu_kib_per_pcu=64, shared_sram_kib=2048,
+        pmu_kib_per_pcu=64,
+        shared_sram_kib=2048,
         has_external_dram=False,
         pmu_access_energy_pj_per_byte=12.0,
     )
     noc = CGRAOnDieFabric(
         topology=CGRANoCTopology.MESH_2D,
-        bisection_bandwidth_gbps=40.0, unit_count=32, flit_size_bytes=16,
-        mesh_rows=4, mesh_cols=8,
-        hop_latency_ns=1.0, pj_per_flit_per_hop=1.2,
+        bisection_bandwidth_gbps=40.0,
+        unit_count=32,
+        flit_size_bytes=16,
+        mesh_rows=4,
+        mesh_cols=8,
+        hop_latency_ns=1.0,
+        pj_per_flit_per_hop=1.2,
     )
     block = CGRABlock(
-        num_pcus=32, macs_per_pcu=8, reconfig_overhead_cycles=0,
-        compute_fabrics=[fabric], memory=mem, noc=noc,
+        num_pcus=32,
+        macs_per_pcu=8,
+        reconfig_overhead_cycles=0,
+        compute_fabrics=[fabric],
+        memory=mem,
+        noc=noc,
     )
     assert block.reconfig_overhead_cycles == 0
 
@@ -338,6 +353,7 @@ def test_reconfig_overhead_can_be_zero():
 # ---------------------------------------------------------------------------
 # 3. Third cross-block-kind type reuse (DataConfidence + MemoryType)
 # ---------------------------------------------------------------------------
+
 
 def test_cgra_on_die_fabric_reuses_data_confidence(plasticine_noc):
     """CGRAOnDieFabric.confidence reuses DataConfidence from process_node
@@ -359,6 +375,7 @@ def test_cgra_memory_reuses_memory_type(plasticine_memory):
 # 4. ComputeProduct end-to-end with a CGRA die
 # ---------------------------------------------------------------------------
 
+
 def _plasticine_silicon_bin() -> KPUSiliconBin:
     """Reuse KPUSiliconBin shape (silicon_bin is general per design doc)."""
     return KPUSiliconBin(
@@ -367,7 +384,8 @@ def _plasticine_silicon_bin() -> KPUSiliconBin:
                 name="pcu_array",
                 circuit_class=CircuitClass.BALANCED_LOGIC,
                 transistor_source=TransistorSource(
-                    kind=TransistorSourceKind.FIXED, mtx=160.0,
+                    kind=TransistorSourceKind.FIXED,
+                    mtx=160.0,
                 ),
             ),
         ]
@@ -393,14 +411,13 @@ def test_compute_product_with_cgra_die_round_trips(cgra_block):
         name="Stanford Plasticine v2",
         vendor="stanford",
         kind=ProductKind.CHIP,
-        packaging=Packaging(kind=PackagingKind.MONOLITHIC, num_dies=1,
-                            package_type="bare_die"),
+        packaging=Packaging(kind=PackagingKind.MONOLITHIC, num_dies=1, package_type="bare_die"),
         lifecycle=LifecycleStatus.PRODUCTION,
         dies=[
             Die(
                 die_id="plasticine_v2_die",
                 die_role=DieRole.COMPUTE,
-                process_node_id="gf_28nm",   # landed in embodied-schemas#32
+                process_node_id="gf_28nm",  # landed in embodied-schemas#32
                 die_size_mm2=45.0,
                 transistors_billion=0.52,
                 silicon_bin=_plasticine_silicon_bin(),
@@ -409,7 +426,7 @@ def test_compute_product_with_cgra_die_round_trips(cgra_block):
             )
         ],
         performance=KPUTheoreticalPerformance(
-            int8_tops=10.0,    # 32 PCUs * 320 ops/clk * 1 GHz = 10.24 TOPS
+            int8_tops=10.0,  # 32 PCUs * 320 ops/clk * 1 GHz = 10.24 TOPS
             bf16_tflops=0.0,
             fp32_tflops=0.77,  # emulated, ~1/8 INT8
             int4_tops=0.0,
@@ -422,11 +439,11 @@ def test_compute_product_with_cgra_die_round_trips(cgra_block):
             thermal_profiles=[_plasticine_thermal_profile()],
         ),
         market=Market(
-            launch_date="2017-06-01",     # Plasticine ISCA paper
+            launch_date="2017-06-01",  # Plasticine ISCA paper
             target_market="research",
             product_family="Plasticine",
             model_tier="research",
-            is_available=False,           # academic prototype
+            is_available=False,  # academic prototype
         ),
         last_updated="2026-05-16",
     )
@@ -445,10 +462,12 @@ def test_compute_product_with_cgra_die_round_trips(cgra_block):
 # 5. Existing KPU + GPU + CPU + NPU YAMLs still validate (additive guarantee)
 # ---------------------------------------------------------------------------
 
+
 def test_v5_does_not_break_existing_catalog():
     """v5 must keep the v4 catalog loading cleanly (12 KPU + 2 GPU +
     1 CPU + 3 NPU = 18 ComputeProducts)."""
     from embodied_schemas.loaders import load_compute_products
+
     products = load_compute_products()
 
     counts = {"kpu": 0, "gpu": 0, "cpu": 0, "npu": 0, "cgra": 0}
@@ -469,4 +488,6 @@ def test_v5_does_not_break_existing_catalog():
     # affect cgra_count but contribute to len(products) -- relax the
     # closure to subset.
     assert counts["cgra"] == 1
-    assert counts["kpu"] + counts["gpu"] + counts["cpu"] + counts["npu"] + counts["cgra"] <= len(products)
+    assert counts["kpu"] + counts["gpu"] + counts["cpu"] + counts["npu"] + counts["cgra"] <= len(
+        products
+    )

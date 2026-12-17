@@ -57,10 +57,10 @@ from embodied_schemas.kpu import (
 )
 from embodied_schemas.process_node import CircuitClass
 
-
 # ---------------------------------------------------------------------------
 # Fixtures: Intel i7-12700K hybrid Alder Lake P+E clusters
 # ---------------------------------------------------------------------------
+
 
 @pytest.fixture
 def p_core_avx2_fabric() -> CPUComputeFabric:
@@ -78,8 +78,12 @@ def p_core_avx2_fabric() -> CPUComputeFabric:
         },
         energy_per_flop_fp32_pj=0.85,
         energy_scaling={
-            "fp64": 2.0, "fp32": 1.0, "fp16": 1.0, "bf16": 1.0,
-            "int8": 0.30, "int4": 0.18,
+            "fp64": 2.0,
+            "fp32": 1.0,
+            "fp16": 1.0,
+            "bf16": 1.0,
+            "int8": 0.30,
+            "int4": 0.18,
         },
     )
 
@@ -91,13 +95,21 @@ def e_core_avx2_fabric() -> CPUComputeFabric:
         isa_extension=CPUISAExtension.AVX_VNNI,
         circuit_class=CircuitClass.LP_LOGIC,
         ops_per_core_per_clock={
-            "fp64": 4, "fp32": 8, "fp16": 2, "bf16": 2,
-            "int8": 32, "int4": 64,
+            "fp64": 4,
+            "fp32": 8,
+            "fp16": 2,
+            "bf16": 2,
+            "int8": 32,
+            "int4": 64,
         },
         energy_per_flop_fp32_pj=0.65,
         energy_scaling={
-            "fp64": 2.0, "fp32": 1.0, "fp16": 1.0, "bf16": 1.0,
-            "int8": 0.30, "int4": 0.18,
+            "fp64": 2.0,
+            "fp32": 1.0,
+            "fp16": 1.0,
+            "bf16": 1.0,
+            "int8": 0.30,
+            "int4": 0.18,
         },
     )
 
@@ -175,7 +187,9 @@ def cpu_block(p_cluster, e_cluster, i7_memory, i7_noc) -> CPUBlock:
         memory=i7_memory,
         noc=i7_noc,
         simd_efficiency_by_op_kind={
-            "elementwise": 0.95, "matrix": 0.80, "default": 0.70,
+            "elementwise": 0.95,
+            "matrix": 0.80,
+            "default": 0.70,
         },
         min_occupancy=0.4,
         max_concurrent_threads=20,  # 8*2 + 4*1
@@ -186,6 +200,7 @@ def cpu_block(p_cluster, e_cluster, i7_memory, i7_noc) -> CPUBlock:
 # ---------------------------------------------------------------------------
 # 1. CPUBlock constructs and dispatches via discriminator
 # ---------------------------------------------------------------------------
+
 
 def test_block_kind_cpu_added_in_v3():
     assert BlockKind.CPU.value == "cpu"
@@ -208,6 +223,7 @@ def test_cpu_block_clusters_have_distinct_kinds(cpu_block):
 def test_anyblock_dispatches_to_cpu_block(cpu_block):
     """AnyBlock discriminated union should validate CPUBlock dict-form data."""
     from pydantic import TypeAdapter
+
     adapter = TypeAdapter(AnyBlock)
     payload = cpu_block.model_dump()
     parsed = adapter.validate_python(payload)
@@ -220,20 +236,28 @@ def test_anyblock_still_dispatches_to_kpu_block():
     from pydantic import TypeAdapter
     from embodied_schemas import KPUMemorySubsystem, KPUNoCSpec
     from embodied_schemas.kpu import KPUTileSpec
+
     kpu_block = KPUBlock(
         total_tiles=64,
         multi_precision_alu=["int8"],
-        tiles=[KPUTileSpec(
-            tile_type="INT8", num_tiles=64,
-            pe_array_rows=32, pe_array_cols=32,
-            pe_circuit_class=CircuitClass.HP_LOGIC,
-            ops_per_tile_per_clock={"int8": 1024.0},
-        )],
+        tiles=[
+            KPUTileSpec(
+                tile_type="INT8",
+                num_tiles=64,
+                pe_array_rows=32,
+                pe_array_cols=32,
+                pe_circuit_class=CircuitClass.HP_LOGIC,
+                ops_per_tile_per_clock={"int8": 1024.0},
+            )
+        ],
         noc=KPUNoCSpec(topology="mesh_2d", mesh_rows=8, mesh_cols=8, flit_bytes=16),
         memory=KPUMemorySubsystem(
-            memory_type=MemoryType.LPDDR5, memory_size_gb=2.0,
-            memory_bus_bits=64, memory_bandwidth_gbps=64.0,
-            memory_controllers=2, l3_kib_per_tile=64,
+            memory_type=MemoryType.LPDDR5,
+            memory_size_gb=2.0,
+            memory_bus_bits=64,
+            memory_bandwidth_gbps=64.0,
+            memory_controllers=2,
+            l3_kib_per_tile=64,
         ),
     )
     adapter = TypeAdapter(AnyBlock)
@@ -246,6 +270,7 @@ def test_anyblock_still_dispatches_to_gpu_block():
     is added as a third union arm."""
     from pydantic import TypeAdapter
     from embodied_schemas.loaders import load_compute_products
+
     products = load_compute_products()
     orin = products.get("nvidia_jetson_agx_orin_64gb")
     assert orin is not None
@@ -261,16 +286,19 @@ def test_anyblock_still_dispatches_to_gpu_block():
 # 2. Schema invariants
 # ---------------------------------------------------------------------------
 
+
 def test_l2_layout_private_requires_per_core_capacity(e_core_avx2_fabric):
     """L2Layout.PRIVATE_PER_CORE with l2_kib_per_core=0 is a contradiction."""
     with pytest.raises(ValidationError, match="PRIVATE_PER_CORE requires"):
         CoreClusterSpec(
             cluster_kind=CoreClusterKind.PERFORMANCE,
-            num_cores=8, smt_threads=2, aggregate_weight=1.0,
+            num_cores=8,
+            smt_threads=2,
+            aggregate_weight=1.0,
             compute_fabrics=[e_core_avx2_fabric],
             l1_kib_per_core=48,
             l2_layout=L2Layout.PRIVATE_PER_CORE,
-            l2_kib_per_core=0,    # invalid -- layout says private but no capacity
+            l2_kib_per_core=0,  # invalid -- layout says private but no capacity
             l2_kib_shared=0,
         )
 
@@ -279,12 +307,14 @@ def test_l2_layout_private_rejects_shared_capacity(e_core_avx2_fabric):
     with pytest.raises(ValidationError, match="must have l2_kib_shared"):
         CoreClusterSpec(
             cluster_kind=CoreClusterKind.PERFORMANCE,
-            num_cores=8, smt_threads=2, aggregate_weight=1.0,
+            num_cores=8,
+            smt_threads=2,
+            aggregate_weight=1.0,
             compute_fabrics=[e_core_avx2_fabric],
             l1_kib_per_core=48,
             l2_layout=L2Layout.PRIVATE_PER_CORE,
             l2_kib_per_core=1280,
-            l2_kib_shared=2048,   # invalid -- both can't be set
+            l2_kib_shared=2048,  # invalid -- both can't be set
         )
 
 
@@ -292,12 +322,14 @@ def test_l2_layout_shared_requires_shared_capacity(e_core_avx2_fabric):
     with pytest.raises(ValidationError, match="SHARED_PER_CLUSTER requires"):
         CoreClusterSpec(
             cluster_kind=CoreClusterKind.EFFICIENT,
-            num_cores=4, smt_threads=1, aggregate_weight=0.6,
+            num_cores=4,
+            smt_threads=1,
+            aggregate_weight=0.6,
             compute_fabrics=[e_core_avx2_fabric],
             l1_kib_per_core=32,
             l2_layout=L2Layout.SHARED_PER_CLUSTER,
             l2_kib_per_core=0,
-            l2_kib_shared=0,   # invalid -- shared layout needs shared capacity
+            l2_kib_shared=0,  # invalid -- shared layout needs shared capacity
         )
 
 
@@ -336,7 +368,7 @@ def test_l4_absent_rejects_l4_kind(i7_memory):
     payload = i7_memory.model_dump()
     payload["l4_present"] = False
     payload["l4_total_kib"] = 0
-    payload["l4_kind"] = "edram"   # invalid -- present=False but kind set
+    payload["l4_kind"] = "edram"  # invalid -- present=False but kind set
     with pytest.raises(ValidationError, match="l4_present=False requires empty"):
         CPUMemorySubsystem(**payload)
 
@@ -372,24 +404,26 @@ def test_cpu_block_requires_at_least_one_cluster(i7_memory, i7_noc):
     on a different validation."""
     with pytest.raises(ValidationError, match="core_clusters"):
         CPUBlock(
-            core_clusters=[],   # the one invariant under test
+            core_clusters=[],  # the one invariant under test
             total_effective_cores=10,
             simd_width_lanes=8,
-            memory=i7_memory, noc=i7_noc,
-            min_occupancy=0.4, max_concurrent_threads=10, wave_quantization=1,
+            memory=i7_memory,
+            noc=i7_noc,
+            min_occupancy=0.4,
+            max_concurrent_threads=10,
+            wave_quantization=1,
         )
 
 
 def test_cpu_theoretical_performance_negative_value_rejected():
     with pytest.raises(ValidationError, match="must be >= 0"):
-        CPUTheoreticalPerformance(
-            peak_ops_per_sec_by_precision={"fp32": -1.0}
-        )
+        CPUTheoreticalPerformance(peak_ops_per_sec_by_precision={"fp32": -1.0})
 
 
 # ---------------------------------------------------------------------------
 # 3. Cross-block-kind type sharing (the v3 design's first instance)
 # ---------------------------------------------------------------------------
+
 
 def test_cpu_thermal_profile_reuses_clock_domain():
     """ClockDomain is defined in gpu_block; CPUThermalProfile's
@@ -412,6 +446,7 @@ def test_cpu_thermal_profile_reuses_clock_domain():
 # 4. ComputeProduct end-to-end with a CPU die
 # ---------------------------------------------------------------------------
 
+
 def _i7_silicon_bin() -> KPUSiliconBin:
     """Reuse KPUSiliconBin shape (silicon_bin is general per design doc)."""
     return KPUSiliconBin(
@@ -420,21 +455,24 @@ def _i7_silicon_bin() -> KPUSiliconBin:
                 name="p_cores",
                 circuit_class=CircuitClass.HP_LOGIC,
                 transistor_source=TransistorSource(
-                    kind=TransistorSourceKind.FIXED, mtx=2400.0,
+                    kind=TransistorSourceKind.FIXED,
+                    mtx=2400.0,
                 ),
             ),
             SiliconBinBlock(
                 name="e_cores",
                 circuit_class=CircuitClass.LP_LOGIC,
                 transistor_source=TransistorSource(
-                    kind=TransistorSourceKind.FIXED, mtx=400.0,
+                    kind=TransistorSourceKind.FIXED,
+                    mtx=400.0,
                 ),
             ),
             SiliconBinBlock(
                 name="l3_sram",
                 circuit_class=CircuitClass.SRAM_HD,
                 transistor_source=TransistorSource(
-                    kind=TransistorSourceKind.FIXED, mtx=600.0,
+                    kind=TransistorSourceKind.FIXED,
+                    mtx=600.0,
                 ),
             ),
         ]
@@ -476,7 +514,7 @@ def test_compute_product_with_cpu_die_round_trips(cpu_block):
             )
         ],
         performance=KPUTheoreticalPerformance(
-            int8_tops=4.8,    # GPU-side roll-up shape; CPU peaks land here for v3
+            int8_tops=4.8,  # GPU-side roll-up shape; CPU peaks land here for v3
             bf16_tflops=0.6,
             fp32_tflops=1.2,
         ),
@@ -510,23 +548,22 @@ def test_compute_product_with_cpu_die_round_trips(cpu_block):
 # 5. Existing KPU + GPU YAMLs still validate (additive guarantee)
 # ---------------------------------------------------------------------------
 
+
 def test_v3_does_not_break_existing_catalog():
     """Both the 12-SKU KPU catalog and the 2-SKU GPU catalog must
     continue to load cleanly after v3 schema additions."""
     from embodied_schemas.loaders import load_compute_products
+
     products = load_compute_products()
 
     kpu_count = sum(
-        1 for cp in products.values()
-        if cp.dies and isinstance(cp.dies[0].blocks[0], KPUBlock)
+        1 for cp in products.values() if cp.dies and isinstance(cp.dies[0].blocks[0], KPUBlock)
     )
     gpu_count = sum(
-        1 for cp in products.values()
-        if cp.dies and isinstance(cp.dies[0].blocks[0], GPUBlock)
+        1 for cp in products.values() if cp.dies and isinstance(cp.dies[0].blocks[0], GPUBlock)
     )
     cpu_count = sum(
-        1 for cp in products.values()
-        if cp.dies and isinstance(cp.dies[0].blocks[0], CPUBlock)
+        1 for cp in products.values() if cp.dies and isinstance(cp.dies[0].blocks[0], CPUBlock)
     )
 
     assert kpu_count == 20

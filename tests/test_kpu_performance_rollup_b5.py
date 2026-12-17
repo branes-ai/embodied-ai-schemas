@@ -143,9 +143,7 @@ def test_derive_splits_by_kind_and_keeps_fixed_function_out_of_tops():
     assert perf.by_tile_kind[SYS] == {"int8": 2 * 1024 * 2 * hz, "bf16": 2 * 1024 * hz}
     pe_int8 = sum(t.num_tiles * t.ops_per_tile_per_clock["int8"] for t in arch.tiles[:3]) * hz
     assert math.isclose(perf.by_tile_kind[PE]["int8"], pe_int8)
-    assert math.isclose(
-        perf.peak_ops_per_sec_by_precision["int8"], pe_int8 + 2 * 1024 * 2 * hz
-    )
+    assert math.isclose(perf.peak_ops_per_sec_by_precision["int8"], pe_int8 + 2 * 1024 * 2 * hz)
     # Two ISP classes share a function_id: 2 tiles x 2 px/clk + 1 tile x 4 px/clk.
     assert perf.fixed_function_throughput == {"isp.raw_to_yuv": (2 * 2 + 4) * hz}
     assert perf.int8_tops == round(perf.peak_ops_per_sec_by_precision["int8"] / 1e12, 1)

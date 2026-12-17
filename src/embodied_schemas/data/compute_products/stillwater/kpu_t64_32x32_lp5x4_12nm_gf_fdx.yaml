@@ -438,7 +438,7 @@ swapc2:
       basis: estimated
       confidence: theoretical
       source: 'package_mass_v1: body 169 mm2 x 0.00490 g/mm2, (amd_sfvd784.mass@amd_pk1228_mdds_sfvd784 -
-        amd_sfvd784.mass.heat_sink@amd_pk1228_mdds_sfvd784) / 23 mm^2, a bare 23 mm FCBGA as the fcCSP proxy;
+        amd_sfvd784.mass.heat_sink@amd_pk1228_mdds_sfvd784) / (23 mm)^2, a bare 23 mm FCBGA as the fcCSP proxy;
         body from package_size_v1'
       notes: package without the cooling solution; AMD's lids are copper
 confidence: theoretical

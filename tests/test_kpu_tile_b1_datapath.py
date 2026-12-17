@@ -37,7 +37,6 @@ from embodied_schemas import (
 )
 from embodied_schemas.process_node import CircuitClass
 
-
 # The backward-compatibility contract is about the SKUs that shipped
 # before the heterogeneous work; see tests/kpu_catalog.py.
 KPU_BLOCKS = legacy_kpu_blocks()

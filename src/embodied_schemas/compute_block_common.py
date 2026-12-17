@@ -105,7 +105,6 @@ from embodied_schemas.power_domain import (
     SiteRange,
 )
 
-
 # ---------------------------------------------------------------------------
 # DRAM attachment discriminator (v11 unification, graphs#219 PR 2)
 #
@@ -126,6 +125,7 @@ from embodied_schemas.power_domain import (
 # when has_external_dram=True after the 4 chip-attached YAMLs are
 # backfilled to populate the discriminator.
 # ---------------------------------------------------------------------------
+
 
 class DramAttachment(str, Enum):
     """How external DRAM is attached to the compute chip.
@@ -207,15 +207,13 @@ class TheoreticalPerformance(BaseModel):
         for prec, value in self.peak_ops_per_sec_by_precision.items():
             if value < 0:
                 raise ValueError(
-                    f"peak_ops_per_sec_by_precision[{prec!r}] = {value} "
-                    f"must be >= 0"
+                    f"peak_ops_per_sec_by_precision[{prec!r}] = {value} " f"must be >= 0"
                 )
         if self.sparse_peak_ops_per_sec_by_precision is not None:
             for prec, value in self.sparse_peak_ops_per_sec_by_precision.items():
                 if value < 0:
                     raise ValueError(
-                        f"sparse_peak_ops_per_sec_by_precision[{prec!r}] "
-                        f"= {value} must be >= 0"
+                        f"sparse_peak_ops_per_sec_by_precision[{prec!r}] " f"= {value} must be >= 0"
                     )
         return self
 
@@ -239,6 +237,7 @@ class TheoreticalPerformance(BaseModel):
 # See ``graphs/docs/designs/v9-thermal-profile-unification.md`` for the
 # full paper exercise + 7-class audit + risk analysis.
 # ---------------------------------------------------------------------------
+
 
 class ThermalProfile(BaseModel):
     """Per-precision thermal operating point. Shared shape across the
@@ -322,6 +321,7 @@ class ThermalProfile(BaseModel):
 # full paper exercise + 6-class audit + risk analysis.
 # ---------------------------------------------------------------------------
 
+
 class OnDieFabric(BaseModel):
     """Base for on-die fabric descriptions. Per-block-kind subclasses
     contribute the architecture-specific ``topology`` enum; this base
@@ -350,7 +350,8 @@ class OnDieFabric(BaseModel):
 
     bisection_bandwidth_gbps: float = Field(..., gt=0)
     unit_count: int = Field(
-        ..., gt=0,
+        ...,
+        gt=0,
         description=(
             "Number of fabric endpoints. Meaning varies by block kind: "
             "compute units (NPU/DPU/CGRA/TPU); ring stops (CPU); "

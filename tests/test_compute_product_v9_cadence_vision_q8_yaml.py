@@ -61,6 +61,7 @@ def cadence_q8_block(cadence_q8_compute_die) -> DSPBlock:
 # Catalog: Cadence Vision Q8 lives in new cadence/ vendor directory
 # ---------------------------------------------------------------------------
 
+
 def test_catalog_includes_cadence_vision_q8(all_products):
     cadence_skus = sorted(s for s, cp in all_products.items() if cp.vendor == "cadence")
     assert cadence_skus == ["cadence_tensilica_vision_q8"]
@@ -101,7 +102,9 @@ def test_other_vendors_unaffected_by_cadence_addition(all_products):
     assert counts_by_vendor.get("hailo") == 3  # + Hailo-8L (S3, 0.45.0)
     assert counts_by_vendor.get("stanford") == 1
     assert counts_by_vendor.get("xilinx") == 1
-    assert counts_by_vendor.get("google") == 6  # +google_tpu_edge_pro (sprint #72 PR 6, closes sprint)
+    assert (
+        counts_by_vendor.get("google") == 6
+    )  # +google_tpu_edge_pro (sprint #72 PR 6, closes sprint)
     # New cadence/ vendor directory
     assert counts_by_vendor.get("cadence") == 1
 
@@ -109,6 +112,7 @@ def test_other_vendors_unaffected_by_cadence_addition(all_products):
 # ---------------------------------------------------------------------------
 # Identity / packaging
 # ---------------------------------------------------------------------------
+
 
 def test_cadence_q8_identity(cadence_q8):
     assert cadence_q8.id == "cadence_tensilica_vision_q8"
@@ -134,6 +138,7 @@ def test_cadence_q8_process_node(cadence_q8_compute_die):
 # ---------------------------------------------------------------------------
 # DSPBlock content
 # ---------------------------------------------------------------------------
+
 
 def test_cadence_q8_block_is_dsp(cadence_q8_block):
     assert isinstance(cadence_q8_block, DSPBlock)
@@ -169,21 +174,20 @@ def test_cadence_q8_native_precisions(cadence_q8_block):
 
 def test_cadence_q8_int8_peak_matches_marketed(cadence_q8_block):
     """32 units * 119 ops/cycle * 1.0 GHz = 3.81 TOPS (Cadence claims 3.8)."""
-    int8_peak = cadence_q8_block.theoretical_performance \
-        .peak_ops_per_sec_by_precision["int8"]
+    int8_peak = cadence_q8_block.theoretical_performance.peak_ops_per_sec_by_precision["int8"]
     assert int8_peak == pytest.approx(3.8e12, rel=0.01)
 
 
 def test_cadence_q8_fp32_peak_matches_marketed(cadence_q8_block):
     """32 units * 4 ops/cycle * 1.0 GHz = 128 GFLOPS (Cadence claims 129)."""
-    fp32_peak = cadence_q8_block.theoretical_performance \
-        .peak_ops_per_sec_by_precision["fp32"]
+    fp32_peak = cadence_q8_block.theoretical_performance.peak_ops_per_sec_by_precision["fp32"]
     assert fp32_peak == pytest.approx(129e9, rel=0.01)
 
 
 # ---------------------------------------------------------------------------
 # Memory subsystem: typical-integration discriminator
 # ---------------------------------------------------------------------------
+
 
 def test_cadence_q8_memory_typical_integration(cadence_q8_block):
     """IP cores must use ``external_dram_bandwidth_kind: 'typical'``.
@@ -210,6 +214,7 @@ def test_cadence_q8_l1_l2_consistent(cadence_q8_block):
 # Single thermal profile (multi-profile validated in follow-up SKUs)
 # ---------------------------------------------------------------------------
 
+
 def test_cadence_q8_single_thermal_profile(cadence_q8_block):
     """IP core has 1 thermal profile. Multi-profile DVFS exercised
     by automotive follow-ups (SA8775P 3 profiles, TDA4VM 2 profiles)."""
@@ -235,6 +240,7 @@ def test_cadence_q8_not_vliw(cadence_q8_block):
 # ---------------------------------------------------------------------------
 # Chip-level power
 # ---------------------------------------------------------------------------
+
 
 def test_cadence_q8_chip_power_envelope(cadence_q8):
     """1W TDP @ 1.0 GHz sustained."""

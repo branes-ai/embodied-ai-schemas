@@ -114,7 +114,9 @@ class DramPowerSpec(BaseModel):
     dies in the state, which ``MemoryDeviceSpec.dies`` and ``ranks`` give."""
 
     scope: str = Field("die", pattern="^die$", description="Currents are per die")
-    data_rate_mtps: float = Field(..., gt=0, allow_inf_nan=False, description="Speed bin of the table")
+    data_rate_mtps: float = Field(
+        ..., gt=0, allow_inf_nan=False, description="Speed bin of the table"
+    )
     temperature_grade: str = Field(..., min_length=1, description="e.g. AIT (-40 to 95 C)")
     rails: list[RailVoltage] = Field(..., min_length=1)
     currents: list[IddCurrent] = Field(..., min_length=1)

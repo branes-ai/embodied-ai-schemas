@@ -132,9 +132,7 @@ class TestStillFlagged:
         assert f.ip_ids == ["openedges_lpddr5x_5_4x_4_phy"]
 
 
-@pytest.mark.parametrize(
-    "pid", [p for p in PRODUCTS if "kpu_" in p and p.endswith("_12nm_gf_fdx")]
-)
+@pytest.mark.parametrize("pid", [p for p in PRODUCTS if "kpu_" in p and p.endswith("_12nm_gf_fdx")])
 def test_12fdx_designs_are_marked_to_be_validated(pid):
     """GF 12FDX has neither a production date nor a known PHY: kept, but marked."""
     tbv = " ".join(PRODUCTS[pid].to_be_validated)

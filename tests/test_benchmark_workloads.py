@@ -172,20 +172,38 @@ def test_utilization_round_trips_and_serializes_enums_as_values():
 
 
 def test_gpu_utilization_from_the_drivers_counters():
-    u = _utilization(server=Server.GPU, server_units=1, busy_s=9.5, utilization=0.95,
-                     source=UtilizationSource.DRM_FDINFO)
+    u = _utilization(
+        server=Server.GPU,
+        server_units=1,
+        busy_s=9.5,
+        utilization=0.95,
+        source=UtilizationSource.DRM_FDINFO,
+    )
     assert u.server_units == 1 and u.source is UtilizationSource.DRM_FDINFO
 
 
 def test_a_gpu_counts_one_unit_by_default_and_a_cpu_must_name_its_cores():
-    u = UtilizationMetrics(operator="fma", work_per_update=1.0, server=Server.GPU, window_s=10.0,
-                           busy_s=9.5, utilization=0.95, source=UtilizationSource.KGSL_GPUBUSY)
+    u = UtilizationMetrics(
+        operator="fma",
+        work_per_update=1.0,
+        server=Server.GPU,
+        window_s=10.0,
+        busy_s=9.5,
+        utilization=0.95,
+        source=UtilizationSource.KGSL_GPUBUSY,
+    )
     assert u.server_units == 1
     # A 1-core run on a 12-core machine must not claim U = 100% by leaving the cores out.
     with pytest.raises(ValidationError, match="server_units is required for a CPU"):
-        UtilizationMetrics(operator="fma", work_per_update=1.0, server=Server.CPU, window_s=10.0,
-                           busy_s=10.0, utilization=1.0,
-                           source=UtilizationSource.PROCESS_CPU_TIME)
+        UtilizationMetrics(
+            operator="fma",
+            work_per_update=1.0,
+            server=Server.CPU,
+            window_s=10.0,
+            busy_s=10.0,
+            utilization=1.0,
+            source=UtilizationSource.PROCESS_CPU_TIME,
+        )
 
 
 def test_a_matrix_server_must_name_its_units():
@@ -194,27 +212,36 @@ def test_a_matrix_server_must_name_its_units():
     assert u.server is Server.MATRIX and u.server_units == 2
     assert json.loads(u.model_dump_json())["server"] == "matrix"
     with pytest.raises(ValidationError, match="server_units is required for a matrix server"):
-        UtilizationMetrics(operator="fma", work_per_update=1.0, server=Server.MATRIX,
-                           window_s=10.0, busy_s=10.0, utilization=1.0,
-                           source=UtilizationSource.PROCESS_CPU_TIME)
+        UtilizationMetrics(
+            operator="fma",
+            work_per_update=1.0,
+            server=Server.MATRIX,
+            window_s=10.0,
+            busy_s=10.0,
+            utilization=1.0,
+            source=UtilizationSource.PROCESS_CPU_TIME,
+        )
 
 
 def test_utilization_must_be_the_quotient_of_its_inputs():
     with pytest.raises(ValidationError, match="is not busy_s"):
-        _utilization(utilization=0.2)             # 118 / (10 * 12) = 0.983
+        _utilization(utilization=0.2)  # 118 / (10 * 12) = 0.983
     # A sampled reading stores busy_s as its fraction times the window: within 1e-6.
     _utilization(utilization=118.0 / 120.0 * (1 + 5e-7))
 
 
-@pytest.mark.parametrize("bad", [
-    dict(work_per_update=-1.0),
-    dict(window_s=0.0),
-    dict(busy_s=-0.1, utilization=-0.1 / 120),
-    dict(utilization=-0.01, busy_s=-1.2),
-    dict(server_units=0),
-    dict(server="dsp"),
-    dict(source="guess"),
-])
+@pytest.mark.parametrize(
+    "bad",
+    [
+        dict(work_per_update=-1.0),
+        dict(window_s=0.0),
+        dict(busy_s=-0.1, utilization=-0.1 / 120),
+        dict(utilization=-0.01, busy_s=-1.2),
+        dict(server_units=0),
+        dict(server="dsp"),
+        dict(source="guess"),
+    ],
+)
 def test_utilization_rejects_impossible_values(bad):
     with pytest.raises(ValidationError):
         _utilization(**bad)
@@ -222,10 +249,16 @@ def test_utilization_rejects_impossible_values(bad):
 
 def test_utilization_forbids_extras_and_needs_its_measurements():
     with pytest.raises(ValidationError):
-        _utilization(efficiency=0.5)   # E needs the hardware's peak: not a run's field
+        _utilization(efficiency=0.5)  # E needs the hardware's peak: not a run's field
     with pytest.raises(ValidationError):
-        UtilizationMetrics(operator="fma", work_per_update=1.0, server=Server.GPU,
-                           window_s=1.0, utilization=0.5, source=UtilizationSource.COUNTERS)
+        UtilizationMetrics(
+            operator="fma",
+            work_per_update=1.0,
+            server=Server.GPU,
+            window_s=1.0,
+            utilization=0.5,
+            source=UtilizationSource.COUNTERS,
+        )
 
 
 def test_a_result_without_utilization_still_validates():
@@ -264,6 +297,9 @@ def test_the_utilization_tolerance_is_relative_below_one_too():
 def test_utilization_rejects_an_overflowing_quotient(window_s, busy_s):
     with pytest.raises(ValidationError, match="overflows"):
         _utilization(
-            server=Server.GPU, server_units=None if window_s < 1 else 12, window_s=window_s,
-            busy_s=busy_s, utilization=0.0,
+            server=Server.GPU,
+            server_units=None if window_s < 1 else 12,
+            window_s=window_s,
+            busy_s=busy_s,
+            utilization=0.0,
         )

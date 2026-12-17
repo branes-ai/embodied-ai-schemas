@@ -60,6 +60,7 @@ def coral_npu_block(coral_compute_die) -> NPUBlock:
 # Catalog: Coral is the third NPU SKU (first Google vendor SKU)
 # ---------------------------------------------------------------------------
 
+
 def test_catalog_includes_coral(all_products):
     """At-least-Coral check (subset semantics). The TPU v4 data PR
     grew google/ past the original single-SKU mark; this test just
@@ -101,6 +102,7 @@ def test_other_vendors_unaffected_by_coral_addition(all_products):
 # Coral identity / die / silicon_bin
 # ---------------------------------------------------------------------------
 
+
 def test_coral_identity(coral):
     assert coral.id == "google_coral_edge_tpu"
     assert coral.vendor == "google"
@@ -136,6 +138,7 @@ def test_coral_silicon_bin_reconciles_with_die_total(coral_compute_die):
 # ---------------------------------------------------------------------------
 # NPUBlock structural fields (systolic-specific)
 # ---------------------------------------------------------------------------
+
 
 def test_coral_block_is_npu(coral_npu_block):
     assert isinstance(coral_npu_block, NPUBlock)
@@ -176,6 +179,7 @@ def test_coral_is_int8_only(coral_npu_block):
 # Memory: SRAM-only with no shared (only 1 unit, so nothing to share)
 # ---------------------------------------------------------------------------
 
+
 def test_coral_memory_is_sram_only(coral_npu_block):
     """Coral has NO external DRAM. Uses host memory via USB/PCIe."""
     mem = coral_npu_block.memory
@@ -198,6 +202,7 @@ def test_coral_kv_cache_is_none(coral_npu_block):
 # NoC: degenerate crossbar for single-unit dataflow
 # ---------------------------------------------------------------------------
 
+
 def test_coral_noc_is_crossbar(coral_npu_block):
     """With a single dataflow unit, the NoC degenerates to a trivial
     crossbar between the systolic array and the unified buffer."""
@@ -213,6 +218,7 @@ def test_coral_noc_is_crossbar(coral_npu_block):
 # ---------------------------------------------------------------------------
 # Power / performance / market
 # ---------------------------------------------------------------------------
+
 
 def test_coral_single_thermal_profile(coral):
     """2W envelope, passive cooling."""
@@ -230,7 +236,7 @@ def test_coral_chip_level_performance_matches_marketing(coral):
     """4 TOPS INT8 (the marketed number). No FP, no INT4."""
     perf = coral.performance
     assert perf.int8_tops == 4.0
-    assert perf.int4_tops == 0.0   # not supported (vs Hailo SKUs that do INT4)
+    assert perf.int4_tops == 0.0  # not supported (vs Hailo SKUs that do INT4)
     assert perf.fp32_tflops == 0.0
     assert perf.bf16_tflops == 0.0
 
@@ -241,7 +247,8 @@ def test_coral_round_trips_through_serialize(coral):
     payload = coral.model_dump(mode="json")
     rebuilt = ComputeProduct.model_validate(payload)
     rebuilt_block = next(
-        b for d in rebuilt.dies
+        b
+        for d in rebuilt.dies
         if d.die_role.value == "compute"
         for b in d.blocks
         if isinstance(b, NPUBlock)

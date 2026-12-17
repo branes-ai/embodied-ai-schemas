@@ -68,6 +68,7 @@ def hailo8_npu_block(hailo8_compute_die) -> NPUBlock:
 # Catalog: Hailo-8 is the first NPU SKU
 # ---------------------------------------------------------------------------
 
+
 def test_catalog_includes_hailo_8(all_products):
     """Hailo-8 must remain present after subsequent hailo/ additions
     (Hailo-10H joined this directory in the follow-up data PR)."""
@@ -91,6 +92,7 @@ def test_other_vendors_unaffected_by_hailo_addition(all_products):
 # ---------------------------------------------------------------------------
 # Hailo-8 identity / die / silicon_bin
 # ---------------------------------------------------------------------------
+
 
 def test_hailo8_identity(hailo8):
     assert hailo8.id == "hailo_hailo_8"
@@ -129,6 +131,7 @@ def test_hailo8_silicon_bin_reconciles_with_die_total(hailo8_compute_die):
 # NPUBlock structural fields
 # ---------------------------------------------------------------------------
 
+
 def test_hailo8_block_is_npu(hailo8_npu_block):
     assert isinstance(hailo8_npu_block, NPUBlock)
     assert hailo8_npu_block.kind == "npu"
@@ -139,7 +142,7 @@ def test_hailo8_dataflow_hierarchy(hailo8_npu_block):
     block = hailo8_npu_block
     assert block.num_dataflow_units == 32
     assert block.lanes_per_unit == 1
-    assert block.max_concurrent_models == 1   # single compiled model
+    assert block.max_concurrent_models == 1  # single compiled model
     # Higher default occupancy than GPU (0.3) / CPU (0.4)
     assert block.min_occupancy >= 0.8
 
@@ -172,8 +175,8 @@ def test_hailo8_memory_is_sram_only(hailo8_npu_block):
     assert mem.external_dram_size_gb is None
     assert mem.external_dram_bandwidth_gbps is None
     # On-chip SRAM hierarchy
-    assert mem.sram_kib_per_unit == 512   # 512 KiB per dataflow unit
-    assert mem.shared_sram_kib == 8 * 1024   # 8 MiB shared
+    assert mem.sram_kib_per_unit == 512  # 512 KiB per dataflow unit
+    assert mem.shared_sram_kib == 8 * 1024  # 8 MiB shared
     assert mem.shared_sram_layout == NPUSramLayout.SHARED
     assert mem.coherence_protocol == "none"
 
@@ -205,8 +208,8 @@ def test_hailo8_chip_level_performance_matches_marketing(hailo8):
     perf = hailo8.performance
     assert perf.int8_tops == 26.0
     assert perf.int4_tops == 52.0
-    assert perf.fp32_tflops == 0.0   # not supported
-    assert perf.bf16_tflops == 0.0   # not supported
+    assert perf.fp32_tflops == 0.0  # not supported
+    assert perf.bf16_tflops == 0.0  # not supported
 
 
 def test_hailo8_round_trips_through_serialize(hailo8):
@@ -215,7 +218,8 @@ def test_hailo8_round_trips_through_serialize(hailo8):
     payload = hailo8.model_dump(mode="json")
     rebuilt = ComputeProduct.model_validate(payload)
     rebuilt_block = next(
-        b for d in rebuilt.dies
+        b
+        for d in rebuilt.dies
         if d.die_role.value == "compute"
         for b in d.blocks
         if isinstance(b, NPUBlock)

@@ -410,7 +410,9 @@ class TestGPUSchemas:
                 texture_rate_gtexels=600.0,
             ),
             power=PowerSpec(tdp_watts=250),
-            market=MarketInfo(launch_date="2024-01-01", target_market=TargetMarket.CONSUMER_DESKTOP),
+            market=MarketInfo(
+                launch_date="2024-01-01", target_market=TargetMarket.CONSUMER_DESKTOP
+            ),
             last_updated="2024-12-21",
         )
 

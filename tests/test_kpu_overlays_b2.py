@@ -30,7 +30,6 @@ from embodied_schemas import (
     load_compute_products,
 )
 
-
 # The backward-compatibility contract is about the SKUs that shipped
 # before the heterogeneous work; see tests/kpu_catalog.py.
 KPU_BLOCKS = shipped_kpu_blocks()

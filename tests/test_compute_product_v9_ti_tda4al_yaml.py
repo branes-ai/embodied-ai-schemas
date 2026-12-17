@@ -46,6 +46,7 @@ def tda4al_block(tda4al) -> DSPBlock:
 # Catalog: second TI TDA4 family member
 # ---------------------------------------------------------------------------
 
+
 def test_ti_vendor_has_at_least_two_skus(all_products):
     """At this SKU's PR baseline ti/ had 2 entries; subset semantics
     so further TI TDA4 follow-ups (graphs#223) don't regress this."""
@@ -55,8 +56,7 @@ def test_ti_vendor_has_at_least_two_skus(all_products):
 
 def test_catalog_dsp_count_at_least_five(all_products):
     dsp_count = sum(
-        1 for cp in all_products.values()
-        if cp.dies and cp.dies[0].blocks[0].kind == "dsp"
+        1 for cp in all_products.values() if cp.dies and cp.dies[0].blocks[0].kind == "dsp"
     )
     assert dsp_count >= 5
 
@@ -64,6 +64,7 @@ def test_catalog_dsp_count_at_least_five(all_products):
 # ---------------------------------------------------------------------------
 # TDA4AL-specific: MMAv2 + 18W profile
 # ---------------------------------------------------------------------------
+
 
 def test_tda4al_identity(tda4al):
     assert tda4al.id == "ti_tda4al"
@@ -99,13 +100,15 @@ def test_tda4al_vliw_issue_width_is_8(tda4al_block):
 
 def test_tda4al_int8_peak_matches_marketed(tda4al_block):
     """8 TOPS INT8 (same marketed peak as TDA4VM; MMAv2 path)."""
-    assert tda4al_block.theoretical_performance \
-        .peak_ops_per_sec_by_precision["int8"] == pytest.approx(8e12, rel=0.01)
+    assert tda4al_block.theoretical_performance.peak_ops_per_sec_by_precision[
+        "int8"
+    ] == pytest.approx(8e12, rel=0.01)
 
 
 # ---------------------------------------------------------------------------
 # Multi-profile DVFS: 10W passive + 18W active (vs TDA4VM's 10W + 20W)
 # ---------------------------------------------------------------------------
+
 
 def test_tda4al_thermal_profiles_are_10w_and_18w(tda4al_block):
     """**TDA4AL delta**: 18W max profile (vs TDA4VM's 20W) -- better
@@ -136,6 +139,7 @@ def test_tda4al_10w_profile_uses_passive_cooling(tda4al_block):
 # ---------------------------------------------------------------------------
 # Chip-level power
 # ---------------------------------------------------------------------------
+
 
 def test_tda4al_chip_power_envelope(tda4al):
     """Default 10W; max 20W (covers 18W profile + boost headroom)."""

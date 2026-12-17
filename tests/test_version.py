@@ -15,9 +15,9 @@ import embodied_schemas
 
 
 def _pyproject_version() -> str:
-    text = (
-        pathlib.Path(__file__).resolve().parents[1] / "pyproject.toml"
-    ).read_text(encoding="utf-8")
+    text = (pathlib.Path(__file__).resolve().parents[1] / "pyproject.toml").read_text(
+        encoding="utf-8"
+    )
     match = re.search(r'^version\s*=\s*"([^"]+)"', text, re.M)
     assert match, "pyproject.toml has no top-level version"
     return match.group(1)

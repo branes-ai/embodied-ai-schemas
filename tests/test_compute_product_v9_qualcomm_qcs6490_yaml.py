@@ -47,6 +47,7 @@ def qcs6490_block(qcs6490) -> DSPBlock:
 # Catalog: closes DSP batch (10 DSP SKUs total = 1 reference + 9 follow-ups)
 # ---------------------------------------------------------------------------
 
+
 def test_qualcomm_vendor_skus(all_products):
     qualcomm_skus = {s for s, cp in all_products.items() if cp.vendor == "qualcomm"}
     assert qualcomm_skus == {
@@ -63,8 +64,7 @@ def test_catalog_dsp_count_at_least_ten(all_products):
     9 follow-ups: Synopsys EV7x, CEVA NPM11, TDA4VM/AL/VH/VL,
     SA8775P, QRB5165, QCS6490)."""
     dsp_count = sum(
-        1 for cp in all_products.values()
-        if cp.dies and cp.dies[0].blocks[0].kind == "dsp"
+        1 for cp in all_products.values() if cp.dies and cp.dies[0].blocks[0].kind == "dsp"
     )
     assert dsp_count >= 10
 
@@ -72,6 +72,7 @@ def test_catalog_dsp_count_at_least_ten(all_products):
 # ---------------------------------------------------------------------------
 # First 6nm SKU in the catalog
 # ---------------------------------------------------------------------------
+
 
 def test_tsmc_n6_process_node_loads():
     """**First 6nm SKU**: tsmc_n6 process node added in this PR."""
@@ -91,17 +92,16 @@ def test_qcs6490_uses_tsmc_n6(qcs6490):
 # QCS6490-specific: 12 TOPS / 24 TOPS INT4 / 3-profile DVFS
 # ---------------------------------------------------------------------------
 
+
 def test_qcs6490_int8_peak_is_12_tops(qcs6490_block):
     """Qualcomm-marketed 12 TOPS INT8 (entry-level vs SA8775P's 32)."""
-    int8_peak = qcs6490_block.theoretical_performance \
-        .peak_ops_per_sec_by_precision["int8"]
+    int8_peak = qcs6490_block.theoretical_performance.peak_ops_per_sec_by_precision["int8"]
     assert int8_peak == pytest.approx(12e12, rel=0.01)
 
 
 def test_qcs6490_int4_is_2x_int8(qcs6490_block):
     """24 TOPS INT4 (2x INT8 throughput)."""
-    int4_peak = qcs6490_block.theoretical_performance \
-        .peak_ops_per_sec_by_precision["int4"]
+    int4_peak = qcs6490_block.theoretical_performance.peak_ops_per_sec_by_precision["int4"]
     assert int4_peak == pytest.approx(24e12, rel=0.01)
 
 
@@ -134,6 +134,7 @@ def test_qcs6490_15w_is_active_fan(qcs6490_block):
 # Multi-fabric: HTA + HVX (16 units, scaled up from QRB5165's 4)
 # ---------------------------------------------------------------------------
 
+
 def test_qcs6490_has_two_fabrics(qcs6490_block):
     assert len(qcs6490_block.compute_fabrics) == 2
 
@@ -158,6 +159,7 @@ def test_qcs6490_hvx_has_16_units(qcs6490_block):
 # Memory: LPDDR4X (cheaper than QRB5165's LPDDR5)
 # ---------------------------------------------------------------------------
 
+
 def test_qcs6490_uses_lpddr4x(qcs6490_block):
     """LPDDR4X (vs QRB5165's LPDDR5) -- cheaper memory for entry-level."""
     mem = qcs6490_block.memory
@@ -171,6 +173,7 @@ def test_qcs6490_uses_lpddr4x(qcs6490_block):
 # ---------------------------------------------------------------------------
 # Common features
 # ---------------------------------------------------------------------------
+
 
 def test_qcs6490_deployment_kind_soc_integrated(qcs6490_block):
     assert qcs6490_block.deployment_kind == DSPDeploymentKind.SOC_INTEGRATED

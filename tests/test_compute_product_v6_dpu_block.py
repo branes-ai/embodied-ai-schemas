@@ -60,10 +60,10 @@ from embodied_schemas.kpu import (
 )
 from embodied_schemas.process_node import CircuitClass, DataConfidence
 
-
 # ---------------------------------------------------------------------------
 # Fixtures: Vitis-AI-B4096-shaped DPU block
 # ---------------------------------------------------------------------------
+
 
 @pytest.fixture
 def vitis_ai_fabric() -> DPUComputeFabric:
@@ -84,7 +84,7 @@ def vitis_ai_memory() -> DPUMemorySubsystem:
     return DPUMemorySubsystem(
         on_chip_bandwidth_gbps=80.0,
         scratchpad_kib_per_tile=64,
-        shared_sram_kib=4096,    # 4 MiB shared L2
+        shared_sram_kib=4096,  # 4 MiB shared L2
         shared_sram_layout="shared",
         has_external_dram=True,
         dram_attachment=DramAttachment.CHIP_ATTACHED,
@@ -136,6 +136,7 @@ def dpu_block(vitis_ai_fabric, vitis_ai_memory, vitis_ai_noc) -> DPUBlock:
 # 1. DPUBlock constructs and dispatches via discriminator
 # ---------------------------------------------------------------------------
 
+
 def test_block_kind_dpu_added_in_v6():
     assert BlockKind.DPU.value == "dpu"
     kinds = {k.value for k in BlockKind}
@@ -149,14 +150,15 @@ def test_dpu_block_constructs(dpu_block):
     assert dpu_block.simd_lanes_per_tile == 8
     assert dpu_block.is_statically_reconfigurable is True
     assert dpu_block.bitstream_load_time_ms == 2000.0
-    assert dpu_block.max_concurrent_models == 4   # higher than NPU/CGRA
-    assert dpu_block.wave_quantization == 2       # Xilinx pair-quantization
+    assert dpu_block.max_concurrent_models == 4  # higher than NPU/CGRA
+    assert dpu_block.wave_quantization == 2  # Xilinx pair-quantization
     assert dpu_block.compute_fabrics[0].fabric_kind == DPUFabricKind.AIE_ML_V1
 
 
 def test_anyblock_dispatches_to_dpu_block(dpu_block):
     """AnyBlock discriminated union should validate DPUBlock dict-form data."""
     from pydantic import TypeAdapter
+
     adapter = TypeAdapter(AnyBlock)
     payload = dpu_block.model_dump()
     parsed = adapter.validate_python(payload)
@@ -169,6 +171,7 @@ def test_anyblock_still_dispatches_other_block_kinds():
     from the catalog and round-trips via AnyBlock."""
     from pydantic import TypeAdapter
     from embodied_schemas.loaders import load_compute_products
+
     products = load_compute_products()
     adapter = TypeAdapter(AnyBlock)
     by_kind = {}
@@ -182,13 +185,13 @@ def test_anyblock_still_dispatches_other_block_kinds():
         assert by_kind.get(kind), f"no {kind} block in catalog"
         block = by_kind[kind][0]
         parsed = adapter.validate_python(block.model_dump())
-        assert (parsed.kind.value if hasattr(parsed.kind, "value")
-                else str(parsed.kind)) == kind
+        assert (parsed.kind.value if hasattr(parsed.kind, "value") else str(parsed.kind)) == kind
 
 
 # ---------------------------------------------------------------------------
 # 2. Schema invariants
 # ---------------------------------------------------------------------------
+
 
 def test_external_dram_true_requires_all_fields(vitis_ai_memory):
     """has_external_dram=True with missing external_dram_* fields must fail."""
@@ -215,7 +218,7 @@ def test_external_dram_false_with_all_cleared_validates(vitis_ai_memory):
     payload["external_dram_type"] = None
     payload["external_dram_size_gb"] = None
     payload["external_dram_bandwidth_gbps"] = None
-    payload["dram_attachment"] = None   # v12 requirement: clear when no external_dram
+    payload["dram_attachment"] = None  # v12 requirement: clear when no external_dram
     mem = DPUMemorySubsystem(**payload)
     assert mem.has_external_dram is False
 
@@ -266,14 +269,14 @@ def test_dpu_compute_fabric_rejects_non_positive_ops():
         DPUComputeFabric(
             fabric_kind=DPUFabricKind.AIE_ML_V1,
             circuit_class=CircuitClass.BALANCED_LOGIC,
-            ops_per_unit_per_clock={"int8": 0},   # invalid -- zero cap
+            ops_per_unit_per_clock={"int8": 0},  # invalid -- zero cap
             energy_per_op_int8_pj=0.4,
         )
     with pytest.raises(ValidationError, match=r"values must be positive"):
         DPUComputeFabric(
             fabric_kind=DPUFabricKind.AIE_ML_V1,
             circuit_class=CircuitClass.BALANCED_LOGIC,
-            ops_per_unit_per_clock={"int8": 128, "fp16": -1},   # invalid -- negative cap
+            ops_per_unit_per_clock={"int8": 128, "fp16": -1},  # invalid -- negative cap
             energy_per_op_int8_pj=0.4,
         )
 
@@ -332,17 +335,17 @@ def test_extra_fields_forbidden_on_dpu_block(dpu_block):
 def test_dpu_block_requires_at_least_one_fabric(vitis_ai_memory, vitis_ai_noc):
     with pytest.raises(ValidationError, match="compute_fabrics"):
         DPUBlock(
-            num_aie_tiles=64, macs_per_tile=64,
+            num_aie_tiles=64,
+            macs_per_tile=64,
             compute_fabrics=[],
-            memory=vitis_ai_memory, noc=vitis_ai_noc,
+            memory=vitis_ai_memory,
+            noc=vitis_ai_noc,
         )
 
 
 def test_dpu_theoretical_performance_negative_value_rejected():
     with pytest.raises(ValidationError, match="must be >= 0"):
-        DPUTheoreticalPerformance(
-            peak_ops_per_sec_by_precision={"int8": -1.0}
-        )
+        DPUTheoreticalPerformance(peak_ops_per_sec_by_precision={"int8": -1.0})
 
 
 def test_bitstream_load_time_is_optional():
@@ -355,19 +358,27 @@ def test_bitstream_load_time_is_optional():
     )
     mem = DPUMemorySubsystem(
         on_chip_bandwidth_gbps=80.0,
-        scratchpad_kib_per_tile=64, shared_sram_kib=4096,
+        scratchpad_kib_per_tile=64,
+        shared_sram_kib=4096,
         has_external_dram=False,
         scratchpad_access_energy_pj_per_byte=5.0,
     )
     noc = DPUOnDieFabric(
         topology=DPUNoCTopology.AIE_MESH,
-        bisection_bandwidth_gbps=80.0, unit_count=64, flit_size_bytes=32,
-        mesh_rows=8, mesh_cols=8,
-        hop_latency_ns=1.0, pj_per_flit_per_hop=1.5,
+        bisection_bandwidth_gbps=80.0,
+        unit_count=64,
+        flit_size_bytes=32,
+        mesh_rows=8,
+        mesh_cols=8,
+        hop_latency_ns=1.0,
+        pj_per_flit_per_hop=1.5,
     )
     block = DPUBlock(
-        num_aie_tiles=64, macs_per_tile=64,
-        compute_fabrics=[fabric], memory=mem, noc=noc,
+        num_aie_tiles=64,
+        macs_per_tile=64,
+        compute_fabrics=[fabric],
+        memory=mem,
+        noc=noc,
     )
     assert block.bitstream_load_time_ms is None
 
@@ -375,6 +386,7 @@ def test_bitstream_load_time_is_optional():
 # ---------------------------------------------------------------------------
 # 3. Fourth cross-block-kind type reuse
 # ---------------------------------------------------------------------------
+
 
 def test_dpu_on_die_fabric_reuses_data_confidence(vitis_ai_noc):
     """DPUOnDieFabric.confidence reuses DataConfidence from process_node
@@ -397,6 +409,7 @@ def test_dpu_memory_reuses_memory_type(vitis_ai_memory):
 # 4. ComputeProduct end-to-end with a DPU die
 # ---------------------------------------------------------------------------
 
+
 def _vitis_ai_silicon_bin() -> KPUSiliconBin:
     """Reuse KPUSiliconBin shape (silicon_bin is general per design doc)."""
     return KPUSiliconBin(
@@ -405,7 +418,8 @@ def _vitis_ai_silicon_bin() -> KPUSiliconBin:
                 name="aie_tile_array",
                 circuit_class=CircuitClass.BALANCED_LOGIC,
                 transistor_source=TransistorSource(
-                    kind=TransistorSourceKind.FIXED, mtx=800.0,
+                    kind=TransistorSourceKind.FIXED,
+                    mtx=800.0,
                 ),
             ),
         ]
@@ -430,15 +444,14 @@ def test_compute_product_with_dpu_die_round_trips(dpu_block):
         name="Xilinx Vitis AI B4096 (Versal VE2302)",
         vendor="xilinx",
         kind=ProductKind.CHIP,
-        packaging=Packaging(kind=PackagingKind.MONOLITHIC, num_dies=1,
-                            package_type="bga"),
+        packaging=Packaging(kind=PackagingKind.MONOLITHIC, num_dies=1, package_type="bga"),
         lifecycle=LifecycleStatus.PRODUCTION,
         dies=[
             Die(
                 die_id="ve2302_die",
                 die_role=DieRole.COMPUTE,
-                process_node_id="tsmc_n16",   # already in catalog from KPU sprint
-                die_size_mm2=600.0,    # Versal VE2302 SoC die size (estimate)
+                process_node_id="tsmc_n16",  # already in catalog from KPU sprint
+                die_size_mm2=600.0,  # Versal VE2302 SoC die size (estimate)
                 transistors_billion=3.7,
                 silicon_bin=_vitis_ai_silicon_bin(),
                 clocks=KPUClocks(base_clock_mhz=1250.0, boost_clock_mhz=1250.0),
@@ -446,9 +459,9 @@ def test_compute_product_with_dpu_die_round_trips(dpu_block):
             )
         ],
         performance=KPUTheoreticalPerformance(
-            int8_tops=10.24,    # 64 tiles * 128 ops/clk * 1.25 GHz
+            int8_tops=10.24,  # 64 tiles * 128 ops/clk * 1.25 GHz
             bf16_tflops=0.0,
-            fp32_tflops=0.32,   # emulated; ~1/32 INT8
+            fp32_tflops=0.32,  # emulated; ~1/32 INT8
             int4_tops=0.0,
         ),
         power=Power(
@@ -482,10 +495,12 @@ def test_compute_product_with_dpu_die_round_trips(dpu_block):
 # 5. Existing v1-v5 YAMLs still validate (additive guarantee)
 # ---------------------------------------------------------------------------
 
+
 def test_v6_does_not_break_existing_catalog():
     """v6 must keep the v5 catalog loading cleanly (12 KPU + 2 GPU +
     1 CPU + 3 NPU + 1 CGRA = 19 ComputeProducts)."""
     from embodied_schemas.loaders import load_compute_products
+
     products = load_compute_products()
 
     counts = {"kpu": 0, "gpu": 0, "cpu": 0, "npu": 0, "cgra": 0, "dpu": 0}

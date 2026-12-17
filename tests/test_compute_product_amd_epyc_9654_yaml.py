@@ -93,6 +93,7 @@ def epyc_io_block(epyc_io_die) -> IOBlock:
 # Process nodes: both tsmc_n5 (CCDs) and tsmc_n6 (IOD) now visible at the Die level
 # ---------------------------------------------------------------------------
 
+
 def test_process_nodes_present():
     """v13: both N5 and N6 process nodes resolve at the die level, no
     longer just in YAML comments."""
@@ -104,6 +105,7 @@ def test_process_nodes_present():
 # ---------------------------------------------------------------------------
 # Top-level identity and packaging
 # ---------------------------------------------------------------------------
+
 
 def test_identity(epyc):
     assert epyc.id == "amd_epyc_9654_sp5"
@@ -123,6 +125,7 @@ def test_packaging_still_13_dies(epyc):
 # ---------------------------------------------------------------------------
 # Multi-die structure (v13 rewrite)
 # ---------------------------------------------------------------------------
+
 
 def test_dies_aggregation_is_two_entries(epyc):
     """v13: dies[] aggregates the 12 CCDs into 1 compute die + 1 IOD
@@ -163,6 +166,7 @@ def test_die_sums_preserve_prior_headline_values(epyc):
 # IFOP interconnects (v13 new modeling)
 # ---------------------------------------------------------------------------
 
+
 def test_compute_die_has_ifop_interconnects(epyc_compute_die):
     """v13 new: compute die's interconnects[] models the 12 IFOP links
     to the IOD. Previously empty (single-virtual-die representation had
@@ -189,6 +193,7 @@ def test_io_die_interconnects_empty(epyc_io_die):
 # cluster of 96 Zen 4 cores on the compute die)
 # ---------------------------------------------------------------------------
 
+
 def test_cpu_block_headline(epyc_cpu_block):
     assert epyc_cpu_block.total_effective_cores == 96
     assert epyc_cpu_block.simd_width_lanes == 16  # 512-bit AVX-512
@@ -202,8 +207,8 @@ def test_cpu_block_homogeneous_cluster(epyc_cpu_block):
     assert cluster.num_cores == 96
     assert cluster.smt_threads == 2
     assert cluster.l2_layout == L2Layout.PRIVATE_PER_CORE
-    assert cluster.l1_kib_per_core == 32     # 32 KB L1D per core (Zen 4)
-    assert cluster.l2_kib_per_core == 1024   # 1 MB private L2 per core
+    assert cluster.l1_kib_per_core == 32  # 32 KB L1D per core (Zen 4)
+    assert cluster.l2_kib_per_core == 1024  # 1 MB private L2 per core
 
 
 def test_cpu_block_avx512_fabric(epyc_cpu_block):
@@ -222,10 +227,10 @@ def test_cpu_block_memory(epyc_cpu_block):
     mem = epyc_cpu_block.memory
     assert mem.memory_type == MemoryType.DDR5
     assert mem.memory_controllers == 12
-    assert mem.memory_bus_bits == 768          # 12 * 64
+    assert mem.memory_bus_bits == 768  # 12 * 64
     assert mem.memory_bandwidth_gbps == pytest.approx(460.8)
     assert mem.l3_present is True
-    assert mem.l3_total_kib == 393216          # 384 MiB
+    assert mem.l3_total_kib == 393216  # 384 MiB
     assert mem.coherence_protocol == "directory_mesi"
 
 
@@ -239,6 +244,7 @@ def test_cpu_block_noc_is_infinity_fabric(epyc_cpu_block):
 # ---------------------------------------------------------------------------
 # IOBlock shape (v13 NEW)
 # ---------------------------------------------------------------------------
+
 
 def test_io_block_first_in_catalog(epyc_io_block):
     """v13: EPYC 9654 is the FIRST SKU in the catalog to use IOBlock.
@@ -260,7 +266,7 @@ def test_io_block_coherence_fabric_is_infinity_fabric(epyc_io_block):
     """First use of IOFabricTopology.INFINITY_FABRIC in the catalog."""
     fabric = epyc_io_block.coherence_fabric
     assert fabric.topology == IOFabricTopology.INFINITY_FABRIC
-    assert fabric.unit_count == 12   # one stop per CCD
+    assert fabric.unit_count == 12  # one stop per CCD
     assert fabric.bisection_bandwidth_gbps == 2048.0
 
 
@@ -293,6 +299,7 @@ def test_io_block_security_and_management(epyc_io_block):
 # Power + market (unchanged from prior YAML)
 # ---------------------------------------------------------------------------
 
+
 def test_power_envelope(epyc):
     """360W default TDP, configurable 320-400W (cTDP)."""
     assert epyc.power.tdp_watts == 360.0
@@ -302,7 +309,7 @@ def test_power_envelope(epyc):
     assert len(epyc.power.thermal_profiles) == 1
     prof = epyc.power.thermal_profiles[0]
     assert prof.tdp_watts == 360.0
-    assert prof.clock_mhz == 3550.0     # all-core sustained boost
+    assert prof.clock_mhz == 3550.0  # all-core sustained boost
 
 
 def test_market(epyc):
@@ -316,6 +323,7 @@ def test_market(epyc):
 # Performance roll-up
 # ---------------------------------------------------------------------------
 
+
 def test_performance_rollup(epyc):
     """Chip-level peak at 3.55 GHz all-core boost."""
     assert epyc.performance.fp32_tflops == pytest.approx(5.45)
@@ -326,6 +334,7 @@ def test_performance_rollup(epyc):
 # ---------------------------------------------------------------------------
 # Silicon-bin reconciliation (per-die after v13)
 # ---------------------------------------------------------------------------
+
 
 def test_compute_die_silicon_bin_sums_to_compute_tx(epyc_compute_die):
     """Compute die's silicon_bin Mtx sum must match compute die's

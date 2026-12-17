@@ -33,6 +33,7 @@ def gf_28nm():
 # Identity / topology
 # ---------------------------------------------------------------------------
 
+
 def test_gf_28nm_identity(gf_28nm):
     assert gf_28nm.id == "gf_28nm"
     assert gf_28nm.foundry.value == "globalfoundries"
@@ -62,16 +63,14 @@ def test_gf_28nm_vdd_is_slp_nominal(gf_28nm):
 # Densities -- the key field set for downstream Mtx <-> area conversion
 # ---------------------------------------------------------------------------
 
+
 def test_gf_28nm_density_libraries_present(gf_28nm):
     """The catalog needs at minimum hp / balanced / sram_hd for the
     Coral SKU silicon_bin reconciliation; lp_logic and others are
     optional for completeness."""
-    keys = {k.value if hasattr(k, "value") else str(k)
-            for k in gf_28nm.densities}
+    keys = {k.value if hasattr(k, "value") else str(k) for k in gf_28nm.densities}
     required = {"hp_logic", "balanced_logic", "sram_hd", "io"}
-    assert required.issubset(keys), (
-        f"missing required density libraries: {required - keys}"
-    )
+    assert required.issubset(keys), f"missing required density libraries: {required - keys}"
 
 
 def test_gf_28nm_balanced_logic_density(gf_28nm):
@@ -97,6 +96,7 @@ def test_gf_28nm_sram_hd_density(gf_28nm):
 # at the SKU level).
 # ---------------------------------------------------------------------------
 
+
 def test_gf_28nm_balanced_logic_int8_energy(gf_28nm):
     """0.60 pJ per INT8 op at 28nm planar balanced logic. Coral Edge
     TPU at 4 TOPS / 2 W = ~0.5 pJ/op including systolic reuse; raw
@@ -113,6 +113,7 @@ def test_gf_28nm_balanced_logic_fp32_energy(gf_28nm):
 # Leakage -- SLP is the low-leakage 28nm variant
 # ---------------------------------------------------------------------------
 
+
 def test_gf_28nm_lp_logic_leakage_is_low(gf_28nm):
     """28SLP lp_logic leakage at 0.0035 W/mm^2 -- the SLP variant's
     selling point is low leakage for always-on edge / battery flows."""
@@ -122,6 +123,7 @@ def test_gf_28nm_lp_logic_leakage_is_low(gf_28nm):
 # ---------------------------------------------------------------------------
 # Cooling -- 28nm at edge TDPs (2-5 W) is passive-friendly
 # ---------------------------------------------------------------------------
+
 
 def test_gf_28nm_supports_passive_cooling(gf_28nm):
     """Coral Edge TPU is 2.0 W passive; the node must declare

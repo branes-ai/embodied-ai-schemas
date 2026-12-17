@@ -19,7 +19,7 @@ A package size and mass for each of the 20 KPU chips (RFC 0001 S2, "Package size
   - **Height** is JCET's fcLCSP maximum (1.40 mm) or Hailo-8's heat-spreader FCBGA nominal (2.476 mm).
   - **Limits:** a die or body past Amkor's limit for the family is refused.
 - **`package_mass_v1`:** body area times the areal mass of an AMD lidded package with a declared mass (5.9454 g at 23 mm, 41.1413 g at 45 mm), interpolated in body edge. fcCSP uses the 23 mm package less its copper heat sink.
-- **`swapc2.size.dimensions_mm` and `swapc2.weight.mass_g` on the 20 KPU chips,** all `estimated`. Examples: the T64 x4 is 13 x 13 x 1.40 mm and 0.83 g; the T256 is 38 x 38 x 2.476 mm and 25.17 g; the T768 is 38 x 38 mm, set by its interposer.
+- **`swapc2.size.dimensions_mm` and `swapc2.weight.mass_g` on the 20 KPU chips,** all `estimated`. Examples: the T64 x4 is 13 x 13 x 1.40 mm and 0.83 g; the T256 is 38 x 38 x 2.476 mm and 25.17 g; the T768 is 39 x 39 mm and 27.14 g, set by its interposer (the minimum rounded up). A body that does not hold its die is refused.
 - **Sources:** 13 documents (Amkor, JCET, TI, MediaTek, Hailo, TechSearch, NVIDIA, Synopsys and AMD) and their figures in `observations/ic_packages.yaml`. New source-DB quantities: `body_size`, `die_edge`, `ball_count`, `ball_pitch`, `area` and `hbm_stacks`.
 - **`docs/kpu-memory-interfaces.md`:** a "The package" section.
 

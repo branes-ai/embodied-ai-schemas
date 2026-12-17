@@ -78,5 +78,3 @@ def test_resolves_at_15w_without_mass(products):
     r = resolve_swapc2(products[TX2], cooling=load_cooling_solutions(), products=products)
     assert r.power_w.value == pytest.approx(15.0)
     assert r.mass_g is None
-
-

@@ -56,10 +56,10 @@ from embodied_schemas import (
     TPUThermalProfile,
 )
 
-
 # ---------------------------------------------------------------------------
 # 1. Re-exports work (importable from the new module)
 # ---------------------------------------------------------------------------
+
 
 def test_compute_block_common_module_exports_4_primitives():
     """The 4 shared primitives (CircuitClass, DataConfidence,
@@ -70,6 +70,7 @@ def test_compute_block_common_module_exports_4_primitives():
         DataConfidence as common_DataConfidence,
         MemoryType as common_MemoryType,
     )
+
     # All four should be the actual classes
     assert common_CircuitClass is not None
     assert common_DataConfidence is not None
@@ -80,6 +81,7 @@ def test_compute_block_common_module_exports_4_primitives():
 def test_compute_block_common_exports_theoretical_performance():
     """The new unified ``TheoreticalPerformance`` type is importable."""
     from embodied_schemas.compute_block_common import TheoreticalPerformance
+
     assert TheoreticalPerformance is not None
     # Also importable from the top-level package
     assert TheoreticalPerformance is TheoreticalPerformance
@@ -88,6 +90,7 @@ def test_compute_block_common_exports_theoretical_performance():
 # ---------------------------------------------------------------------------
 # 2. Re-exports preserve identity
 # ---------------------------------------------------------------------------
+
 
 def test_re_exports_are_same_class_not_copies():
     """``compute_block_common.CircuitClass`` IS ``process_node.CircuitClass``
@@ -118,6 +121,7 @@ def test_re_exports_match_top_level_package():
     from embodied_schemas.compute_block_common import (
         CircuitClass as common_CircuitClass,
     )
+
     # CircuitClass is exported from the package root too
     assert CircuitClass is common_CircuitClass
 
@@ -125,6 +129,7 @@ def test_re_exports_match_top_level_package():
 # ---------------------------------------------------------------------------
 # 3. TheoreticalPerformance constructs and validates
 # ---------------------------------------------------------------------------
+
 
 def test_theoretical_performance_constructs_with_realistic_data():
     """TPU-v4-shaped data validates cleanly."""
@@ -142,18 +147,14 @@ def test_theoretical_performance_constructs_with_realistic_data():
 def test_theoretical_performance_allows_zero():
     """Some chips genuinely don't support a precision; declaring it
     as 0 (rather than omitting) is allowed."""
-    perf = TheoreticalPerformance(
-        peak_ops_per_sec_by_precision={"int8": 10e12, "bf16": 0.0}
-    )
+    perf = TheoreticalPerformance(peak_ops_per_sec_by_precision={"int8": 10e12, "bf16": 0.0})
     assert perf.peak_ops_per_sec_by_precision["bf16"] == 0.0
 
 
 def test_theoretical_performance_rejects_negative():
     """Negative peak rejected by validator."""
     with pytest.raises(ValidationError, match=r"must be >= 0"):
-        TheoreticalPerformance(
-            peak_ops_per_sec_by_precision={"int8": -1.0}
-        )
+        TheoreticalPerformance(peak_ops_per_sec_by_precision={"int8": -1.0})
 
 
 def test_theoretical_performance_forbids_extra_fields():
@@ -167,9 +168,7 @@ def test_theoretical_performance_forbids_extra_fields():
 
 def test_theoretical_performance_round_trips_through_json():
     """JSON serialization round-trips cleanly."""
-    perf = TheoreticalPerformance(
-        peak_ops_per_sec_by_precision={"bf16": 275e12, "int8": 550e12}
-    )
+    perf = TheoreticalPerformance(peak_ops_per_sec_by_precision={"bf16": 275e12, "int8": 550e12})
     payload = perf.model_dump(mode="json")
     rebuilt = TheoreticalPerformance.model_validate(payload)
     assert rebuilt.peak_ops_per_sec_by_precision == perf.peak_ops_per_sec_by_precision
@@ -180,11 +179,10 @@ def test_theoretical_performance_round_trips_through_json():
 #    (proves the alias migration in PR 3+ will work)
 # ---------------------------------------------------------------------------
 
+
 def test_theoretical_performance_accepts_npu_data():
     """Hailo-8-shaped INT8 + INT4 data validates cleanly."""
-    perf = TheoreticalPerformance(
-        peak_ops_per_sec_by_precision={"int8": 26e12, "int4": 52e12}
-    )
+    perf = TheoreticalPerformance(peak_ops_per_sec_by_precision={"int8": 26e12, "int4": 52e12})
     assert perf.peak_ops_per_sec_by_precision["int4"] == 52e12
 
 
@@ -192,7 +190,9 @@ def test_theoretical_performance_accepts_cgra_data():
     """Plasticine-shaped INT8 + emulated FP16 + emulated FP32."""
     perf = TheoreticalPerformance(
         peak_ops_per_sec_by_precision={
-            "int8": 10.24e12, "fp16": 2.56e12, "fp32": 1.28e12,
+            "int8": 10.24e12,
+            "fp16": 2.56e12,
+            "fp32": 1.28e12,
         }
     )
     assert perf.peak_ops_per_sec_by_precision["fp16"] == 2.56e12
@@ -202,7 +202,9 @@ def test_theoretical_performance_accepts_dpu_data():
     """Vitis AI B4096-shaped INT8 + native FP16 + emulated FP32."""
     perf = TheoreticalPerformance(
         peak_ops_per_sec_by_precision={
-            "int8": 10.24e12, "fp16": 2.56e12, "fp32": 0.32e12,
+            "int8": 10.24e12,
+            "fp16": 2.56e12,
+            "fp32": 0.32e12,
         }
     )
     assert perf.peak_ops_per_sec_by_precision["fp32"] == 0.32e12
@@ -212,6 +214,7 @@ def test_theoretical_performance_accepts_dpu_data():
 # 5. Backward compat: existing per-block-kind types still importable
 #    AND functionally equivalent (key invariant for the v8 sprint)
 # ---------------------------------------------------------------------------
+
 
 def test_per_block_kind_theoretical_performance_classes_still_importable():
     """All 6 per-block-kind ``*TheoreticalPerformance`` classes remain
@@ -238,9 +241,12 @@ def test_all_per_block_kind_theoretical_performance_aliased_to_unified():
     NPU was migrated in v8 PR 3 (branes-ai/embodied-schemas#41) as
     proof of concept; CPU/GPU/CGRA/DPU/TPU follow in this batch."""
     aliases = [
-        CPUTheoreticalPerformance, GPUTheoreticalPerformance,
-        NPUTheoreticalPerformance, CGRATheoreticalPerformance,
-        DPUTheoreticalPerformance, TPUTheoreticalPerformance,
+        CPUTheoreticalPerformance,
+        GPUTheoreticalPerformance,
+        NPUTheoreticalPerformance,
+        CGRATheoreticalPerformance,
+        DPUTheoreticalPerformance,
+        TPUTheoreticalPerformance,
     ]
     for cls in aliases:
         assert cls is TheoreticalPerformance, (
@@ -249,7 +255,7 @@ def test_all_per_block_kind_theoretical_performance_aliased_to_unified():
         )
     # All 6 aliases ARE the same class object
     for i, c1 in enumerate(aliases):
-        for c2 in aliases[i+1:]:
+        for c2 in aliases[i + 1 :]:
             assert c1 is c2, (
                 f"{c1.__name__} and {c2.__name__} are unexpectedly "
                 f"different classes; v8 follow-up should have unified them."
@@ -260,15 +266,11 @@ def test_npu_isinstance_works_through_both_names():
     """An NPU performance instance is recognized as both
     NPUTheoreticalPerformance AND TheoreticalPerformance (because the
     former IS the latter post-alias)."""
-    perf = TheoreticalPerformance(
-        peak_ops_per_sec_by_precision={"int8": 26e12, "int4": 52e12}
-    )
+    perf = TheoreticalPerformance(peak_ops_per_sec_by_precision={"int8": 26e12, "int4": 52e12})
     assert isinstance(perf, NPUTheoreticalPerformance)
     assert isinstance(perf, TheoreticalPerformance)
     # And constructing via the legacy name produces the same class
-    perf2 = NPUTheoreticalPerformance(
-        peak_ops_per_sec_by_precision={"int8": 26e12, "int4": 52e12}
-    )
+    perf2 = NPUTheoreticalPerformance(peak_ops_per_sec_by_precision={"int8": 26e12, "int4": 52e12})
     assert isinstance(perf2, TheoreticalPerformance)
     assert type(perf) is type(perf2)
 
@@ -287,9 +289,12 @@ def test_per_block_kind_theoretical_performance_shapes_subset_unified():
     # Mandatory field shared by all
     assert "peak_ops_per_sec_by_precision" in unified_fields
     for cls in (
-        CPUTheoreticalPerformance, GPUTheoreticalPerformance,
-        NPUTheoreticalPerformance, CGRATheoreticalPerformance,
-        DPUTheoreticalPerformance, TPUTheoreticalPerformance,
+        CPUTheoreticalPerformance,
+        GPUTheoreticalPerformance,
+        NPUTheoreticalPerformance,
+        CGRATheoreticalPerformance,
+        DPUTheoreticalPerformance,
+        TPUTheoreticalPerformance,
     ):
         cls_fields = set(cls.model_fields.keys())
         # Each per-block-kind type's fields must be a subset of the
@@ -308,19 +313,22 @@ def test_per_block_kind_theoretical_performance_shapes_subset_unified():
 # 6. Catalog still loads (no regressions from the additive module)
 # ---------------------------------------------------------------------------
 
+
 def test_existing_catalog_still_loads():
     """All 21 ComputeProducts continue to validate. The v8 additive
     module doesn't touch any block module, so this should be a no-op
     test -- but pinning it gives a regression signal for PR 3+."""
     from embodied_schemas.loaders import load_compute_products
+
     products = load_compute_products()
-    assert len(products) >= 21   # 12 KPU + 2 GPU + 1 CPU + 3 NPU + 1 CGRA + 1 DPU + 1 TPU
+    assert len(products) >= 21  # 12 KPU + 2 GPU + 1 CPU + 3 NPU + 1 CGRA + 1 DPU + 1 TPU
 
 
 def test_existing_catalog_block_kinds_unchanged():
     """8 BlockKinds populated across the catalog after DSP sprint
     (#211): all category gaps closed."""
     from embodied_schemas.loaders import load_compute_products
+
     products = load_compute_products()
     kinds = set()
     for cp in products.values():
@@ -336,12 +344,14 @@ def test_existing_catalog_block_kinds_unchanged():
 # kinds; CPU + GPU stay separate)
 # ---------------------------------------------------------------------------
 
+
 def test_compute_block_common_exports_thermal_profile():
     """The new v9 unified ``ThermalProfile`` is importable from both
     compute_block_common and the top-level package."""
     from embodied_schemas.compute_block_common import (
         ThermalProfile as common_ThermalProfile,
     )
+
     assert ThermalProfile is common_ThermalProfile
 
 
@@ -378,21 +388,27 @@ def test_thermal_profile_minimal_construction():
 def test_thermal_profile_rejects_zero_or_negative_tdp():
     with pytest.raises(ValidationError):
         ThermalProfile(
-            name="bad", tdp_watts=0.0,
-            cooling_solution_id="x", clock_mhz=1000.0,
+            name="bad",
+            tdp_watts=0.0,
+            cooling_solution_id="x",
+            clock_mhz=1000.0,
         )
     with pytest.raises(ValidationError):
         ThermalProfile(
-            name="bad", tdp_watts=-1.0,
-            cooling_solution_id="x", clock_mhz=1000.0,
+            name="bad",
+            tdp_watts=-1.0,
+            cooling_solution_id="x",
+            clock_mhz=1000.0,
         )
 
 
 def test_thermal_profile_rejects_zero_or_negative_clock():
     with pytest.raises(ValidationError):
         ThermalProfile(
-            name="bad", tdp_watts=1.0,
-            cooling_solution_id="x", clock_mhz=0.0,
+            name="bad",
+            tdp_watts=1.0,
+            cooling_solution_id="x",
+            clock_mhz=0.0,
         )
 
 
@@ -406,14 +422,18 @@ def test_thermal_profile_rejects_out_of_range_efficiency():
     ):
         with pytest.raises(ValidationError, match=r"outside"):
             ThermalProfile(
-                name="bad", tdp_watts=1.0,
-                cooling_solution_id="x", clock_mhz=1000.0,
+                name="bad",
+                tdp_watts=1.0,
+                cooling_solution_id="x",
+                clock_mhz=1000.0,
                 **{attr: {"int8": 1.5}},  # > 1.0 -- invalid
             )
         with pytest.raises(ValidationError, match=r"outside"):
             ThermalProfile(
-                name="bad", tdp_watts=1.0,
-                cooling_solution_id="x", clock_mhz=1000.0,
+                name="bad",
+                tdp_watts=1.0,
+                cooling_solution_id="x",
+                clock_mhz=1000.0,
                 **{attr: {"int8": -0.1}},  # < 0.0 -- invalid
             )
 
@@ -421,8 +441,10 @@ def test_thermal_profile_rejects_out_of_range_efficiency():
 def test_thermal_profile_forbids_extra_fields():
     with pytest.raises(ValidationError):
         ThermalProfile(
-            name="x", tdp_watts=1.0,
-            cooling_solution_id="x", clock_mhz=1000.0,
+            name="x",
+            tdp_watts=1.0,
+            cooling_solution_id="x",
+            clock_mhz=1000.0,
             unknown_field=42,
         )
 
@@ -512,8 +534,13 @@ def test_five_per_block_kind_thermal_profiles_are_field_identical():
     PR 3's alias migration is safe -- no field is dropped on either
     side."""
     unified_fields = set(ThermalProfile.model_fields.keys())
-    for cls in (NPUThermalProfile, CGRAThermalProfile, DPUThermalProfile,
-                TPUThermalProfile, DSPThermalProfile):
+    for cls in (
+        NPUThermalProfile,
+        CGRAThermalProfile,
+        DPUThermalProfile,
+        TPUThermalProfile,
+        DSPThermalProfile,
+    ):
         cls_fields = set(cls.model_fields.keys())
         assert cls_fields == unified_fields, (
             f"{cls.__name__} fields differ from ThermalProfile: "
@@ -526,12 +553,14 @@ def test_five_per_block_kind_thermal_profiles_are_field_identical():
 # 8. v10: OnDieFabric (inheritance base across 6 block kinds)
 # ---------------------------------------------------------------------------
 
+
 def test_compute_block_common_exports_on_die_fabric():
     """The new v10 ``OnDieFabric`` base is importable from both
     compute_block_common and the top-level package."""
     from embodied_schemas.compute_block_common import (
         OnDieFabric as common_OnDieFabric,
     )
+
     assert OnDieFabric is common_OnDieFabric
 
 
@@ -559,21 +588,28 @@ def test_on_die_fabric_rejects_zero_or_negative_required_fields():
     positive-required; routing_distance_factor must be > 0."""
     with pytest.raises(ValidationError):
         OnDieFabric(
-            bisection_bandwidth_gbps=0.0, unit_count=16,
-            flit_size_bytes=32, hop_latency_ns=1.0,
+            bisection_bandwidth_gbps=0.0,
+            unit_count=16,
+            flit_size_bytes=32,
+            hop_latency_ns=1.0,
             pj_per_flit_per_hop=2.0,
         )
     with pytest.raises(ValidationError):
         OnDieFabric(
-            bisection_bandwidth_gbps=500.0, unit_count=0,
-            flit_size_bytes=32, hop_latency_ns=1.0,
+            bisection_bandwidth_gbps=500.0,
+            unit_count=0,
+            flit_size_bytes=32,
+            hop_latency_ns=1.0,
             pj_per_flit_per_hop=2.0,
         )
     with pytest.raises(ValidationError):
         OnDieFabric(
-            bisection_bandwidth_gbps=500.0, unit_count=16,
-            flit_size_bytes=32, hop_latency_ns=1.0,
-            pj_per_flit_per_hop=2.0, routing_distance_factor=0.0,
+            bisection_bandwidth_gbps=500.0,
+            unit_count=16,
+            flit_size_bytes=32,
+            hop_latency_ns=1.0,
+            pj_per_flit_per_hop=2.0,
+            routing_distance_factor=0.0,
         )
 
 
@@ -581,8 +617,10 @@ def test_on_die_fabric_accepts_zero_hop_latency_and_energy():
     """hop_latency_ns and pj_per_flit_per_hop use ge=0 (not gt=0)
     because some idealized models report 0 for these."""
     fabric = OnDieFabric(
-        bisection_bandwidth_gbps=500.0, unit_count=16,
-        flit_size_bytes=32, hop_latency_ns=0.0,
+        bisection_bandwidth_gbps=500.0,
+        unit_count=16,
+        flit_size_bytes=32,
+        hop_latency_ns=0.0,
         pj_per_flit_per_hop=0.0,
     )
     assert fabric.hop_latency_ns == 0.0
@@ -592,10 +630,13 @@ def test_on_die_fabric_accepts_zero_hop_latency_and_energy():
 def test_on_die_fabric_accepts_optional_mesh_dims():
     """NPU/CGRA/DPU populate mesh_rows + mesh_cols for 2D meshes."""
     fabric = OnDieFabric(
-        bisection_bandwidth_gbps=500.0, unit_count=32,
-        flit_size_bytes=32, hop_latency_ns=1.0,
+        bisection_bandwidth_gbps=500.0,
+        unit_count=32,
+        flit_size_bytes=32,
+        hop_latency_ns=1.0,
         pj_per_flit_per_hop=2.0,
-        mesh_rows=4, mesh_cols=8,
+        mesh_rows=4,
+        mesh_cols=8,
         confidence=DataConfidence.CALIBRATED,
     )
     assert fabric.mesh_rows == 4
@@ -607,8 +648,10 @@ def test_on_die_fabric_rejects_zero_mesh_dim_when_set():
     """If mesh_rows is set, it must be > 0 (not None and not 0)."""
     with pytest.raises(ValidationError):
         OnDieFabric(
-            bisection_bandwidth_gbps=500.0, unit_count=16,
-            flit_size_bytes=32, hop_latency_ns=1.0,
+            bisection_bandwidth_gbps=500.0,
+            unit_count=16,
+            flit_size_bytes=32,
+            hop_latency_ns=1.0,
             pj_per_flit_per_hop=2.0,
             mesh_rows=0,  # invalid
         )
@@ -617,8 +660,10 @@ def test_on_die_fabric_rejects_zero_mesh_dim_when_set():
 def test_on_die_fabric_forbids_extra_fields():
     with pytest.raises(ValidationError):
         OnDieFabric(
-            bisection_bandwidth_gbps=500.0, unit_count=16,
-            flit_size_bytes=32, hop_latency_ns=1.0,
+            bisection_bandwidth_gbps=500.0,
+            unit_count=16,
+            flit_size_bytes=32,
+            hop_latency_ns=1.0,
             pj_per_flit_per_hop=2.0,
             unknown_field=42,  # invalid (extra: forbid)
         )
@@ -626,8 +671,10 @@ def test_on_die_fabric_forbids_extra_fields():
 
 def test_on_die_fabric_round_trips_through_json():
     fabric = OnDieFabric(
-        bisection_bandwidth_gbps=2000.0, unit_count=2,
-        flit_size_bytes=32, hop_latency_ns=1.0,
+        bisection_bandwidth_gbps=2000.0,
+        unit_count=2,
+        flit_size_bytes=32,
+        hop_latency_ns=1.0,
         pj_per_flit_per_hop=2.0,
         confidence=DataConfidence.THEORETICAL,
     )
@@ -639,8 +686,14 @@ def test_on_die_fabric_round_trips_through_json():
 def test_existing_per_block_kind_on_die_fabric_classes_still_importable():
     """All 6 ``*OnDieFabric`` types remain importable from the top-level
     package."""
-    for cls in (NPUOnDieFabric, CGRAOnDieFabric, DPUOnDieFabric,
-                TPUOnDieFabric, CPUOnDieFabric, GPUOnDieFabric):
+    for cls in (
+        NPUOnDieFabric,
+        CGRAOnDieFabric,
+        DPUOnDieFabric,
+        TPUOnDieFabric,
+        CPUOnDieFabric,
+        GPUOnDieFabric,
+    ):
         assert cls is not None
 
 
@@ -649,19 +702,30 @@ def test_all_six_on_die_fabrics_inherit_from_unified_base():
     the unified ``OnDieFabric`` base. Pin this with issubclass() so any
     future regression (re-defining one as a top-level BaseModel rather
     than inheriting) fails loudly."""
-    for cls in (NPUOnDieFabric, CGRAOnDieFabric, DPUOnDieFabric,
-                TPUOnDieFabric, CPUOnDieFabric, GPUOnDieFabric):
+    for cls in (
+        NPUOnDieFabric,
+        CGRAOnDieFabric,
+        DPUOnDieFabric,
+        TPUOnDieFabric,
+        CPUOnDieFabric,
+        GPUOnDieFabric,
+    ):
         assert issubclass(cls, OnDieFabric), (
-            f"{cls.__name__} does not inherit from OnDieFabric; "
-            f"v10 PR 3 migration regressed"
+            f"{cls.__name__} does not inherit from OnDieFabric; " f"v10 PR 3 migration regressed"
         )
 
 
 def test_subclasses_carry_per_kind_topology_field():
     """Each subclass must add its own ``topology`` field with the
     per-kind enum type (the whole point of inheritance vs alias)."""
-    for cls in (NPUOnDieFabric, CGRAOnDieFabric, DPUOnDieFabric,
-                TPUOnDieFabric, CPUOnDieFabric, GPUOnDieFabric):
+    for cls in (
+        NPUOnDieFabric,
+        CGRAOnDieFabric,
+        DPUOnDieFabric,
+        TPUOnDieFabric,
+        CPUOnDieFabric,
+        GPUOnDieFabric,
+    ):
         assert "topology" in cls.model_fields
         # Base class has no topology
         assert "topology" not in OnDieFabric.model_fields
@@ -683,6 +747,7 @@ def test_isinstance_double_direction_for_on_die_fabric():
     """An instance of any per-kind subclass must satisfy
     ``isinstance(x, OnDieFabric)`` via inheritance."""
     from embodied_schemas.tpu_block import TPUNoCTopology
+
     tpu_fabric = TPUOnDieFabric(
         topology=TPUNoCTopology.CROSSBAR,
         bisection_bandwidth_gbps=2000.0,
@@ -701,12 +766,14 @@ def test_isinstance_double_direction_for_on_die_fabric():
 # external_dram_*) landed in PR 3; Plasticine YAML migrated atomically.
 # ---------------------------------------------------------------------------
 
+
 def test_compute_block_common_exports_dram_attachment():
     """The new v11 ``DramAttachment`` enum is importable from both
     compute_block_common and the top-level package."""
     from embodied_schemas.compute_block_common import (
         DramAttachment as common_DramAttachment,
     )
+
     assert DramAttachment is common_DramAttachment
 
 
@@ -733,12 +800,16 @@ def test_all_five_memory_subsystems_carry_dram_attachment_field():
     from embodied_schemas.dsp_block import DSPMemorySubsystem
     from embodied_schemas.cgra_block import CGRAMemorySubsystem
 
-    for cls in (NPUMemorySubsystem, DPUMemorySubsystem,
-                TPUMemorySubsystem, DSPMemorySubsystem,
-                CGRAMemorySubsystem):
-        assert "dram_attachment" in cls.model_fields, (
-            f"{cls.__name__} is missing the v11 dram_attachment field"
-        )
+    for cls in (
+        NPUMemorySubsystem,
+        DPUMemorySubsystem,
+        TPUMemorySubsystem,
+        DSPMemorySubsystem,
+        CGRAMemorySubsystem,
+    ):
+        assert (
+            "dram_attachment" in cls.model_fields
+        ), f"{cls.__name__} is missing the v11 dram_attachment field"
 
 
 def test_dram_attachment_field_defaults_to_none_when_no_external_dram():
@@ -747,6 +818,7 @@ def test_dram_attachment_field_defaults_to_none_when_no_external_dram():
     default still applies when has_external_dram=False (e.g., Coral
     Edge TPU, Hailo-8 -- on-chip SRAM only)."""
     from embodied_schemas.tpu_block import TPUMemorySubsystem
+
     memory = TPUMemorySubsystem(
         on_chip_bandwidth_gbps=2000.0,
         unified_buffer_size_kib=32 * 1024,
@@ -762,6 +834,7 @@ def test_dram_attachment_required_when_has_external_dram_v12():
     without dram_attachment is rejected (previously v11 allowed None
     for backward compat during the backfill window)."""
     from embodied_schemas.tpu_block import TPUMemorySubsystem
+
     with pytest.raises(ValidationError, match=r"dram_attachment"):
         TPUMemorySubsystem(
             on_chip_bandwidth_gbps=2000.0,
@@ -779,6 +852,7 @@ def test_dram_attachment_required_when_has_external_dram_v12():
 def test_dram_attachment_field_accepts_chip_attached():
     """When populated, dram_attachment accepts CHIP_ATTACHED."""
     from embodied_schemas.tpu_block import TPUMemorySubsystem
+
     memory = TPUMemorySubsystem(
         on_chip_bandwidth_gbps=2000.0,
         unified_buffer_size_kib=32 * 1024,
@@ -796,6 +870,7 @@ def test_dram_attachment_field_accepts_chip_attached():
 def test_dram_attachment_field_accepts_host_bus():
     """When populated, dram_attachment accepts HOST_BUS (CGRA's case)."""
     from embodied_schemas.cgra_block import CGRAMemorySubsystem
+
     memory = CGRAMemorySubsystem(
         on_chip_bandwidth_gbps=200.0,
         pmu_kib_per_pcu=64,
@@ -814,6 +889,7 @@ def test_dram_attachment_field_accepts_host_bus():
 def test_dram_attachment_round_trips_through_json():
     """Pydantic JSON round-trip uses the enum value string."""
     from embodied_schemas.dsp_block import DSPMemorySubsystem
+
     memory = DSPMemorySubsystem(
         l1_size_bytes_per_unit=32 * 1024,
         has_external_dram=True,
@@ -837,23 +913,31 @@ def test_dram_attachment_round_trips_through_json():
 # required when has_external_dram=True.
 # ---------------------------------------------------------------------------
 
+
 def test_v12_backfill_every_external_dram_sku_populates_dram_attachment():
     """All catalog SKUs with has_external_dram=True populate the
     dram_attachment discriminator. 4 chip-attached + 1 host_bus = 5.
     Pre-v12 the chip-attached SKUs left the field None; PR 1 backfills."""
     from embodied_schemas.loaders import load_compute_products
+
     products = load_compute_products()
 
     by_attachment: dict[str, list[str]] = {
-        "chip_attached": [], "host_bus": [], "missing": [],
+        "chip_attached": [],
+        "host_bus": [],
+        "missing": [],
     }
-    for sku_id, cp in products.values_with_id() if hasattr(products, "values_with_id") else [(k, v) for k, v in products.items()]:
+    for sku_id, cp in (
+        products.values_with_id()
+        if hasattr(products, "values_with_id")
+        else [(k, v) for k, v in products.items()]
+    ):
         if not cp.dies:  # modules / boards (v14)
             continue
         block = cp.dies[0].blocks[0]
         mem = getattr(block, "memory", None)
         if mem is None:
-            continue   # KPU block doesn't have a *MemorySubsystem-shaped memory
+            continue  # KPU block doesn't have a *MemorySubsystem-shaped memory
         has_ext = getattr(mem, "has_external_dram", None)
         if has_ext is None:
             # CGRA pre-v11 had has_host_dram; post-v11 all use has_external_dram

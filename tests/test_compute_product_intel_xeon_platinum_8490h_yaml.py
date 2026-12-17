@@ -59,6 +59,7 @@ def xeon_cpu_block(xeon_compute_die) -> CPUBlock:
 # Process node (intel_7 already in catalog from #24)
 # ---------------------------------------------------------------------------
 
+
 def test_process_node_present():
     nodes = load_process_nodes()
     assert "intel_7" in nodes
@@ -67,6 +68,7 @@ def test_process_node_present():
 # ---------------------------------------------------------------------------
 # Identity and packaging
 # ---------------------------------------------------------------------------
+
 
 def test_identity(xeon):
     assert xeon.id == "intel_xeon_platinum_8490h"
@@ -78,7 +80,7 @@ def test_packaging_is_xcc_chiplet(xeon):
     """8490H is the XCC (eXtreme Core Count) variant -- 4 tiles
     joined by Intel EMIB."""
     assert xeon.packaging.kind == PackagingKind.CHIPLET
-    assert xeon.packaging.num_dies == 4    # XCC = 4 tiles
+    assert xeon.packaging.num_dies == 4  # XCC = 4 tiles
     assert xeon.packaging.package_type == "lga4677"
 
 
@@ -92,6 +94,7 @@ def test_die_geometry(xeon_compute_die):
 # ---------------------------------------------------------------------------
 # CPUBlock shape -- single homogeneous server-cluster
 # ---------------------------------------------------------------------------
+
 
 def test_cpu_block_headline(xeon_cpu_block):
     assert xeon_cpu_block.total_effective_cores == 60
@@ -117,6 +120,7 @@ def test_cpu_block_homogeneous_60_core(xeon_cpu_block):
 # Multi-fabric: AVX-512 + AMX on the same cluster (FIRST in catalog)
 # ---------------------------------------------------------------------------
 
+
 def test_cluster_has_avx512_and_amx_fabrics(xeon_cpu_block):
     """8490H is the first catalog SKU with multi-fabric (AVX-512 +
     AMX). Sapphire Rapids cores can issue both fabrics independently."""
@@ -133,11 +137,8 @@ def test_avx512_fabric_full_width(xeon_cpu_block):
     """Intel server AVX-512 is full-width (2 pipes * 16 lanes = 32 FP32
     ops/cycle), unlike Zen 4's double-pumped 256-bit datapath."""
     cluster = xeon_cpu_block.core_clusters[0]
-    avx = next(
-        f for f in cluster.compute_fabrics
-        if f.isa_extension == CPUISAExtension.AVX512_BF16
-    )
-    assert avx.ops_per_core_per_clock["fp32"] == 32   # 2x EPYC 9654's 16 (double-pumped)
+    avx = next(f for f in cluster.compute_fabrics if f.isa_extension == CPUISAExtension.AVX512_BF16)
+    assert avx.ops_per_core_per_clock["fp32"] == 32  # 2x EPYC 9654's 16 (double-pumped)
     assert avx.ops_per_core_per_clock["bf16"] == 64
     assert avx.ops_per_core_per_clock["int8"] == 128
     assert avx.energy_per_flop_fp32_pj == pytest.approx(1.5)
@@ -147,12 +148,9 @@ def test_amx_fabric_massive_matmul_throughput(xeon_cpu_block):
     """AMX is the AI uplift fabric. 2 tiles per core: each tile does
     16x16x32 BF16 = 1024 ops or 16x16x64 INT8 = 2048 ops per cycle."""
     cluster = xeon_cpu_block.core_clusters[0]
-    amx = next(
-        f for f in cluster.compute_fabrics
-        if f.isa_extension == CPUISAExtension.AMX_BF16
-    )
-    assert amx.ops_per_core_per_clock["bf16"] == 2048   # 2 tiles * 1024
-    assert amx.ops_per_core_per_clock["int8"] == 4096   # 2 tiles * 2048
+    amx = next(f for f in cluster.compute_fabrics if f.isa_extension == CPUISAExtension.AMX_BF16)
+    assert amx.ops_per_core_per_clock["bf16"] == 2048  # 2 tiles * 1024
+    assert amx.ops_per_core_per_clock["int8"] == 4096  # 2 tiles * 2048
     # AMX is bf16/int8 only -- no FP32/FP64 on tile path
     assert "fp32" not in amx.ops_per_core_per_clock
     assert "fp64" not in amx.ops_per_core_per_clock
@@ -162,12 +160,13 @@ def test_amx_fabric_massive_matmul_throughput(xeon_cpu_block):
 # Memory + NoC
 # ---------------------------------------------------------------------------
 
+
 def test_cpu_block_8ch_ddr5_4800(xeon_cpu_block):
     """8-channel DDR5-4800 (vs EPYC's 12-channel)."""
     mem = xeon_cpu_block.memory
     assert mem.memory_type == MemoryType.DDR5
     assert mem.memory_controllers == 8
-    assert mem.memory_bus_bits == 512                # 8 * 64
+    assert mem.memory_bus_bits == 512  # 8 * 64
     assert mem.memory_bandwidth_gbps == pytest.approx(307.2)
 
 
@@ -189,6 +188,7 @@ def test_cpu_block_mesh_2d_topology(xeon_cpu_block):
 # Power + market
 # ---------------------------------------------------------------------------
 
+
 def test_power_envelope(xeon):
     """350W TDP (Sapphire Rapids server class)."""
     assert xeon.power.tdp_watts == 350.0
@@ -207,6 +207,7 @@ def test_market(xeon):
 # ---------------------------------------------------------------------------
 # Performance roll-up
 # ---------------------------------------------------------------------------
+
 
 def test_amx_bf16_dominates_chip_perf(xeon):
     """AMX delivers the headline AI throughput.
@@ -228,6 +229,7 @@ def test_int8_amx_path(xeon):
 # ---------------------------------------------------------------------------
 # Silicon-bin reconciliation
 # ---------------------------------------------------------------------------
+
 
 def test_silicon_bin_sums(xeon_compute_die):
     """4 tiles * 14400 Mtx each = 57600 Mtx = 57.6 B tx."""

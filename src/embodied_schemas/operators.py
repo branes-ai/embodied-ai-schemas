@@ -35,9 +35,7 @@ class ImplType(str, Enum):
 class IOSpec(BaseModel):
     """Specification for an operator input or output."""
 
-    dtype: str = Field(
-        ..., description="Data type: uint8, float32, int64, object, etc."
-    )
+    dtype: str = Field(..., description="Data type: uint8, float32, int64, object, etc.")
     shape: list[str | int] = Field(
         ...,
         description="Shape with named dims or concrete values, e.g., ['H', 'W', 3] or [1, 640, 640, 3]",
@@ -50,12 +48,8 @@ class ConfigParam(BaseModel):
     """Configuration parameter specification."""
 
     type: str = Field(..., description="Parameter type: string, number, boolean, array")
-    default: str | float | int | bool | list | None = Field(
-        None, description="Default value"
-    )
-    enum: list[str | float | int] | None = Field(
-        None, description="Allowed values for enum types"
-    )
+    default: str | float | int | bool | list | None = Field(None, description="Default value")
+    enum: list[str | float | int] | None = Field(None, description="Allowed values for enum types")
     description: str | None = Field(None, description="Parameter description")
     min: float | None = Field(None, description="Minimum value for numeric types")
     max: float | None = Field(None, description="Maximum value for numeric types")
@@ -108,12 +102,8 @@ class OperatorEntry(BaseModel):
     )
 
     # Interface specification
-    inputs: dict[str, IOSpec] = Field(
-        ..., description="Input specifications keyed by port name"
-    )
-    outputs: dict[str, IOSpec] = Field(
-        ..., description="Output specifications keyed by port name"
-    )
+    inputs: dict[str, IOSpec] = Field(..., description="Input specifications keyed by port name")
+    outputs: dict[str, IOSpec] = Field(..., description="Output specifications keyed by port name")
     config_schema: dict[str, ConfigParam] | None = Field(
         None, description="Configuration parameters schema"
     )
@@ -140,9 +130,7 @@ class OperatorEntry(BaseModel):
 
     # Dependencies
     requires_gpu: bool = Field(False, description="Whether GPU is required")
-    requires_model: str | None = Field(
-        None, description="Required ML model ID (if wrapping a DNN)"
-    )
+    requires_model: str | None = Field(None, description="Required ML model ID (if wrapping a DNN)")
     python_deps: list[str] = Field(
         default_factory=list, description="Python package dependencies with versions"
     )
@@ -151,9 +139,7 @@ class OperatorEntry(BaseModel):
     tags: list[str] = Field(
         default_factory=list, description="Searchable tags: real-time, edge, etc."
     )
-    papers: list[str] = Field(
-        default_factory=list, description="Reference papers or citations"
-    )
+    papers: list[str] = Field(default_factory=list, description="Reference papers or citations")
     last_updated: str | None = Field(None, description="Last update date (YYYY-MM-DD)")
 
     model_config = {"extra": "forbid"}

@@ -93,10 +93,10 @@ from embodied_schemas.compute_block_common import (
     PCIeGen,
 )
 
-
 # ---------------------------------------------------------------------------
 # IO fabric topology enum
 # ---------------------------------------------------------------------------
+
 
 class IOFabricTopology(str, Enum):
     """The intra-package coherence fabric topology on an I/O die.
@@ -128,6 +128,7 @@ class IOOnDieFabric(OnDieFabric):
 # IO memory subsystem
 # ---------------------------------------------------------------------------
 
+
 class IOMemorySubsystem(BaseModel):
     """DRAM-facing memory subsystem owned by the I/O die. Mirrors the
     shape of ``CPUMemorySubsystem`` for the DRAM-facing fields but
@@ -139,14 +140,27 @@ class IOMemorySubsystem(BaseModel):
     shared ``MemoryType`` enum from ``compute_block_common``.
     """
 
-    memory_type: MemoryType = Field(..., description="Main-memory technology (DDR5, HBM3, LPDDR5X, ...)")
+    memory_type: MemoryType = Field(
+        ..., description="Main-memory technology (DDR5, HBM3, LPDDR5X, ...)"
+    )
     memory_size_gb: float = Field(..., gt=0, description="Maximum addressable DRAM per socket")
-    memory_bus_bits: int = Field(..., gt=0, description="Total bus width across all channels (e.g., 768 = 12 channels x 64 bits)")
-    memory_bandwidth_gbps: float = Field(..., gt=0, description="Aggregate peak bandwidth across all channels")
-    memory_controllers: int = Field(..., gt=0, description="Channel count (e.g., 12 for AMD Genoa IOD)")
-    ecc_supported: bool = Field(True, description="Datacenter IODs all support ECC; client IODs often don't")
+    memory_bus_bits: int = Field(
+        ...,
+        gt=0,
+        description="Total bus width across all channels (e.g., 768 = 12 channels x 64 bits)",
+    )
+    memory_bandwidth_gbps: float = Field(
+        ..., gt=0, description="Aggregate peak bandwidth across all channels"
+    )
+    memory_controllers: int = Field(
+        ..., gt=0, description="Channel count (e.g., 12 for AMD Genoa IOD)"
+    )
+    ecc_supported: bool = Field(
+        True, description="Datacenter IODs all support ECC; client IODs often don't"
+    )
     memory_controller_energy_pj_per_byte: float | None = Field(
-        None, ge=0,
+        None,
+        ge=0,
         description="Per-byte access energy at the IMC level (distinct from PHY-only); useful for IO-side roofline modeling",
     )
 
@@ -157,6 +171,7 @@ class IOMemorySubsystem(BaseModel):
 # Inter-socket coherence link sub-type
 # ---------------------------------------------------------------------------
 
+
 class InterSocketLink(BaseModel):
     """One kind of inter-socket coherence link. AMD G-link (used by
     Genoa/Bergamo/Turin) and Intel UPI (Sapphire Rapids+) are the
@@ -165,7 +180,9 @@ class InterSocketLink(BaseModel):
     of this kind."""
 
     name: str = Field(..., description="Link kind, e.g., 'AMD G-link', 'Intel UPI 2.0'")
-    bandwidth_per_link_gbps: float = Field(..., gt=0, description="One-direction bandwidth per link")
+    bandwidth_per_link_gbps: float = Field(
+        ..., gt=0, description="One-direction bandwidth per link"
+    )
     link_count: int = Field(..., gt=0, description="Number of links of this kind on this IOD")
 
     model_config = {"extra": "forbid"}
@@ -174,6 +191,7 @@ class InterSocketLink(BaseModel):
 # ---------------------------------------------------------------------------
 # IOBlock (discriminated union member)
 # ---------------------------------------------------------------------------
+
 
 class IOBlock(BaseModel):
     """I/O die block. Represents the non-compute silicon on an IOD:
@@ -239,7 +257,8 @@ class IOBlock(BaseModel):
 
     # Energy + power roll-ups (optional in v13; most datasheets don't publish)
     idle_power_watts: float | None = Field(
-        None, ge=0,
+        None,
+        ge=0,
         description="IODs have non-trivial idle power (memory PHY refresh, PSP heartbeat). ~30-50W for datacenter IODs.",
     )
     pcie_aggregate_energy_pj_per_byte: float | None = Field(None, ge=0)

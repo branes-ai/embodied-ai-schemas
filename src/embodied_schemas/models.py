@@ -84,12 +84,8 @@ class InputSpec(BaseModel):
     normalization: list[float] | None = Field(
         None, description="Normalization range, e.g., [0, 1] or [-1, 1]"
     )
-    mean: list[float] | None = Field(
-        None, description="Per-channel mean for normalization"
-    )
-    std: list[float] | None = Field(
-        None, description="Per-channel std for normalization"
-    )
+    mean: list[float] | None = Field(None, description="Per-channel mean for normalization")
+    std: list[float] | None = Field(None, description="Per-channel std for normalization")
     channel_order: str = Field("rgb", description="Channel order: rgb, bgr")
     dynamic_axes: dict[str, list[int]] | None = Field(
         None, description="Dynamic axes for variable input sizes"
@@ -102,9 +98,7 @@ class OutputSpec(BaseModel):
     format: str = Field(..., description="Output format description")
     num_classes: int | None = Field(None, description="Number of output classes")
     max_detections: int | None = Field(None, description="Max detections for detection models")
-    output_names: list[str] = Field(
-        default_factory=list, description="Named output tensor names"
-    )
+    output_names: list[str] = Field(default_factory=list, description="Named output tensor names")
 
 
 class ArchitectureSpec(BaseModel):
@@ -147,13 +141,9 @@ class MemoryRequirements(BaseModel):
     """Runtime memory requirements."""
 
     weights_mb: float = Field(..., description="Model weights size in MB")
-    peak_activation_mb: float | None = Field(
-        None, description="Peak activation memory at batch=1"
-    )
+    peak_activation_mb: float | None = Field(None, description="Peak activation memory at batch=1")
     workspace_mb: float = Field(0, description="Additional workspace memory (TensorRT, etc.)")
-    total_inference_mb: float | None = Field(
-        None, description="Total memory during inference"
-    )
+    total_inference_mb: float | None = Field(None, description="Total memory during inference")
 
 
 class ModelEntry(BaseModel):

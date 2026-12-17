@@ -65,9 +65,7 @@ class DataMovementAnalysis(BaseModel):
 
     # Aggregate metrics
     total_transfer_mb: float = Field(..., description="Total data transferred in MB")
-    total_transfer_latency_ms: float = Field(
-        ..., description="Total time spent in transfers"
-    )
+    total_transfer_latency_ms: float = Field(..., description="Total time spent in transfers")
     bandwidth_bottleneck: str | None = Field(
         None, description="Which link is the bottleneck, if any"
     )
@@ -80,9 +78,7 @@ class ExecutionTargetUtilization(BaseModel):
     hardware_name: str | None = Field(None, description="Hardware name if known")
 
     utilization_pct: float = Field(..., description="Utilization percentage (0-100)")
-    memory_utilization_pct: float | None = Field(
-        None, description="Memory utilization percentage"
-    )
+    memory_utilization_pct: float | None = Field(None, description="Memory utilization percentage")
     power_w: float | None = Field(None, description="Power consumption in watts")
 
     # Operators on this target
@@ -116,17 +112,13 @@ class SchedulingAnalysisResult(BaseModel):
     # === Verdict ===
     verdict: Verdict = Field(..., description="PASS if all rates are achievable")
     confidence: Confidence = Field(..., description="Confidence in the analysis")
-    summary: str = Field(
-        ..., description="One-sentence summary of scheduling feasibility"
-    )
+    summary: str = Field(..., description="One-sentence summary of scheduling feasibility")
 
     # === Metadata ===
     architecture_id: str = Field(..., description="Architecture identifier")
     hardware_id: str = Field(..., description="Hardware platform identifier")
     variant_id: str | None = Field(None, description="Architecture variant if used")
-    timestamp: datetime = Field(
-        default_factory=datetime.now, description="Analysis timestamp"
-    )
+    timestamp: datetime = Field(default_factory=datetime.now, description="Analysis timestamp")
 
     # === Per-Target Utilization ===
     target_utilization: list[ExecutionTargetUtilization] = Field(
@@ -137,20 +129,14 @@ class SchedulingAnalysisResult(BaseModel):
     rate_analysis: list[RateFeasibility] = Field(
         default_factory=list, description="Per-operator rate feasibility"
     )
-    all_rates_feasible: bool = Field(
-        ..., description="Whether all operator rates are achievable"
-    )
+    all_rates_feasible: bool = Field(..., description="Whether all operator rates are achievable")
 
     # === Aggregate Metrics ===
-    total_cpu_utilization_pct: float = Field(
-        ..., description="Total CPU utilization percentage"
-    )
+    total_cpu_utilization_pct: float = Field(..., description="Total CPU utilization percentage")
     total_accelerator_utilization_pct: float | None = Field(
         None, description="Total accelerator utilization percentage"
     )
-    worst_case_latency_ms: float = Field(
-        ..., description="Worst-case end-to-end latency"
-    )
+    worst_case_latency_ms: float = Field(..., description="Worst-case end-to-end latency")
 
     # === Suggestions ===
     suggestions: list[str] = Field(
@@ -170,9 +156,7 @@ class ArchitectureAnalysisResult(BaseModel):
     # === Verdict ===
     verdict: Verdict = Field(..., description="Overall architecture verdict")
     confidence: Confidence = Field(..., description="Confidence in the analysis")
-    summary: str = Field(
-        ..., description="One-sentence summary of architecture analysis"
-    )
+    summary: str = Field(..., description="One-sentence summary of architecture analysis")
 
     # === Metadata ===
     architecture_id: str = Field(..., description="Architecture identifier")
@@ -180,14 +164,10 @@ class ArchitectureAnalysisResult(BaseModel):
     hardware_id: str = Field(..., description="Hardware platform identifier")
     hardware_name: str | None = Field(None, description="Human-readable hardware name")
     variant_id: str | None = Field(None, description="Architecture variant if used")
-    timestamp: datetime = Field(
-        default_factory=datetime.now, description="Analysis timestamp"
-    )
+    timestamp: datetime = Field(default_factory=datetime.now, description="Analysis timestamp")
 
     # === Key Metrics ===
-    end_to_end_latency_ms: float = Field(
-        ..., description="End-to-end latency (critical path)"
-    )
+    end_to_end_latency_ms: float = Field(..., description="End-to-end latency (critical path)")
     throughput_fps: float = Field(..., description="Achievable throughput in FPS")
     total_power_w: float = Field(..., description="Total power consumption in watts")
     total_memory_mb: float = Field(..., description="Total memory footprint in MB")
@@ -199,9 +179,7 @@ class ArchitectureAnalysisResult(BaseModel):
     latency_margin_pct: float | None = Field(
         None, description="Latency margin: positive=headroom, negative=exceeded"
     )
-    power_budget_w: float | None = Field(
-        None, description="Power budget from architecture spec"
-    )
+    power_budget_w: float | None = Field(None, description="Power budget from architecture spec")
     power_margin_pct: float | None = Field(
         None, description="Power margin: positive=headroom, negative=exceeded"
     )
@@ -216,25 +194,19 @@ class ArchitectureAnalysisResult(BaseModel):
         default_factory=list,
         description="Operator instance IDs on the critical path",
     )
-    critical_path_latency_ms: float = Field(
-        ..., description="Sum of latencies on critical path"
-    )
+    critical_path_latency_ms: float = Field(..., description="Sum of latencies on critical path")
 
     # === Bottleneck Identification ===
     bottleneck_operator: str | None = Field(
         None, description="Operator instance ID that limits throughput"
     )
-    bottleneck_latency_ms: float | None = Field(
-        None, description="Latency of bottleneck operator"
-    )
+    bottleneck_latency_ms: float | None = Field(None, description="Latency of bottleneck operator")
     bottleneck_type: str | None = Field(
         None, description="Type of bottleneck: compute, memory, transfer"
     )
 
     # === Data Movement ===
-    data_movement: DataMovementAnalysis | None = Field(
-        None, description="Data movement analysis"
-    )
+    data_movement: DataMovementAnalysis | None = Field(None, description="Data movement analysis")
 
     # === Scheduling Analysis ===
     scheduling: SchedulingAnalysisResult | None = Field(
@@ -242,12 +214,8 @@ class ArchitectureAnalysisResult(BaseModel):
     )
 
     # === Recommendations ===
-    suggestions: list[str] = Field(
-        default_factory=list, description="Suggestions for improvement"
-    )
-    warnings: list[str] = Field(
-        default_factory=list, description="Warnings about the analysis"
-    )
+    suggestions: list[str] = Field(default_factory=list, description="Suggestions for improvement")
+    warnings: list[str] = Field(default_factory=list, description="Warnings about the analysis")
 
     model_config = {"extra": "forbid"}
 
@@ -273,9 +241,7 @@ class OperatorBenchmarkResult(BaseModel):
     peak_memory_mb: float | None = Field(None, description="Peak memory usage in MB")
 
     # Comparison with estimate
-    estimated_latency_ms: float | None = Field(
-        None, description="Previously estimated latency"
-    )
+    estimated_latency_ms: float | None = Field(None, description="Previously estimated latency")
     estimate_error_pct: float | None = Field(
         None, description="Error in estimate: (measured-estimated)/estimated * 100"
     )
@@ -303,9 +269,7 @@ class ArchitectureBenchmarkResult(BaseModel):
     hardware_id: str = Field(..., description="Hardware platform identifier")
     hardware_name: str | None = Field(None, description="Human-readable hardware name")
     variant_id: str | None = Field(None, description="Architecture variant if used")
-    timestamp: datetime = Field(
-        default_factory=datetime.now, description="Benchmark timestamp"
-    )
+    timestamp: datetime = Field(default_factory=datetime.now, description="Benchmark timestamp")
 
     # === Benchmark Configuration ===
     iterations: int = Field(..., description="Number of pipeline iterations")
@@ -328,9 +292,7 @@ class ArchitectureBenchmarkResult(BaseModel):
     estimated_latency_ms: float | None = Field(
         None, description="Previously estimated end-to-end latency"
     )
-    latency_estimate_error_pct: float | None = Field(
-        None, description="Error in latency estimate"
-    )
+    latency_estimate_error_pct: float | None = Field(None, description="Error in latency estimate")
 
     # === Constraint Checking ===
     latency_target_ms: float | None = Field(
@@ -355,9 +317,7 @@ class ArchitectureBenchmarkResult(BaseModel):
     )
 
     # === Warnings and Notes ===
-    warnings: list[str] = Field(
-        default_factory=list, description="Warnings about the benchmark"
-    )
+    warnings: list[str] = Field(default_factory=list, description="Warnings about the benchmark")
     notes: str | None = Field(None, description="Additional notes")
 
     model_config = {"extra": "forbid"}

@@ -64,6 +64,7 @@ def amp_cpu_block(amp_compute_die) -> CPUBlock:
 # Process node + identity
 # ---------------------------------------------------------------------------
 
+
 def test_process_node_present():
     nodes = load_process_nodes()
     assert "tsmc_n5" in nodes
@@ -93,6 +94,7 @@ def test_die_geometry(amp_compute_die):
 # ---------------------------------------------------------------------------
 # CPUBlock shape -- 192 ARM custom cores, NEON only, no SMT
 # ---------------------------------------------------------------------------
+
 
 def test_cpu_block_headline(amp_cpu_block):
     assert amp_cpu_block.total_effective_cores == 192
@@ -128,7 +130,7 @@ def test_cpu_block_l1_l2_larger_than_epyc(amp_cpu_block):
     """AmpereOne has larger L1 (64 KB) and L2 (2 MB) per core than
     any EPYC SKU in the catalog."""
     cluster = amp_cpu_block.core_clusters[0]
-    assert cluster.l1_kib_per_core == 64    # vs Zen 4's 32, Zen 5's 48
+    assert cluster.l1_kib_per_core == 64  # vs Zen 4's 32, Zen 5's 48
     assert cluster.l2_layout == L2Layout.PRIVATE_PER_CORE
     assert cluster.l2_kib_per_core == 2048  # vs all EPYCs' 1024
 
@@ -138,7 +140,7 @@ def test_cpu_block_slc_via_l3_field(amp_cpu_block):
     schema's chip-wide l3_total_kib field (semantically the LLC)."""
     mem = amp_cpu_block.memory
     assert mem.l3_present is True
-    assert mem.l3_total_kib == 65536        # 64 MiB SLC
+    assert mem.l3_total_kib == 65536  # 64 MiB SLC
 
 
 def test_cpu_block_8ch_ddr5_5200(amp_cpu_block):
@@ -147,7 +149,7 @@ def test_cpu_block_8ch_ddr5_5200(amp_cpu_block):
     mem = amp_cpu_block.memory
     assert mem.memory_type == MemoryType.DDR5
     assert mem.memory_controllers == 8
-    assert mem.memory_bus_bits == 512        # 8 channels * 64 bits
+    assert mem.memory_bus_bits == 512  # 8 channels * 64 bits
     assert mem.memory_bandwidth_gbps == pytest.approx(332.8)
 
 
@@ -157,12 +159,13 @@ def test_cpu_block_cmn700_mesh(amp_cpu_block):
     assert amp_cpu_block.noc.topology == CPUNoCTopology.MESH_2D
     assert amp_cpu_block.noc.mesh_rows == 12
     assert amp_cpu_block.noc.mesh_cols == 16
-    assert amp_cpu_block.noc.unit_count == 192    # 12 * 16
+    assert amp_cpu_block.noc.unit_count == 192  # 12 * 16
 
 
 # ---------------------------------------------------------------------------
 # Power + market
 # ---------------------------------------------------------------------------
+
 
 def test_power_envelope(amp):
     """350W TDP (graphs factory's value); legacy YAML cites 400W as
@@ -187,6 +190,7 @@ def test_market(amp):
 # Performance + cross-SKU comparisons
 # ---------------------------------------------------------------------------
 
+
 def test_performance_rollup(amp):
     """192 cores * 8 ops/cycle * 3.2 GHz = 4.92 TFLOPS FP32."""
     assert amp.performance.fp32_tflops == pytest.approx(4.92)
@@ -209,6 +213,7 @@ def test_ampereone_competitive_with_bergamo(all_products):
 # ---------------------------------------------------------------------------
 # Silicon-bin reconciliation
 # ---------------------------------------------------------------------------
+
 
 def test_silicon_bin_sums(amp_compute_die):
     """Sum within 1% of declared 55 B tx (55000 Mtx)."""

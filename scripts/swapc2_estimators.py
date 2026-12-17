@@ -922,11 +922,16 @@ def package_size(product: ComputeProduct, db: SourceDB | None = None) -> Package
         stacks = math.ceil(mem.memory_bus_bits / stack_bits.value)
         per_stack, ratio = _a100_ratios(db)
         interposer = die.die_size_mm2 + stacks * per_stack.value
-        edge = max(edge, math.floor(math.sqrt(interposer) * ratio.value + 0.5))
+        edge = max(edge, math.ceil(math.sqrt(interposer) * ratio.value))
         parts.append(
             f"interposer = die + {stacks} HBM stacks ({mem.memory_bus_bits} bits / "
             f"{stack_bits.key}) x {per_stack.value:g} mm2 ({per_stack.source}) = "
             f"{interposer:.1f} mm2; edge >= sqrt(interposer) x {ratio.value:g} ({ratio.source})"
+        )
+    if edge <= math.sqrt(die.die_size_mm2):
+        raise ValueError(
+            f"{product.id}: a {edge} mm body does not hold the "
+            f"{math.sqrt(die.die_size_mm2):.1f} mm die edge"
         )
     body_max = db.get(family.body_max)
     if edge > body_max.value:
@@ -973,7 +978,7 @@ def package_mass(product: ComputeProduct, size: SourcedDimensions, db=None) -> S
         (total,) = [o for o in db.find("mass", MASS_ANCHORS[0]) if o.variant is None]
         sink = db.get(f"{MASS_ANCHORS[0]}.mass.heat_sink@amd_pk1228_mdds_sfvd784")
         density = (total.value - sink.value) / e0**2
-        how = f"({total.key} - {sink.key}) / {e0:g} mm^2, a bare 23 mm FCBGA as the fcCSP proxy"
+        how = f"({total.key} - {sink.key}) / ({e0:g} mm)^2, a bare 23 mm FCBGA as the fcCSP proxy"
     else:
         t = min(max((size.length_mm - e0) / (e1 - e0), 0.0), 1.0)
         density = d0 + t * (d1 - d0)

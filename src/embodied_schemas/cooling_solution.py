@@ -78,9 +78,7 @@ class CoolingSolutionEntry(BaseModel):
     # Identity
     id: str = Field(
         ...,
-        description=(
-            "Unique id, e.g., 'passive_heatsink_large_30w', 'active_fan_100w'."
-        ),
+        description=("Unique id, e.g., 'passive_heatsink_large_30w', 'active_fan_100w'."),
     )
     name: str = Field(..., description="Human-readable name")
     cooling_mechanism: CoolingMechanism = Field(
@@ -222,24 +220,28 @@ class CoolingSolutionEntry(BaseModel):
     # v14 additive fields are left out of dumps while unset (``serialization``).
     @model_serializer(mode="wrap")
     def _omit_unset_additions(self, handler: SerializerFunctionWrapHandler):
-        return omit_if_default(self, handler, (
-            "surface_c_max",
-            "max_height_mm",
-            "dimensions_mm",
-            "volume_cm3",
-            "parasitic_power_w",
-            "mass_g_per_w",
-            "volume_cm3_per_w",
-            "cost_usd_per_w",
-            "sizing_source",
-            "basis",
-            "sink_to_ambient",
-            "convection_correlation",
-            "thermal_capacitance_j_per_c",
-            "material",
-            "tim_resistance_c_per_w",
-            "tim_specific_resistance_k_cm2_per_w",
-        ))
+        return omit_if_default(
+            self,
+            handler,
+            (
+                "surface_c_max",
+                "max_height_mm",
+                "dimensions_mm",
+                "volume_cm3",
+                "parasitic_power_w",
+                "mass_g_per_w",
+                "volume_cm3_per_w",
+                "cost_usd_per_w",
+                "sizing_source",
+                "basis",
+                "sink_to_ambient",
+                "convection_correlation",
+                "thermal_capacitance_j_per_c",
+                "material",
+                "tim_resistance_c_per_w",
+                "tim_specific_resistance_k_cm2_per_w",
+            ),
+        )
 
     @model_validator(mode="after")
     def _has_a_rating(self) -> "CoolingSolutionEntry":
