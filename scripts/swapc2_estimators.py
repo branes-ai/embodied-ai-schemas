@@ -853,7 +853,7 @@ PCIE_LANES = {"h64": 0, "t64": 0, "t128": 4, "t256": 8, "t512": 8, "t768": 16}
 CONTROL_IO = ("ospi_x8", "jtag", "oscillator", "reset_and_power_control", "uart", "i2c")
 #: Assumptions with no source, flagged in every value they shape.
 GPIO_BALLS = 16  # general-purpose I/O to the carrier (camera triggers, interrupts, enables)
-DIE_CLEARANCE_MM = 1.0  # substrate past the die edge, per side, when the die sets the body
+DIE_CLEARANCE_MM = 1.0  # substrate past the die edge, per side: the owner's choice (2026-12-17)
 
 
 @dataclass(frozen=True)
@@ -1020,9 +1020,7 @@ def package_size(product: ComputeProduct, db: SourceDB | None = None) -> Package
     die_min = math.ceil(math.sqrt(die.die_size_mm2) + 2 * DIE_CLEARANCE_MM)
     if not family.interposer and die_min > edge:
         edge = die_min
-        parts.append(
-            f"die-limited: edge = ceil(die edge + 2 x {DIE_CLEARANCE_MM:g} mm, assumed) = {edge}"
-        )
+        parts.append(f"die-limited: edge = ceil(die edge + 2 x {DIE_CLEARANCE_MM:g} mm) = {edge}")
     interposer = None
     if family.interposer:
         if not hbm:
@@ -1051,10 +1049,10 @@ def package_size(product: ComputeProduct, db: SourceDB | None = None) -> Package
         confidence=DataConfidence.THEORETICAL,
         source=f"{PACKAGE_SIZE} ({product.packaging.package_type}): " + "; ".join(parts),
         notes=(
-            "square full-array body; the package family (2026-12-16) and the I/O per tier "
-            "(2026-12-17) are the project owner's choices; a pin budget, not a pinout: "
-            f"{GPIO_BALLS} GPIO and the {DIE_CLEARANCE_MM:g} mm die clearance are unsourced "
-            "assumptions"
+            "square full-array body; the package family (2026-12-16), the I/O per tier and "
+            f"the {DIE_CLEARANCE_MM:g} mm die clearance (2026-12-17) are the project owner's "
+            f"choices; a pin budget, not a pinout: the {GPIO_BALLS} GPIO are an unsourced "
+            "assumption"
         ),
         observations=list(dict.fromkeys(keys)),
     )

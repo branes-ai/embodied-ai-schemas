@@ -711,9 +711,9 @@ swapc2:
         / nvidia_ga100_package.hbm_stacks@nvidia_2020_ampere_in_depth) = 778.1 mm2; edge >= sqrt(interposer)
         x 1.375 (nvidia_ga100_package.body_size@techsearch_imaps_2025_hpc_packaging / sqrt(nvidia_ga100_package.area.interposer@techsearch_imaps_2025_hpc_packaging));
         height = hailo_8.height@hailo_8_datasheet'
-      notes: 'square full-array body; the package family (2026-12-16) and the I/O per tier (2026-12-17) are
-        the project owner''s choices; a pin budget, not a pinout: 16 GPIO and the 1 mm die clearance are unsourced
-        assumptions'
+      notes: 'square full-array body; the package family (2026-12-16), the I/O per tier and the 1 mm die clearance
+        (2026-12-17) are the project owner''s choices; a pin budget, not a pinout: the 16 GPIO are an unsourced
+        assumption'
       observations:
       - amkor_fcbga.die_edge.max@amkor_fcbga_ds831
       - amkor_fcbga.body_size.max@amkor_fcbga_ds831

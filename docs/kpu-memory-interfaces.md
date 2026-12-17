@@ -269,7 +269,8 @@ from `data/sources/observations/ic_packages.yaml` and `ic_pins.yaml`:
 
 This is a pin budget, not a pinout. The power and ground share comes from two SoCs of one
 family and is held flat past 128 bits, so the T256, T512 and T64 x16 sit outside the anchors.
-The 16 GPIO and the 1 mm die clearance are not sourced.
+The 16 GPIO are not sourced. The 1 mm die clearance is the project owner's choice (2026-12-17):
+no published rule was found.
 
 ## Not covered yet
 
