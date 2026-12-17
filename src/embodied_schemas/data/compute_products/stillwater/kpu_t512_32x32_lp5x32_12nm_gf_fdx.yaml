@@ -528,6 +528,15 @@ swapc2:
         height = hailo_8.height@hailo_8_datasheet'
       notes: square full-array body; the package family is the project owner's choice (2026-12-16), the ball
         count a two-SoC line, not a pinout
+      observations:
+      - amkor_fcbga.die_edge.max@amkor_fcbga_ds831
+      - amkor_fcbga.body_size.max@amkor_fcbga_ds831
+      - ti_am69a.ball_pitch@ti_am69a_datasheet
+      - hailo_8.height@hailo_8_datasheet
+      - ti_tda4vm.ball_count@ti_tda4vm_datasheet
+      - ti_tda4vm.memory_bus_width@ti_tda4vm_datasheet
+      - ti_am69a.ball_count@ti_am69a_datasheet
+      - ti_am69a.memory_bus_width@ti_am69a_datasheet
   weight:
     mass_g:
       value: 50.79
@@ -537,6 +546,11 @@ swapc2:
         / amd_sfvd784.body_size@amd_ug116_packaging^2 (23 mm) and amd_flvx1924.mass@amd_pk1108_mdds_flvx1924
         / amd_flvx1924.body_size@amd_ug116_packaging^2 (45 mm); body from package_size_v1'
       notes: package without the cooling solution; AMD's lids are copper
+      observations:
+      - amd_sfvd784.mass@amd_pk1228_mdds_sfvd784
+      - amd_sfvd784.body_size@amd_ug116_packaging
+      - amd_flvx1924.mass@amd_pk1108_mdds_flvx1924
+      - amd_flvx1924.body_size@amd_ug116_packaging
 confidence: theoretical
 to_be_validated:
 - GF 12FDX has no volume-production date in the catalog, so the prevailing-node rule cannot

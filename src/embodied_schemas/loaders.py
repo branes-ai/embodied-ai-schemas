@@ -696,6 +696,14 @@ def load_pipelines(data_dir: Path | None = None) -> dict[str, PipelineEntry]:
     return load_all_from_directory(data_dir / "pipelines", PipelineEntry)
 
 
+def _safe(loader, data_dir: Path) -> dict:
+    """``loader(data_dir)``, or {} when a file fails (per-file errors are reported apart)."""
+    try:
+        return loader(data_dir)
+    except Exception:
+        return {}
+
+
 def validate_data_integrity(data_dir: Path | None = None) -> list[str]:
     """Validate all data files and return a list of errors.
 
@@ -767,13 +775,17 @@ def validate_data_integrity(data_dir: Path | None = None) -> list[str]:
     # errors fail integrity; warnings (illustrative layouts) do not.
     errors.extend(check_board_layout(products, components)[0])
 
-    # The source database behind estimated values (data/sources/).
+    # The source database behind estimated values (data/sources/), and the
+    # observation keys sourced values cite resolving in it.
     if (data_dir / "sources").is_dir():
-        from embodied_schemas.sources import load_source_db
+        from embodied_schemas.sources import check_observation_links, load_source_db
 
         try:
-            load_source_db(data_dir)
+            db = load_source_db(data_dir)
         except Exception as e:
             errors.append(f"{data_dir / 'sources'}: {e}")
+        else:
+            for entries in (products, components, _safe(load_cooling_solutions, data_dir)):
+                errors.extend(check_observation_links(entries, db))
 
     return errors

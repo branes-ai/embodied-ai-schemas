@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.63.0] - 2026-12-16
+
+Typed provenance: a sourced value names the source-DB observations it rests on, and integrity validation resolves them. Until now the link from a catalog value to its quoted figures was only the free-text `source` string, and a renamed or deleted observation broke a test, not validation.
+
+### Added
+
+- **`observations: list[str]` on `SourcedValue` and `SourcedDimensions`** (optional, default empty): the keys (`<subject>.<quantity>[.<variant>]@<source_id>`) of the observations a value rests on directly. The format is checked and a duplicate key is refused.
+- **`sources.check_observation_links(entries, db)`**, run by `validate_data_integrity` over compute products, board components and cooling solutions: every listed key must be an observation in `data/sources/`, or the error names the value's path and the key.
+- **The estimators fill it** on all 102 values they write: `silicon_cost_v1` (the node's wafer price and D0), `atp_cost_v1` (those plus the ATP fraction), `package_size_v1` (the family limits, pitch and height, the TI ball-line anchors, and for the T768 the HBM3 stack width and the A100 package figures) and `package_mass_v1` (the AMD mass and body anchors). `products --check` and `packages --check` hold them.
+- `tests/test_observation_links.py`.
+
+### Not done
+
+- **Hand-entered values are not linked.** Datasheet values typed into product YAMLs keep their free-text `source`; they gain links only as their figures are recorded in `data/sources/`.
+- **Direct inputs only.** A value lists the observations its estimator reads, not those behind them: a D0 `derived_from` other observations is listed alone, and a package mass does not repeat the observations behind the size it is computed from.
+- **Cooling solutions** carry their sizing provenance in `sizing_source` (a string), not in sourced values, so they gain no links here.
+
 ## [0.62.0] - 2026-12-16
 
 A package size and mass for each of the 20 KPU chips (RFC 0001 S2, "Package size: from die area and package type"). The package family is the project owner's choice per tier: fcCSP on the H64 and T64, a lidded FCBGA on the T128 to T512, and a CoWoS-class interposer on the HBM3 T768.

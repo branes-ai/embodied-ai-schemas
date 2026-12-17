@@ -44,11 +44,12 @@ verdict-first fit check against a capability tier live downstream
 from __future__ import annotations
 
 import math
+import re
 from collections.abc import Mapping
 from enum import Enum
 from typing import TYPE_CHECKING
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from embodied_schemas.process_node import DataConfidence
 
@@ -72,6 +73,25 @@ class ValueBasis(str, Enum):
     ESTIMATED = "estimated"
 
 
+#: An observation key in the source DB (``embodied_schemas.sources``):
+#: ``<subject>.<quantity>[.<variant>]@<source_id>``.
+OBSERVATION_KEY = re.compile(r"^[a-z0-9_]+(\.[a-z0-9_]+)+@[a-z0-9_]+$")
+
+_OBSERVATIONS_DESCRIPTION = (
+    "Source-DB observation keys (<subject>.<quantity>[.<variant>]@<source_id>) the value "
+    "rests on directly; validate_data_integrity resolves each one"
+)
+
+
+def _check_observation_keys(keys: list[str]) -> list[str]:
+    bad = [k for k in keys if not OBSERVATION_KEY.match(k)]
+    if bad:
+        raise ValueError(f"not observation keys: {bad}")
+    if len(set(keys)) != len(keys):
+        raise ValueError(f"duplicate observation keys: {keys}")
+    return keys
+
+
 class SourcedValue(BaseModel):
     """A SWaP-C² quantity with its provenance. The unit is fixed by the field
     that holds it (``mass_g`` is grams, ``unit_price_1_usd`` is USD, ...)."""
@@ -83,8 +103,11 @@ class SourcedValue(BaseModel):
         ..., min_length=1, description="Citation, or estimator id + version for 'estimated'"
     )
     notes: str = ""
+    observations: list[str] = Field(default_factory=list, description=_OBSERVATIONS_DESCRIPTION)
 
     model_config = {"extra": "forbid"}
+
+    _observation_keys = field_validator("observations")(_check_observation_keys)
 
 
 class SourcedDimensions(BaseModel):
@@ -97,8 +120,11 @@ class SourcedDimensions(BaseModel):
     confidence: DataConfidence
     source: str = Field(..., min_length=1)
     notes: str = ""
+    observations: list[str] = Field(default_factory=list, description=_OBSERVATIONS_DESCRIPTION)
 
     model_config = {"extra": "forbid"}
+
+    _observation_keys = field_validator("observations")(_check_observation_keys)
 
     @property
     def footprint_mm2(self) -> float:

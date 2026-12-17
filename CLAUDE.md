@@ -178,6 +178,9 @@ the earliest specification at the port's rate (`data/interface-specs/`, one sour
 A KPU chip's package family is `packaging.package_type` (the owner's per-tier choice: `fccsp`,
 `fcbga_lidded`, `cowos_s`); `scripts/swapc2_estimators.py packages` writes its estimated size and
 mass (`package_size_v1`, `package_mass_v1`) from `observations/ic_packages.yaml`.
+A sourced value (`SourcedValue`, `SourcedDimensions`) lists the observation keys it rests on in
+`observations`; `validate_data_integrity` resolves each against `data/sources/`, and the estimators
+fill them on every value they write.
 
 ### Adding Models
 
