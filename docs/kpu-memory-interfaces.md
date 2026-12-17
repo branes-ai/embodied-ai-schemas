@@ -220,39 +220,56 @@ The package family is the project owner's choice (2026-12-16), stated per tier i
 | T768 | `cowos_s` | a CoWoS-class silicon interposer, which HBM3 needs |
 
 `scripts/swapc2_estimators.py packages` writes `swapc2.size.dimensions_mm`
-(`package_size_v1`) and `swapc2.weight.mass_g` (`package_mass_v1`), all `estimated`,
-from `data/sources/observations/ic_packages.yaml`:
+(`package_size_v2`) and `swapc2.weight.mass_g` (`package_mass_v1`), all `estimated`,
+from `data/sources/observations/ic_packages.yaml` and `ic_pins.yaml`:
 
-- **Balls** grow with the off-package memory width along the line through TI's two 16 nm
-  FCBGA SoCs: TDA4VM, 827 balls with 32-bit LPDDR4, and AM69A, 1414 with 128-bit. HBM on
-  the interposer adds no balls.
+- **Signal balls** are a pin budget. Each interface's balls are counted from a signal table:
+  - **LPDDR5 / 5X:** 37 per x16 channel (CK pair, CA[6:0], CS0 and CS1, DQ[15:0], DMI[1:0],
+    two WCK and two RDQS pairs: AMD UG863), plus one RESET_n per device, taken as one per
+    64 bits. HBM is on the interposer and takes no balls.
+  - **I/O:** the project owner's choice for each tier (2026-12-17). Every tier has the T64
+    module's edge set: 4 CSI-2 4-lane receive ports (11 balls each), 1 USB 3 (6 + a 4-ball
+    SuperSpeed lane) and 1 GbE (RGMII 12 + MDIO 2). The T128 adds PCIe Gen4 x4, the T256
+    and T512 x8, and the T768 x16, at 4 balls a lane plus a clock pair and a calibration
+    resistor per link. These counts come from the TI TDA4VM signal tables.
+  - **Control:** boot flash (OSPI, 14), JTAG (6), oscillator (2), reset and power control
+    (6), UART (2) and I2C (2), also from the TDA4VM tables. 16 GPIO are assumed.
+- **Power, ground and reserved balls** are a share of all balls, taken from the two TI 16 nm
+  FCBGA SoCs whose every ball is accounted for:
+  - TDA4VM: 344 power and ground and 17 reserved of 827, or 43.7 %, with 32-bit memory.
+  - AM69A: 780 and 38 of 1414, or 57.9 %, with 128-bit memory.
+
+  The share is interpolated in memory width between them and held at the end values outside
+  that range. Balls = signal balls / (1 - share).
 - **Body:** the full array that holds the balls, `(ceil(sqrt(balls)) + 1) x pitch`, to the
   mm, which gives back both TI bodies (24 and 31 mm). The pitch is 0.4 mm for fcCSP
-  (MediaTek Genio 1200) and 0.8 mm for FCBGA (the TI parts).
+  (MediaTek Genio 1200) and 0.8 mm for FCBGA (the TI parts). The body is at least the die
+  edge plus 1 mm a side (assumed).
 - **2.5D:** the interposer is the die plus A100's interposer area per HBM site,
-  (1600 - 826) / 6 = 129 mm2, and the body at least the interposer edge times A100's
-  55 mm substrate / 40 mm interposer edge ratio.
+  (1600 - 826) / 6 = 129 mm2. The body is at least the interposer edge times A100's
+  55 mm substrate / 40 mm interposer edge ratio, rounded up.
 - **Height:** JCET's fcLCSP maximum (1.40 mm) and Hailo-8's heat-spreader FCBGA nominal
   (2.476 mm).
-- **Mass:** body area times the areal mass of AMD packages with a declared mass, interpolated
-  between a 23 mm and a 45 mm lidded package and held at the ends. fcCSP uses the 23 mm
-  package without its copper heat sink, as no fcCSP mass is sourced.
-- **Limits:** a die past the family's OSAT die limit (Amkor: 16 mm fcCSP, 31 mm FCBGA) or a
-  body past its body limit is refused.
+- **Mass:** body area times the areal mass of AMD packages with a declared mass,
+  interpolated between a 23 mm and a 45 mm lidded package and held at the ends. fcCSP uses
+  the 23 mm package without its copper heat sink, as no fcCSP mass is sourced.
+- **Limits:** a die past the family's OSAT die limit (Amkor: 16 mm fcCSP, 31 mm FCBGA), or a
+  body past its body limit, is refused.
 
-| SKU | Package | Body (mm) | Mass (g) |
-|---|---|---|---|
-| H64, T64 x4 | fcCSP | 13 x 13 x 1.40 | 0.83 |
-| T64 x8 | fcCSP | 16 x 16 x 1.40 | 1.26 |
-| T64 x16 | fcCSP | 19 x 19 x 1.40 | 1.77 |
-| T128 | lidded FCBGA | 31 x 31 x 2.476 | 13.97 |
-| T256 | lidded FCBGA | 38 x 38 x 2.476 | 25.17 |
-| T512 | lidded FCBGA | 50 x 50 x 2.476 | 50.79 |
-| T768 | CoWoS-S | 39 x 39 x 2.476 | 27.14 |
+| SKU | Package | Balls | Body (mm) | Mass (g) |
+|---|---|---|---|---|
+| H64 | fcCSP | 514 | 10 x 10 x 1.40 | 0.49 |
+| T64 x4 | fcCSP | 514 | 10 / 11 / 12 x 1.40 (7 / 16 / 12 nm; the die sets 16 and 12 nm) | 0.49 / 0.59 / 0.71 |
+| T64 x8 | fcCSP | 983 | 13 x 13 x 1.40 | 0.83 |
+| T64 x16 | fcCSP | 1690 | 17 x 17 x 1.40 | 1.42 |
+| T128 | lidded FCBGA | 1028 | 27 x 27 x 2.476 | 9.40 |
+| T256 | lidded FCBGA | 1773 | 35 x 35 x 2.476 | 19.83 |
+| T512 | lidded FCBGA | 3187 | 46 x 46 x 2.476 | 42.99 |
+| T768 | CoWoS-S | 325 | 39 x 39 x 2.476 (the interposer sets it) | 27.14 |
 
-The ball count is a two-SoC line, not a pinout: the KPU's own I/O, power and ground
-balls are not counted. The body does not depend on the node, so a SKU's three nodes share
-one package.
+This is a pin budget, not a pinout. The power and ground share comes from two SoCs of one
+family and is held flat past 128 bits, so the T256, T512 and T64 x16 sit outside the anchors.
+The 16 GPIO and the 1 mm die clearance are not sourced.
 
 ## Not covered yet
 

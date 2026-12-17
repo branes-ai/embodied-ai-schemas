@@ -512,7 +512,7 @@ def test_price_fit_skips_heatsinks_without_full_envelope():
 
 
 # ---------------------------------------------------------------------------
-# package_size_v1 / package_mass_v1
+# package_size_v2 / package_mass_v1
 # ---------------------------------------------------------------------------
 
 from embodied_schemas.loaders import load_compute_products  # noqa: E402
@@ -522,17 +522,65 @@ _KPUS = sorted(p for p in _PRODUCTS if p.startswith("kpu_"))
 
 
 class TestPackages:
-    def test_ball_line_runs_through_both_ti_anchors(self):
-        a, b = est.ball_line(est.source_db())
-        assert a.value + b.value * 32 == pytest.approx(827, abs=0.01)
-        assert a.value + b.value * 128 == pytest.approx(1414, abs=0.01)
-
-    @pytest.mark.parametrize("bits, body", [(32, 24), (128, 31)])
-    def test_full_array_rule_reproduces_the_ti_bodies(self, bits, body):
+    @pytest.mark.parametrize("subject, body", [("ti_tda4vm", 24), ("ti_am69a", 31)])
+    def test_full_array_rule_reproduces_the_ti_bodies(self, subject, body):
         """(ceil(sqrt(balls)) + 1) x 0.8 mm, to the mm, is each anchor's stated body."""
-        a, b = est.ball_line(est.source_db())
-        n = math.ceil(math.sqrt(math.ceil(a.value + b.value * bits)))
+        db = est.source_db()
+        (balls,) = [o for o in db.find("ball_count", subject) if o.variant is None]
+        n = math.ceil(math.sqrt(balls.value))
         assert math.floor((n + 1) * 0.8 + 0.5) == body
+
+    @pytest.mark.parametrize(
+        "bits, share",
+        [(0, 361 / 827), (32, 361 / 827), (80, (361 / 827 + 818 / 1414) / 2), (512, 818 / 1414)],
+    )
+    def test_non_signal_share_runs_between_the_ti_anchors(self, bits, share):
+        """(power + ground + reserved) / all balls: 361 of 827 at 32 bits, 818 of 1414 at
+        128, interpolated between them and held outside."""
+        assert est.non_signal_share(est.source_db(), bits)[0] == pytest.approx(share)
+
+    def test_t64_x4_pin_budget(self):
+        b = est.pin_budget(_PRODUCTS["kpu_t64_32x32_lp5x4_16nm_tsmc_ffp"])
+        assert b.signals == {
+            "memory": 4 * 37 + 1,  # four x16 LPDDR5 channels, one RESET_n
+            "edge_io": 4 * 11 + (6 + 4) + (12 + 2),  # 4 CSI-2 x4, USB 3, RGMII + MDIO
+            "control": 14 + 6 + 2 + 6 + 2 + 2,
+            "gpio": est.GPIO_BALLS,
+        }
+        share = est.non_signal_share(est.source_db(), 64)[0]
+        assert b.balls == math.ceil(265 / (1 - share))
+
+    @pytest.mark.parametrize(
+        "pid, lanes",
+        [
+            ("kpu_t64_32x32_lp5x8_16nm_tsmc_ffp", 0),
+            ("kpu_t128_32x32_lp5x8_16nm_tsmc_ffp", 4),
+            ("kpu_t256_32x32_lp5x16_16nm_tsmc_ffp", 8),
+            ("kpu_t512_32x32_lp5x32_7nm_tsmc_hpc", 8),
+            ("kpu_t768_16x8_hbm3x16_7nm_tsmc_hpc", 16),
+        ],
+    )
+    def test_pcie_lanes_per_tier(self, pid, lanes):
+        """The owner's I/O choice (2026-12-17): PCIe Gen4 x4 / x8 / x8 / x16 from the T128."""
+        b = est.pin_budget(_PRODUCTS[pid])
+        assert b.signals.get("pcie", 0) == (lanes * 4 + 3 if lanes else 0)
+
+    def test_hbm_memory_takes_no_balls(self):
+        b = est.pin_budget(_PRODUCTS["kpu_t768_16x8_hbm3x16_7nm_tsmc_hpc"])
+        assert "memory" not in b.signals
+
+    def test_edge_io_is_the_t64_modules_interfaces(self):
+        """Every tier's edge set is the I/O the T64 module concept declares."""
+        module = _PRODUCTS["branes_kpu_t64_module_16nm_tsmc_ffp"]
+        assert module.interfaces.camera_csi == est.EDGE_IO["csi2_dphy_rx_x4"]
+        assert module.interfaces.usb3 == est.EDGE_IO["usb3"]
+        assert module.interfaces.ethernet is not None and est.EDGE_IO["gbe"] == 1
+
+    def test_a_bus_of_part_channels_is_refused(self):
+        product = _PRODUCTS["kpu_t64_32x32_lp5x4_16nm_tsmc_ffp"].model_copy(deep=True)
+        est._kpu_memory(product).memory_bus_bits = 40
+        with pytest.raises(ValueError, match="whole x16 channels"):
+            est.pin_budget(product)
 
     def test_a100_ratios(self):
         per_stack, ratio = est._a100_ratios(est.source_db())
@@ -593,11 +641,21 @@ class TestPackages:
         with pytest.raises(ValueError, match="die_edge.max"):
             est.package_size(product)
 
-    def test_a_body_smaller_than_its_die_is_refused(self):
+    def test_a_die_larger_than_the_ball_array_sets_the_body(self):
         product = _PRODUCTS["kpu_t64_32x32_lp5x4_16nm_tsmc_ffp"].model_copy(deep=True)
-        product.dies[0].die_size_mm2 = 200.0  # 14.1 mm edge: within fcCSP, past the 13 mm body
-        with pytest.raises(ValueError, match="does not hold"):
-            est.package_size(product)
+        product.dies[0].die_size_mm2 = 200.0  # 14.1 mm edge, past the 10 mm ball array
+        size = est.package_size(product).dims
+        assert size.length_mm == math.ceil(math.sqrt(200.0) + 2 * est.DIE_CLEARANCE_MM)
+        assert "die-limited" in size.source
+
+    def test_the_catalog_has_die_limited_bodies(self):
+        """The T64 x4 needs 514 balls (10 mm), but its 12 and 16 nm dies set larger bodies."""
+        for pid, edge in [
+            ("kpu_t64_32x32_lp5x4_7nm_tsmc_hpc", 10),
+            ("kpu_t64_32x32_lp5x4_16nm_tsmc_ffp", 11),
+            ("kpu_t64_32x32_lp5x4_12nm_gf_fdx", 12),
+        ]:
+            assert _PRODUCTS[pid].swapc2.size.dimensions_mm.length_mm == edge
 
     def test_t768_body_rounds_the_interposer_minimum_up(self):
         db = est.source_db()

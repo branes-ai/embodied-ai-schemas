@@ -1,0 +1,93 @@
+# IC pin budgets (embodied_schemas.sources): inputs to package_size_v2
+# (scripts/swapc2_estimators.py), which counts a KPU chip's balls from its interfaces.
+#
+# A signal count is the number of controller-side balls one instance of the interface takes,
+# counted from the source's signal table (the quote is the table's title or row; the notes list
+# what was counted). The power, ground and reserved counts are the balls the TI datasheets list
+# under PWR, GND and CAP (Power Supply Signal Description) and as reserved; with the signal
+# balls they account for every ball of both packages (827 and 1414).
+
+# --- Memory: LPDDR5 / LPDDR5X ---------------------------------------------------
+- {subject: lpddr5_x16_channel, category: interface, quantity: signal_count, value: 37,
+   unit: count, as_of: "2026-06", basis: datasheet, source_id: amd_ug863_lpddr5_signals,
+   quote: "LPDDR5/5x Signal Definitions",
+   notes: "One x16 channel (the _A rows): CK_T[C] 2, CA[6:0] 7, CS0 1, CS1 1 (dual rank),
+     DQ[15:0] 16, DMI[1:0] 2, WCK[1:0]_T[C] 4, RDQS[1:0]_T[C] 4. Widths from the bracket ranges."}
+- {subject: lpddr5_device, category: interface, quantity: signal_count, value: 1, unit: count,
+   as_of: "2026-06", basis: datasheet, source_id: amd_ug863_lpddr5_signals,
+   quote: "Reset (one per LPDDR5/5x device)",
+   notes: "RESET_n. ZQ, also per device, is a DRAM ball to a resistor, not a controller ball."}
+
+# --- Peripheral interfaces: TI TDA4VM (16 nm) signal tables -----------------------
+- {subject: csi2_dphy_rx_x4, category: interface, quantity: signal_count, value: 11, unit: count,
+   as_of: "2026-06", basis: datasheet, source_id: ti_tda4vm_datasheet,
+   quote: "Table 5-109. CSI0 Signal Descriptions",
+   notes: "Receive side of one 4-lane port: CSI0_RXCLKP/N, CSI0_RXP0-3, CSI0_RXN0-3, CSI0_RXRCALIB.
+     The CSI0_TX* signals (a transmit port) are not counted."}
+- {subject: usb2_port, category: interface, quantity: signal_count, value: 6, unit: count,
+   as_of: "2026-06", basis: datasheet, source_id: ti_tda4vm_datasheet,
+   quote: "Table 5-76. USB0 Signal Descriptions",
+   notes: "USB0_DP, USB0_DM, USB0_VBUS, USB0_ID, USB0_DRVVBUS, USB0_RCALIB. A USB 3 port adds a
+     SuperSpeed SERDES lane (serdes_lane)."}
+- {subject: usb3_superspeed, category: interface, quantity: signal_count, value: 4, unit: count,
+   as_of: "2026-06", basis: datasheet, source_id: ti_tda4vm_datasheet,
+   quote: "The SerDes USB interfaces are compliant with the USB3.1 SuperSpeed Transmitter and Receiver",
+   notes: "The SuperSpeed pairs ride one SERDES lane: TX_P/N and RX_P/N (Table 5-78)."}
+- {subject: serdes_lane, category: interface, quantity: signal_count, value: 4, unit: count,
+   as_of: "2026-06", basis: datasheet, source_id: ti_tda4vm_datasheet,
+   quote: "Table 5-78. SERDES0 Signal Descriptions",
+   notes: "Per lane: SERDES0_TX0_P/N and SERDES0_RX0_P/N. TI's SERDES is PCIe Gen3; a Gen4 lane is
+     the same two differential pairs."}
+- {subject: serdes_link, category: interface, quantity: signal_count, value: 3, unit: count,
+   as_of: "2026-06", basis: datasheet, source_id: ti_tda4vm_datasheet,
+   quote: "Table 5-78. SERDES0 Signal Descriptions",
+   notes: "Per SERDES (link): PCIE_REFCLK0P/N and SERDES0_REXT."}
+- {subject: rgmii, category: interface, quantity: signal_count, value: 12, unit: count,
+   as_of: "2026-06", basis: datasheet, source_id: ti_tda4vm_datasheet,
+   quote: "Table 5-61. CPSW2G0 Signal Descriptions",
+   notes: "MCU_RGMII1_TXC, _TX_CTL, _TD0-3, _RXC, _RX_CTL, _RD0-3. The RMII signals share these balls."}
+- {subject: mdio, category: interface, quantity: signal_count, value: 2, unit: count,
+   as_of: "2026-06", basis: datasheet, source_id: ti_tda4vm_datasheet,
+   quote: "Table 5-60. MDIO0 Signal Descriptions", notes: "MCU_MDIO0_MDC, MCU_MDIO0_MDIO."}
+- {subject: ospi_x8, category: interface, quantity: signal_count, value: 14, unit: count,
+   as_of: "2026-06", basis: datasheet, source_id: ti_tda4vm_datasheet,
+   quote: "Table 5-83. OSPI0 Signal Descriptions",
+   notes: "Boot flash: MCU_OSPI0_CLK, _D0-7, _DQS, _LBCLKO, _ECC_FAIL, _RESET_OUT0, _RESET_OUT1."}
+- {subject: jtag, category: interface, quantity: signal_count, value: 6, unit: count,
+   as_of: "2026-06", basis: datasheet, source_id: ti_tda4vm_datasheet,
+   quote: "Table 5-115. JTAG Signal Descriptions", notes: "TCK, TDI, TDO, TMS, EMU0, EMU1."}
+- {subject: oscillator, category: interface, quantity: signal_count, value: 2, unit: count,
+   as_of: "2026-06", basis: datasheet, source_id: ti_tda4vm_datasheet,
+   quote: "Table 5-119. Clock1 Signal Descriptions", notes: "OSC1_XI, OSC1_XO."}
+- {subject: reset_and_power_control, category: interface, quantity: signal_count, value: 6,
+   unit: count, as_of: "2026-06", basis: datasheet, source_id: ti_tda4vm_datasheet,
+   quote: "MAIN Domain external warm reset request input",
+   notes: "One domain's set from the System0 table: PORz, PORz_OUT, RESETSTATz, RESET_REQz (the
+     MCU domain's names), SAFETY_ERRORn and PMIC_POWER_EN1."}
+- {subject: uart, category: interface, quantity: signal_count, value: 2, unit: count,
+   as_of: "2026-06", basis: datasheet, source_id: ti_tda4vm_datasheet,
+   quote: "Table 5-48. UART0 Signal Descriptions",
+   notes: "UART0_TXD, UART0_RXD (no modem lines)."}
+- {subject: i2c, category: interface, quantity: signal_count, value: 2, unit: count,
+   as_of: "2026-06", basis: datasheet, source_id: ti_tda4vm_datasheet,
+   quote: "Table 5-10. I2C0 Signal Descriptions", notes: "I2C0_SCL, I2C0_SDA."}
+
+# --- Power, ground and reserved balls of the two TI packages ----------------------
+- {subject: ti_tda4vm, category: ic_package, quantity: ball_count, variant: power_ground,
+   value: 344, unit: count, as_of: "2026-06", basis: datasheet, source_id: ti_tda4vm_datasheet,
+   quote: "Table 5-124. Power Supply Signal Description",
+   notes: "Balls listed with pin type PWR (143), GND (191) and CAP (10)."}
+- {subject: ti_tda4vm, category: ic_package, quantity: ball_count, variant: reserved, value: 17,
+   unit: count, as_of: "2026-06", basis: datasheet, source_id: ti_tda4vm_datasheet,
+   quote: "These balls must be left unconnected.",
+   notes: "Table 5-127: the 17 balls before this sentence. With 466 signal balls and the
+     power and ground, every one of the 827 balls is accounted for."}
+- {subject: ti_am69a, category: ic_package, quantity: ball_count, variant: power_ground,
+   value: 780, unit: count, as_of: "2026-08", basis: datasheet, source_id: ti_am69a_datasheet,
+   quote: "Table 5-120. Power Supply Signal Descriptions",
+   notes: "Balls listed with pin type PWR (297), GND (477) and CAP (6)."}
+- {subject: ti_am69a, category: ic_package, quantity: ball_count, variant: reserved, value: 38,
+   unit: count, as_of: "2026-08", basis: datasheet, source_id: ti_am69a_datasheet,
+   quote: "These balls must be left unconnected.",
+   notes: "Table 5-122 (titled AHP; the package is ALY): 38 balls. With 596 signal balls and the
+     power and ground, every one of the 1414 balls is accounted for."}
