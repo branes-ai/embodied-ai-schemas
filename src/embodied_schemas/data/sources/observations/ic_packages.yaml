@@ -1,4 +1,4 @@
-# IC packages (embodied_schemas.sources): inputs to package_size_v1 and package_mass_v1
+# IC packages (embodied_schemas.sources): inputs to package_size_v2 and package_mass_v1
 # (scripts/swapc2_estimators.py), which size and weigh the KPU chips' packages.
 
 # --- Package families: limits --------------------------------------------------
@@ -19,7 +19,7 @@
    as_of: "2022-11", basis: datasheet, source_id: jcet_fccsp_brochure,
    quote: "Maximum overall height of 1.40mm (fcLCSP); 1.20mm (fcTCSP); 1.00mm (fcVCSP); 0.65mm (fcLGA)"}
 
-# --- Ball count against memory width: two 16 nm FCBGA SoCs of one family -----
+# --- Two 16 nm FCBGA SoCs of one family: totals and memory widths (the pin-budget anchors) -----
 # Both are full arrays at 0.8 mm: 827 of (24 / 0.8 - 1)^2 = 841 and 1414 of 38^2 = 1444.
 - {subject: ti_tda4vm, category: ic_package, quantity: ball_count, value: 827, unit: count, as_of: "2026-06",
    basis: datasheet, source_id: ti_tda4vm_datasheet, quote: "24 mm × 24 mm, 0.8-mm pitch, 827-pin FCBGA"}

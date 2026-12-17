@@ -445,34 +445,54 @@ swapc2:
       - osat_atp.atp_cost_fraction@cset_2020_ai_chips
   size:
     dimensions_mm:
-      length_mm: 19.0
-      width_mm: 19.0
+      length_mm: 17.0
+      width_mm: 17.0
       height_mm: 1.4
       basis: estimated
       confidence: theoretical
-      source: 'package_size_v1 (fccsp): balls = 631.33 + 6.1146 x 256 memory bits = 2197 (intercept of balls
-        = a + b x memory bits through ti_tda4vm.ball_count / memory_bus_width, ti_am69a.ball_count / memory_bus_width);
-        full array n = 47, edge = (n + 1) x 0.4 mm (mediatek_genio_1200.ball_pitch@mediatek_genio_1200_page);
-        height = jcet_fclcsp.height.max@jcet_fccsp_brochure'
-      notes: square full-array body; the package family is the project owner's choice (2026-12-16), the ball
-        count a two-SoC line, not a pinout
+      source: 'package_size_v2 (fccsp): balls = 712 signal balls / (1 - share) = 1690: memory 256 bits = 16
+        x16 channels x lpddr5_x16_channel + 4 devices x lpddr5_device; edge I/O {''csi2_dphy_rx_x4'': 4, ''usb3'':
+        1, ''gbe'': 1}; PCIe Gen4 x0; control ospi_x8, jtag, oscillator, reset_and_power_control, uart, i2c;
+        16 GPIO (assumed); power + ground + reserved share 0.5785, interpolated at 256 bits between ti_tda4vm
+        (0.4365 at 32 bits) and ti_am69a (0.5785 at 128 bits), held outside them; full array n = 42, edge
+        = (n + 1) x 0.4 mm (mediatek_genio_1200.ball_pitch@mediatek_genio_1200_page); height = jcet_fclcsp.height.max@jcet_fccsp_brochure'
+      notes: 'square full-array body; the package family (2026-12-16) and the I/O per tier (2026-12-17) are
+        the project owner''s choices; a pin budget, not a pinout: 16 GPIO and the 1 mm die clearance are unsourced
+        assumptions'
       observations:
       - amkor_fccsp.die_edge.max@amkor_fccsp_ds577
       - amkor_fccsp.body_size.max@amkor_fccsp_ds577
       - mediatek_genio_1200.ball_pitch@mediatek_genio_1200_page
       - jcet_fclcsp.height.max@jcet_fccsp_brochure
+      - lpddr5_x16_channel.signal_count@amd_ug863_lpddr5_signals
+      - lpddr5_device.signal_count@amd_ug863_lpddr5_signals
+      - usb2_port.signal_count@ti_tda4vm_datasheet
+      - usb3_superspeed.signal_count@ti_tda4vm_datasheet
+      - rgmii.signal_count@ti_tda4vm_datasheet
+      - mdio.signal_count@ti_tda4vm_datasheet
+      - csi2_dphy_rx_x4.signal_count@ti_tda4vm_datasheet
+      - ospi_x8.signal_count@ti_tda4vm_datasheet
+      - jtag.signal_count@ti_tda4vm_datasheet
+      - oscillator.signal_count@ti_tda4vm_datasheet
+      - reset_and_power_control.signal_count@ti_tda4vm_datasheet
+      - uart.signal_count@ti_tda4vm_datasheet
+      - i2c.signal_count@ti_tda4vm_datasheet
       - ti_tda4vm.ball_count@ti_tda4vm_datasheet
+      - ti_tda4vm.ball_count.power_ground@ti_tda4vm_datasheet
+      - ti_tda4vm.ball_count.reserved@ti_tda4vm_datasheet
       - ti_tda4vm.memory_bus_width@ti_tda4vm_datasheet
       - ti_am69a.ball_count@ti_am69a_datasheet
+      - ti_am69a.ball_count.power_ground@ti_am69a_datasheet
+      - ti_am69a.ball_count.reserved@ti_am69a_datasheet
       - ti_am69a.memory_bus_width@ti_am69a_datasheet
   weight:
     mass_g:
-      value: 1.77
+      value: 1.42
       basis: estimated
       confidence: theoretical
-      source: 'package_mass_v1: body 361 mm2 x 0.00490 g/mm2, (amd_sfvd784.mass@amd_pk1228_mdds_sfvd784 -
+      source: 'package_mass_v1: body 289 mm2 x 0.00490 g/mm2, (amd_sfvd784.mass@amd_pk1228_mdds_sfvd784 -
         amd_sfvd784.mass.heat_sink@amd_pk1228_mdds_sfvd784) / (23 mm)^2, a bare 23 mm FCBGA as the fcCSP proxy;
-        body from package_size_v1'
+        body from package_size_v2'
       notes: package without the cooling solution; AMD's lids are copper
       observations:
       - amd_sfvd784.mass@amd_pk1228_mdds_sfvd784

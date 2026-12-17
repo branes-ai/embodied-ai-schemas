@@ -16,9 +16,10 @@ Estimators:
 - ``atp_cost_v1``: variable cost of one packaged, tested chip: the die cost
   plus assembly, test and packaging, at CSET's industry-wide ATP fraction of
   the foundry price per chip. No margin or NRE, so still not a price.
-- ``package_size_v1``: a square package body for a product's package family
-  (``packaging.package_type``): the full ball array for a ball count that grows with
-  the off-package memory width, and for a 2.5D package at least the HBM interposer.
+- ``package_size_v2``: a square package body for a product's package family
+  (``packaging.package_type``): the full ball array for a pin budget (memory channels, the
+  owner's I/O per tier, a control set, grown by TI's power / ground share), at least the
+  die plus a clearance, and for a 2.5D package at least the HBM interposer.
 - ``package_mass_v1``: body area times the areal mass of a sourced package.
 - ``silicon_cost_v1``: variable cost of one good die. Gross dies per wafer,
   times Murphy's yield model, divided into the processed-wafer price.
@@ -59,7 +60,7 @@ from embodied_schemas.loaders import (
     load_process_nodes,
 )
 from embodied_schemas.process_node import DataConfidence, ProcessNodeEntry
-from embodied_schemas.sources import SourceDB, load_source_db
+from embodied_schemas.sources import Observation, SourceDB, load_source_db
 from embodied_schemas.swapc2 import SourcedDimensions, SourcedValue, ValueBasis
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -797,7 +798,7 @@ def run_products(write: bool) -> int:
 # package_size_v1 / package_mass_v1
 # ---------------------------------------------------------------------------
 
-PACKAGE_SIZE = "package_size_v1"
+PACKAGE_SIZE = "package_size_v2"
 PACKAGE_MASS = "package_mass_v1"
 
 
@@ -835,31 +836,118 @@ PACKAGE_FAMILIES = {
     ),
 }
 
-#: The two-point ball-count line: same vendor, family and node, 32- and 128-bit memory.
+#: The two TI 16 nm FCBGA SoCs whose every ball is accounted for (``observations/ic_pins.yaml``):
+#: the share of power, ground and reserved balls at their 32- and 128-bit memory widths.
 BALL_ANCHORS = ("ti_tda4vm", "ti_am69a")
 HBM_STACK_BITS = "jedec_hbm3_stack.memory_bus_width@synopsys_2022_hbm3_bulletin"
 A100 = "nvidia_ga100_package"
 #: Lidded flip-chip packages with a stated mass and body, smallest first.
 MASS_ANCHORS = ("amd_sfvd784", "amd_flvx1924")
 
+#: The project owner's KPU I/O per tier (2026-12-17): every tier carries the T64 module's
+#: edge set (4 camera CSI-2 4-lane ports, 1 USB 3, 1 GbE); the T128 and up add PCIe Gen4
+#: lanes. A concept assumption, not a product decision.
+EDGE_IO = {"csi2_dphy_rx_x4": 4, "usb3": 1, "gbe": 1}
+PCIE_LANES = {"h64": 0, "t64": 0, "t128": 4, "t256": 8, "t512": 8, "t768": 16}
+#: The control set every die needs: boot flash, debug, clock, reset and power, console, PMIC bus.
+CONTROL_IO = ("ospi_x8", "jtag", "oscillator", "reset_and_power_control", "uart", "i2c")
+#: Assumptions with no source, flagged in every value they shape.
+GPIO_BALLS = 16  # general-purpose I/O to the carrier (camera triggers, interrupts, enables)
+DIE_CLEARANCE_MM = 1.0  # substrate past the die edge, per side, when the die sets the body
 
-def ball_line(db: SourceDB) -> tuple[Param, Param]:
-    """``balls = a + b x memory bits`` through the two TI anchors."""
-    (x0, y0), (x1, y1) = [
-        (db.find("memory_bus_width", s)[0].value, db.find("ball_count", s)[0].value)
-        for s in BALL_ANCHORS
-    ]
-    b = (y1 - y0) / (x1 - x0)
-    keys = ", ".join(f"{s}.ball_count / memory_bus_width" for s in BALL_ANCHORS)
-    obs = tuple(
-        db.find(q, s)[0].key for s in BALL_ANCHORS for q in ("ball_count", "memory_bus_width")
+
+@dataclass(frozen=True)
+class PinBudget:
+    """A chip's balls: signals per interface group, and the power / ground / reserved share."""
+
+    signals: dict[str, int]
+    non_signal_share: float
+    balls: int
+    keys: tuple[str, ...]
+    text: str
+
+
+def _signals(db: SourceDB, subject: str) -> Observation:
+    (obs,) = db.find("signal_count", subject)
+    return obs
+
+
+def kpu_tier(product: ComputeProduct) -> str:
+    """``t64`` from ``kpu_t64_...``: the tier the owner's I/O table is keyed by."""
+    m = re.match(r"^kpu_([a-z]\d+)_", product.id)
+    if m is None or m.group(1) not in PCIE_LANES:
+        raise ValueError(f"{product.id}: not a KPU tier in PCIE_LANES")
+    return m.group(1)
+
+
+def non_signal_share(db: SourceDB, off_package_bits: int) -> tuple[float, list[str], str]:
+    """Power, ground and reserved balls as a share of all balls, interpolated in memory width
+    between the TI anchors and held at their values outside them."""
+    points, keys = [], []
+    for s in BALL_ANCHORS:
+        total = [o for o in db.find("ball_count", s) if o.variant is None][0]
+        pg = db.find("ball_count", s, variant="power_ground")[0]
+        res = db.find("ball_count", s, variant="reserved")[0]
+        bits = db.find("memory_bus_width", s)[0]
+        points.append((bits.value, (pg.value + res.value) / total.value))
+        keys += [total.key, pg.key, res.key, bits.key]
+    (x0, y0), (x1, y1) = points
+    t = min(max((off_package_bits - x0) / (x1 - x0), 0.0), 1.0)
+    share = y0 + t * (y1 - y0)
+    text = (
+        f"power + ground + reserved share {share:.4f}, interpolated at {off_package_bits} bits "
+        f"between {BALL_ANCHORS[0]} ({y0:.4f} at {x0:g} bits) and {BALL_ANCHORS[1]} "
+        f"({y1:.4f} at {x1:g} bits), held outside them"
     )
-    return (
-        Param(
-            round(y0 - b * x0, 2), f"intercept of balls = a + b x memory bits through {keys}", obs
-        ),
-        Param(round(b, 4), f"slope of balls = a + b x memory bits through {keys}", obs),
+    return share, keys, text
+
+
+def pin_budget(product: ComputeProduct, db: SourceDB | None = None) -> PinBudget:
+    """The balls a KPU chip needs: memory, the owner's I/O for its tier, a control set and
+    GPIO as signal balls, grown by the TI anchors' power, ground and reserved share."""
+    db = db or source_db()
+    mem = _kpu_memory(product)
+    hbm = str(getattr(mem.memory_type, "value", mem.memory_type)).startswith("hbm")
+    bits = 0 if hbm else mem.memory_bus_bits
+    used: list[Observation] = []
+
+    def n(subject: str) -> int:
+        obs = _signals(db, subject)
+        used.append(obs)
+        return int(obs.value)
+
+    signals: dict[str, int] = {}
+    if bits:
+        if bits % 16:
+            raise ValueError(f"{product.id}: a {bits}-bit LPDDR bus is not whole x16 channels")
+        signals["memory"] = bits // 16 * n("lpddr5_x16_channel") + math.ceil(bits / 64) * n(
+            "lpddr5_device"
+        )
+    usb3 = n("usb2_port") + n("usb3_superspeed")
+    gbe = n("rgmii") + n("mdio")
+    per = {"csi2_dphy_rx_x4": n("csi2_dphy_rx_x4"), "usb3": usb3, "gbe": gbe}
+    signals["edge_io"] = sum(count * per[k] for k, count in EDGE_IO.items())
+    lanes = PCIE_LANES[kpu_tier(product)]
+    if lanes:
+        signals["pcie"] = lanes * n("serdes_lane") + n("serdes_link")
+    signals["control"] = sum(n(s) for s in CONTROL_IO)
+    signals["gpio"] = GPIO_BALLS
+    share, share_keys, share_text = non_signal_share(db, bits)
+    total_signals = sum(signals.values())
+    balls = math.ceil(total_signals / (1.0 - share))
+    memory_text = (
+        f"memory {bits} bits = {bits // 16} x16 channels x lpddr5_x16_channel + "
+        f"{math.ceil(bits / 64)} devices x lpddr5_device"
+        if bits
+        else "memory: HBM on the interposer, no balls"
     )
+    text = (
+        f"balls = {total_signals} signal balls / (1 - share) = {balls}: {memory_text}; "
+        f"edge I/O {EDGE_IO}; PCIe Gen4 x{lanes}; control {', '.join(CONTROL_IO)}; "
+        f"{GPIO_BALLS} GPIO (assumed); {share_text}"
+    )
+    keys = tuple(dict.fromkeys([o.key for o in used] + share_keys))
+    return PinBudget(signals, share, balls, keys, text)
 
 
 def _kpu_memory(product: ComputeProduct):
@@ -899,14 +987,14 @@ class PackageSize:
 
 
 def package_size(product: ComputeProduct, db: SourceDB | None = None) -> PackageSize:
-    """``package_size_v1``: a square body for the product's ``packaging.package_type``.
+    """``package_size_v2``: a square body for the product's ``packaging.package_type``.
 
-    Balls: ``a + b x`` the off-package memory width (the TI line; HBM on the
-    interposer adds none). Body edge: the full array that holds them,
+    Balls: the pin budget (``pin_budget``). Body edge: the full array that holds them,
     ``(n + 1) x pitch`` with ``n = ceil(sqrt(balls))``, rounded to the mm (Amkor's
-    full-array table; it reproduces both TI bodies). A 2.5D package is at least the
-    interposer (die + A100's area per HBM site) scaled by A100's substrate / interposer
-    edge ratio. Raises when the die or the body is past the family's OSAT limit.
+    full-array table; it reproduces both TI bodies), and at least the die plus
+    ``DIE_CLEARANCE_MM`` a side. A 2.5D package is at least the interposer (die + A100's
+    area per HBM site) scaled by A100's substrate / interposer edge ratio. Raises when the
+    die or the body is past the family's OSAT limit.
     """
     db = db or source_db()
     family = PACKAGE_FAMILIES[product.packaging.package_type]
@@ -919,18 +1007,22 @@ def package_size(product: ComputeProduct, db: SourceDB | None = None) -> Package
             f"({die_edge_max.value:g} mm)"
         )
     mem = _kpu_memory(product)
-    a, b = ball_line(db)
     hbm = str(getattr(mem.memory_type, "value", mem.memory_type)).startswith("hbm")
-    off_package_bits = 0 if hbm else mem.memory_bus_bits
-    balls = math.ceil(a.value + b.value * off_package_bits)
-    keys.extend(a.keys)
+    budget = pin_budget(product, db)
+    balls = budget.balls
+    keys.extend(budget.keys)
     n = math.ceil(math.sqrt(balls))
     pitch = db.get(family.pitch)
     edge = math.floor((n + 1) * pitch.value + 0.5)
     parts = [
-        f"balls = {a.value:g} + {b.value:g} x {off_package_bits} memory bits = {balls} "
-        f"({a.source}); full array n = {n}, edge = (n + 1) x {pitch.value:g} mm ({pitch.key})"
+        f"{budget.text}; full array n = {n}, edge = (n + 1) x {pitch.value:g} mm ({pitch.key})"
     ]
+    die_min = math.ceil(math.sqrt(die.die_size_mm2) + 2 * DIE_CLEARANCE_MM)
+    if not family.interposer and die_min > edge:
+        edge = die_min
+        parts.append(
+            f"die-limited: edge = ceil(die edge + 2 x {DIE_CLEARANCE_MM:g} mm, assumed) = {edge}"
+        )
     interposer = None
     if family.interposer:
         if not hbm:
@@ -946,11 +1038,6 @@ def package_size(product: ComputeProduct, db: SourceDB | None = None) -> Package
             f"{stack_bits.key}) x {per_stack.value:g} mm2 ({per_stack.source}) = "
             f"{interposer:.1f} mm2; edge >= sqrt(interposer) x {ratio.value:g} ({ratio.source})"
         )
-    if edge <= math.sqrt(die.die_size_mm2):
-        raise ValueError(
-            f"{product.id}: a {edge} mm body does not hold the "
-            f"{math.sqrt(die.die_size_mm2):.1f} mm die edge"
-        )
     body_max = db.get(family.body_max)
     if edge > body_max.value:
         raise ValueError(f"{product.id}: a {edge} mm body is past {body_max.key}")
@@ -964,8 +1051,10 @@ def package_size(product: ComputeProduct, db: SourceDB | None = None) -> Package
         confidence=DataConfidence.THEORETICAL,
         source=f"{PACKAGE_SIZE} ({product.packaging.package_type}): " + "; ".join(parts),
         notes=(
-            "square full-array body; the package family is the project owner's choice "
-            "(2026-12-16), the ball count a two-SoC line, not a pinout"
+            "square full-array body; the package family (2026-12-16) and the I/O per tier "
+            "(2026-12-17) are the project owner's choices; a pin budget, not a pinout: "
+            f"{GPIO_BALLS} GPIO and the {DIE_CLEARANCE_MM:g} mm die clearance are unsourced "
+            "assumptions"
         ),
         observations=list(dict.fromkeys(keys)),
     )

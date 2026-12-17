@@ -7,6 +7,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.65.0] - 2026-12-17
+
+The KPU package ball count becomes a pin budget (`package_size_v2`), in place of 0.62.0's line through two TI SoCs, which counted none of the KPU's own I/O. Packages shrink by 1 to 4 mm, except the T768, which its interposer sizes.
+
+### Added
+
+- **The owner's KPU I/O per tier** (2026-12-17), as `EDGE_IO` and `PCIE_LANES` in `scripts/swapc2_estimators.py`. Every tier carries the T64 module's edge set: 4 CSI-2 4-lane ports, 1 USB 3 and 1 GbE. The T128 adds PCIe Gen4 x4, the T256 and T512 x8, and the T768 x16. This is a concept assumption.
+- **`observations/ic_pins.yaml`**, the signal balls per interface instance, with a new `signal_count` quantity:
+  - **LPDDR5 / 5X:** 37 per x16 channel, plus one RESET_n per device, from AMD UG863's LPDDR5/5x signal table (a new document).
+  - **The rest, from the TI TDA4VM signal tables:** CSI-2 x4 receive 11, USB 2 6 plus a 4-ball SuperSpeed lane, RGMII 12, MDIO 2, PCIe 4 per lane plus 3 per link, OSPI 14, JTAG 6, oscillator 2, reset and power control 6, UART 2, I2C 2.
+- **The TI packages' power, ground and reserved balls:** TDA4VM 344 + 17 of 827, AM69A 780 + 38 of 1414. With the signal balls, they account for every ball of both packages.
+- **`pin_budget` and `non_signal_share`:** balls = signal balls / (1 - the power + ground + reserved share). The share is interpolated in memory width between the two TI packages and held at the end values outside them.
+
+### Changed
+
+- **Package bodies:**
+
+  | Chip | Before (mm) | Now (mm) |
+  |---|---|---|
+  | H64 | 13 | 10 |
+  | T64 x4 | 13 | 10, 11 or 12 by node |
+  | T64 x8 | 16 | 13 |
+  | T64 x16 | 19 | 17 |
+  | T128 | 31 | 27 |
+  | T256 | 38 | 35 |
+  | T512 | 50 | 46 |
+  | T768 | 39 | 39 |
+
+  Package masses follow, e.g. the T512 goes from 50.79 to 42.99 g.
+- **A body is at least the die edge plus 1 mm a side.** The 16 and 12 nm T64 x4 dies now set their body, so a package can depend on the node. This replaces 0.62.0's refusal of a body that does not hold its die.
+
+### Not done
+
+- **Unsourced assumptions:** the 16 GPIO balls and the 1 mm die clearance. No published die-to-package-edge rule was found.
+- **Power and ground share past 128 bits:** it comes from two SoCs of one family and is held flat above 128 bits, so the T64 x16, T256 and T512 sit outside the anchors.
+- **LPDDR5 count:** the 37 balls per channel include CS1 (dual rank).
+- **PCIe Gen4 lane signals** are counted from TI's Gen3 SERDES: the same two differential pairs.
+
 ## [0.64.1] - 2026-12-17
 
 ### Fixed

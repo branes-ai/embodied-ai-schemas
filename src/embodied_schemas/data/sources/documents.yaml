@@ -706,3 +706,15 @@
   url: https://docs.amd.com/api/khub/documents/VrOyNF7pHbwx2iOgwlbv9Q/content
   accessed: "2026-12-16"
   notes: 2025-06-16. A silicon-interposer package with a copper heat sink; average weight 41.1413 g.
+- id: amd_ug863_lpddr5_signals
+  title: Versal Adaptive SoC PCB Design User Guide (UG863), Signals and Connections for LPDDR5/5x Interfaces
+  publisher: AMD
+  kind: datasheet
+  published: "2026-06-16"
+  url: https://docs.amd.com/r/en-US/ug863-versal-pcb-design/Signals-and-Connections-for-LPDDR5/5x-Interfaces
+  accessed: "2026-12-17"
+  notes: >-
+    Rev. 1.12. Table 1, LPDDR5/5x Signal Definitions, names the controller-to-DRAM signals of
+    two x16 channels (_A, _B): CK_T[C], CA[6:0], CS0, CS1 (dual rank only), DQ[15:0], DMI[1:0],
+    WCK[1:0]_T[C], RDQS[1:0]_T[C], and RESET_n and ZQ per device. Widths are not stated; they
+    are read from the bracket ranges.

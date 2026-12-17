@@ -12,7 +12,7 @@ from embodied_schemas.sources import check_observation_links, load_source_db
 from embodied_schemas.swapc2 import SourcedDimensions, SourcedValue, ValueBasis
 
 KNOWN = "ti_tda4vm.ball_count@ti_tda4vm_datasheet"
-ESTIMATORS = ("silicon_cost_v1", "atp_cost_v1", "package_size_v1", "package_mass_v1")
+ESTIMATORS = ("silicon_cost_v1", "atp_cost_v1", "package_size_v2", "package_mass_v1")
 
 
 def _value(**kw) -> SourcedValue:
