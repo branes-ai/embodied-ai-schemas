@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.64.1] - 2026-12-17
+
+### Fixed
+
+- **`resolve_swapc2` dropped the observation links** that 0.63.0 added (#178). `combine` now gives a computed value the union of its inputs' `observations`, in order and each once. The derived `SWaPC2Spec.volume_cm3` and the resolved `envelope` keep the links of the product's dimensions. A KPU chip's resolved mass, envelope and envelope volume now cite the package observations they rest on, and its die and chip costs pass through with theirs. Cooling values carry none: the cooling catalog's provenance is its `sizing_source` string.
+
 ## [0.64.0] - 2026-12-17
 
 A pipeline record names the run conditions its stages share, so two records of one machine at different clock settings can be told apart. A Jetson runs either with its governors scaling the clocks or with `jetson_clocks` pinning them at the power mode's maximum, and mission-capability scores both as separate boards.

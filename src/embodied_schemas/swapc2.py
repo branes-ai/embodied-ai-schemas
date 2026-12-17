@@ -272,6 +272,7 @@ class SWaPC2Spec(BaseModel):
             basis=ValueBasis.DERIVED if d.basis != ValueBasis.ESTIMATED else d.basis,
             confidence=d.confidence,
             source="size.dimensions_mm",
+            observations=list(d.observations),
         )
 
 
@@ -305,9 +306,21 @@ def _provenance(
 def combine(
     value: float, inputs: list[SourcedValue | SourcedDimensions], source: str
 ) -> SourcedValue:
-    """A value computed from ``inputs``, with their combined provenance."""
+    """A value computed from ``inputs``, with their combined provenance: the weakest
+    basis and confidence, and the union of their observation links."""
     basis, confidence = _provenance(inputs)
-    return SourcedValue(value=value, basis=basis, confidence=confidence, source=source)
+    return SourcedValue(
+        value=value,
+        basis=basis,
+        confidence=confidence,
+        source=source,
+        observations=_linked(inputs),
+    )
+
+
+def _linked(inputs: list[SourcedValue | SourcedDimensions]) -> list[str]:
+    """The observation keys of ``inputs``, in order, each once."""
+    return list(dict.fromkeys(k for i in inputs for k in i.observations))
 
 
 class ResolvedSWaPC2(BaseModel):
@@ -534,6 +547,7 @@ def resolve_swapc2(
                 confidence=confidence,
                 source="product dimensions + cooling on top face",
                 notes=envelope_note,
+                observations=_linked([dims, cooling_size]),
             )
             envelope_cm3 = combine(envelope.volume_cm3, [envelope], "envelope L x W x H")
 
