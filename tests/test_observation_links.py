@@ -119,3 +119,29 @@ class TestEstimatorsLinkTheirInputs:
         dims = products["kpu_t768_16x8_hbm3x16_7nm_tsmc_hpc"].swapc2.size.dimensions_mm
         assert any(k.startswith("nvidia_ga100_package.") for k in dims.observations)
         assert "jedec_hbm3_stack.memory_bus_width@synopsys_2022_hbm3_bulletin" in dims.observations
+
+
+class TestResolvedValuesKeepTheirLinks:
+    def test_combine_unions_the_links_in_order(self):
+        from embodied_schemas.swapc2 import combine
+
+        a = _value(observations=[KNOWN, "a.b@c"])
+        b = _value(observations=["a.b@c", "d.e@f"])
+        assert combine(2.0, [a, b], "a + b").observations == [KNOWN, "a.b@c", "d.e@f"]
+
+    def test_a_kpu_chip_resolves_with_its_package_links(self, products):
+        from embodied_schemas.loaders import load_cooling_solutions
+        from embodied_schemas.swapc2 import resolve_swapc2
+
+        p = products["kpu_t64_32x32_lp5x4_16nm_tsmc_ffp"]
+        r = resolve_swapc2(p, None, load_cooling_solutions(), products)
+        assert r.mass_g.observations[: len(p.swapc2.weight.mass_g.observations)] == (
+            p.swapc2.weight.mass_g.observations
+        )
+        assert r.envelope.observations == p.swapc2.size.dimensions_mm.observations
+        assert r.envelope_cm3.observations == r.envelope.observations
+        assert r.chip_cost_usd.observations == p.swapc2.cost.chip_cost_usd.observations
+
+    def test_the_derived_volume_keeps_the_dimensions_links(self, products):
+        p = products["kpu_t64_32x32_lp5x4_16nm_tsmc_ffp"]
+        assert p.swapc2.volume_cm3.observations == p.swapc2.size.dimensions_mm.observations
