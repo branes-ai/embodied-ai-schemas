@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.64.0] - 2026-12-17
+
+A pipeline record names the run conditions its stages share, so two records of one machine at different clock settings can be told apart. A Jetson runs either with its governors scaling the clocks or with `jetson_clocks` pinning them at the power mode's maximum, and mission-capability scores both as separate boards.
+
+### Added
+
+- **`power_mode` and `clocks` on `PipelineResult`** (optional, default None): the power mode and the clock setting of the stages' runs, as their `BenchmarkConditions` record them. `clocks` is `fixed` when the CPU and accelerator clocks were pinned and `dvfs` when the governors scaled them. None means not recorded.
+
 ## [0.63.0] - 2026-12-16
 
 Typed provenance: a sourced value names the source-DB observations it rests on, and integrity validation resolves them. Until now the link from a catalog value to its quoted figures was only the free-text `source` string, and a renamed or deleted observation broke a test, not validation.

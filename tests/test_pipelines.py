@@ -371,3 +371,16 @@ def test_a_result_round_trips_through_json_with_its_derived_numbers():
     assert data["stages"][0]["deadline_ms"] == pytest.approx(5.0)
     back = PipelineResult.model_validate(data)  # the derived keys are read back as extras
     assert back == r
+
+
+def test_a_result_names_the_run_conditions_its_stages_share():
+    r = _isr_cpu(power_mode="25W", clocks="fixed")
+    assert (r.power_mode, r.clocks) == ("25W", "fixed")
+    back = PipelineResult.model_validate(r.model_dump(mode="json"))
+    assert (back.power_mode, back.clocks) == ("25W", "fixed")
+
+
+def test_the_run_conditions_are_optional():
+    r = _isr_cpu()
+    assert r.power_mode is None and r.clocks is None
+    assert "clocks" not in r.model_dump(mode="json", exclude_none=True)
