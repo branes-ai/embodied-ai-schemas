@@ -455,9 +455,9 @@ swapc2:
         16 GPIO (assumed); power + ground + reserved share 0.5785, interpolated at 128 bits between ti_tda4vm
         (0.4365 at 32 bits) and ti_am69a (0.5785 at 128 bits), held outside them; full array n = 32, edge
         = (n + 1) x 0.4 mm (mediatek_genio_1200.ball_pitch@mediatek_genio_1200_page); height = jcet_fclcsp.height.max@jcet_fccsp_brochure'
-      notes: 'square full-array body; the package family (2026-12-16) and the I/O per tier (2026-12-17) are
-        the project owner''s choices; a pin budget, not a pinout: 16 GPIO and the 1 mm die clearance are unsourced
-        assumptions'
+      notes: 'square full-array body; the package family (2026-12-16), the I/O per tier and the 1 mm die clearance
+        (2026-12-17) are the project owner''s choices; a pin budget, not a pinout: the 16 GPIO are an unsourced
+        assumption'
       observations:
       - amkor_fccsp.die_edge.max@amkor_fccsp_ds577
       - amkor_fccsp.body_size.max@amkor_fccsp_ds577

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.65.1] - 2026-12-17
+
+### Changed
+
+- **The 1 mm die clearance is the project owner's choice** (2026-12-17), no longer an unsourced assumption. It is the substrate a non-interposer KPU package keeps past each die edge, and it sets the T64 x4 body at 16 nm (11 mm) and 12 nm (12 mm). No published rule was found. The package-size notes on the 20 KPU chips say so; no value changes. The 16 GPIO balls stay an unsourced assumption.
+
 ## [0.65.0] - 2026-12-17
 
 The KPU package ball count becomes a pin budget (`package_size_v2`), in place of 0.62.0's line through two TI SoCs, which counted none of the KPU's own I/O. Packages shrink by 1 to 4 mm, except the T768, which its interposer sizes.
