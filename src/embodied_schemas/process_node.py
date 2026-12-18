@@ -139,7 +139,7 @@ class MetalStack(BaseModel):
     """A node's interconnect: its metal layers and how power reaches the cells."""
 
     layers: int | None = Field(
-        None,
+        default=None,
         ge=1,
         description=(
             "Metal layers: a count a source gives, which may be a typical stack, one "
@@ -147,13 +147,13 @@ class MetalStack(BaseModel):
         ),
     )
     stack: str | None = Field(
-        None,
+        default=None,
         description="The tiers, e.g. '1x M1-M3 (40 nm pitch), 2x M4-M7, 4x M8-M9, 2 thick'",
     )
     backside_power: BacksidePower = Field(BacksidePower.NONE, description="Backside power delivery")
     confidence: DataConfidence = Field(..., description="Provenance confidence")
     source: str = Field(..., description="Citation")
-    notes: str | None = Field(None, description="Caveats, e.g. what the layer count counts")
+    notes: str | None = Field(default=None, description="Caveats, e.g. what the layer count counts")
 
     model_config = {"extra": "forbid"}
 
@@ -168,16 +168,22 @@ class PadArrangement(str, Enum):
 class IOPad(BaseModel):
     """A node's I/O pad and flip-chip bump."""
 
-    pitch_um: float | None = Field(None, gt=0, allow_inf_nan=False, description="Pad pitch (um)")
-    width_um: float | None = Field(None, gt=0, allow_inf_nan=False, description="Pad width (um)")
-    height_um: float | None = Field(None, gt=0, allow_inf_nan=False, description="Pad height (um)")
-    arrangement: PadArrangement | None = Field(None, description="Inline or staggered")
+    pitch_um: float | None = Field(
+        default=None, gt=0, allow_inf_nan=False, description="Pad pitch (um)"
+    )
+    width_um: float | None = Field(
+        default=None, gt=0, allow_inf_nan=False, description="Pad width (um)"
+    )
+    height_um: float | None = Field(
+        default=None, gt=0, allow_inf_nan=False, description="Pad height (um)"
+    )
+    arrangement: PadArrangement | None = Field(default=None, description="Inline or staggered")
     bump_pitch_um: float | None = Field(
-        None, gt=0, allow_inf_nan=False, description="Flip-chip bump pitch (um)"
+        default=None, gt=0, allow_inf_nan=False, description="Flip-chip bump pitch (um)"
     )
     confidence: DataConfidence = Field(..., description="Provenance confidence")
     source: str = Field(..., description="Citation")
-    notes: str | None = Field(None, description="Caveats")
+    notes: str | None = Field(default=None, description="Caveats")
 
     model_config = {"extra": "forbid"}
 
@@ -204,7 +210,7 @@ class GateDelays(BaseModel):
     """A node's gate delays: the FO4 inverter, and a NAND2 FO4 per corner."""
 
     fo4_inverter_ps: float | None = Field(
-        None, gt=0, allow_inf_nan=False, description="Nominal FO4 inverter delay (ps)"
+        default=None, gt=0, allow_inf_nan=False, description="Nominal FO4 inverter delay (ps)"
     )
     nand2_fo4: dict[Corner, CornerDelay] = Field(
         default_factory=dict, description="NAND2 FO4 delay per corner"
@@ -212,7 +218,7 @@ class GateDelays(BaseModel):
     confidence: DataConfidence = Field(..., description="Provenance confidence")
     source: str = Field(..., description="Citation")
     notes: str | None = Field(
-        None, description="Caveats, e.g. a ring oscillator's stage delay, not an FO4"
+        default=None, description="Caveats, e.g. a ring oscillator's stage delay, not an FO4"
     )
 
     model_config = {"extra": "forbid"}
@@ -229,7 +235,7 @@ class LibraryDensity(BaseModel):
     circuit_class: CircuitClass = Field(..., description="Library classification")
     mtx_per_mm2: float = Field(..., gt=0, description="Transistor density in millions per mm^2")
     library_name: str | None = Field(
-        None,
+        default=None,
         description="Foundry's library name, e.g., '9T-HD', 'HPC+', 'ULL-LVT'",
     )
     confidence: DataConfidence = Field(
@@ -239,9 +245,9 @@ class LibraryDensity(BaseModel):
         ...,
         description="Citation: 'TSMC ISSCC 2018', 'PDK rev 2024Q1', 'Wikichip'",
     )
-    notes: str | None = Field(None, description="Additional caveats or context")
+    notes: str | None = Field(default=None, description="Additional caveats or context")
     bitcell_um2: float | None = Field(
-        None,
+        default=None,
         gt=0,
         description=(
             "SRAM only: the bitcell's area in um^2. An SRAM density is the "
@@ -251,7 +257,7 @@ class LibraryDensity(BaseModel):
         ),
     )
     bitcell_transistors: int | None = Field(
-        None,
+        default=None,
         gt=0,
         description=(
             "SRAM only: transistors per bitcell (6 for 6T, 8 for an 8T dual-port "
@@ -259,13 +265,13 @@ class LibraryDensity(BaseModel):
         ),
     )
     track_height: float | None = Field(
-        None,
+        default=None,
         gt=0,
         allow_inf_nan=False,
         description="Logic only: the cells' height in routing tracks (9, 7.5, 6, ...)",
     )
     mgates_per_mm2: float | None = Field(
-        None,
+        default=None,
         gt=0,
         allow_inf_nan=False,
         description="Logic only: gate density in millions of NAND2-equivalent gates per mm^2",
@@ -356,7 +362,7 @@ class ProcessNodeEntry(BaseModel):
         ),
     )
     back_bias_range_mv: tuple[int, int] | None = Field(
-        None,
+        default=None,
         description="Back-bias voltage range (forward, reverse) in mV (FD-SOI only)",
     )
     vt_options: list[str] = Field(
@@ -378,7 +384,7 @@ class ProcessNodeEntry(BaseModel):
         description="Per-library leakage power density (W/mm^2) at nominal Vdd / Tj",
     )
     leakage_vdd_exponent: float | None = Field(
-        None,
+        default=None,
         ge=0,
         description=(
             "Leakage power scales as (Vdd / nominal_vdd_v) ** leakage_vdd_exponent "
@@ -391,7 +397,7 @@ class ProcessNodeEntry(BaseModel):
         ),
     )
     leakage_ref_temp_c: float | None = Field(
-        None,
+        default=None,
         allow_inf_nan=False,
         description=(
             "Junction temperature (C) at which leakage_w_per_mm2 is stated. "
@@ -399,7 +405,7 @@ class ProcessNodeEntry(BaseModel):
         ),
     )
     leakage_doubling_temp_c: float | None = Field(
-        None,
+        default=None,
         gt=0,
         allow_inf_nan=False,
         description=(
@@ -409,7 +415,7 @@ class ProcessNodeEntry(BaseModel):
         ),
     )
     leakage_temp_source: str | None = Field(
-        None, description="Citation for leakage_ref_temp_c / leakage_doubling_temp_c"
+        default=None, description="Citation for leakage_ref_temp_c / leakage_doubling_temp_c"
     )
     energy_per_op_pj: dict[str, float] = Field(
         default_factory=dict,
@@ -439,7 +445,7 @@ class ProcessNodeEntry(BaseModel):
         ),
     )
     dram_io_pj_per_byte: float | None = Field(
-        None,
+        default=None,
         ge=0,
         description=(
             "PHY-side DRAM I/O energy in pJ per byte transferred at the chip "
@@ -471,32 +477,32 @@ class ProcessNodeEntry(BaseModel):
     )
 
     # Geometry hints (advisory; consumed by the future floorplanner)
-    m0_pitch_nm: int | None = Field(None, description="M0 metal pitch in nm")
-    m1_pitch_nm: int | None = Field(None, description="M1 metal pitch in nm")
+    m0_pitch_nm: int | None = Field(default=None, description="M0 metal pitch in nm")
+    m1_pitch_nm: int | None = Field(default=None, description="M1 metal pitch in nm")
 
     # The manufacturing description (embodied-ai-schemas#142), each with its source
     metal_stack: MetalStack | None = Field(
-        None, description="Metal layers, their stack, and backside power"
+        default=None, description="Metal layers, their stack, and backside power"
     )
-    io_pad: IOPad | None = Field(None, description="The I/O pad and the flip-chip bump")
+    io_pad: IOPad | None = Field(default=None, description="The I/O pad and the flip-chip bump")
     delay: GateDelays | None = Field(
-        None, description="FO4 inverter delay, and NAND2 FO4 delay per corner"
+        default=None, description="FO4 inverter delay, and NAND2 FO4 delay per corner"
     )
 
     # Cooling compatibility (advisory)
     # SWaP-C² silicon-cost estimator inputs (RFC 0001 R1, S1). Optional.
     # Variable cost only (D9): no mask-set or design amortization.
     wafer_cost_usd: float | None = Field(
-        None, gt=0, description="Processed-wafer price in USD (variable cost per wafer)"
+        default=None, gt=0, description="Processed-wafer price in USD (variable cost per wafer)"
     )
     wafer_diameter_mm: float | None = Field(
-        None, gt=0, description="Wafer diameter in mm; None = 300 mm"
+        default=None, gt=0, description="Wafer diameter in mm; None = 300 mm"
     )
     defect_density_per_cm2: float | None = Field(
-        None, ge=0, description="D0 for the yield model, defects per cm^2"
+        default=None, ge=0, description="D0 for the yield model, defects per cm^2"
     )
     wafer_cost_source: str | None = Field(
-        None, description="Citation for wafer_cost_usd and defect_density_per_cm2"
+        default=None, description="Citation for wafer_cost_usd and defect_density_per_cm2"
     )
     cooling_compatible: list[str] = Field(
         default_factory=list,
@@ -505,12 +511,12 @@ class ProcessNodeEntry(BaseModel):
 
     # Provenance
     generation: str | None = Field(
-        None,
+        default=None,
         description="The technology generation the node belongs to, e.g. 'TSMC 16nm FinFET' "
         "for both 16FF+ and its 12FFC shrink",
     )
     generation_volume_production: DatedEvent | None = Field(
-        None,
+        default=None,
         description="When the generation reached volume production; the prevailing-node rule "
         "(availability.py) dates the node by it",
     )

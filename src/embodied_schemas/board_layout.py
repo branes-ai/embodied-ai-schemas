@@ -97,12 +97,12 @@ class KeepOut(BaseModel):
     ``max_height_mm`` None means no parts at all; a value allows parts up to
     that height (e.g. under a heat spreader or a mating board)."""
 
-    side: BoardSide | None = Field(None, description="None = both sides")
+    side: BoardSide | None = Field(default=None, description="None = both sides")
     x_mm: float = Field(..., description="Lower-left corner")
     y_mm: float = Field(..., description="Lower-left corner")
     length_mm: float = Field(..., gt=0)
     width_mm: float = Field(..., gt=0)
-    max_height_mm: float | None = Field(None, ge=0)
+    max_height_mm: float | None = Field(default=None, ge=0)
     reason: str = ""
 
     model_config = {"extra": "forbid"}
@@ -125,17 +125,17 @@ class PCBSpec(BaseModel):
     outline_mm: SourcedDimensions = Field(
         ..., description="Rectangular outline L x W, and finished thickness as height"
     )
-    layers: SourcedValue | None = Field(None, description="Copper layer count")
+    layers: SourcedValue | None = Field(default=None, description="Copper layer count")
     copper_oz_outer: SourcedValue | None = Field(
-        None, description="Finished copper weight of the outer layers, oz/ft^2"
+        default=None, description="Finished copper weight of the outer layers, oz/ft^2"
     )
     copper_oz_inner: SourcedValue | None = Field(
-        None, description="Copper weight of the inner layers, oz/ft^2"
+        default=None, description="Copper weight of the inner layers, oz/ft^2"
     )
     material: BoardMaterial | None = None
-    hdi: bool | None = Field(None, description="HDI build-up (microvias)")
+    hdi: bool | None = Field(default=None, description="HDI build-up (microvias)")
     mass_g: SourcedValue | None = Field(
-        None, description="Bare-board mass, when stated or measured"
+        default=None, description="Bare-board mass, when stated or measured"
     )
     mounting_holes: list[MountingHole] = Field(default_factory=list)
     keep_outs: list[KeepOut] = Field(default_factory=list)
@@ -176,7 +176,7 @@ class BoardComponentRef(BaseModel):
 
     component_id: str = Field(..., description="BoardComponentEntry id")
     count: int = Field(1, gt=0)
-    role: str | None = Field(None, description="e.g. 'main memory', 'carrier connector'")
+    role: str | None = Field(default=None, description="e.g. 'main memory', 'carrier connector'")
     notes: str = ""
 
     model_config = {"extra": "forbid"}
@@ -197,9 +197,11 @@ class Placement(BaseModel):
     instance_id: str = Field(..., pattern=r"^[A-Za-z0-9_.-]+$", description="e.g. 'U1', 'J3'")
     component_id: str | None = None
     product_id: str | None = None
-    die_id: str | None = Field(None, description="One of the product's own dies, as its package")
+    die_id: str | None = Field(
+        default=None, description="One of the product's own dies, as its package"
+    )
     body_mm: SourcedDimensions | None = Field(
-        None, description="Package body L x W x H of a placed die or product"
+        default=None, description="Package body L x W x H of a placed die or product"
     )
     side: BoardSide = BoardSide.TOP
     x_mm: float
@@ -207,7 +209,7 @@ class Placement(BaseModel):
     rotation_deg: float = Field(0.0, ge=0, lt=360)
     quantity: int = Field(1, gt=0)
     region_mm: tuple[float, float] | None = Field(
-        None, description="Region L x W for a group (quantity > 1)"
+        default=None, description="Region L x W for a group (quantity > 1)"
     )
     fidelity: PlacementFidelity = PlacementFidelity.ILLUSTRATIVE
     overhangs_edge: bool = Field(

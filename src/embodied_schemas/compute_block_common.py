@@ -198,7 +198,7 @@ class TheoreticalPerformance(BaseModel):
     # sparsity. None means sparsity not supported / not reported.
     # Today only GPUs populate this; included here so the unified type
     # accommodates GPU's data shape without subclassing.
-    sparse_peak_ops_per_sec_by_precision: dict[str, float] | None = Field(None)
+    sparse_peak_ops_per_sec_by_precision: dict[str, float] | None = Field(default=None)
 
     model_config = {"extra": "forbid"}
 

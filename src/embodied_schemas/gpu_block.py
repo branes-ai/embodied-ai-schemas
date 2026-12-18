@@ -233,8 +233,8 @@ class GPUMemorySubsystem(BaseModel):
     )
 
     # Per-byte energy (used by the energy estimator for memory traffic)
-    read_energy_pj_per_byte: float | None = Field(None, ge=0)
-    write_energy_pj_per_byte: float | None = Field(None, ge=0)
+    read_energy_pj_per_byte: float | None = Field(default=None, ge=0)
+    write_energy_pj_per_byte: float | None = Field(default=None, ge=0)
 
     model_config = {"extra": "forbid"}
 
@@ -341,7 +341,7 @@ class GPUThermalProfile(BaseModel):
     native_acceleration_by_precision: dict[str, bool] = Field(default_factory=dict)
 
     # Optional: profile-wide voltage (for V^2 * f power scaling)
-    vdd_v: float | None = Field(None, gt=0)
+    vdd_v: float | None = Field(default=None, gt=0)
 
     model_config = {"extra": "forbid"}
 
@@ -428,7 +428,7 @@ class GPUBlock(BaseModel):
     # Per-block peak (RFC 0001 D4, v14). Optional; feeds the product's
     # sum / min / max peak aggregation.
     theoretical_performance: TheoreticalPerformance | None = Field(
-        None,
+        default=None,
         description="Peak ops/s of this block at the product's default thermal profile",
     )
 

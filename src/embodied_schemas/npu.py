@@ -64,14 +64,16 @@ class ComputeSpec(BaseModel):
 
     # Peak performance
     peak_tops_int8: float = Field(..., description="Peak INT8 TOPS")
-    peak_tops_int4: float | None = Field(None, description="Peak INT4 TOPS")
-    peak_tflops_fp16: float | None = Field(None, description="Peak FP16 TFLOPS")
-    peak_tflops_bf16: float | None = Field(None, description="Peak BF16 TFLOPS")
+    peak_tops_int4: float | None = Field(default=None, description="Peak INT4 TOPS")
+    peak_tflops_fp16: float | None = Field(default=None, description="Peak FP16 TFLOPS")
+    peak_tflops_bf16: float | None = Field(default=None, description="Peak BF16 TFLOPS")
 
     # Architecture
-    compute_units: int | None = Field(None, description="Number of compute units/cores/engines")
-    mac_units: int | None = Field(None, description="Total MAC (multiply-accumulate) units")
-    vector_units: int | None = Field(None, description="Vector processing units")
+    compute_units: int | None = Field(
+        default=None, description="Number of compute units/cores/engines"
+    )
+    mac_units: int | None = Field(default=None, description="Total MAC (multiply-accumulate) units")
+    vector_units: int | None = Field(default=None, description="Vector processing units")
 
     # Supported precisions
     supported_dtypes: list[DataType] = Field(
@@ -80,7 +82,9 @@ class ComputeSpec(BaseModel):
 
     # Sparsity
     sparse_support: bool = Field(False, description="Hardware sparse acceleration")
-    sparse_speedup: float | None = Field(None, description="Speedup factor with 50% sparsity")
+    sparse_speedup: float | None = Field(
+        default=None, description="Speedup factor with 50% sparsity"
+    )
 
     model_config = {"extra": "forbid"}
 
@@ -89,15 +93,19 @@ class MemorySpec(BaseModel):
     """NPU memory specifications."""
 
     # On-chip memory
-    sram_mb: float | None = Field(None, description="On-chip SRAM in MB")
-    l2_cache_mb: float | None = Field(None, description="L2 cache in MB")
+    sram_mb: float | None = Field(default=None, description="On-chip SRAM in MB")
+    l2_cache_mb: float | None = Field(default=None, description="L2 cache in MB")
 
     # External memory (if applicable)
-    external_memory_gb: float | None = Field(None, description="External memory (DRAM/HBM) in GB")
-    external_memory_type: str | None = Field(
-        None, description="External memory type: LPDDR4, HBM2, etc."
+    external_memory_gb: float | None = Field(
+        default=None, description="External memory (DRAM/HBM) in GB"
     )
-    memory_bandwidth_gbps: float | None = Field(None, description="Memory bandwidth in GB/s")
+    external_memory_type: str | None = Field(
+        default=None, description="External memory type: LPDDR4, HBM2, etc."
+    )
+    memory_bandwidth_gbps: float | None = Field(
+        default=None, description="Memory bandwidth in GB/s"
+    )
 
     # Host memory access
     uses_host_memory: bool = Field(False, description="Uses host system memory for model weights")
@@ -109,12 +117,14 @@ class PowerSpec(BaseModel):
     """NPU power specifications."""
 
     tdp_watts: float = Field(..., description="Thermal design power in watts")
-    typical_power_watts: float | None = Field(None, description="Typical power during inference")
-    idle_power_watts: float | None = Field(None, description="Idle power consumption")
-    peak_power_watts: float | None = Field(None, description="Peak power consumption")
+    typical_power_watts: float | None = Field(
+        default=None, description="Typical power during inference"
+    )
+    idle_power_watts: float | None = Field(default=None, description="Idle power consumption")
+    peak_power_watts: float | None = Field(default=None, description="Peak power consumption")
 
     # Efficiency metrics (computed if not provided)
-    tops_per_watt: float | None = Field(None, description="INT8 TOPS per watt efficiency")
+    tops_per_watt: float | None = Field(default=None, description="INT8 TOPS per watt efficiency")
 
     model_config = {"extra": "forbid"}
 
@@ -123,8 +133,8 @@ class SoftwareSpec(BaseModel):
     """NPU software ecosystem specifications."""
 
     # SDK and tools
-    sdk_name: str | None = Field(None, description="Primary SDK name")
-    compiler_name: str | None = Field(None, description="Model compiler name")
+    sdk_name: str | None = Field(default=None, description="Primary SDK name")
+    compiler_name: str | None = Field(default=None, description="Model compiler name")
 
     # Framework support
     supported_frameworks: list[str] = Field(
@@ -134,7 +144,7 @@ class SoftwareSpec(BaseModel):
 
     # Model formats
     native_format: str | None = Field(
-        None, description="Native model format: .hef, .tflite, .onnx, etc."
+        default=None, description="Native model format: .hef, .tflite, .onnx, etc."
     )
     supported_formats: list[str] = Field(
         default_factory=list, description="Supported import formats"
@@ -153,14 +163,14 @@ class PhysicalSpec(BaseModel):
 
     form_factor: str = Field(..., description="Form factor: M.2, PCIe, USB, chip")
     dimensions_mm: tuple[float, float, float] | None = Field(
-        None, description="Dimensions (L x W x H) in mm"
+        default=None, description="Dimensions (L x W x H) in mm"
     )
-    weight_grams: float | None = Field(None, description="Weight in grams")
+    weight_grams: float | None = Field(default=None, description="Weight in grams")
 
     # Interface details
     interface: NPUInterface = Field(..., description="Host interface type")
-    pcie_lanes: int | None = Field(None, description="PCIe lanes (if PCIe/M.2)")
-    pcie_gen: str | None = Field(None, description="PCIe generation")
+    pcie_lanes: int | None = Field(default=None, description="PCIe lanes (if PCIe/M.2)")
+    pcie_gen: str | None = Field(default=None, description="PCIe generation")
 
     model_config = {"extra": "forbid"}
 
@@ -182,22 +192,22 @@ class NPUEntry(BaseModel):
 
     # Classification
     npu_type: NPUType = Field(..., description="NPU type/form factor")
-    generation: str | None = Field(None, description="Product generation")
+    generation: str | None = Field(default=None, description="Product generation")
 
     # Compute
     compute: ComputeSpec = Field(..., description="Compute specifications")
 
     # Memory
-    memory: MemorySpec | None = Field(None, description="Memory specifications")
+    memory: MemorySpec | None = Field(default=None, description="Memory specifications")
 
     # Power
     power: PowerSpec = Field(..., description="Power specifications")
 
     # Software
-    software: SoftwareSpec | None = Field(None, description="Software ecosystem")
+    software: SoftwareSpec | None = Field(default=None, description="Software ecosystem")
 
     # Physical
-    physical: PhysicalSpec | None = Field(None, description="Physical specifications")
+    physical: PhysicalSpec | None = Field(default=None, description="Physical specifications")
 
     # Use cases
     target_applications: list[str] = Field(
@@ -206,9 +216,9 @@ class NPUEntry(BaseModel):
     )
 
     # Metadata
-    launch_date: str | None = Field(None, description="Launch date (YYYY-MM-DD)")
-    msrp_usd: float | None = Field(None, description="MSRP in USD")
-    datasheet_url: str | None = Field(None, description="Link to datasheet")
+    launch_date: str | None = Field(default=None, description="Launch date (YYYY-MM-DD)")
+    msrp_usd: float | None = Field(default=None, description="MSRP in USD")
+    datasheet_url: str | None = Field(default=None, description="Link to datasheet")
     last_updated: str = Field(..., description="Last update date (YYYY-MM-DD)")
 
     model_config = {"extra": "forbid"}

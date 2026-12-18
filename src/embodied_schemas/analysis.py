@@ -46,7 +46,7 @@ class RooflineResult(BaseModel):
 
     # Ridge point (where compute = memory bound)
     ridge_point: float | None = Field(
-        None, description="Ridge point arithmetic intensity (FLOPs/byte)"
+        default=None, description="Ridge point arithmetic intensity (FLOPs/byte)"
     )
 
     model_config = {"extra": "forbid"}
@@ -65,12 +65,12 @@ class EnergyResult(BaseModel):
 
     # Power metrics
     average_power_w: float = Field(..., description="Average power consumption in watts")
-    peak_power_w: float | None = Field(None, description="Peak power consumption in watts")
-    tdp_w: float | None = Field(None, description="Thermal design power in watts")
+    peak_power_w: float | None = Field(default=None, description="Peak power consumption in watts")
+    tdp_w: float | None = Field(default=None, description="Thermal design power in watts")
 
     # Efficiency
     energy_efficiency_gflops_per_w: float | None = Field(
-        None, description="Energy efficiency in GFLOPS/watt"
+        default=None, description="Energy efficiency in GFLOPS/watt"
     )
 
     # Power gating (optional)
@@ -78,7 +78,7 @@ class EnergyResult(BaseModel):
         False, description="Whether power gating analysis was performed"
     )
     power_gating_savings_mj: float | None = Field(
-        None, description="Energy saved by power gating in mJ"
+        default=None, description="Energy saved by power gating in mJ"
     )
 
     model_config = {"extra": "forbid"}
@@ -95,19 +95,21 @@ class MemoryResult(BaseModel):
     )
     weights_mb: float = Field(..., description="Model weights memory in MB")
     activations_mb: float = Field(..., description="Peak activation memory in MB")
-    workspace_mb: float | None = Field(None, description="Additional workspace memory in MB")
+    workspace_mb: float | None = Field(
+        default=None, description="Additional workspace memory in MB"
+    )
 
     # Hardware fit analysis
     fits_in_l2: bool = Field(..., description="Whether working set fits in L2 cache")
     fits_in_device_memory: bool = Field(..., description="Whether model fits in device memory")
 
     # Hardware capacities
-    l2_cache_mb: float | None = Field(None, description="L2 cache size in MB")
-    device_memory_mb: float | None = Field(None, description="Total device memory in MB")
+    l2_cache_mb: float | None = Field(default=None, description="L2 cache size in MB")
+    device_memory_mb: float | None = Field(default=None, description="Total device memory in MB")
 
     # Memory pressure
     memory_utilization_pct: float | None = Field(
-        None, description="Percentage of device memory used (0-100)"
+        default=None, description="Percentage of device memory used (0-100)"
     )
 
     model_config = {"extra": "forbid"}
@@ -118,20 +120,24 @@ class ConcurrencyResult(BaseModel):
 
     # Parallelism levels
     data_parallelism: int | None = Field(
-        None, description="Available data parallelism (batch dimension)"
+        default=None, description="Available data parallelism (batch dimension)"
     )
     tensor_parallelism: int | None = Field(
-        None, description="Available tensor parallelism (spatial dimensions)"
+        default=None, description="Available tensor parallelism (spatial dimensions)"
     )
     pipeline_parallelism: int | None = Field(
-        None, description="Available pipeline parallelism (layer-wise)"
+        default=None, description="Available pipeline parallelism (layer-wise)"
     )
 
     # Hardware mapping
-    sm_utilization_pct: float | None = Field(None, description="GPU SM utilization percentage")
-    core_utilization_pct: float | None = Field(None, description="CPU core utilization percentage")
+    sm_utilization_pct: float | None = Field(
+        default=None, description="GPU SM utilization percentage"
+    )
+    core_utilization_pct: float | None = Field(
+        default=None, description="CPU core utilization percentage"
+    )
     vector_utilization_pct: float | None = Field(
-        None, description="Vector/SIMD unit utilization percentage"
+        default=None, description="Vector/SIMD unit utilization percentage"
     )
 
     model_config = {"extra": "forbid"}
@@ -182,22 +188,26 @@ class GraphAnalysisResult(BaseModel):
     energy: EnergyResult = Field(..., description="Energy breakdown analysis")
     memory: MemoryResult = Field(..., description="Memory footprint analysis")
     concurrency: ConcurrencyResult | None = Field(
-        None, description="Parallelism analysis (optional)"
+        default=None, description="Parallelism analysis (optional)"
     )
 
     # === Subgraph Breakdown (optional) ===
-    subgraphs: list[SubgraphBreakdown] | None = Field(None, description="Per-subgraph breakdown")
-    total_subgraphs: int | None = Field(None, description="Number of subgraphs")
-    fusion_ratio: float | None = Field(None, description="Fusion ratio (ops fused / total ops)")
+    subgraphs: list[SubgraphBreakdown] | None = Field(
+        default=None, description="Per-subgraph breakdown"
+    )
+    total_subgraphs: int | None = Field(default=None, description="Number of subgraphs")
+    fusion_ratio: float | None = Field(
+        default=None, description="Fusion ratio (ops fused / total ops)"
+    )
 
     # === Constraint Checking (optional) ===
     constraint_metric: str | None = Field(
-        None, description="Metric being constrained: latency, power, memory"
+        default=None, description="Metric being constrained: latency, power, memory"
     )
-    constraint_threshold: float | None = Field(None, description="Required threshold value")
-    constraint_actual: float | None = Field(None, description="Actual value achieved")
+    constraint_threshold: float | None = Field(default=None, description="Required threshold value")
+    constraint_actual: float | None = Field(default=None, description="Actual value achieved")
     constraint_margin_pct: float | None = Field(
-        None, description="Margin from requirement: positive=headroom, negative=exceeded"
+        default=None, description="Margin from requirement: positive=headroom, negative=exceeded"
     )
 
     # === Recommendations ===
@@ -231,7 +241,7 @@ class ComparisonResult(BaseModel):
     fastest_hardware: str = Field(..., description="Hardware with lowest latency")
     most_efficient_hardware: str = Field(..., description="Hardware with best energy efficiency")
     best_value_hardware: str | None = Field(
-        None, description="Hardware with best performance per dollar"
+        default=None, description="Hardware with best performance per dollar"
     )
 
     # Individual results
@@ -274,7 +284,7 @@ class BatchSweepResult(BaseModel):
         ..., description="Whether throughput scales linearly with batch size"
     )
     memory_limited_batch: int | None = Field(
-        None, description="Batch size where memory becomes limiting"
+        default=None, description="Batch size where memory becomes limiting"
     )
 
     model_config = {"extra": "forbid"}

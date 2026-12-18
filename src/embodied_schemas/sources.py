@@ -165,10 +165,10 @@ class SourceDocument(BaseModel):
     publisher: str
     author: str | None = None
     kind: DocumentKind
-    published: str | None = Field(None, description="YYYY, YYYY-MM or YYYY-MM-DD")
+    published: str | None = Field(default=None, description="YYYY, YYYY-MM or YYYY-MM-DD")
     url: str
     accessed: str = Field(..., description="YYYY-MM-DD the figures were read")
-    access_note: str | None = Field(None, description="e.g. 'read via Wayback 20240602'")
+    access_note: str | None = Field(default=None, description="e.g. 'read via Wayback 20240602'")
     notes: str = ""
 
     model_config = {"extra": "forbid"}
@@ -201,7 +201,7 @@ class Observation(BaseModel):
     )
     quantity: str
     variant: str | None = Field(
-        None, pattern=r"^[a-z0-9_]+$", description="e.g. 'typ', 'max', 'qty_1620'"
+        default=None, pattern=r"^[a-z0-9_]+$", description="e.g. 'typ', 'max', 'qty_1620'"
     )
     value: float
     value_min: float | None = None

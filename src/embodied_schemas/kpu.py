@@ -179,20 +179,20 @@ class KPUTileBase(BaseModel):
     num_tiles: int = Field(..., gt=0, description="Number of tiles of this class")
     notes: str = Field("", description="Additional notes")
     footprint: TileFootprint | None = Field(
-        None, description="Checkerboard sites occupied; None = 1x1"
+        default=None, description="Checkerboard sites occupied; None = 1x1"
     )
     local_memory: list[LocalMemory] | None = Field(
-        None,
+        default=None,
         description="Tile-class-local memories. For pe_fabric tiles None means "
         "the chip-level KPUMemorySubsystem L1/L2 figures apply",
     )
     power_domain_id: str | None = Field(
-        None, description="Power domain this tile class belongs to (Phase B4)"
+        default=None, description="Power domain this tile class belongs to (Phase B4)"
     )
-    placement: TilePlacement | None = Field(None, description="Floorplan hints")
+    placement: TilePlacement | None = Field(default=None, description="Floorplan hints")
     # --- Phase B6 (graphs#268) --------------------------------------------
     tile_class_ref: str | None = Field(
-        None,
+        default=None,
         pattern=_TILE_CLASS_ID_RE,
         description="Tile-class library entry this tile was resolved from "
         "(informational: the tile is self-contained, so nothing needs the library)",
@@ -276,13 +276,13 @@ class KPUTileSpec(KPUTileBase):
     pipeline_drain_cycles: int = Field(0, ge=0, description="Cycles to drain the tile pipeline")
     # --- Phase B1 (graphs#268) --------------------------------------------
     datapath: PEDatapath | None = Field(
-        None,
+        default=None,
         description="Per-PE datapath. When set, rows * cols * its ops per PE "
         "must equal ops_per_tile_per_clock for every precision",
     )
     # --- Phase B2 (graphs#268) --------------------------------------------
     interconnect: FabricInterconnect | None = Field(
-        None,
+        default=None,
         description="PE-to-PE links and overlays inside the tile; None = "
         "nearest-neighbor mesh with no declared overlays",
     )
@@ -446,7 +446,7 @@ class SystolicTile(KPUTileBase):
         default_factory=lambda: [SystolicKernel.GEMM, SystolicKernel.CONV2D], min_length=1
     )
     logic: list[SystolicTileLogic] | None = Field(
-        None,
+        default=None,
         description="Declared sizes of the tile's own logic (L1 buffers, ports, "
         "control, CSRs, queues). Each part replaces the area model's derived one; "
         "None = all derived (graphs#362)",
@@ -569,11 +569,11 @@ class KPUNoCSpec(BaseModel):
         description="Library used for NoC router logic; typically HP for low latency",
     )
     bisection_bandwidth_gbps: float | None = Field(
-        None, ge=0, description="Bisection bandwidth across the mesh"
+        default=None, ge=0, description="Bisection bandwidth across the mesh"
     )
     # --- Phase B2 (graphs#268) --------------------------------------------
     overlays: list[NoCOverlay] | None = Field(
-        None,
+        default=None,
         description="Tile-level overlays on the mesh: express channels, stream "
         "links between tile classes, multicast trees. Endpoints are "
         "tile_class_ids, checked by KPUArchitectureBase",
@@ -711,11 +711,11 @@ class CheckerboardSpec(BaseModel):
 
     compute_sites: SiteGrid
     memory_cell: CheckerboardMemoryCell | None = Field(
-        None, description="None = memory.l3_kib_per_tile in the default SRAM library"
+        default=None, description="None = memory.l3_kib_per_tile in the default SRAM library"
     )
     placement: CheckerboardPlacement = CheckerboardPlacement.AUTO
     placement_map: list[list[str]] | None = Field(
-        None,
+        default=None,
         description="explicit placement only: one row per site row, one "
         "tile_class_id (or '.' for a spare site) per site",
     )
@@ -837,12 +837,12 @@ class KPUArchitectureBase(BaseModel):
     )
     # --- Phase B4 (graphs#268) --------------------------------------------
     checkerboard: CheckerboardSpec | None = Field(
-        None,
+        default=None,
         description="Explicit compute-site grid; None = the legacy implicit "
         "one-tile-per-site mesh (noc.mesh_rows x noc.mesh_cols)",
     )
     power_domains: list[PowerDomain] | None = Field(
-        None,
+        default=None,
         description="Power domains (cluster / tile_class / uncore); None = one "
         "chip-wide domain at the thermal profile's clock and Vdd",
     )
@@ -1054,10 +1054,10 @@ class TransistorSource(BaseModel):
     """
 
     kind: TransistorSourceKind = Field(...)
-    mtx: float | None = Field(None, ge=0, description="Fixed Mtx (kind=FIXED)")
-    per_unit_mtx: float | None = Field(None, ge=0, description="Mtx per unit (kind=PER_*)")
+    mtx: float | None = Field(default=None, ge=0, description="Fixed Mtx (kind=FIXED)")
+    per_unit_mtx: float | None = Field(default=None, ge=0, description="Mtx per unit (kind=PER_*)")
     count_ref: str | None = Field(
-        None,
+        default=None,
         description=(
             "Reference for unit count. Forms: 'tile.<tile_type>' (PE_PER), "
             "'l1_total_kib' / 'l2_total_kib' / 'l3_total_kib' (PER_KIB), "
@@ -1198,16 +1198,16 @@ class KPUTheoreticalPerformance(BaseModel):
     int8_tops: float = Field(..., ge=0)
     bf16_tflops: float = Field(..., ge=0)
     fp32_tflops: float = Field(..., ge=0)
-    int4_tops: float | None = Field(None, ge=0)
+    int4_tops: float | None = Field(default=None, ge=0)
     # --- Phase B5 (graphs#268) --------------------------------------------
     peak_ops_per_sec_by_precision: dict[str, float] | None = Field(
-        None, description="Programmable peak ops/s by precision (pe_fabric + systolic)"
+        default=None, description="Programmable peak ops/s by precision (pe_fabric + systolic)"
     )
     by_tile_kind: dict[KPUTileKind, dict[str, float]] | None = Field(
-        None, description="Peak ops/s by precision, per programmable tile kind"
+        default=None, description="Peak ops/s by precision, per programmable tile kind"
     )
     fixed_function_throughput: dict[str, float] | None = Field(
-        None, description="Work units/s per fixed-function function_id"
+        default=None, description="Work units/s per fixed-function function_id"
     )
 
     model_config = {"extra": "forbid"}
@@ -1374,7 +1374,7 @@ class KPUThermalProfile(BaseModel):
     # placeholders (~0.70 efficiency, ~0.95 utilization) -- those are
     # safe defaults; populate when measured calibration data exists.
     efficiency_factor_by_precision: dict[str, float] | None = Field(
-        None,
+        default=None,
         description=(
             "Per-precision combined efficiency factor (measured / sustained). "
             "Range [0, 1]; e.g., 0.68 means 68%% of sustained throughput "
@@ -1384,7 +1384,7 @@ class KPUThermalProfile(BaseModel):
         ),
     )
     tile_utilization_by_precision: dict[str, float] | None = Field(
-        None,
+        default=None,
         description=(
             "Per-precision fraction of tiles actively scheduled for the "
             "precision's primary workload. Range [0, 1]. Lower than 1.0 "
@@ -1393,7 +1393,7 @@ class KPUThermalProfile(BaseModel):
         ),
     )
     activity_factor: float | None = Field(
-        None,
+        default=None,
         gt=0,
         description=(
             "Multiplier on the WorkloadAssumption's compute_duty_cycle "
@@ -1406,7 +1406,7 @@ class KPUThermalProfile(BaseModel):
         ),
     )
     vdd_v: float | None = Field(
-        None,
+        default=None,
         gt=0,
         description=(
             "Core supply voltage for THIS operating point in volts. "
@@ -1419,7 +1419,7 @@ class KPUThermalProfile(BaseModel):
     )
     # --- Phase B4 (graphs#268) --------------------------------------------
     domain_operating_points: dict[str, DomainOperatingPoint] | None = Field(
-        None,
+        default=None,
         description=(
             "Per power domain operating point, keyed by domain_id. A domain "
             "not listed runs at this profile's clock / Vdd / activity. None "
@@ -1427,7 +1427,7 @@ class KPUThermalProfile(BaseModel):
         ),
     )
     tdp_scenario: dict[str, float] | None = Field(
-        None,
+        default=None,
         description=(
             "Concurrency assumption the TDP is derived from: the activity "
             "in [0, 1] of every tile class, keyed by tile_class_id (all "
@@ -1504,7 +1504,7 @@ class KPUPowerSpec(BaseModel):
     tdp_watts: float = Field(..., gt=0, description="Default thermal-profile TDP")
     max_power_watts: float = Field(..., gt=0)
     min_power_watts: float = Field(..., gt=0)
-    idle_power_watts: float | None = Field(None, ge=0)
+    idle_power_watts: float | None = Field(default=None, ge=0)
     default_thermal_profile: str = Field(
         ..., description="Name of the default profile in thermal_profiles"
     )
@@ -1536,8 +1536,8 @@ class KPUPowerSpec(BaseModel):
 
 
 class KPUMarket(BaseModel):
-    launch_date: str | None = Field(None)
-    launch_msrp_usd: float | None = Field(None)
+    launch_date: str | None = Field(default=None)
+    launch_msrp_usd: float | None = Field(default=None)
     target_market: str = Field(..., description="edge / embodied / datacenter")
     product_family: str = Field("Stillwater KPU")
     model_tier: str = Field(..., description="entry / mid / high / datacenter")
@@ -1585,7 +1585,7 @@ class KPUEntry(BaseModel):
     market: KPUMarket = Field(...)
 
     notes: str = Field("", description="Additional notes")
-    datasheet_url: str | None = Field(None)
+    datasheet_url: str | None = Field(default=None)
     last_updated: str = Field(..., description="Last update date (YYYY-MM-DD)")
 
     model_config = {"extra": "forbid"}

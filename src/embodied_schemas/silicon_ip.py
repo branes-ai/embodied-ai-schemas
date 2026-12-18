@@ -128,24 +128,24 @@ class NodeAvailability(BaseModel):
     )
     protocols: list[IPProtocol] = Field(..., min_length=1)
     max_data_rate_mtps: float | None = Field(
-        None,
+        default=None,
         gt=0,
         description="The highest rate the source states for these protocols on this node; "
         "None when it states none",
     )
     status: IPStatus
     direction: IPDirection | None = Field(
-        None,
+        default=None,
         description="Which way the PHY works, as the source states it; None when the source does "
         "not say, or the protocol has no sides. A direction is confirmed only when stated",
     )
     source_id: str = Field(..., description="A SourceDocument id in data/sources/documents.yaml")
     quote: str = Field(..., min_length=1, description="The exact text stating this availability")
     rate_quote: str | None = Field(
-        None, description="The exact text stating the rate, when it is not in quote"
+        default=None, description="The exact text stating the rate, when it is not in quote"
     )
     assumption: str | None = Field(
-        None,
+        default=None,
         description="Set when the row rests on an assumption rather than the source's words "
         "(e.g. a foundry the source does not name): who assumed what, and when. The check "
         "never counts such a row as confirmation",
@@ -200,20 +200,22 @@ class IPFinding(BaseModel):
     )
     protocol: str
     rate_mtps: float
-    direction: str | None = Field(None, description="The direction the interface needs, if any")
+    direction: str | None = Field(
+        default=None, description="The direction the interface needs, if any"
+    )
     kind: IPFindingKind
     ip_ids: list[str] = Field(
         default_factory=list, description="The entries offering the protocol on the node"
     )
     detail: str
     component_id: str | None = Field(
-        None,
+        default=None,
         description="What the interface is dated by (prevailing-node rule): a DRAM part's "
         "id, else an interface specification's (data/interface-specs/)",
     )
-    component_available: str | None = Field(None, description="Its date, YYYY[-MM]")
+    component_available: str | None = Field(default=None, description="Its date, YYYY[-MM]")
     node_verdict: NodeVerdict | None = Field(
-        None, description="The prevailing-node rule's verdict; None when not evaluated"
+        default=None, description="The prevailing-node rule's verdict; None when not evaluated"
     )
     node_detail: str = ""
 
@@ -241,7 +243,8 @@ class InterfaceSpecEntry(BaseModel):
     )
     published: DatedEvent = Field(..., description="When the specification was published")
     rate_quote: str | None = Field(
-        None, description="The exact text stating the rate, when it is not in published.quote"
+        default=None,
+        description="The exact text stating the rate, when it is not in published.quote",
     )
     notes: str = ""
     last_updated: str

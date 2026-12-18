@@ -138,12 +138,12 @@ class DieSpec(BaseModel):
         ..., description="GPU architecture name, e.g., 'Ada Lovelace', 'RDNA 3', 'Ampere'"
     )
     architecture_codename: str | None = Field(
-        None, description="Internal codename if different, e.g., 'Blackwell'"
+        default=None, description="Internal codename if different, e.g., 'Blackwell'"
     )
     foundry: Foundry = Field(..., description="Semiconductor foundry")
     process_nm: int = Field(..., description="Process node in nanometers")
     process_name: str | None = Field(
-        None, description="Foundry process name, e.g., 'N4', '4nm', '7nm'"
+        default=None, description="Foundry process name, e.g., 'N4', '4nm', '7nm'"
     )
     transistors_billion: float = Field(..., description="Transistor count in billions")
     die_size_mm2: float = Field(..., description="Die size in square millimeters")
@@ -152,7 +152,7 @@ class DieSpec(BaseModel):
     is_chiplet: bool = Field(False, description="Whether this is a chiplet/MCM design")
     num_dies: int = Field(1, description="Number of dies in package")
     chiplet_breakdown: dict[str, int] | None = Field(
-        None, description="Chiplet counts by type, e.g., {'gcd': 1, 'mcd': 6}"
+        default=None, description="Chiplet counts by type, e.g., {'gcd': 1, 'mcd': 6}"
     )
 
     @computed_field
@@ -180,36 +180,42 @@ class ComputeResources(BaseModel):
     shaders: int = Field(..., description="Total unified shader processors")
 
     # Vendor-specific naming (same as shaders, but for clarity)
-    cuda_cores: int | None = Field(None, description="NVIDIA: CUDA cores")
-    stream_processors: int | None = Field(None, description="AMD: Stream processors")
-    xe_cores: int | None = Field(None, description="Intel: Xe cores (each has 16 vector engines)")
+    cuda_cores: int | None = Field(default=None, description="NVIDIA: CUDA cores")
+    stream_processors: int | None = Field(default=None, description="AMD: Stream processors")
+    xe_cores: int | None = Field(
+        default=None, description="Intel: Xe cores (each has 16 vector engines)"
+    )
 
     # Compute units / Streaming Multiprocessors
     compute_units: int | None = Field(
-        None, description="AMD CUs / Intel Xe cores / logical groupings"
+        default=None, description="AMD CUs / Intel Xe cores / logical groupings"
     )
-    streaming_multiprocessors: int | None = Field(None, description="NVIDIA: SM count")
+    streaming_multiprocessors: int | None = Field(default=None, description="NVIDIA: SM count")
 
     # Fixed-function units
     tmus: int = Field(..., description="Texture Mapping Units")
     rops: int = Field(..., description="Render Output Units (Raster Operations Pipelines)")
 
     # AI/ML acceleration
-    tensor_cores: int | None = Field(None, description="NVIDIA: Tensor core count")
-    tensor_core_gen: int | None = Field(None, description="Tensor core generation (1-5)")
-    matrix_cores: int | None = Field(None, description="AMD: AI accelerator / matrix cores")
-    xmx_engines: int | None = Field(None, description="Intel: XMX (Xe Matrix eXtensions) engines")
+    tensor_cores: int | None = Field(default=None, description="NVIDIA: Tensor core count")
+    tensor_core_gen: int | None = Field(default=None, description="Tensor core generation (1-5)")
+    matrix_cores: int | None = Field(default=None, description="AMD: AI accelerator / matrix cores")
+    xmx_engines: int | None = Field(
+        default=None, description="Intel: XMX (Xe Matrix eXtensions) engines"
+    )
 
     # Ray tracing
-    rt_cores: int | None = Field(None, description="NVIDIA: Ray Tracing core count")
-    rt_core_gen: int | None = Field(None, description="RT core generation (1-4)")
-    ray_accelerators: int | None = Field(None, description="AMD: Ray Accelerator count")
-    ray_tracing_units: int | None = Field(None, description="Intel: Ray Tracing Units")
+    rt_cores: int | None = Field(default=None, description="NVIDIA: Ray Tracing core count")
+    rt_core_gen: int | None = Field(default=None, description="RT core generation (1-4)")
+    ray_accelerators: int | None = Field(default=None, description="AMD: Ray Accelerator count")
+    ray_tracing_units: int | None = Field(default=None, description="Intel: Ray Tracing Units")
 
     # Execution characteristics
     warp_size: int = Field(32, description="Threads per warp/wavefront (NVIDIA=32, AMD=32/64)")
-    max_warps_per_sm: int | None = Field(None, description="Maximum warps per SM")
-    registers_per_sm_kb: int | None = Field(None, description="Register file size per SM in KB")
+    max_warps_per_sm: int | None = Field(default=None, description="Maximum warps per SM")
+    registers_per_sm_kb: int | None = Field(
+        default=None, description="Register file size per SM in KB"
+    )
 
 
 # =============================================================================
@@ -222,16 +228,18 @@ class ClockSpeeds(BaseModel):
 
     base_clock_mhz: int = Field(..., description="Base/reference GPU clock in MHz")
     boost_clock_mhz: int = Field(..., description="Maximum boost GPU clock in MHz")
-    game_clock_mhz: int | None = Field(None, description="AMD: Typical gaming clock in MHz")
+    game_clock_mhz: int | None = Field(default=None, description="AMD: Typical gaming clock in MHz")
 
     # Memory clocks
     memory_clock_mhz: int = Field(..., description="Memory clock in MHz (actual, not effective)")
     memory_effective_gbps: float | None = Field(
-        None, description="Effective memory speed in Gbps (with data rate multiplier)"
+        default=None, description="Effective memory speed in Gbps (with data rate multiplier)"
     )
 
     # Overclocking headroom (optional, for enthusiast data)
-    typical_oc_boost_mhz: int | None = Field(None, description="Typical overclock boost frequency")
+    typical_oc_boost_mhz: int | None = Field(
+        default=None, description="Typical overclock boost frequency"
+    )
 
 
 # =============================================================================
@@ -251,8 +259,10 @@ class MemorySpec(BaseModel):
     ecc_support: bool = Field(False, description="Error Correcting Code memory support")
 
     # Infinity Cache / L2 / Last-level cache
-    l2_cache_mb: float | None = Field(None, description="L2 cache size in MB")
-    infinity_cache_mb: float | None = Field(None, description="AMD: Infinity Cache size in MB")
+    l2_cache_mb: float | None = Field(default=None, description="L2 cache size in MB")
+    infinity_cache_mb: float | None = Field(
+        default=None, description="AMD: Infinity Cache size in MB"
+    )
     smart_access_memory: bool = Field(False, description="AMD: SAM / Resizable BAR support")
 
     @computed_field
@@ -278,28 +288,32 @@ class TheoreticalPerformance(BaseModel):
 
     # Floating-point throughput
     fp32_tflops: float = Field(..., description="Peak FP32 (single precision) TFLOPS")
-    fp16_tflops: float | None = Field(None, description="Peak FP16 (half precision) TFLOPS")
-    fp64_tflops: float | None = Field(None, description="Peak FP64 (double precision) TFLOPS")
-    bf16_tflops: float | None = Field(None, description="Peak BF16 TFLOPS")
+    fp16_tflops: float | None = Field(default=None, description="Peak FP16 (half precision) TFLOPS")
+    fp64_tflops: float | None = Field(
+        default=None, description="Peak FP64 (double precision) TFLOPS"
+    )
+    bf16_tflops: float | None = Field(default=None, description="Peak BF16 TFLOPS")
 
     # Integer throughput
-    int8_tops: float | None = Field(None, description="Peak INT8 TOPS")
-    int4_tops: float | None = Field(None, description="Peak INT4 TOPS")
+    int8_tops: float | None = Field(default=None, description="Peak INT8 TOPS")
+    int4_tops: float | None = Field(default=None, description="Peak INT4 TOPS")
 
     # Tensor/Matrix throughput (with sparsity if applicable)
-    tensor_tflops_fp16: float | None = Field(None, description="Tensor core FP16 TFLOPS (dense)")
-    tensor_tflops_fp16_sparse: float | None = Field(
-        None, description="Tensor core FP16 TFLOPS with 2:4 sparsity"
+    tensor_tflops_fp16: float | None = Field(
+        default=None, description="Tensor core FP16 TFLOPS (dense)"
     )
-    tensor_tflops_int8: float | None = Field(None, description="Tensor core INT8 TOPS")
-    tensor_tflops_fp8: float | None = Field(None, description="Tensor core FP8 TFLOPS")
+    tensor_tflops_fp16_sparse: float | None = Field(
+        default=None, description="Tensor core FP16 TFLOPS with 2:4 sparsity"
+    )
+    tensor_tflops_int8: float | None = Field(default=None, description="Tensor core INT8 TOPS")
+    tensor_tflops_fp8: float | None = Field(default=None, description="Tensor core FP8 TFLOPS")
 
     # Graphics fill rates
     pixel_rate_gpixels: float = Field(..., description="Pixel fill rate in GPixels/s")
     texture_rate_gtexels: float = Field(..., description="Texture fill rate in GTexels/s")
 
     # Ray tracing (when applicable)
-    rt_tflops: float | None = Field(None, description="Ray tracing TFLOPS estimate")
+    rt_tflops: float | None = Field(default=None, description="Ray tracing TFLOPS estimate")
 
 
 # =============================================================================
@@ -313,16 +327,20 @@ class PowerSpec(BaseModel):
     # Board power
     tdp_watts: int = Field(..., description="Thermal Design Power / TBP in watts")
     max_power_watts: int | None = Field(
-        None, description="Maximum power limit (power limit max) in watts"
+        default=None, description="Maximum power limit (power limit max) in watts"
     )
-    min_power_watts: int | None = Field(None, description="Minimum power limit in watts")
+    min_power_watts: int | None = Field(default=None, description="Minimum power limit in watts")
 
     # Operating power states
-    idle_power_watts: float | None = Field(None, description="Idle power consumption in watts")
-    gaming_power_watts: float | None = Field(
-        None, description="Typical gaming power consumption in watts"
+    idle_power_watts: float | None = Field(
+        default=None, description="Idle power consumption in watts"
     )
-    video_playback_watts: float | None = Field(None, description="Video playback power consumption")
+    gaming_power_watts: float | None = Field(
+        default=None, description="Typical gaming power consumption in watts"
+    )
+    video_playback_watts: float | None = Field(
+        default=None, description="Video playback power consumption"
+    )
 
     # Power delivery
     power_connectors: list[PowerConnector] = Field(
@@ -330,7 +348,7 @@ class PowerSpec(BaseModel):
     )
     slot_power_watts: int = Field(75, description="Power available from PCIe slot")
     recommended_psu_watts: int | None = Field(
-        None, description="Manufacturer recommended PSU wattage"
+        default=None, description="Manufacturer recommended PSU wattage"
     )
 
     @computed_field
@@ -362,11 +380,17 @@ class EfficiencyMetrics(BaseModel):
     """Computed efficiency metrics for performance/power analysis."""
 
     perf_per_watt_tflops: float | None = Field(
-        None, description="FP32 TFLOPS per watt (efficiency)"
+        default=None, description="FP32 TFLOPS per watt (efficiency)"
     )
-    perf_per_mm2_tflops: float | None = Field(None, description="FP32 TFLOPS per mm² die area")
-    bandwidth_per_watt_gbps: float | None = Field(None, description="Memory bandwidth per watt")
-    transistors_per_tflop_million: float | None = Field(None, description="Transistor efficiency")
+    perf_per_mm2_tflops: float | None = Field(
+        default=None, description="FP32 TFLOPS per mm² die area"
+    )
+    bandwidth_per_watt_gbps: float | None = Field(
+        default=None, description="Memory bandwidth per watt"
+    )
+    transistors_per_tflop_million: float | None = Field(
+        default=None, description="Transistor efficiency"
+    )
 
 
 # =============================================================================
@@ -380,8 +404,8 @@ class BoardSpec(BaseModel):
     # Form factor
     slot_width: float = Field(..., description="Slot width (2.0, 2.5, 3.0, etc.)")
     length_mm: int = Field(..., description="Card length in millimeters")
-    height_mm: int | None = Field(None, description="Card height in millimeters")
-    width_mm: int | None = Field(None, description="Card width/thickness in millimeters")
+    height_mm: int | None = Field(default=None, description="Card height in millimeters")
+    width_mm: int | None = Field(default=None, description="Card width/thickness in millimeters")
 
     # PCIe interface
     pcie_interface: PCIeGen = Field(..., description="PCIe generation")
@@ -389,15 +413,17 @@ class BoardSpec(BaseModel):
 
     # Display outputs
     hdmi_ports: int = Field(0, description="Number of HDMI outputs")
-    hdmi_version: str | None = Field(None, description="HDMI version, e.g., '2.1a'")
+    hdmi_version: str | None = Field(default=None, description="HDMI version, e.g., '2.1a'")
     displayport_ports: int = Field(0, description="Number of DisplayPort outputs")
-    displayport_version: str | None = Field(None, description="DisplayPort version, e.g., '2.1'")
+    displayport_version: str | None = Field(
+        default=None, description="DisplayPort version, e.g., '2.1'"
+    )
     usb_c_ports: int = Field(0, description="USB-C/VirtualLink ports")
 
     # Cooling
-    fans: int | None = Field(None, description="Number of fans (reference design)")
+    fans: int | None = Field(default=None, description="Number of fans (reference design)")
     cooler_type: str | None = Field(
-        None, description="Cooling solution: blower, open-air, liquid, passive"
+        default=None, description="Cooling solution: blower, open-air, liquid, passive"
     )
 
 
@@ -411,33 +437,35 @@ class FeatureSupport(BaseModel):
 
     # Graphics APIs
     directx: DirectXVersion = Field(..., description="DirectX feature level")
-    opengl: str | None = Field(None, description="OpenGL version, e.g., '4.6'")
-    vulkan: str | None = Field(None, description="Vulkan version, e.g., '1.3'")
-    opencl: str | None = Field(None, description="OpenCL version, e.g., '3.0'")
-    metal: str | None = Field(None, description="Metal version (macOS), e.g., '3'")
+    opengl: str | None = Field(default=None, description="OpenGL version, e.g., '4.6'")
+    vulkan: str | None = Field(default=None, description="Vulkan version, e.g., '1.3'")
+    opencl: str | None = Field(default=None, description="OpenCL version, e.g., '3.0'")
+    metal: str | None = Field(default=None, description="Metal version (macOS), e.g., '3'")
 
     # Shader model
-    shader_model: ShaderModel | None = Field(None, description="Shader model version")
+    shader_model: ShaderModel | None = Field(default=None, description="Shader model version")
 
     # Vendor-specific features
     cuda_compute: str | None = Field(
-        None, description="NVIDIA: CUDA compute capability, e.g., '8.9'"
+        default=None, description="NVIDIA: CUDA compute capability, e.g., '8.9'"
     )
     nvenc: bool = Field(False, description="NVIDIA: Hardware video encoder")
-    nvenc_gen: int | None = Field(None, description="NVENC generation")
+    nvenc_gen: int | None = Field(default=None, description="NVENC generation")
     nvdec: bool = Field(False, description="NVIDIA: Hardware video decoder")
 
     # Upscaling / frame generation
     dlss: bool = Field(False, description="NVIDIA: DLSS support")
-    dlss_version: str | None = Field(None, description="DLSS version, e.g., '3.5'")
+    dlss_version: str | None = Field(default=None, description="DLSS version, e.g., '3.5'")
     fsr: bool = Field(False, description="AMD: FidelityFX Super Resolution")
-    fsr_version: str | None = Field(None, description="FSR version, e.g., '3.0'")
+    fsr_version: str | None = Field(default=None, description="FSR version, e.g., '3.0'")
     xess: bool = Field(False, description="Intel: XeSS support")
     frame_generation: bool = Field(False, description="AI frame generation support")
 
     # Display features
-    max_resolution: str | None = Field(None, description="Maximum resolution, e.g., '7680x4320'")
-    max_displays: int | None = Field(None, description="Maximum simultaneous displays")
+    max_resolution: str | None = Field(
+        default=None, description="Maximum resolution, e.g., '7680x4320'"
+    )
+    max_displays: int | None = Field(default=None, description="Maximum simultaneous displays")
     hdr_support: bool = Field(False, description="HDR output support")
     variable_refresh: bool = Field(False, description="VRR / Adaptive Sync / G-Sync support")
 
@@ -451,17 +479,17 @@ class MarketInfo(BaseModel):
     """Market positioning and pricing information."""
 
     launch_date: str = Field(..., description="Launch date (YYYY-MM-DD or YYYY-MM)")
-    launch_msrp_usd: float | None = Field(None, description="Launch MSRP in USD")
-    current_msrp_usd: float | None = Field(None, description="Current MSRP in USD")
+    launch_msrp_usd: float | None = Field(default=None, description="Launch MSRP in USD")
+    current_msrp_usd: float | None = Field(default=None, description="Current MSRP in USD")
 
     target_market: TargetMarket = Field(..., description="Target market segment")
 
     # Product positioning
     product_family: str | None = Field(
-        None, description="Product family: GeForce RTX, Radeon RX, Arc, etc."
+        default=None, description="Product family: GeForce RTX, Radeon RX, Arc, etc."
     )
     model_tier: str | None = Field(
-        None, description="Tier within family: flagship, high-end, mid-range, entry"
+        default=None, description="Tier within family: flagship, high-end, mid-range, entry"
     )
 
     # Availability
@@ -503,24 +531,24 @@ class GPUEntry(BaseModel):
     power: PowerSpec = Field(..., description="Power specifications")
 
     # Physical (for discrete GPUs)
-    board: BoardSpec | None = Field(None, description="Physical board specifications")
+    board: BoardSpec | None = Field(default=None, description="Physical board specifications")
 
     # Features and API support
-    features: FeatureSupport | None = Field(None, description="API and feature support")
+    features: FeatureSupport | None = Field(default=None, description="API and feature support")
 
     # Market information
     market: MarketInfo = Field(..., description="Market and pricing information")
 
     # Computed efficiency metrics (optional, can be calculated)
-    efficiency: EfficiencyMetrics | None = Field(None, description="Efficiency metrics")
+    efficiency: EfficiencyMetrics | None = Field(default=None, description="Efficiency metrics")
 
     # Relationships
     reference_design: bool = Field(True, description="Is this a reference/Founders Edition?")
     aib_partner: str | None = Field(
-        None, description="AIB partner for custom cards: ASUS, MSI, etc."
+        default=None, description="AIB partner for custom cards: ASUS, MSI, etc."
     )
     parent_gpu_id: str | None = Field(
-        None, description="Parent GPU if this is a variant (e.g., Super, Ti, XT)"
+        default=None, description="Parent GPU if this is a variant (e.g., Super, Ti, XT)"
     )
     embedded_in_hardware_ids: list[str] = Field(
         default_factory=list,
@@ -529,8 +557,10 @@ class GPUEntry(BaseModel):
 
     # Metadata
     notes: str = Field("", description="Additional notes")
-    datasheet_url: str | None = Field(None, description="Link to datasheet/spec page")
-    techpowerup_url: str | None = Field(None, description="Link to TechPowerUp GPU Database entry")
+    datasheet_url: str | None = Field(default=None, description="Link to datasheet/spec page")
+    techpowerup_url: str | None = Field(
+        default=None, description="Link to TechPowerUp GPU Database entry"
+    )
     last_updated: str = Field(..., description="Last update date (YYYY-MM-DD)")
 
     model_config = {"extra": "forbid"}
@@ -579,7 +609,7 @@ class GPUArchitectureSummary(BaseModel):
     id: str = Field(..., description="Architecture identifier, e.g., 'nvidia_ada_lovelace'")
     name: str = Field(..., description="Architecture name")
     vendor: GPUVendor = Field(..., description="Vendor")
-    codename: str | None = Field(None, description="Internal codename")
+    codename: str | None = Field(default=None, description="Internal codename")
 
     # Fabrication
     foundry: Foundry = Field(..., description="Primary foundry")
@@ -587,15 +617,15 @@ class GPUArchitectureSummary(BaseModel):
 
     # Generation info
     launch_year: int = Field(..., description="Year of first product launch")
-    predecessor: str | None = Field(None, description="Previous architecture ID")
-    successor: str | None = Field(None, description="Next architecture ID")
+    predecessor: str | None = Field(default=None, description="Previous architecture ID")
+    successor: str | None = Field(default=None, description="Next architecture ID")
 
     # Key improvements
     key_features: list[str] = Field(default_factory=list, description="Key architectural features")
 
     # SM/CU architecture changes
-    fp32_per_sm: int | None = Field(None, description="FP32 units per SM/CU")
-    tensor_cores_per_sm: int | None = Field(None, description="Tensor cores per SM")
-    rt_cores_per_sm: int | None = Field(None, description="RT cores per SM")
+    fp32_per_sm: int | None = Field(default=None, description="FP32 units per SM/CU")
+    tensor_cores_per_sm: int | None = Field(default=None, description="Tensor cores per SM")
+    rt_cores_per_sm: int | None = Field(default=None, description="RT cores per SM")
 
     model_config = {"extra": "forbid"}

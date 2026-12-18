@@ -298,7 +298,7 @@ class UnitMode(BaseModel):
     issue_interval_cycles: int = Field(
         1, ge=1, description="Cycles between issues (1 = fully pipelined)"
     )
-    energy: EnergyRef | None = Field(None, description="Energy per invocation")
+    energy: EnergyRef | None = Field(default=None, description="Energy per invocation")
 
     model_config = {"extra": "forbid"}
 
@@ -314,11 +314,11 @@ class FunctionalUnit(BaseModel):
     op: OpKind
     modes: list[UnitMode] = Field(..., min_length=1)
     ops_per_invocation: float | None = Field(
-        None,
+        default=None,
         gt=0,
         description="Override of DEFAULT_OPS_PER_INVOCATION[op] for this unit",
     )
-    mtx: float | None = Field(None, ge=0, description="Transistors per unit instance (M)")
+    mtx: float | None = Field(default=None, ge=0, description="Transistors per unit instance (M)")
     notes: str = ""
 
     model_config = {"extra": "forbid"}
@@ -358,14 +358,14 @@ class PEDatapath(BaseModel):
     circuit_class: CircuitClass | None = None
     functional_units: list[FunctionalUnit] = Field(..., min_length=1)
     operand_regs: int = Field(2, ge=0, description="PE-local operand registers")
-    accumulator_bits: int | None = Field(None, gt=0)
+    accumulator_bits: int | None = Field(default=None, gt=0)
     token_match: bool = Field(
         True,
         description="Domain-flow token / coordinate match per PE (a real structure; "
         "the schedule itself is encoded in the fabric topology)",
     )
     mtx_per_pe: float | None = Field(
-        None,
+        default=None,
         ge=0,
         description="Total transistors per PE (M), when known as one figure",
     )

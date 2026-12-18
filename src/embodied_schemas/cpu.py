@@ -165,14 +165,14 @@ class CoreConfig(BaseModel):
     total_threads: int = Field(..., description="Total threads (with SMT/HT)")
 
     # Hybrid architecture (Intel P+E cores, ARM big.LITTLE)
-    p_cores: int | None = Field(None, description="Performance cores (big cores)")
-    e_cores: int | None = Field(None, description="Efficiency cores (little cores)")
-    p_core_threads: int | None = Field(None, description="Threads per P-core")
-    e_core_threads: int | None = Field(None, description="Threads per E-core")
+    p_cores: int | None = Field(default=None, description="Performance cores (big cores)")
+    e_cores: int | None = Field(default=None, description="Efficiency cores (little cores)")
+    p_core_threads: int | None = Field(default=None, description="Threads per P-core")
+    e_core_threads: int | None = Field(default=None, description="Threads per E-core")
 
     # Core architecture names (for hybrid)
-    p_core_arch: str | None = Field(None, description="P-core microarchitecture name")
-    e_core_arch: str | None = Field(None, description="E-core microarchitecture name")
+    p_core_arch: str | None = Field(default=None, description="P-core microarchitecture name")
+    e_core_arch: str | None = Field(default=None, description="E-core microarchitecture name")
 
     # SMT/HT
     smt_enabled: bool = Field(True, description="Simultaneous multithreading enabled")
@@ -184,13 +184,15 @@ class ClockSpeeds(BaseModel):
 
     base_clock_mhz: int = Field(..., description="Base frequency in MHz")
     boost_clock_mhz: int = Field(..., description="Max single-core turbo in MHz")
-    all_core_boost_mhz: int | None = Field(None, description="All-core turbo frequency in MHz")
+    all_core_boost_mhz: int | None = Field(
+        default=None, description="All-core turbo frequency in MHz"
+    )
 
     # Hybrid clocks
-    p_core_base_mhz: int | None = Field(None, description="P-core base frequency")
-    p_core_boost_mhz: int | None = Field(None, description="P-core max turbo")
-    e_core_base_mhz: int | None = Field(None, description="E-core base frequency")
-    e_core_boost_mhz: int | None = Field(None, description="E-core max turbo")
+    p_core_base_mhz: int | None = Field(default=None, description="P-core base frequency")
+    p_core_boost_mhz: int | None = Field(default=None, description="P-core max turbo")
+    e_core_base_mhz: int | None = Field(default=None, description="E-core base frequency")
+    e_core_boost_mhz: int | None = Field(default=None, description="E-core max turbo")
 
 
 # =============================================================================
@@ -201,17 +203,19 @@ class ClockSpeeds(BaseModel):
 class CacheSpec(BaseModel):
     """CPU cache hierarchy specifications."""
 
-    l1_data_kb: int | None = Field(None, description="L1 data cache per core in KB")
-    l1_instruction_kb: int | None = Field(None, description="L1 instruction cache per core in KB")
+    l1_data_kb: int | None = Field(default=None, description="L1 data cache per core in KB")
+    l1_instruction_kb: int | None = Field(
+        default=None, description="L1 instruction cache per core in KB"
+    )
     l2_cache_mb: float = Field(..., description="L2 cache total in MB")
-    l3_cache_mb: float | None = Field(None, description="L3 cache total in MB")
+    l3_cache_mb: float | None = Field(default=None, description="L3 cache total in MB")
 
     # Cache details
     l2_per_core: bool = Field(True, description="L2 is per-core (vs shared)")
     l3_shared: bool = Field(True, description="L3 is shared across all cores")
 
     # AMD 3D V-Cache
-    vcache_mb: float | None = Field(None, description="3D V-Cache in MB (AMD)")
+    vcache_mb: float | None = Field(default=None, description="3D V-Cache in MB (AMD)")
 
 
 # =============================================================================
@@ -226,7 +230,9 @@ class MemorySpec(BaseModel):
     memory_channels: int = Field(..., description="Number of memory channels")
     memory_type: str = Field(..., description="Memory type: DDR5, DDR4, LPDDR5X, etc.")
     max_memory_speed_mts: int = Field(..., description="Max memory speed in MT/s (megatransfers)")
-    memory_bandwidth_gbps: float | None = Field(None, description="Peak memory bandwidth in GB/s")
+    memory_bandwidth_gbps: float | None = Field(
+        default=None, description="Peak memory bandwidth in GB/s"
+    )
 
     # ECC support
     ecc_support: bool = Field(False, description="ECC memory support")
@@ -285,15 +291,21 @@ class PowerSpec(BaseModel):
     """CPU power consumption specifications."""
 
     tdp_watts: int = Field(..., description="Thermal Design Power in watts")
-    base_power_watts: int | None = Field(None, description="Base power (PBP) in watts")
-    max_turbo_power_watts: int | None = Field(None, description="Max turbo power (MTP) in watts")
+    base_power_watts: int | None = Field(default=None, description="Base power (PBP) in watts")
+    max_turbo_power_watts: int | None = Field(
+        default=None, description="Max turbo power (MTP) in watts"
+    )
 
     # Configurable TDP
-    configurable_tdp_down_watts: int | None = Field(None, description="Minimum configurable TDP")
-    configurable_tdp_up_watts: int | None = Field(None, description="Maximum configurable TDP")
+    configurable_tdp_down_watts: int | None = Field(
+        default=None, description="Minimum configurable TDP"
+    )
+    configurable_tdp_up_watts: int | None = Field(
+        default=None, description="Maximum configurable TDP"
+    )
 
     # Efficiency
-    idle_power_watts: float | None = Field(None, description="Idle power consumption")
+    idle_power_watts: float | None = Field(default=None, description="Idle power consumption")
 
 
 # =============================================================================
@@ -309,11 +321,13 @@ class PlatformSpec(BaseModel):
     pcie_version: str = Field(..., description="PCIe version: 4.0, 5.0, etc.")
 
     # Chipset lanes (additional from chipset)
-    chipset_pcie_lanes: int | None = Field(None, description="Additional PCIe lanes from chipset")
+    chipset_pcie_lanes: int | None = Field(
+        default=None, description="Additional PCIe lanes from chipset"
+    )
 
     # CXL support
     cxl_support: bool = Field(False, description="CXL support")
-    cxl_version: str | None = Field(None, description="CXL version: 1.1, 2.0, etc.")
+    cxl_version: str | None = Field(default=None, description="CXL version: 1.1, 2.0, etc.")
 
     # USB
     usb4_support: bool = Field(False, description="USB4/Thunderbolt support")
@@ -328,11 +342,13 @@ class IntegratedGraphics(BaseModel):
     """Integrated GPU specifications (for CPUs with iGPU)."""
 
     has_igpu: bool = Field(..., description="Has integrated graphics")
-    igpu_name: str | None = Field(None, description="iGPU name: Intel UHD 770, Radeon 780M, etc.")
-    igpu_cores: int | None = Field(None, description="GPU execution units/cores")
-    igpu_base_mhz: int | None = Field(None, description="iGPU base frequency")
-    igpu_boost_mhz: int | None = Field(None, description="iGPU boost frequency")
-    igpu_tflops_fp32: float | None = Field(None, description="iGPU FP32 TFLOPS")
+    igpu_name: str | None = Field(
+        default=None, description="iGPU name: Intel UHD 770, Radeon 780M, etc."
+    )
+    igpu_cores: int | None = Field(default=None, description="GPU execution units/cores")
+    igpu_base_mhz: int | None = Field(default=None, description="iGPU base frequency")
+    igpu_boost_mhz: int | None = Field(default=None, description="iGPU boost frequency")
+    igpu_tflops_fp32: float | None = Field(default=None, description="iGPU FP32 TFLOPS")
 
 
 # =============================================================================
@@ -344,15 +360,15 @@ class MarketInfo(BaseModel):
     """Market positioning and pricing information."""
 
     launch_date: str = Field(..., description="Launch date (YYYY-MM-DD or YYYY-QN)")
-    launch_msrp_usd: float | None = Field(None, description="Launch MSRP in USD")
-    current_msrp_usd: float | None = Field(None, description="Current MSRP in USD")
+    launch_msrp_usd: float | None = Field(default=None, description="Launch MSRP in USD")
+    current_msrp_usd: float | None = Field(default=None, description="Current MSRP in USD")
 
     target_market: TargetMarket = Field(..., description="Target market segment")
     product_family: str = Field(
         ..., description="Product family: Xeon Platinum, EPYC, Core i9, Ryzen 9, etc."
     )
     product_line: str | None = Field(
-        None, description="Product line: 8400 series, 9004 series, etc."
+        default=None, description="Product line: 8400 series, 9004 series, etc."
     )
 
     is_available: bool = Field(True, description="Currently available")
@@ -384,7 +400,7 @@ class CPUEntry(BaseModel):
 
     # Architecture
     architecture: CPUArchitecture = Field(..., description="Microarchitecture")
-    process_node: ProcessNode | None = Field(None, description="Manufacturing process")
+    process_node: ProcessNode | None = Field(default=None, description="Manufacturing process")
 
     # Core specifications
     cores: CoreConfig = Field(..., description="Core configuration")
@@ -396,18 +412,18 @@ class CPUEntry(BaseModel):
 
     # Instructions/Accelerators
     instructions: InstructionExtensions | None = Field(
-        None, description="Instruction set extensions"
+        default=None, description="Instruction set extensions"
     )
 
     # Power
     power: PowerSpec = Field(..., description="Power specifications")
 
     # Platform
-    platform: PlatformSpec | None = Field(None, description="Platform/IO specs")
+    platform: PlatformSpec | None = Field(default=None, description="Platform/IO specs")
 
     # Integrated graphics
     graphics: IntegratedGraphics | None = Field(
-        None, description="Integrated graphics (if present)"
+        default=None, description="Integrated graphics (if present)"
     )
 
     # Market
@@ -415,8 +431,8 @@ class CPUEntry(BaseModel):
 
     # Metadata
     notes: str = Field("", description="Additional notes")
-    datasheet_url: str | None = Field(None, description="Link to datasheet")
-    ark_url: str | None = Field(None, description="Intel ARK or AMD product page URL")
+    datasheet_url: str | None = Field(default=None, description="Link to datasheet")
+    ark_url: str | None = Field(default=None, description="Intel ARK or AMD product page URL")
     last_updated: str = Field(..., description="Last update date (YYYY-MM-DD)")
 
     model_config = {"extra": "forbid"}
@@ -448,16 +464,16 @@ class CPUArchitectureSummary(BaseModel):
     )
     name: str = Field(..., description="Architecture name")
     vendor: CPUVendor = Field(..., description="CPU vendor")
-    codename: str | None = Field(None, description="Internal codename")
+    codename: str | None = Field(default=None, description="Internal codename")
 
     # Fabrication
     process_node: ProcessNode = Field(..., description="Manufacturing process node")
-    process_nm: int | None = Field(None, description="Process size in nm (approximate)")
+    process_nm: int | None = Field(default=None, description="Process size in nm (approximate)")
 
     # Generation info
     launch_year: int = Field(..., description="Year of first product launch")
-    predecessor: str | None = Field(None, description="Previous architecture ID")
-    successor: str | None = Field(None, description="Next architecture ID")
+    predecessor: str | None = Field(default=None, description="Previous architecture ID")
+    successor: str | None = Field(default=None, description="Next architecture ID")
 
     # Target markets
     target_markets: list[TargetMarket] = Field(
@@ -471,14 +487,16 @@ class CPUArchitectureSummary(BaseModel):
 
     # Core architecture
     is_hybrid: bool = Field(False, description="Uses hybrid P+E core design")
-    max_cores: int | None = Field(None, description="Maximum cores in family")
-    max_threads: int | None = Field(None, description="Maximum threads in family")
+    max_cores: int | None = Field(default=None, description="Maximum cores in family")
+    max_threads: int | None = Field(default=None, description="Maximum threads in family")
 
     # Cache architecture (typical per-core values)
-    l1_data_kb: int | None = Field(None, description="L1 data cache per core in KB")
-    l1_inst_kb: int | None = Field(None, description="L1 instruction cache per core in KB")
-    l2_per_core_mb: float | None = Field(None, description="L2 cache per core in MB")
-    l3_per_core_mb: float | None = Field(None, description="L3 cache per core in MB (typical)")
+    l1_data_kb: int | None = Field(default=None, description="L1 data cache per core in KB")
+    l1_inst_kb: int | None = Field(default=None, description="L1 instruction cache per core in KB")
+    l2_per_core_mb: float | None = Field(default=None, description="L2 cache per core in MB")
+    l3_per_core_mb: float | None = Field(
+        default=None, description="L3 cache per core in MB (typical)"
+    )
 
     # Instruction extensions introduced
     new_instructions: list[str] = Field(
@@ -488,22 +506,22 @@ class CPUArchitectureSummary(BaseModel):
 
     # Performance characteristics
     ipc_improvement_pct: float | None = Field(
-        None, description="IPC improvement vs predecessor (percentage)"
+        default=None, description="IPC improvement vs predecessor (percentage)"
     )
     single_thread_improvement_pct: float | None = Field(
-        None, description="Single-thread performance improvement vs predecessor"
+        default=None, description="Single-thread performance improvement vs predecessor"
     )
 
     # Memory support
     memory_types: list[str] = Field(
         default_factory=list, description="Supported memory types: DDR5, DDR4, LPDDR5X"
     )
-    max_memory_channels: int | None = Field(None, description="Maximum memory channels")
+    max_memory_channels: int | None = Field(default=None, description="Maximum memory channels")
 
     # Platform
     socket_types: list[SocketType] = Field(
         default_factory=list, description="Compatible socket types"
     )
-    pcie_version: str | None = Field(None, description="PCIe version support")
+    pcie_version: str | None = Field(default=None, description="PCIe version support")
 
     model_config = {"extra": "forbid"}

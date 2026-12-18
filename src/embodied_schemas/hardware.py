@@ -97,28 +97,30 @@ class PowerMode(BaseModel):
 
     name: str = Field(..., description="Power mode name, e.g., '10W', '15W', 'MAX-N'")
     power_watts: float = Field(..., description="Power consumption in this mode")
-    gpu_freq_mhz: int | None = Field(None, description="GPU frequency in this mode")
-    cpu_freq_mhz: int | None = Field(None, description="CPU frequency in this mode")
-    description: str | None = Field(None, description="Description of use case for this mode")
+    gpu_freq_mhz: int | None = Field(default=None, description="GPU frequency in this mode")
+    cpu_freq_mhz: int | None = Field(default=None, description="CPU frequency in this mode")
+    description: str | None = Field(
+        default=None, description="Description of use case for this mode"
+    )
 
 
 class PhysicalSpec(BaseModel):
     """Physical specifications for embodied systems."""
 
-    weight_grams: float | None = Field(None, description="Weight in grams (module only)")
+    weight_grams: float | None = Field(default=None, description="Weight in grams (module only)")
     dimensions_mm: list[float] | None = Field(
-        None, description="Dimensions [L, W, H] in millimeters"
+        default=None, description="Dimensions [L, W, H] in millimeters"
     )
     form_factor: FormFactor = Field(..., description="Physical form factor")
     mounting: str | None = Field(
-        None, description="Mounting type: carrier_board, direct, rack, etc."
+        default=None, description="Mounting type: carrier_board, direct, rack, etc."
     )
     # SOSA / MIL-STD compliance
     vita_standard: str | None = Field(
-        None, description="Primary VITA standard: VITA 46, VITA 65, VITA 90, VITA 93"
+        default=None, description="Primary VITA standard: VITA 46, VITA 65, VITA 90, VITA 93"
     )
     sosa_profile: str | None = Field(
-        None, description="SOSA slot profile identifier, e.g. SOS-001-01.1.1-022"
+        default=None, description="SOSA slot profile identifier, e.g. SOS-001-01.1.1-022"
     )
     conduction_cooled: bool = Field(False, description="Conduction-cooled variant available")
     conformal_coated: bool = Field(False, description="Conformal coating applied")
@@ -131,23 +133,25 @@ class EnvironmentalSpec(BaseModel):
         ..., description="Operating temperature range [min, max] in Celsius"
     )
     storage_temp_c: list[float] | None = Field(
-        None, description="Storage temperature range [min, max] in Celsius"
+        default=None, description="Storage temperature range [min, max] in Celsius"
     )
     humidity_percent: list[float] | None = Field(
-        None, description="Humidity range [min, max] percent, non-condensing"
+        default=None, description="Humidity range [min, max] percent, non-condensing"
     )
-    ip_rating: str | None = Field(None, description="IP rating, e.g., IP65, IP67")
-    vibration_g: float | None = Field(None, description="Max sustained vibration in g")
-    shock_g: float | None = Field(None, description="Max shock in g")
-    altitude_m: float | None = Field(None, description="Max operating altitude in meters")
+    ip_rating: str | None = Field(default=None, description="IP rating, e.g., IP65, IP67")
+    vibration_g: float | None = Field(default=None, description="Max sustained vibration in g")
+    shock_g: float | None = Field(default=None, description="Max shock in g")
+    altitude_m: float | None = Field(default=None, description="Max operating altitude in meters")
     # MIL-STD qualifications
-    mil_std_810: str | None = Field(None, description="MIL-STD-810 revision, e.g. 810H")
-    mil_std_461: str | None = Field(None, description="MIL-STD-461 revision for EMI/EMC, e.g. 461G")
+    mil_std_810: str | None = Field(default=None, description="MIL-STD-810 revision, e.g. 810H")
+    mil_std_461: str | None = Field(
+        default=None, description="MIL-STD-461 revision for EMI/EMC, e.g. 461G"
+    )
     mil_std_704: str | None = Field(
-        None, description="MIL-STD-704 revision for aircraft power, e.g. 704F"
+        default=None, description="MIL-STD-704 revision for aircraft power, e.g. 704F"
     )
     mil_std_1275: str | None = Field(
-        None, description="MIL-STD-1275 revision for ground vehicle power, e.g. 1275F"
+        default=None, description="MIL-STD-1275 revision for ground vehicle power, e.g. 1275F"
     )
 
 
@@ -155,16 +159,16 @@ class PowerSpec(BaseModel):
     """Power delivery and consumption specifications."""
 
     input_voltage_v: list[float] | None = Field(
-        None,
+        default=None,
         description=(
             "Input voltage range [min, max] in volts; None when unpublished (RFC 0001 S3: "
             "the load_hardware() shim serves products that state a TDP but no voltage)"
         ),
     )
     power_modes: list[PowerMode] = Field(default_factory=list, description="Available power modes")
-    tdp_watts: float | None = Field(None, description="Thermal Design Power in watts")
+    tdp_watts: float | None = Field(default=None, description="Thermal Design Power in watts")
     typical_power_watts: float | None = Field(
-        None, description="Typical power consumption in watts"
+        default=None, description="Typical power consumption in watts"
     )
     battery_compatible: bool = Field(
         False, description="Whether the device is suitable for battery operation"
@@ -181,11 +185,11 @@ class InterfaceSpec(BaseModel):
     usb2: int = Field(0, description="Number of USB 2.0 ports")
     usb_c: int = Field(0, description="Number of USB-C ports")
     pcie_lanes: int = Field(0, description="Total PCIe lanes available")
-    pcie_gen: int | None = Field(None, description="PCIe generation (3, 4, 5)")
+    pcie_gen: int | None = Field(default=None, description="PCIe generation (3, 4, 5)")
     gpio: int = Field(0, description="Number of GPIO pins")
-    ethernet: str | None = Field(None, description="Ethernet speed: 1gbps, 10gbps, etc.")
-    wifi: str | None = Field(None, description="WiFi standard: wifi6, wifi5, etc.")
-    bluetooth: str | None = Field(None, description="Bluetooth version")
+    ethernet: str | None = Field(default=None, description="Ethernet speed: 1gbps, 10gbps, etc.")
+    wifi: str | None = Field(default=None, description="WiFi standard: wifi6, wifi5, etc.")
+    bluetooth: str | None = Field(default=None, description="Bluetooth version")
     can_bus: int = Field(0, description="Number of CAN bus interfaces")
     i2c: int = Field(0, description="Number of I2C interfaces")
     spi: int = Field(0, description="Number of SPI interfaces")
@@ -198,25 +202,27 @@ class HardwareCapability(BaseModel):
     """Compute and memory capabilities of the hardware."""
 
     # Compute specifications
-    peak_tops_int8: float | None = Field(None, description="Peak INT8 TOPS")
-    peak_tflops_fp16: float | None = Field(None, description="Peak FP16 TFLOPS")
-    peak_tflops_fp32: float | None = Field(None, description="Peak FP32 TFLOPS")
-    peak_tflops_bf16: float | None = Field(None, description="Peak BF16 TFLOPS")
+    peak_tops_int8: float | None = Field(default=None, description="Peak INT8 TOPS")
+    peak_tflops_fp16: float | None = Field(default=None, description="Peak FP16 TFLOPS")
+    peak_tflops_fp32: float | None = Field(default=None, description="Peak FP32 TFLOPS")
+    peak_tflops_bf16: float | None = Field(default=None, description="Peak BF16 TFLOPS")
 
     # Memory specifications
     memory_gb: float = Field(..., description="Total memory in GB")
-    memory_type: str | None = Field(None, description="Memory type: LPDDR5, HBM2e, etc.")
-    memory_bandwidth_gbps: float | None = Field(None, description="Memory bandwidth in GB/s")
+    memory_type: str | None = Field(default=None, description="Memory type: LPDDR5, HBM2e, etc.")
+    memory_bandwidth_gbps: float | None = Field(
+        default=None, description="Memory bandwidth in GB/s"
+    )
     cache_hierarchy: dict[str, float] = Field(
         default_factory=dict, description="Cache sizes in MB: L1, L2, L3"
     )
 
     # Parallelism
     compute_units: int | None = Field(
-        None, description="Number of compute units (cores, SMs, etc.)"
+        default=None, description="Number of compute units (cores, SMs, etc.)"
     )
-    tensor_cores: int | None = Field(None, description="Number of tensor cores")
-    simd_width: int | None = Field(None, description="SIMD width in bits")
+    tensor_cores: int | None = Field(default=None, description="Number of tensor cores")
+    simd_width: int | None = Field(default=None, description="SIMD width in bits")
 
     # Special features
     sparse_acceleration: bool = Field(False, description="Hardware sparse acceleration")
@@ -240,8 +246,8 @@ class SoftwareSpec(BaseModel):
     """Software ecosystem specifications."""
 
     os: list[str] = Field(default_factory=list, description="Supported operating systems")
-    sdk: str | None = Field(None, description="Primary SDK name")
-    sdk_version: str | None = Field(None, description="SDK version")
+    sdk: str | None = Field(default=None, description="Primary SDK name")
+    sdk_version: str | None = Field(default=None, description="SDK version")
     frameworks: list[str] = Field(default_factory=list, description="Supported ML frameworks")
     inference_runtimes: list[str] = Field(
         default_factory=list, description="Supported inference runtimes"
@@ -269,21 +275,21 @@ class HardwareEntry(BaseModel):
     capabilities: HardwareCapability = Field(..., description="Compute and memory specs")
 
     # Physical (for embodied systems)
-    physical: PhysicalSpec | None = Field(None, description="Physical specifications")
+    physical: PhysicalSpec | None = Field(default=None, description="Physical specifications")
 
     # Environmental
     environmental: EnvironmentalSpec | None = Field(
-        None, description="Environmental operating specs"
+        default=None, description="Environmental operating specs"
     )
 
     # Power
-    power: PowerSpec | None = Field(None, description="Power specifications")
+    power: PowerSpec | None = Field(default=None, description="Power specifications")
 
     # Interfaces
-    interfaces: InterfaceSpec | None = Field(None, description="Interface specifications")
+    interfaces: InterfaceSpec | None = Field(default=None, description="Interface specifications")
 
     # Software
-    software: SoftwareSpec | None = Field(None, description="Software ecosystem")
+    software: SoftwareSpec | None = Field(default=None, description="Software ecosystem")
 
     # Deployment classification
     suitable_for: list[str] = Field(
@@ -296,7 +302,7 @@ class HardwareEntry(BaseModel):
     )
 
     # Cost and availability
-    cost_usd: float | None = Field(None, description="Approximate cost in USD")
+    cost_usd: float | None = Field(default=None, description="Approximate cost in USD")
     availability: Availability = Field(
         Availability.WIDELY_AVAILABLE, description="Product availability"
     )
@@ -306,14 +312,16 @@ class HardwareEntry(BaseModel):
 
     # Metadata
     notes: str = Field("", description="Additional notes")
-    datasheet_url: str | None = Field(None, description="Link to datasheet")
-    product_url: str | None = Field(None, description="Link to product page")
+    datasheet_url: str | None = Field(default=None, description="Link to datasheet")
+    product_url: str | None = Field(default=None, description="Link to product page")
     last_updated: str = Field(..., description="Last update date (YYYY-MM-DD)")
 
     # For relationships
-    chip_id: str | None = Field(None, description="Reference to underlying chip/SoC if applicable")
+    chip_id: str | None = Field(
+        default=None, description="Reference to underlying chip/SoC if applicable"
+    )
     gpu_id: str | None = Field(
-        None,
+        default=None,
         description="Reference to GPUEntry for integrated GPU specs (e.g., Jetson, Apple M-series)",
     )
 
@@ -329,7 +337,7 @@ class SlotAssignment(BaseModel):
         ...,
         description="Functional role: sbc, gpu, fpga, switch, io, psu",
     )
-    power_watts: float | None = Field(None, description="Power draw of this card in watts")
+    power_watts: float | None = Field(default=None, description="Power draw of this card in watts")
 
 
 class SystemConfiguration(BaseModel):
@@ -355,21 +363,21 @@ class SystemConfiguration(BaseModel):
 
     # System-level roll-up
     total_power_watts: float | None = Field(
-        None, description="Aggregate power consumption of all cards"
+        default=None, description="Aggregate power consumption of all cards"
     )
     total_weight_grams: float | None = Field(
-        None, description="Total system weight including chassis"
+        default=None, description="Total system weight including chassis"
     )
     total_volume_cm3: float | None = Field(
-        None, description="Total system volume (chassis envelope)"
+        default=None, description="Total system volume (chassis envelope)"
     )
     total_cost_usd: float | None = Field(
-        None, description="Estimated system cost (cards + chassis)"
+        default=None, description="Estimated system cost (cards + chassis)"
     )
 
     # Standards compliance
     vita_standard: str | None = Field(
-        None, description="Primary VITA standard: VITA 46/65, VITA 90, etc."
+        default=None, description="Primary VITA standard: VITA 46/65, VITA 90, etc."
     )
     sosa_aligned: bool = Field(False, description="SOSA Technical Standard aligned")
     mil_standards: list[str] = Field(
@@ -395,25 +403,31 @@ class ChipEntry(BaseModel):
     id: str = Field(..., description="Unique identifier, e.g., nvidia_orin_soc")
     name: str = Field(..., description="Chip name")
     vendor: str = Field(..., description="Manufacturer")
-    architecture: str | None = Field(None, description="Architecture name: Ampere, Ada, etc.")
-    process_node_nm: int | None = Field(None, description="Process node in nanometers")
+    architecture: str | None = Field(
+        default=None, description="Architecture name: Ampere, Ada, etc."
+    )
+    process_node_nm: int | None = Field(default=None, description="Process node in nanometers")
 
     # Compute blocks
-    cpu_cores: int | None = Field(None, description="Number of CPU cores")
-    cpu_architecture: str | None = Field(None, description="CPU architecture: Cortex-A78, etc.")
-    gpu_cores: int | None = Field(None, description="Number of GPU cores/SMs")
-    gpu_architecture: str | None = Field(None, description="GPU architecture")
-    npu_tops: float | None = Field(None, description="NPU performance in TOPS")
-    dla_tops: float | None = Field(None, description="DLA performance in TOPS")
+    cpu_cores: int | None = Field(default=None, description="Number of CPU cores")
+    cpu_architecture: str | None = Field(
+        default=None, description="CPU architecture: Cortex-A78, etc."
+    )
+    gpu_cores: int | None = Field(default=None, description="Number of GPU cores/SMs")
+    gpu_architecture: str | None = Field(default=None, description="GPU architecture")
+    npu_tops: float | None = Field(default=None, description="NPU performance in TOPS")
+    dla_tops: float | None = Field(default=None, description="DLA performance in TOPS")
 
     # Memory interface
-    memory_interface: str | None = Field(None, description="Memory interface: LPDDR5x, etc.")
-    memory_channels: int | None = Field(None, description="Number of memory channels")
-    max_memory_gb: float | None = Field(None, description="Maximum supported memory")
+    memory_interface: str | None = Field(
+        default=None, description="Memory interface: LPDDR5x, etc."
+    )
+    memory_channels: int | None = Field(default=None, description="Number of memory channels")
+    max_memory_gb: float | None = Field(default=None, description="Maximum supported memory")
 
     # Metadata
-    announcement_date: str | None = Field(None, description="Announcement date")
-    datasheet_url: str | None = Field(None, description="Datasheet link")
+    announcement_date: str | None = Field(default=None, description="Announcement date")
+    datasheet_url: str | None = Field(default=None, description="Datasheet link")
     last_updated: str = Field(..., description="Last update date")
 
     model_config = {"extra": "forbid"}

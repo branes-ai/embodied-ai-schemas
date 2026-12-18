@@ -88,15 +88,17 @@ class FabricOverlay(BaseModel):
     instances: int = Field(1, ge=1)
     width_bits: int = Field(..., gt=0)
     span: int | None = Field(
-        None, description="PEs spanned by one link / segment (express, segmented_bus)"
+        default=None, description="PEs spanned by one link / segment (express, segmented_bus)"
     )
     configuration: Literal["static_per_schedule"] = Field(
         "static_per_schedule",
         description="Configured per schedule; never a routed / table-driven network",
     )
     circuit_class: CircuitClass = CircuitClass.BALANCED_LOGIC
-    mtx_per_instance: float | None = Field(None, ge=0, description="Transistors per instance (M)")
-    energy: AbsoluteEnergy | None = Field(None, description="Energy per bit per traversal")
+    mtx_per_instance: float | None = Field(
+        default=None, ge=0, description="Transistors per instance (M)"
+    )
+    energy: AbsoluteEnergy | None = Field(default=None, description="Energy per bit per traversal")
     notes: str = ""
 
     model_config = {"extra": "forbid"}
@@ -171,11 +173,15 @@ class NoCOverlay(BaseModel):
     endpoints: list[str] = Field(default_factory=list)
     width_bytes: int = Field(..., gt=0)
     instances: int = Field(1, ge=1, description="Parallel physical links / lanes")
-    span: int | None = Field(None, description="Mesh hops skipped per link (express_channel)")
+    span: int | None = Field(
+        default=None, description="Mesh hops skipped per link (express_channel)"
+    )
     configuration: Literal["static_per_schedule"] = "static_per_schedule"
     circuit_class: CircuitClass = CircuitClass.HP_LOGIC
-    mtx_per_instance: float | None = Field(None, ge=0, description="Transistors per instance (M)")
-    energy: AbsoluteEnergy | None = Field(None, description="Energy per byte per traversal")
+    mtx_per_instance: float | None = Field(
+        default=None, ge=0, description="Transistors per instance (M)"
+    )
+    energy: AbsoluteEnergy | None = Field(default=None, description="Energy per byte per traversal")
     notes: str = ""
 
     model_config = {"extra": "forbid"}

@@ -77,10 +77,10 @@ class FunctionThroughput(BaseModel):
     ``cycles_per_unit``."""
 
     unit: WorkUnit
-    units_per_clock: float | None = Field(None, gt=0)
-    cycles_per_unit: float | None = Field(None, gt=0)
+    units_per_clock: float | None = Field(default=None, gt=0)
+    cycles_per_unit: float | None = Field(default=None, gt=0)
     fmax_mhz_ref: float | None = Field(
-        None, gt=0, description="Maximum clock at the energy reference node (MHz)"
+        default=None, gt=0, description="Maximum clock at the energy reference node (MHz)"
     )
 
     model_config = {"extra": "forbid"}
@@ -146,9 +146,9 @@ class CoreSiliconBlock(BaseModel):
 
     name: str = Field(..., min_length=1)
     circuit_class: CircuitClass
-    mtx: float | None = Field(None, ge=0, description="Transistors (M)")
-    area_mm2: float | None = Field(None, gt=0, description="Area at ref_node_id")
-    ref_node_id: str | None = Field(None, min_length=1)
+    mtx: float | None = Field(default=None, ge=0, description="Transistors (M)")
+    area_mm2: float | None = Field(default=None, gt=0, description="Area at ref_node_id")
+    ref_node_id: str | None = Field(default=None, min_length=1)
     notes: str = ""
 
     model_config = {"extra": "forbid"}

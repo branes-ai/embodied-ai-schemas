@@ -120,26 +120,28 @@ class MemoryDeviceSpec(BaseModel):
 
     dram_type: MemoryType | None = None
     flash_type: FlashType | None = None
-    capacity_gbit: float | None = Field(None, gt=0, description="Device capacity in Gbit")
+    capacity_gbit: float | None = Field(default=None, gt=0, description="Device capacity in Gbit")
     bus_width_bits: int | None = Field(
-        None, gt=0, description="Data bus width of the package (e.g. 32 or 64 for LPDDR)"
+        default=None, gt=0, description="Data bus width of the package (e.g. 32 or 64 for LPDDR)"
     )
-    channels: int | None = Field(None, gt=0, description="Independent channels in the package")
+    channels: int | None = Field(
+        default=None, gt=0, description="Independent channels in the package"
+    )
     max_data_rate_mtps: float | None = Field(
-        None, gt=0, description="Maximum data rate per pin, MT/s"
+        default=None, gt=0, description="Maximum data rate per pin, MT/s"
     )
     package_on_package: bool = Field(
         False, description="Stacked on the SoC (PoP): adds height and mass, no board area"
     )
     available_since: DatedEvent | None = Field(
-        None,
+        default=None,
         description="When parts of this type and speed grade were first shipping; the "
         "prevailing-node rule (availability.py) dates the interface by it",
     )
-    dies: int | None = Field(None, gt=0, description="DRAM dies in the package")
-    ranks: int | None = Field(None, gt=0, description="Ranks per channel")
+    dies: int | None = Field(default=None, gt=0, description="DRAM dies in the package")
+    ranks: int | None = Field(default=None, gt=0, description="Ranks per channel")
     power: DramPowerSpec | None = Field(
-        None, description="Rail voltages and per-die IDD currents (DRAM only; graphs#373)"
+        default=None, description="Rail voltages and per-die IDD currents (DRAM only; graphs#373)"
     )
 
     model_config = {"extra": "forbid"}
@@ -158,11 +160,11 @@ class ConnectorSpec(BaseModel):
     mating parts, so a module and its carrier can be checked for a pair."""
 
     kind: ConnectorKind
-    positions: int | None = Field(None, gt=0, description="Contact positions (pins)")
-    pitch_mm: float | None = Field(None, gt=0)
-    rows: int | None = Field(None, gt=0)
+    positions: int | None = Field(default=None, gt=0, description="Contact positions (pins)")
+    pitch_mm: float | None = Field(default=None, gt=0)
+    rows: int | None = Field(default=None, gt=0)
     mated_height_mm: SourcedValue | None = Field(
-        None,
+        default=None,
         description="Board-to-board spacing when mated (stacking connectors), "
         "or seated height above the board",
     )
@@ -183,13 +185,13 @@ class ConverterSpec(BaseModel):
     conditions its source states (put them in its ``notes``)."""
 
     input_voltage_v: tuple[float, float] | None = Field(
-        None, description="Accepted input range [min, max] in volts"
+        default=None, description="Accepted input range [min, max] in volts"
     )
-    output_rails: int | None = Field(None, gt=0)
+    output_rails: int | None = Field(default=None, gt=0)
     max_output_current_a: float | None = Field(
-        None, gt=0, description="Sum over rails, or the single rail's limit"
+        default=None, gt=0, description="Sum over rails, or the single rail's limit"
     )
-    efficiency: SourcedValue | None = Field(None, description="(0, 1] at stated conditions")
+    efficiency: SourcedValue | None = Field(default=None, description="(0, 1] at stated conditions")
 
     model_config = {"extra": "forbid"}
 
@@ -208,7 +210,7 @@ class ComponentPowerSpec(BaseModel):
     """Power the part itself draws (not what a converter delivers)."""
 
     idle_w: SourcedValue | None = None
-    active_w: SourcedValue | None = Field(None, description="Typical active power")
+    active_w: SourcedValue | None = Field(default=None, description="Typical active power")
     max_w: SourcedValue | None = None
 
     model_config = {"extra": "forbid"}
@@ -243,20 +245,23 @@ class BoardComponentEntry(BaseModel):
     )
     name: str = Field(..., description="Human-readable name")
     category: BoardComponentCategory
-    vendor: str | None = Field(None, description="Manufacturer; None for a generic part")
+    vendor: str | None = Field(default=None, description="Manufacturer; None for a generic part")
     part_number: str | None = Field(
-        None, description="Manufacturer part number; None marks a generic part"
+        default=None, description="Manufacturer part number; None marks a generic part"
     )
     package: str | None = Field(
-        None, description="Package name as the source gives it, e.g. 'FBGA-315', 'QFN-48', '0402'"
+        default=None,
+        description="Package name as the source gives it, e.g. 'FBGA-315', 'QFN-48', '0402'",
     )
     mount: MountKind = MountKind.SMT
-    pin_count: int | None = Field(None, gt=0, description="Balls / pins / pads")
+    pin_count: int | None = Field(default=None, gt=0, description="Balls / pins / pads")
 
-    dimensions_mm: SourcedDimensions | None = Field(None, description="Body envelope L x W x H")
+    dimensions_mm: SourcedDimensions | None = Field(
+        default=None, description="Body envelope L x W x H"
+    )
     mass_g: SourcedValue | None = None
     cost: CostSpec | None = Field(
-        None, description="Approximate unit price at quantity 1 and 1K (BOM cost proxy)"
+        default=None, description="Approximate unit price at quantity 1 and 1K (BOM cost proxy)"
     )
     power: ComponentPowerSpec | None = None
 

@@ -39,7 +39,7 @@ class KPUTileClassEntry(BaseModel):
     description: str = ""
     tile: AnyKPUTile
     ref_node_id: str | None = Field(
-        None,
+        default=None,
         description="ProcessNodeEntry id the entry's absolute figures (energy, "
         "area) were taken at; None when every figure is node-relative",
     )

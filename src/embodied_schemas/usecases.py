@@ -43,19 +43,21 @@ class Constraint(BaseModel):
     """A single constraint specification."""
 
     # Value constraints (use the appropriate one)
-    max_value: float | None = Field(None, description="Maximum allowed value")
-    min_value: float | None = Field(None, description="Minimum required value")
-    target_value: float | None = Field(None, description="Target value")
+    max_value: float | None = Field(default=None, description="Maximum allowed value")
+    min_value: float | None = Field(default=None, description="Minimum required value")
+    target_value: float | None = Field(default=None, description="Target value")
 
     # Classification
-    tier: str | None = Field(None, description="Tier classification: real_time, low_power, etc.")
+    tier: str | None = Field(
+        default=None, description="Tier classification: real_time, low_power, etc."
+    )
     criticality: ConstraintCriticality = Field(
         ConstraintCriticality.MEDIUM, description="How critical this constraint is"
     )
 
     # Context
-    unit: str | None = Field(None, description="Unit of measurement: ms, watts, mb, etc.")
-    notes: str | None = Field(None, description="Additional context")
+    unit: str | None = Field(default=None, description="Unit of measurement: ms, watts, mb, etc.")
+    notes: str | None = Field(default=None, description="Additional context")
 
 
 class SuccessCriterion(BaseModel):
@@ -81,29 +83,35 @@ class PerceptionRequirement(BaseModel):
         description="Target object classes: person, vehicle, obstacle, etc.",
     )
     detection_range_m: list[float] | None = Field(
-        None, description="Required detection range [min, max] in meters"
+        default=None, description="Required detection range [min, max] in meters"
     )
     field_of_view_deg: float | None = Field(
-        None, description="Minimum horizontal field of view in degrees"
+        default=None, description="Minimum horizontal field of view in degrees"
     )
-    frame_rate_fps: float | None = Field(None, description="Minimum frame rate for perception")
+    frame_rate_fps: float | None = Field(
+        default=None, description="Minimum frame rate for perception"
+    )
 
 
 class PlatformSpec(BaseModel):
     """Platform specification for the use case."""
 
     type: PlatformType = Field(..., description="Platform type")
-    size_class: str | None = Field(None, description="Size class: micro, small, medium, large")
+    size_class: str | None = Field(
+        default=None, description="Size class: micro, small, medium, large"
+    )
     indoor_outdoor: str = Field("both", description="Operating environment: indoor, outdoor, both")
-    autonomous_level: int | None = Field(None, description="Autonomy level (1-5, SAE-style)")
+    autonomous_level: int | None = Field(
+        default=None, description="Autonomy level (1-5, SAE-style)"
+    )
 
 
 class RecommendedConfig(BaseModel):
     """A recommended hardware/model/sensor configuration."""
 
     id: str = Field(..., description="ID of the recommended item")
-    variant: str | None = Field(None, description="Specific variant if applicable")
-    notes: str | None = Field(None, description="Why this is recommended")
+    variant: str | None = Field(default=None, description="Specific variant if applicable")
+    notes: str | None = Field(default=None, description="Why this is recommended")
     priority: int = Field(1, description="Priority ranking (1 = highest)")
 
 
@@ -158,7 +166,7 @@ class UseCaseEntry(BaseModel):
 
     # Metadata
     last_updated: str = Field(..., description="Last update date (YYYY-MM-DD)")
-    maintainer: str | None = Field(None, description="Maintainer contact")
+    maintainer: str | None = Field(default=None, description="Maintainer contact")
     references: list[str] = Field(default_factory=list, description="Reference documents or URLs")
 
     model_config = {"extra": "forbid"}
