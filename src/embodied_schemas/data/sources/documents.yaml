@@ -718,3 +718,36 @@
     two x16 channels (_A, _B): CK_T[C], CA[6:0], CS0, CS1 (dual rank only), DQ[15:0], DMI[1:0],
     WCK[1:0]_T[C], RDQS[1:0]_T[C], and RESET_n and ZQ per device. Widths are not stated; they
     are read from the bracket ranges.
+- id: ti_slvucf3_j721e_pdn1a
+  title: TPS65941213-Q1 and LP876411B4-Q1 PMIC User Guide for J721E, PDN-1A (SLVUCF3)
+  publisher: Texas Instruments
+  kind: datasheet
+  published: "2022-03"
+  url: https://www.ti.com/lit/ug/slvucf3/slvucf3.pdf
+  accessed: "2026-12-17"
+  notes: >-
+    The power distribution network TI publishes for the J721E processor, the base part of the
+    TDA4VM: Figure 3-1 gives each PMIC buck group's current rating and the processor rails it
+    feeds.
+- id: ti_slvuci2a_j784s4_pdn3
+  title: >-
+    Powering Jacinto J7 SoC Family For Isolated Power Groups With TPS6594133A-Q1 PMIC and Dual
+    HCPS Converters (SLVUCI2A)
+  publisher: Texas Instruments
+  kind: datasheet
+  published: "2025-05"
+  url: https://www.ti.com/lit/ug/slvuci2a/slvuci2a.pdf
+  accessed: "2026-12-17"
+  notes: >-
+    Revised May 2025. Table 2-1, CPU and CORE Power Resources, gives the high-current buck
+    converters TI uses on the J784S4 (the AM69A's base part) CPU and CORE rails.
+- id: ti_tps6287x_q1_datasheet
+  title: >-
+    TPS6287x-Q1 2.7V to 6V Input, 6A, 9A, 12A, 15A, Fast Transient Stackable Synchronous
+    Automotive Step-Down Converters (SLVSFJ3E)
+  publisher: Texas Instruments
+  kind: datasheet
+  published: "2026-08"
+  url: https://www.ti.com/lit/ds/symlink/tps62873-q1.pdf
+  accessed: "2026-12-17"
+  notes: Revised August 2026. The device comparison table gives each part's output current.

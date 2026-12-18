@@ -7,6 +7,51 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.66.0] - 2026-12-17
+
+The KPU pin budget sizes power and ground by rail (`package_size_v3`), in place of 0.65.0's share of all balls by memory width, which was held flat past 128 bits. This was the project owner's choice (2026-12-17). Power balls now follow the chip's current and its memory bus, and ground follows the other balls. Ball counts fall by 15 to 24 % on the LPDDR tiers, except the H64 and T64 x4 (up 9 to 12 %). The T768's count nearly doubles, but its interposer still sets the body.
+
+### Changed
+
+- **`pin_budget`:** balls = signal + power + ground.
+  - **Power:** ceil(1.781 x amps) CPU + CORE balls, ceil(0.387 x memory bits) DDR I/O balls, and 100 other power and CAP balls.
+  - **Ground:** ceil(0.420 x (signal + power)).
+  - **Rates:** each is the mean of the TDA4VM and AM69A (`ball_ratios`). `non_signal_share` is removed. `PinBudget` replaces `non_signal_share` with `supply`, `ground` and `amps`.
+- **A chip's current** (`kpu_amps`) is its `max_power_watts` at the `vdd_v` of its top thermal profile.
+- **Package edges:**
+
+  | Chip | 0.65.0 (mm) | 0.66.0 (mm) |
+  |---|---|---|
+  | T64 x8 | 13 | 12 at 7 and 16 nm; 13 at 12 nm, where the die sets it |
+  | T64 x16 | 17 | 15 |
+  | T128 | 27 | 25 |
+  | T256 | 35 | 31 |
+  | T512 | 46 | 41 |
+
+  Masses fall with them; the T512 goes from 42.99 g to 31.38 g. The H64, T64 x4 and T768 bodies are unchanged.
+- **`test_mass_interpolation_is_held_at_the_anchors`** uses a 50 mm body, as no catalog chip is past the 45 mm anchor any more.
+
+### Added
+
+- **The TI power and ground balls by rail** (`observations/ic_pins.yaml`), counted from each datasheet's power supply table and adding up to 0.65.0's power and ground totals:
+
+  | Rail | TDA4VM | AM69A |
+  |---|---|---|
+  | CPU + CORE | 44 | 159 |
+  | DDR I/O | 15 | 39 |
+  | Other power and CAP | 94 | 105 |
+  | Ground | 191 | 477 |
+
+- **The rated CPU and CORE rail current** of each TI chip, from three new TI documents:
+  - **TDA4VM:** 10.5 A and 20 A, from the J721E PDN-1A PMIC user guide (SLVUCF3).
+  - **AM69A:** 45 A and 30 A, derived from the J784S4 PDN-3A guide (SLVUCI2A, 3 and 2 converters) and the TPS62873-Q1's 15 A (SLVSFJ3E).
+
+### Weak points
+
+- **Rated, not measured, current:** the TI figures are supply ratings, and the KPU figure is estimated maximum power.
+- **The two TI chips disagree:** the AM69A has 47 % more core balls per amp and 72 % more ground balls per ball than the TDA4VM, and the means split the difference.
+- **The T768 at 81 A** is past the AM69A's 75 A.
+
 ## [0.65.1] - 2026-12-17
 
 ### Changed

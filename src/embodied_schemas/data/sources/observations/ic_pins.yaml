@@ -1,4 +1,4 @@
-# IC pin budgets (embodied_schemas.sources): inputs to package_size_v2
+# IC pin budgets (embodied_schemas.sources): inputs to package_size_v3
 # (scripts/swapc2_estimators.py), which counts a KPU chip's balls from its interfaces.
 #
 # A signal count is the number of controller-side balls one instance of the interface takes,
@@ -91,3 +91,69 @@
    quote: "These balls must be left unconnected.",
    notes: "Table 5-122 (titled AHP; the package is ALY): 38 balls. With 596 signal balls and the
      power and ground, every one of the 1414 balls is accounted for."}
+
+# --- The TI power and ground balls by rail (package_size_v3) ----------------------
+# The power_ground counts above, split by the rail each PWR ball feeds: the CPU and CORE
+# rails (VDD_CPU, VDD_CORE, VDDAR_CPU, VDDAR_CORE), the DDR I/O rails (VDDS_DDR*), the rest
+# (I/O, PHY analog, PLL, MCU and wake-up rails) and the CAP balls; GND is ground.
+- {subject: ti_tda4vm, category: ic_package, quantity: ball_count, variant: power_core,
+   value: 44, unit: count, as_of: "2026-06", basis: datasheet, source_id: ti_tda4vm_datasheet,
+   quote: "Table 5-124. Power Supply Signal Description",
+   notes: "VDD_CORE 30, VDD_CPU 8, VDDAR_CORE 4, VDDAR_CPU 2."}
+- {subject: ti_tda4vm, category: ic_package, quantity: ball_count, variant: power_ddr_io,
+   value: 15, unit: count, as_of: "2026-06", basis: datasheet, source_id: ti_tda4vm_datasheet,
+   quote: "Table 5-124. Power Supply Signal Description",
+   notes: "VDDS_DDR 10, VDDS_DDR_BIAS 4, VDDS_DDR_C 1, for a 32-bit LPDDR4 bus."}
+- {subject: ti_tda4vm, category: ic_package, quantity: ball_count, variant: power_other,
+   value: 94, unit: count, as_of: "2026-06", basis: datasheet, source_id: ti_tda4vm_datasheet,
+   quote: "Table 5-124. Power Supply Signal Description",
+   notes: "The other 84 PWR balls (VDDSHV I/O, VDDA PHY / PLL / ADC / temperature, VDD_MCU,
+     VDDAR_MCU, VDDS_MMC0, VDDS_OSC1) and the 10 CAP balls."}
+- {subject: ti_tda4vm, category: ic_package, quantity: ball_count, variant: ground,
+   value: 191, unit: count, as_of: "2026-06", basis: datasheet, source_id: ti_tda4vm_datasheet,
+   quote: "Table 5-124. Power Supply Signal Description", notes: "VSS, pin type GND."}
+- {subject: ti_am69a, category: ic_package, quantity: ball_count, variant: power_core,
+   value: 159, unit: count, as_of: "2026-08", basis: datasheet, source_id: ti_am69a_datasheet,
+   quote: "Table 5-120. Power Supply Signal Descriptions",
+   notes: "VDD_CORE 74, VDD_CPU 64, VDDAR_CPU 13, VDDAR_CORE 8."}
+- {subject: ti_am69a, category: ic_package, quantity: ball_count, variant: power_ddr_io,
+   value: 39, unit: count, as_of: "2026-08", basis: datasheet, source_id: ti_am69a_datasheet,
+   quote: "Table 5-120. Power Supply Signal Descriptions",
+   notes: "VDDS_DDR 35, VDDS_DDR_C0 to C3 1 each, for a 128-bit LPDDR4 bus."}
+- {subject: ti_am69a, category: ic_package, quantity: ball_count, variant: power_other,
+   value: 105, unit: count, as_of: "2026-08", basis: datasheet, source_id: ti_am69a_datasheet,
+   quote: "Table 5-120. Power Supply Signal Descriptions",
+   notes: "The other 99 PWR balls (VDDSHV I/O, VDDA PHY / PLL / ADC / temperature, VDD_MCU,
+     VDDAR_MCU, VDD_WAKE0, VDD_MCU_WAKE1, VDDS_MMC0) and the 6 CAP balls."}
+- {subject: ti_am69a, category: ic_package, quantity: ball_count, variant: ground,
+   value: 477, unit: count, as_of: "2026-08", basis: datasheet, source_id: ti_am69a_datasheet,
+   quote: "Table 5-120. Power Supply Signal Descriptions", notes: "VSS, pin type GND."}
+
+# --- The current TI's reference power designs rate the CPU and CORE rails for -------
+# A supply rating, not a measured draw: the most current the PDN's converters deliver.
+- {subject: ti_tda4vm, category: ic_package, quantity: current, variant: cpu_rail, value: 10.5,
+   unit: a, as_of: "2022-03", basis: datasheet, source_id: ti_slvucf3_j721e_pdn1a,
+   quote: "BUCK1+BUCK2+ BUCK3 (10.5A max)",
+   notes: "Figure 3-1 (PDN-1A Power Connections): the primary PMIC's 3-phase buck feeding
+     VDD_CPU (AVS). J721E is the TDA4VM's base part: the TDA4VM datasheet's ordering table
+     lists XJ721E...ALF, the same 827-ball ALF package."}
+- {subject: ti_tda4vm, category: ic_package, quantity: current, variant: core_rail, value: 20.0,
+   unit: a, as_of: "2022-03", basis: datasheet, source_id: ti_slvucf3_j721e_pdn1a,
+   quote: "BUCK1+BUCK2+ BUCK3+BUCK4 (20A max)",
+   notes: "Figure 3-1: the secondary PMIC's 4-phase buck feeding VDD_CORE and VDDAR_CPU/CORE.
+     Table 2-1 also lists a 14 A CORE rail, for another PMIC part of the same family."}
+- {subject: ti_tps62873_q1, category: pmic, quantity: current, value: 15.0, unit: a,
+   as_of: "2026-08", basis: datasheet, source_id: ti_tps6287x_q1_datasheet,
+   quote: "TPS62873-Q1 15A", notes: "Device comparison: the 15 A member of the family."}
+- {subject: ti_am69a, category: ic_package, quantity: current, variant: cpu_rail, value: 45.0,
+   unit: a, as_of: "2025-05", basis: derived, source_id: ti_slvuci2a_j784s4_pdn3,
+   derived_from: ["ti_tps62873_q1.current@ti_tps6287x_q1_datasheet"],
+   quote: "J784S4 3 x TPS62873Y1 - Q1 2 x TPS62873Y1 - Q1",
+   notes: "Table 2-1, CPU and CORE Power Resources: HCPS-A (CPU power) is 3 x TPS62873Y1-Q1,
+     15 A each. J784S4 is the AM69A's base part (AM69A datasheet: J784S4 is the base part
+     number for the superset device)."}
+- {subject: ti_am69a, category: ic_package, quantity: current, variant: core_rail, value: 30.0,
+   unit: a, as_of: "2025-05", basis: derived, source_id: ti_slvuci2a_j784s4_pdn3,
+   derived_from: ["ti_tps62873_q1.current@ti_tps6287x_q1_datasheet"],
+   quote: "J784S4 3 x TPS62873Y1 - Q1 2 x TPS62873Y1 - Q1",
+   notes: "Table 2-1: HCPS-B (CORE power) is 2 x TPS62873Y1-Q1, 15 A each."}

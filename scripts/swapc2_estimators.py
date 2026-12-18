@@ -16,9 +16,10 @@ Estimators:
 - ``atp_cost_v1``: variable cost of one packaged, tested chip: the die cost
   plus assembly, test and packaging, at CSET's industry-wide ATP fraction of
   the foundry price per chip. No margin or NRE, so still not a price.
-- ``package_size_v2``: a square package body for a product's package family
+- ``package_size_v3``: a square package body for a product's package family
   (``packaging.package_type``): the full ball array for a pin budget (memory channels, the
-  owner's I/O per tier, a control set, grown by TI's power / ground share), at least the
+  owner's I/O per tier, a control set; power balls for the chip's current, memory bus and a
+  fixed set; ground in proportion, at TI's rates per rail), at least the
   die plus a clearance, and for a 2.5D package at least the HBM interposer.
 - ``package_mass_v1``: body area times the areal mass of a sourced package.
 - ``silicon_cost_v1``: variable cost of one good die. Gross dies per wafer,
@@ -798,7 +799,7 @@ def run_products(write: bool) -> int:
 # package_size_v1 / package_mass_v1
 # ---------------------------------------------------------------------------
 
-PACKAGE_SIZE = "package_size_v2"
+PACKAGE_SIZE = "package_size_v3"
 PACKAGE_MASS = "package_mass_v1"
 
 
@@ -837,7 +838,8 @@ PACKAGE_FAMILIES = {
 }
 
 #: The two TI 16 nm FCBGA SoCs whose every ball is accounted for (``observations/ic_pins.yaml``):
-#: the share of power, ground and reserved balls at their 32- and 128-bit memory widths.
+#: their power balls by rail, their ground balls and the current TI's reference power designs
+#: rate their CPU and CORE rails for.
 BALL_ANCHORS = ("ti_tda4vm", "ti_am69a")
 HBM_STACK_BITS = "jedec_hbm3_stack.memory_bus_width@synopsys_2022_hbm3_bulletin"
 A100 = "nvidia_ga100_package"
@@ -858,13 +860,27 @@ DIE_CLEARANCE_MM = 1.0  # substrate past the die edge, per side: the owner's cho
 
 @dataclass(frozen=True)
 class PinBudget:
-    """A chip's balls: signals per interface group, and the power / ground / reserved share."""
+    """A chip's balls: signals per interface group, power per rail group, and ground."""
 
     signals: dict[str, int]
-    non_signal_share: float
+    supply: dict[str, int]
+    ground: int
+    amps: float
     balls: int
     keys: tuple[str, ...]
     text: str
+
+
+@dataclass(frozen=True)
+class BallRatios:
+    """The TI anchors' power and ground balls as rates, each the mean of the two anchors."""
+
+    core_per_amp: float  # CPU + CORE rail balls per amp of rated rail current
+    ddr_per_bit: float  # DDR I/O supply balls per memory bit
+    other: float  # every other power ball and the CAP balls, a fixed set
+    ground_ratio: float  # ground balls per signal or power ball
+    per_anchor: dict[str, tuple[float, float, float, float]]
+    keys: tuple[str, ...]
 
 
 def _signals(db: SourceDB, subject: str) -> Observation:
@@ -880,31 +896,50 @@ def kpu_tier(product: ComputeProduct) -> str:
     return m.group(1)
 
 
-def non_signal_share(db: SourceDB, off_package_bits: int) -> tuple[float, list[str], str]:
-    """Power, ground and reserved balls as a share of all balls, interpolated in memory width
-    between the TI anchors and held at their values outside them."""
-    points, keys = [], []
+def ball_ratios(db: SourceDB) -> BallRatios:
+    """Each TI anchor's power balls per amp (CPU + CORE rails), DDR supply balls per memory
+    bit, other power balls, and ground balls per non-ground, non-reserved ball; averaged."""
+    per: dict[str, tuple[float, float, float, float]] = {}
+    keys: list[str] = []
     for s in BALL_ANCHORS:
-        total = [o for o in db.find("ball_count", s) if o.variant is None][0]
-        pg = db.find("ball_count", s, variant="power_ground")[0]
-        res = db.find("ball_count", s, variant="reserved")[0]
-        bits = db.find("memory_bus_width", s)[0]
-        points.append((bits.value, (pg.value + res.value) / total.value))
-        keys += [total.key, pg.key, res.key, bits.key]
-    (x0, y0), (x1, y1) = points
-    t = min(max((off_package_bits - x0) / (x1 - x0), 0.0), 1.0)
-    share = y0 + t * (y1 - y0)
-    text = (
-        f"power + ground + reserved share {share:.4f}, interpolated at {off_package_bits} bits "
-        f"between {BALL_ANCHORS[0]} ({y0:.4f} at {x0:g} bits) and {BALL_ANCHORS[1]} "
-        f"({y1:.4f} at {x1:g} bits), held outside them"
+
+        def one(quantity: str, variant: str | None) -> float:
+            (obs,) = [o for o in db.find(quantity, s) if o.variant == variant]
+            keys.append(obs.key)
+            return obs.value
+
+        total = one("ball_count", None)
+        reserved = one("ball_count", "reserved")
+        ground = one("ball_count", "ground")
+        amps = one("current", "cpu_rail") + one("current", "core_rail")
+        bits = one("memory_bus_width", None)
+        per[s] = (
+            one("ball_count", "power_core") / amps,
+            one("ball_count", "power_ddr_io") / bits,
+            one("ball_count", "power_other"),
+            ground / (total - ground - reserved),
+        )
+    mean = [sum(v[i] for v in per.values()) / len(per) for i in range(4)]
+    return BallRatios(*mean, per_anchor=per, keys=tuple(dict.fromkeys(keys)))
+
+
+def kpu_amps(product: ComputeProduct) -> tuple[float, str]:
+    """The chip's peak current: its max power at the core voltage of its top thermal profile."""
+    power = product.power
+    top = max(power.thermal_profiles, key=lambda p: p.tdp_watts)
+    if top.vdd_v is None:
+        raise ValueError(f"{product.id}: the top thermal profile {top.name} has no vdd_v")
+    amps = power.max_power_watts / top.vdd_v
+    return amps, (
+        f"{amps:.1f} A = max_power_watts {power.max_power_watts:g} W / vdd_v {top.vdd_v:g} V "
+        f"({top.name})"
     )
-    return share, keys, text
 
 
 def pin_budget(product: ComputeProduct, db: SourceDB | None = None) -> PinBudget:
     """The balls a KPU chip needs: memory, the owner's I/O for its tier, a control set and
-    GPIO as signal balls, grown by the TI anchors' power, ground and reserved share."""
+    GPIO as signal balls; power balls for its current, its memory bus and a fixed set; and
+    ground balls in proportion to the rest, at the TI anchors' mean rates."""
     db = db or source_db()
     mem = _kpu_memory(product)
     hbm = str(getattr(mem.memory_type, "value", mem.memory_type)).startswith("hbm")
@@ -932,22 +967,38 @@ def pin_budget(product: ComputeProduct, db: SourceDB | None = None) -> PinBudget
         signals["pcie"] = lanes * n("serdes_lane") + n("serdes_link")
     signals["control"] = sum(n(s) for s in CONTROL_IO)
     signals["gpio"] = GPIO_BALLS
-    share, share_keys, share_text = non_signal_share(db, bits)
     total_signals = sum(signals.values())
-    balls = math.ceil(total_signals / (1.0 - share))
+
+    r = ball_ratios(db)
+    amps, amps_text = kpu_amps(product)
+    supply = {"core": math.ceil(r.core_per_amp * amps), "other": math.ceil(r.other)}
+    if bits:
+        supply["ddr_io"] = math.ceil(r.ddr_per_bit * bits)
+    total_supply = sum(supply.values())
+    ground = math.ceil(r.ground_ratio * (total_signals + total_supply))
+    balls = total_signals + total_supply + ground
+
     memory_text = (
         f"memory {bits} bits = {bits // 16} x16 channels x lpddr5_x16_channel + "
         f"{math.ceil(bits / 64)} devices x lpddr5_device"
         if bits
         else "memory: HBM on the interposer, no balls"
     )
-    text = (
-        f"balls = {total_signals} signal balls / (1 - share) = {balls}: {memory_text}; "
-        f"edge I/O {EDGE_IO}; PCIe Gen4 x{lanes}; control {', '.join(CONTROL_IO)}; "
-        f"{GPIO_BALLS} GPIO (assumed); {share_text}"
+    anchors = "; ".join(
+        f"{s} {c:.3f}/A, {d:.4f}/bit, {o:g}, {g:.4f}" for s, (c, d, o, g) in r.per_anchor.items()
     )
-    keys = tuple(dict.fromkeys([o.key for o in used] + share_keys))
-    return PinBudget(signals, share, balls, keys, text)
+    text = (
+        f"balls = {total_signals} signal + {total_supply} power + {ground} ground = {balls}. "
+        f"Signals: {memory_text}; edge I/O {EDGE_IO}; PCIe Gen4 x{lanes}; control "
+        f"{', '.join(CONTROL_IO)}; {GPIO_BALLS} GPIO (assumed). Power: core "
+        f"{r.core_per_amp:.3f}/A x {amps_text} = {supply['core']}"
+        + (f", DDR I/O {r.ddr_per_bit:.4f}/bit x {bits} = {supply['ddr_io']}" if bits else "")
+        + f", other {supply['other']}. Ground {r.ground_ratio:.4f} x (signal + power). "
+        f"Rates are the mean of {anchors} (core per amp of TI's rated CPU + CORE rail "
+        f"current, DDR per bit, other, ground ratio)"
+    )
+    keys = tuple(dict.fromkeys([o.key for o in used] + list(r.keys)))
+    return PinBudget(signals, supply, ground, amps, balls, keys, text)
 
 
 def _kpu_memory(product: ComputeProduct):
@@ -987,7 +1038,7 @@ class PackageSize:
 
 
 def package_size(product: ComputeProduct, db: SourceDB | None = None) -> PackageSize:
-    """``package_size_v2``: a square body for the product's ``packaging.package_type``.
+    """``package_size_v3``: a square body for the product's ``packaging.package_type``.
 
     Balls: the pin budget (``pin_budget``). Body edge: the full array that holds them,
     ``(n + 1) x pitch`` with ``n = ceil(sqrt(balls))``, rounded to the mm (Amkor's

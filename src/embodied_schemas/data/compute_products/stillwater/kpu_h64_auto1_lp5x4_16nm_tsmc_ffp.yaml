@@ -745,12 +745,14 @@ swapc2:
       height_mm: 1.4
       basis: estimated
       confidence: theoretical
-      source: 'package_size_v2 (fccsp): balls = 265 signal balls / (1 - share) = 514: memory 64 bits = 4 x16
-        channels x lpddr5_x16_channel + 1 devices x lpddr5_device; edge I/O {''csi2_dphy_rx_x4'': 4, ''usb3'':
-        1, ''gbe'': 1}; PCIe Gen4 x0; control ospi_x8, jtag, oscillator, reset_and_power_control, uart, i2c;
-        16 GPIO (assumed); power + ground + reserved share 0.4838, interpolated at 64 bits between ti_tda4vm
-        (0.4365 at 32 bits) and ti_am69a (0.5785 at 128 bits), held outside them; full array n = 23, edge
-        = (n + 1) x 0.4 mm (mediatek_genio_1200.ball_pitch@mediatek_genio_1200_page); height = jcet_fclcsp.height.max@jcet_fccsp_brochure'
+      source: 'package_size_v3 (fccsp): balls = 265 signal + 133 power + 167 ground = 565. Signals: memory
+        64 bits = 4 x16 channels x lpddr5_x16_channel + 1 devices x lpddr5_device; edge I/O {''csi2_dphy_rx_x4'':
+        4, ''usb3'': 1, ''gbe'': 1}; PCIe Gen4 x0; control ospi_x8, jtag, oscillator, reset_and_power_control,
+        uart, i2c; 16 GPIO (assumed). Power: core 1.781/A x 4.1 A = max_power_watts 3.7 W / vdd_v 0.896 V
+        (10W) = 8, DDR I/O 0.3867/bit x 64 = 25, other 100. Ground 0.4196 x (signal + power). Rates are the
+        mean of ti_tda4vm 1.443/A, 0.4688/bit, 94, 0.3086; ti_am69a 2.120/A, 0.3047/bit, 105, 0.5306 (core
+        per amp of TI''s rated CPU + CORE rail current, DDR per bit, other, ground ratio); full array n =
+        24, edge = (n + 1) x 0.4 mm (mediatek_genio_1200.ball_pitch@mediatek_genio_1200_page); height = jcet_fclcsp.height.max@jcet_fccsp_brochure'
       notes: 'square full-array body; the package family (2026-12-16), the I/O per tier and the 1 mm die clearance
         (2026-12-17) are the project owner''s choices; a pin budget, not a pinout: the 16 GPIO are an unsourced
         assumption'
@@ -773,13 +775,23 @@ swapc2:
       - uart.signal_count@ti_tda4vm_datasheet
       - i2c.signal_count@ti_tda4vm_datasheet
       - ti_tda4vm.ball_count@ti_tda4vm_datasheet
-      - ti_tda4vm.ball_count.power_ground@ti_tda4vm_datasheet
       - ti_tda4vm.ball_count.reserved@ti_tda4vm_datasheet
+      - ti_tda4vm.ball_count.ground@ti_tda4vm_datasheet
+      - ti_tda4vm.current.cpu_rail@ti_slvucf3_j721e_pdn1a
+      - ti_tda4vm.current.core_rail@ti_slvucf3_j721e_pdn1a
       - ti_tda4vm.memory_bus_width@ti_tda4vm_datasheet
+      - ti_tda4vm.ball_count.power_core@ti_tda4vm_datasheet
+      - ti_tda4vm.ball_count.power_ddr_io@ti_tda4vm_datasheet
+      - ti_tda4vm.ball_count.power_other@ti_tda4vm_datasheet
       - ti_am69a.ball_count@ti_am69a_datasheet
-      - ti_am69a.ball_count.power_ground@ti_am69a_datasheet
       - ti_am69a.ball_count.reserved@ti_am69a_datasheet
+      - ti_am69a.ball_count.ground@ti_am69a_datasheet
+      - ti_am69a.current.cpu_rail@ti_slvuci2a_j784s4_pdn3
+      - ti_am69a.current.core_rail@ti_slvuci2a_j784s4_pdn3
       - ti_am69a.memory_bus_width@ti_am69a_datasheet
+      - ti_am69a.ball_count.power_core@ti_am69a_datasheet
+      - ti_am69a.ball_count.power_ddr_io@ti_am69a_datasheet
+      - ti_am69a.ball_count.power_other@ti_am69a_datasheet
   weight:
     mass_g:
       value: 0.49
@@ -787,7 +799,7 @@ swapc2:
       confidence: theoretical
       source: 'package_mass_v1: body 100 mm2 x 0.00490 g/mm2, (amd_sfvd784.mass@amd_pk1228_mdds_sfvd784 -
         amd_sfvd784.mass.heat_sink@amd_pk1228_mdds_sfvd784) / (23 mm)^2, a bare 23 mm FCBGA as the fcCSP proxy;
-        body from package_size_v2'
+        body from package_size_v3'
       notes: package without the cooling solution; AMD's lids are copper
       observations:
       - amd_sfvd784.mass@amd_pk1228_mdds_sfvd784
