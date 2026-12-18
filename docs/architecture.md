@@ -1,6 +1,6 @@
 # Architecture: Hardware Data Ownership
 
-This document clarifies the relationship between `embodied-schemas` and the `graphs/hardware_registry`, and explains why both exist.
+This document clarifies the relationship between `embodied-ai-schemas` and the `graphs/hardware_registry`, and explains why both exist.
 
 ## Overview
 
@@ -11,7 +11,7 @@ Hardware data is intentionally split across two repositories with complementary 
 │                        Hardware Data Architecture                       │
 ├─────────────────────────────────────────────────────────────────────────┤
 │                                                                         │
-│   embodied-schemas                    graphs/hardware_registry          │
+│   embodied-ai-schemas                 graphs/hardware_registry          │
 │   (Datasheet Facts)                   (Analysis Parameters)             │
 │                                                                         │
 │   ┌─────────────────────┐            ┌─────────────────────┐            │
@@ -40,7 +40,7 @@ Hardware data is intentionally split across two repositories with complementary 
 
 ## Data Ownership
 
-### embodied-schemas Owns: Datasheet Facts
+### embodied-ai-schemas Owns: Datasheet Facts
 
 Static, vendor-published specifications that don't change with measurement:
 
@@ -53,7 +53,7 @@ Static, vendor-published specifications that don't change with measurement:
 | **Market info** | Launch date, MSRP, availability |
 | **Features** | CUDA compute capability, DirectX version, DLSS support |
 
-**Example** (`embodied-schemas/data/gpus/nvidia/h100_sxm5_80gb_hbm3.yaml`):
+**Example** (`embodied-ai-schemas/data/gpus/nvidia/h100_sxm5_80gb_hbm3.yaml`):
 ```yaml
 id: nvidia_h100_sxm5_80gb_hbm3
 memory:
@@ -117,19 +117,19 @@ Dynamic, computed, or measured data used for roofline analysis:
 
 ### 2. Different Validation Requirements
 
-- **embodied-schemas**: Strict Pydantic validation, schema versioning
+- **embodied-ai-schemas**: Strict Pydantic validation, schema versioning
 - **graphs**: Flexible JSON, rapid iteration during analysis development
 
 ### 3. Different Consumers
 
-- **embodied-schemas**: Used by LLM tools, knowledge base, multiple downstream repos
+- **embodied-ai-schemas**: Used by LLM tools, knowledge base, multiple downstream repos
 - **graphs**: Used internally by roofline analyzer, not exposed to LLMs directly
 
 ### 4. Separation of Concerns
 
 - **Facts** (what the vendor says) vs **Analysis** (what we compute/measure)
 - Keeps graphs focused on analysis logic, not data management
-- Allows embodied-schemas to serve multiple analysis engines
+- Allows embodied-ai-schemas to serve multiple analysis engines
 
 ## Integration: The Adapter Layer
 
@@ -143,10 +143,10 @@ def convert_to_pydantic(
     constraint_metric,    # e.g., "latency_ms"
     constraint_threshold  # e.g., 10.0
 ) -> GraphAnalysisResult:
-    """Convert graphs analysis to embodied-schemas verdict-first output."""
+    """Convert graphs analysis to embodied-ai-schemas verdict-first output."""
 
     # Uses graphs hardware_registry for roofline analysis
-    # Returns embodied-schemas Pydantic model with verdict
+    # Returns embodied-ai-schemas Pydantic model with verdict
     return GraphAnalysisResult(
         verdict=Verdict.PASS,
         confidence=Confidence.HIGH,
@@ -157,7 +157,7 @@ def convert_to_pydantic(
 
 ## File Naming Convention
 
-GPU files in embodied-schemas follow this pattern:
+GPU files in embodied-ai-schemas follow this pattern:
 ```
 {model}_{form_factor}_{memory_size}_{memory_type}.yaml
 ```
@@ -172,9 +172,9 @@ This enables managing different SKUs (e.g., A100 40GB vs 80GB).
 
 ## Cross-References
 
-### From embodied-schemas to graphs
+### From embodied-ai-schemas to graphs
 
-GPU IDs in embodied-schemas should match hardware IDs in graphs where applicable:
+GPU IDs in embodied-ai-schemas should match hardware IDs in graphs where applicable:
 - `nvidia_h100_sxm5_80gb_hbm3` ↔ `h100_sxm5` (graphs uses shorter IDs)
 
 ### From HardwareEntry to GPUEntry
@@ -194,7 +194,7 @@ embedded_in_hardware_ids:
 
 ## Adding New Hardware
 
-### To embodied-schemas (datasheet specs):
+### To embodied-ai-schemas (datasheet specs):
 
 1. Create `data/gpus/{vendor}/{model}_{form}_{mem}_{type}.yaml`
 2. Follow `GPUEntry` schema from `gpu.py`
@@ -215,13 +215,13 @@ Both downstream repos pin to compatible versions:
 ```toml
 # In graphs/pyproject.toml
 [project.optional-dependencies]
-schemas = ["embodied-schemas>=0.2.0,<1.0.0"]
+schemas = ["embodied-ai-schemas>=0.25.0,<1.0.0"]
 
 # In embodied-ai-architect/pyproject.toml
-dependencies = ["embodied-schemas>=0.2.0,<1.0.0"]
+dependencies = ["embodied-ai-schemas>=0.25.0,<1.0.0"]
 ```
 
-Breaking changes to embodied-schemas require coordinated updates to both repos.
+Breaking changes to embodied-ai-schemas require coordinated updates to both repos.
 
 ## Summary
 
@@ -230,5 +230,5 @@ Breaking changes to embodied-schemas require coordinated updates to both repos.
 | Why two repos? | Different data types, change frequencies, and consumers |
 | Is there duplication? | No - datasheet facts vs analysis parameters |
 | How do they integrate? | Through `graphs/adapters/convert_to_pydantic()` |
-| Which is authoritative for specs? | embodied-schemas |
+| Which is authoritative for specs? | embodied-ai-schemas |
 | Which is authoritative for roofline? | graphs/hardware_registry |
