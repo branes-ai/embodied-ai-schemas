@@ -4,10 +4,11 @@ This file provides guidance to Claude Code when working with code in this reposi
 
 ## Repository Role: Shared Schema Source
 
-**This is a shared dependency package** imported by two downstream repositories:
+**This is a shared dependency package** (PyPI `embodied-ai-schemas`, formerly `embodied-schemas`;
+import `embodied_schemas`) imported by two downstream repositories:
 
 ```
-embodied-schemas (this repo)
+embodied-ai-schemas (this repo)
        ↑              ↑
        │              │
    graphs      Embodied-AI-Architect
@@ -222,10 +223,10 @@ This package uses semantic versioning. The downstream repos pin to compatible ve
 
 ```toml
 # In graphs/pyproject.toml
-dependencies = ["embodied-schemas>=0.2.0,<1.0.0"]
+dependencies = ["embodied-ai-schemas>=0.25.0,<1.0.0"]
 
 # In Embodied-AI-Architect/pyproject.toml
-dependencies = ["embodied-schemas>=0.2.0,<1.0.0"]
+dependencies = ["embodied-ai-schemas>=0.25.0,<1.0.0"]
 ```
 
 ## Related Documentation

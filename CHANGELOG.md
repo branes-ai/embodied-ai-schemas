@@ -1085,6 +1085,18 @@ SWaP estimator, branes-ai/graphs#360).
   The SO-DIMM stack height is left unset because its sources disagree.
 - **Tests:** `tests/test_board_component.py`.
 
+## [0.25.0] - 2026-11-14
+
+Recorded after the fact (#118): the rename shipped in #119 without a CHANGELOG entry.
+
+### Changed
+
+- **The project is `embodied-ai-schemas`**, matching the other `embodied-ai-*` repositories.
+  - **Repository:** `branes-ai/embodied-ai-schemas`. GitHub redirects the old URL.
+  - **PyPI:** a new project, `embodied-ai-schemas`, published by trusted publishing. PyPI cannot rename a project, so `embodied-schemas` stays at 0.24.0. Existing pins and ranges keep resolving to it.
+  - **Import package:** still `embodied_schemas`.
+- **Moving an environment to the new name:** run `pip uninstall embodied-schemas` first, then install `embodied-ai-schemas`. Both install the same `embodied_schemas/` files, so removing the old package after installing the new one deletes the new one's files. To repair an environment where that happened, run `pip install --force-reinstall embodied-ai-schemas`.
+
 ## [0.24.0] - 2026-10-08
 
 The Elma JetSys-5330 is the first `system` product, and the first product

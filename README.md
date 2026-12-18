@@ -12,8 +12,11 @@ This package provides:
 
 ## Installation
 
+Formerly `embodied-schemas`. Install `embodied-ai-schemas`; the import package is still
+`embodied_schemas`:
+
 ```bash
-pip install embodied-schemas
+pip install embodied-ai-schemas
 
 # For development
 pip install -e ".[dev]"
