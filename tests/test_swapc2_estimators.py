@@ -531,26 +531,26 @@ class TestPackages:
         assert math.floor((n + 1) * 0.8 + 0.5) == body
 
     @pytest.mark.parametrize("subject", est.BALL_ANCHORS)
-    def test_ti_power_balls_by_rail_add_up(self, subject):
+    def test_ti_power_balls_by_rail_add_up(self, subject: str) -> None:
         """Core, DDR I/O, other (with CAP) and ground are every power / ground ball."""
         db = est.source_db()
 
-        def balls(variant):
+        def balls(variant: str) -> float:
             return db.find("ball_count", subject, variant=variant)[0].value
 
         parts = ("power_core", "power_ddr_io", "power_other", "ground")
         assert sum(balls(v) for v in parts) == balls("power_ground")
 
-    def test_am69a_rail_current_is_its_converters(self):
+    def test_am69a_rail_current_is_its_converters(self) -> None:
         """J784S4 PDN-3A: 3 x 15 A TPS62873Y1-Q1 on CPU, 2 x on CORE."""
         db = est.source_db()
 
-        def amps(variant):
+        def amps(variant: str) -> float:
             return db.find("current", "ti_am69a", variant=variant)[0].value
 
         assert (amps("cpu_rail"), amps("core_rail")) == (3 * 15.0, 2 * 15.0)
 
-    def test_ball_ratios_are_the_mean_of_the_ti_anchors(self):
+    def test_ball_ratios_are_the_mean_of_the_ti_anchors(self) -> None:
         r = est.ball_ratios(est.source_db())
         tda, am = r.per_anchor["ti_tda4vm"], r.per_anchor["ti_am69a"]
         assert tda == pytest.approx((44 / 30.5, 15 / 32, 94, 191 / (827 - 191 - 17)))
@@ -558,11 +558,11 @@ class TestPackages:
         assert r.core_per_amp == pytest.approx((tda[0] + am[0]) / 2)
         assert r.ground_ratio == pytest.approx((tda[3] + am[3]) / 2)
 
-    def test_kpu_amps_is_max_power_at_the_top_profile_voltage(self):
+    def test_kpu_amps_is_max_power_at_the_top_profile_voltage(self) -> None:
         amps, _ = est.kpu_amps(_PRODUCTS["kpu_t512_32x32_lp5x32_7nm_tsmc_hpc"])
         assert amps == pytest.approx(23.4 / 0.75)
 
-    def test_t64_x4_pin_budget(self):
+    def test_t64_x4_pin_budget(self) -> None:
         product = _PRODUCTS["kpu_t64_32x32_lp5x4_16nm_tsmc_ffp"]
         b = est.pin_budget(product)
         assert b.signals == {
@@ -581,7 +581,7 @@ class TestPackages:
         assert b.ground == math.ceil(r.ground_ratio * (265 + sum(b.supply.values())))
         assert b.balls == 265 + sum(b.supply.values()) + b.ground
 
-    def test_more_current_takes_more_balls(self):
+    def test_more_current_takes_more_balls(self) -> None:
         """The same T512 at 12 nm draws about twice the 7 nm current."""
         lo = est.pin_budget(_PRODUCTS["kpu_t512_32x32_lp5x32_7nm_tsmc_hpc"])
         hi = est.pin_budget(_PRODUCTS["kpu_t512_32x32_lp5x32_12nm_gf_fdx"])
@@ -700,7 +700,7 @@ class TestPackages:
         _, ratio = est._a100_ratios(db)
         assert size.dims.length_mm >= math.sqrt(size.interposer_mm2) * ratio.value
 
-    def test_mass_interpolation_is_held_at_the_anchors(self):
+    def test_mass_interpolation_is_held_at_the_anchors(self) -> None:
         db = est.source_db()
         (e0, d0, _), (e1, d1, _) = est.mass_anchors(db)
         product = _PRODUCTS["kpu_t512_32x32_lp5x32_7nm_tsmc_hpc"]
