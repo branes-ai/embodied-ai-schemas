@@ -95,14 +95,15 @@ def test_the_isr_measured_stages_match_embodied_ai_workloads(isr):
         "imu": (200, "eskf", {"landmarks": 32}),
         "vio": (20, "msckf", {"features": 100, "window": 10}),
         "track": (20, "mtt", {"targets": 32}),
+        "control": (100, "mpc", {"horizon": 20}),
     }
 
 
 def test_the_isr_planned_stages_have_rates_and_no_workload(isr):
     planned = {s.key: s for s in isr.stages if s.coverage == StageCoverage.PLANNED}
-    assert set(planned) == {"detect", "map", "control"}
+    assert set(planned) == {"detect", "map"}
     assert planned["detect"].rate_hz is None and planned["detect"].rate_range_hz == (10, 30)
-    assert planned["map"].rate_hz == 1 and planned["control"].rate_hz == 100
+    assert planned["map"].rate_hz == 1
     assert all(s.workload is None for s in planned.values())
 
 

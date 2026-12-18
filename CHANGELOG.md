@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.67.0] - 2026-12-18
+
+### Changed
+
+- **The ISR pipeline's control stage is measured** (`isr_quadrotor`): workload `mpc` with `{horizon: 20}`, at 100 Hz. embodied-ai-workloads' MPC step (branes-ai/embodied-ai-workloads#67) is one step of a linear time-varying MPC for a quadrotor (12 states, 4 inputs), by the condensed QP or the Riccati recursion. Session 2026-12-18-mpc measured it on all five machines (branes-ai/embodied-ai-workloads#68). A pipeline record can now compose the control stage from `mpc` runs; `check_against` rejected it in `stages` while it was planned, so it could only be listed in `not_measured`. Detection and mapping stay planned.
+
 ## [0.66.1] - 2026-12-17
 
 ### Changed
