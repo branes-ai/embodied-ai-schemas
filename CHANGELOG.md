@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.66.1] - 2026-12-17
+
+### Changed
+
+- **The T768's 100W profile is cooled by `active_fan`, not `liquid_cooled`** (the project owner's choice, 2026-12-17). Its 68.1 W TDP is within `active_fan`'s 100 W and 2.5 W/mm² (the die needs 0.26). The `liquid_cooled` entry has no size and unsourced mass and cost, so the profile resolved to 2027 g with no envelope. It now resolves like the 30W and 60W profiles: 230.98 g and a 231.13 cm³ envelope. Only the unit price stays unresolved, by design. No KPU profile uses `liquid_cooled` now. graphs' `kpu_t768.py` docstrings still say the 100 W profile is liquid-cooled.
+
 ## [0.66.0] - 2026-12-17
 
 The KPU pin budget sizes power and ground by rail (`package_size_v3`), in place of 0.65.0's share of all balls by memory width, which was held flat past 128 bits. This was the project owner's choice (2026-12-17). Power balls now follow the chip's current and its memory bus, and ground follows the other balls. Ball counts fall by 15 to 24 % on the LPDDR tiers, except the H64 and T64 x4 (up 9 to 12 %). The T768's count nearly doubles, but its interposer still sets the body.

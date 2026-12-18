@@ -654,7 +654,7 @@ power:
   - name: 100W
     tdp_watts: 68.1
     clock_mhz: 1550.0
-    cooling_solution_id: liquid_cooled
+    cooling_solution_id: active_fan
     efficiency_factor_by_precision:
       int8: 0.85
       bf16: 0.8
@@ -782,7 +782,9 @@ notes: 'Datacenter-class KPU SKU for AI inference at scale. 768 heterogeneous
 
   process. Profiles 30W / 60W (default) / 100W, which compute 21.1 / 41.5 / 68.3 W;
 
-  the 100W profile is specified with liquid cooling.
+  every profile is cooled by active_fan: the 100W profile moved off liquid_cooled
+
+  (the project owner''s choice, 2026-12-17), as its 68.1 W is within active_fan''s 100 W.
 
 
   Matrix tiles are systolic (graphs#268 D8): 8192 INT8 ops/clock from 64
