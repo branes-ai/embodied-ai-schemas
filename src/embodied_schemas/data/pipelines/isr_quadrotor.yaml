@@ -48,9 +48,10 @@ stages:
   - key: control
     name: Control
     rate_hz: 100
-    coverage: planned
-    size: MPC step, horizon 20
-    note: embodied-ai-workloads phase 1 (#4)
+    coverage: measured
+    workload: mpc
+    parameters: {horizon: 20}
+    size: MPC step, 12 states and 4 inputs, horizon 20, condensed QP or Riccati recursion
 references:
   - https://github.com/branes-ai/embodied-ai-workloads/issues/47
-last_updated: "2026-12-15"
+last_updated: "2026-12-18"
