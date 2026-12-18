@@ -220,7 +220,7 @@ The package family is the project owner's choice (2026-12-16), stated per tier i
 | T768 | `cowos_s` | a CoWoS-class silicon interposer, which HBM3 needs |
 
 `scripts/swapc2_estimators.py packages` writes `swapc2.size.dimensions_mm`
-(`package_size_v2`) and `swapc2.weight.mass_g` (`package_mass_v1`), all `estimated`,
+(`package_size_v3`) and `swapc2.weight.mass_g` (`package_mass_v1`), all `estimated`,
 from `data/sources/observations/ic_packages.yaml` and `ic_pins.yaml`:
 
 - **Signal balls** are a pin budget. Each interface's balls are counted from a signal table:
@@ -234,13 +234,24 @@ from `data/sources/observations/ic_packages.yaml` and `ic_pins.yaml`:
     resistor per link. These counts come from the TI TDA4VM signal tables.
   - **Control:** boot flash (OSPI, 14), JTAG (6), oscillator (2), reset and power control
     (6), UART (2) and I2C (2), also from the TDA4VM tables. 16 GPIO are assumed.
-- **Power, ground and reserved balls** are a share of all balls, taken from the two TI 16 nm
-  FCBGA SoCs whose every ball is accounted for:
-  - TDA4VM: 344 power and ground and 17 reserved of 827, or 43.7 %, with 32-bit memory.
-  - AM69A: 780 and 38 of 1414, or 57.9 %, with 128-bit memory.
+- **Power and ground balls** use rates per rail from the two TI 16 nm FCBGA SoCs whose every
+  ball is accounted for. The power balls are split by the rail they feed:
 
-  The share is interpolated in memory width between them and held at the end values outside
-  that range. Balls = signal balls / (1 - share).
+  | Rate | TDA4VM (32-bit) | AM69A (128-bit) | Mean |
+  |---|---|---|---|
+  | CPU + CORE rail balls per amp of rated rail current | 44 / 30.5 A = 1.443 | 159 / 75 A = 2.120 | 1.781 |
+  | DDR I/O supply balls per memory bit | 15 / 32 = 0.469 | 39 / 128 = 0.305 | 0.387 |
+  | Other power balls (I/O, PHY, PLL, MCU) and CAP | 94 | 105 | 99.5 |
+  | Ground balls per signal or power ball | 191 / 619 = 0.309 | 477 / 899 = 0.531 | 0.420 |
+
+  The rated current is TI's reference power design for each chip. The J721E PDN-1A gives
+  10.5 A on CPU and 20 A on CORE. The J784S4 PDN-3A gives 3 x 15 A converters on CPU and
+  2 x on CORE. These are supply ratings, not measured draw. A KPU chip's current is its
+  `max_power_watts` at the `vdd_v` of its top thermal profile: 2.3 A (H64, 7 nm) to 65 A
+  (T512, 12 nm), inside TI's 30.5 to 75 A range except the T768 (81 A).
+
+  Power = ceil(1.781 x A) + ceil(0.387 x bits) + 100, and
+  ground = ceil(0.420 x (signal + power)).
 - **Body:** the full array that holds the balls, `(ceil(sqrt(balls)) + 1) x pitch`, to the
   mm, which gives back both TI bodies (24 and 31 mm). The pitch is 0.4 mm for fcCSP
   (MediaTek Genio 1200) and 0.8 mm for FCBGA (the TI parts). The body is at least the die
@@ -258,19 +269,20 @@ from `data/sources/observations/ic_packages.yaml` and `ic_pins.yaml`:
 
 | SKU | Package | Balls | Body (mm) | Mass (g) |
 |---|---|---|---|---|
-| H64 | fcCSP | 514 | 10 x 10 x 1.40 | 0.49 |
-| T64 x4 | fcCSP | 514 | 10 / 11 / 12 x 1.40 (7 / 16 / 12 nm; the die sets 16 and 12 nm) | 0.49 / 0.59 / 0.71 |
-| T64 x8 | fcCSP | 983 | 13 x 13 x 1.40 | 0.83 |
-| T64 x16 | fcCSP | 1690 | 17 x 17 x 1.40 | 1.42 |
-| T128 | lidded FCBGA | 1028 | 27 x 27 x 2.476 | 9.40 |
-| T256 | lidded FCBGA | 1773 | 35 x 35 x 2.476 | 19.83 |
-| T512 | lidded FCBGA | 3187 | 46 x 46 x 2.476 | 42.99 |
-| T768 | CoWoS-S | 325 | 39 x 39 x 2.476 (the interposer sets it) | 27.14 |
+| H64 | fcCSP | 561 / 565 | 10 x 10 x 1.40 | 0.49 |
+| T64 x4 | fcCSP | 565 / 575 | 10 / 11 / 12 x 1.40 (7 / 16 / 12 nm; the die sets 16 and 12 nm) | 0.49 / 0.59 / 0.71 |
+| T64 x8 | fcCSP | 812 / 822 | 12 / 12 / 13 x 1.40 (7 / 16 / 12 nm; the die sets 12 nm) | 0.71 / 0.71 / 0.83 |
+| T64 x16 | fcCSP | 1305 / 1315 | 15 x 15 x 1.40 | 1.10 |
+| T128 | lidded FCBGA | 849 to 869 | 25 x 25 x 2.476 | 7.54 |
+| T256 | lidded FCBGA | 1385 to 1443 | 31 x 31 x 2.476 | 13.97 |
+| T512 | lidded FCBGA | 2410 / 2495 | 41 x 41 x 2.476 | 31.38 |
+| T768 | CoWoS-S | 608 | 39 x 39 x 2.476 (the interposer sets it) | 27.14 |
 
-This is a pin budget, not a pinout. The power and ground share comes from two SoCs of one
-family and is held flat past 128 bits, so the T256, T512 and T64 x16 sit outside the anchors.
-The 16 GPIO are not sourced. The 1 mm die clearance is the project owner's choice (2026-12-17):
-no published rule was found.
+Balls vary with the node only through the chip's current. This is a pin budget, not a pinout.
+The rates come from two SoCs of one family and are averaged, and they disagree: the AM69A
+has 47 % more core balls per amp and 72 % more ground per ball than the TDA4VM. The 16 GPIO
+are not sourced. The 1 mm die clearance is the project owner's choice (2026-12-17): no
+published rule was found.
 
 ## Not covered yet
 
