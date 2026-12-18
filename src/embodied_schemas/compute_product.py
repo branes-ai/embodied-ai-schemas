@@ -338,8 +338,8 @@ class Interconnect(BaseModel):
     level: InterconnectLevel
     topology: TopologyKind
     per_link_bandwidth_gbps: float = Field(..., gt=0)
-    per_link_latency_ns: float | None = Field(None, ge=0)
-    per_link_energy_pj_per_byte: float | None = Field(None, ge=0)
+    per_link_latency_ns: float | None = Field(default=None, ge=0)
+    per_link_energy_pj_per_byte: float | None = Field(default=None, ge=0)
     num_links: int = Field(..., gt=0)
     coherent: bool = Field(False, description="Cache-coherent or DMA-only")
     notes: str = Field("")
@@ -377,7 +377,7 @@ class Die(BaseModel):
     # The next five are None when the vendor does not publish them (#134):
     # a gap, never a guess. A die with a KPU block must state all five.
     process_node_id: str | None = Field(
-        None,
+        default=None,
         description=(
             "References data/process-nodes/<foundry>/<node>.yaml. Per-die "
             "(chiplet caveat); each die can be on a different node. None: "
@@ -385,16 +385,16 @@ class Die(BaseModel):
         ),
     )
     die_size_mm2: float | None = Field(
-        None, gt=0, description="Die area in mm^2. None: not published."
+        default=None, gt=0, description="Die area in mm^2. None: not published."
     )
     transistors_billion: float | None = Field(
-        None, gt=0, description="Transistor count in billions. None: not published."
+        default=None, gt=0, description="Transistor count in billions. None: not published."
     )
     silicon_bin: KPUSiliconBin | None = Field(
-        None, description="Per-block transistor decomposition. None: not published."
+        default=None, description="Per-block transistor decomposition. None: not published."
     )
     clocks: KPUClocks | None = Field(
-        None, description="Per-die clock domain (base + boost). None: not published."
+        default=None, description="Per-die clock domain (base + boost). None: not published."
     )
     blocks: list[AnyBlock] = Field(
         ...,
@@ -446,7 +446,7 @@ class Packaging(BaseModel):
     kind: PackagingKind = Field(...)
     num_dies: int = Field(1, gt=0)
     package_type: str | None = Field(
-        None,
+        default=None,
         description=(
             "Foundry-specific packaging tag, e.g., 'cowos', 'foveros', "
             "'emib', 'pop', 'flip_chip_bga'. Free-form in v1."
@@ -454,16 +454,18 @@ class Packaging(BaseModel):
     )
 
     # v14 (D8): mechanical form factor, from ``HardwareEntry.physical``.
-    form_factor: FormFactor | None = Field(None, description="Mechanical form factor")
-    mounting: str | None = Field(None, description="Mounting, e.g. 'SMARC 314-pin MXM edge'")
-    vita_standard: str | None = Field(None, description="VITA standard, e.g. 'VITA 90'")
-    sosa_profile: str | None = Field(None, description="SOSA slot / module profile")
-    conduction_cooled: bool | None = Field(None, description="Conduction-cooled variant")
-    conformal_coated: bool | None = Field(None, description="Conformal coating applied")
+    form_factor: FormFactor | None = Field(default=None, description="Mechanical form factor")
+    mounting: str | None = Field(
+        default=None, description="Mounting, e.g. 'SMARC 314-pin MXM edge'"
+    )
+    vita_standard: str | None = Field(default=None, description="VITA standard, e.g. 'VITA 90'")
+    sosa_profile: str | None = Field(default=None, description="SOSA slot / module profile")
+    conduction_cooled: bool | None = Field(default=None, description="Conduction-cooled variant")
+    conformal_coated: bool | None = Field(default=None, description="Conformal coating applied")
 
     # #122: package thermal resistances and heat capacity.
     thermal: PackageThermalSpec | None = Field(
-        None, description="Junction-to-case / -board resistance and heat capacity (#122)"
+        default=None, description="Junction-to-case / -board resistance and heat capacity (#122)"
     )
 
     model_config = {"extra": "forbid"}
@@ -500,7 +502,7 @@ class Power(BaseModel):
     )
     max_power_watts: float = Field(..., gt=0)
     min_power_watts: float = Field(..., gt=0)
-    idle_power_watts: float | None = Field(None, ge=0)
+    idle_power_watts: float | None = Field(default=None, ge=0)
     default_thermal_profile: str = Field(...)
     thermal_profiles: list[KPUThermalProfile] = Field(..., min_length=1)
 
@@ -528,8 +530,8 @@ class Market(BaseModel):
     ``KPUMarket``. v1 keeps the existing field set; lifecycle moves to
     the top-level ``ComputeProduct.lifecycle`` enum."""
 
-    launch_date: str | None = Field(None)
-    launch_msrp_usd: float | None = Field(None)
+    launch_date: str | None = Field(default=None)
+    launch_msrp_usd: float | None = Field(default=None)
     target_market: str = Field(..., description="edge / embodied / datacenter (free-form in v1)")
     product_family: str = Field(...)
     model_tier: str = Field(
@@ -538,10 +540,10 @@ class Market(BaseModel):
     )
     is_available: bool = Field(False)
     suitable_for: list[str] | None = Field(
-        None, description="Use-case ids this product suits (from HardwareEntry, D8)"
+        default=None, description="Use-case ids this product suits (from HardwareEntry, D8)"
     )
     target_applications: list[str] | None = Field(
-        None, description="Free-form application tags (from HardwareEntry, D8)"
+        default=None, description="Free-form application tags (from HardwareEntry, D8)"
     )
 
     model_config = {"extra": "forbid"}
@@ -558,9 +560,9 @@ class ProductRef(BaseModel):
 
     id: str = Field(..., description="ComputeProduct id of the contained product")
     count: int = Field(1, gt=0)
-    slot: int | None = Field(None, ge=1, description="Backplane / carrier slot (1-based)")
+    slot: int | None = Field(default=None, ge=1, description="Backplane / carrier slot (1-based)")
     role: str | None = Field(
-        None,
+        default=None,
         description="e.g. 'compute', 'switch', 'io'; 'host' names the processor that serves "
         "the product's ports (silicon_ip.port_host)",
     )
@@ -581,9 +583,11 @@ class EnabledUnits(BaseModel):
     )
     enabled: int = Field(..., gt=0, description="Units enabled on this SKU")
     physical: int | None = Field(
-        None, gt=0, description="Units on the die; None when the vendor does not publish it"
+        default=None, gt=0, description="Units on the die; None when the vendor does not publish it"
     )
-    source: str | None = Field(None, description="Source-DB observation key(s) behind `enabled`")
+    source: str | None = Field(
+        default=None, description="Source-DB observation key(s) behind `enabled`"
+    )
 
     model_config = {"extra": "forbid"}
 
@@ -599,7 +603,7 @@ class SKUSpec(BaseModel):
     SKU name and part number, and the floorsweep that sets it apart."""
 
     name: str = Field(..., description="Vendor SKU name, e.g. 'Jetson AGX Orin 64GB'")
-    part_number: str | None = Field(None, description="Vendor part number")
+    part_number: str | None = Field(default=None, description="Vendor part number")
     floorsweep: list[EnabledUnits] = Field(default_factory=list)
 
     model_config = {"extra": "forbid"}
@@ -621,8 +625,8 @@ class MemorySummary(BaseModel):
     Per-block memory hierarchies stay on the blocks."""
 
     memory_gb: float = Field(..., gt=0, description="Total attached memory in GB")
-    memory_type: str | None = Field(None, description="e.g. 'LPDDR5', 'HBM3'")
-    memory_bandwidth_gbps: float | None = Field(None, gt=0, description="Peak GB/s")
+    memory_type: str | None = Field(default=None, description="e.g. 'LPDDR5', 'HBM3'")
+    memory_bandwidth_gbps: float | None = Field(default=None, gt=0, description="Peak GB/s")
 
     model_config = {"extra": "forbid"}
 
@@ -703,7 +707,7 @@ class ComputeProduct(BaseModel):
         ),
     )
     power: Power | None = Field(
-        None,
+        default=None,
         description=(
             "Power envelope. None when the vendor publishes none (#134). A "
             "product with a KPU block must state it."
@@ -713,17 +717,20 @@ class ComputeProduct(BaseModel):
 
     # v14: SWaP-C² (R1) and the HardwareEntry sections (D8). All optional.
     swapc2: SWaPC2Spec | None = Field(
-        None, description="Size, weight, input power and unit cost (RFC 0001 R1)"
+        default=None, description="Size, weight, input power and unit cost (RFC 0001 R1)"
     )
-    memory: MemorySummary | None = Field(None, description="Memory as sold (D8)")
+    memory: MemorySummary | None = Field(default=None, description="Memory as sold (D8)")
     sku: SKUSpec | None = Field(
-        None, description="SKU name, part number and floorsweep within the product family (D6)"
+        default=None,
+        description="SKU name, part number and floorsweep within the product family (D6)",
     )
-    environmental: EnvironmentalSpec | None = Field(None, description="Environmental specs (D8)")
-    interfaces: InterfaceSpec | None = Field(None, description="I/O interfaces (D8)")
-    software: SoftwareSpec | None = Field(None, description="Software ecosystem (D8)")
+    environmental: EnvironmentalSpec | None = Field(
+        default=None, description="Environmental specs (D8)"
+    )
+    interfaces: InterfaceSpec | None = Field(default=None, description="I/O interfaces (D8)")
+    software: SoftwareSpec | None = Field(default=None, description="Software ecosystem (D8)")
     board: BoardLayout | None = Field(
-        None,
+        default=None,
         description="PCB, parts list and part placement of a module / board / system (#121)",
     )
 
@@ -741,8 +748,8 @@ class ComputeProduct(BaseModel):
         ),
     )
     notes: str = Field("")
-    datasheet_url: str | None = Field(None)
-    product_url: str | None = Field(None)
+    datasheet_url: str | None = Field(default=None)
+    product_url: str | None = Field(default=None)
     last_updated: str = Field(..., description="YYYY-MM-DD")
 
     model_config = {"extra": "forbid"}

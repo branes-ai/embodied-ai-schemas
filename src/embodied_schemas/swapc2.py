@@ -159,7 +159,7 @@ class SizeSpec(BaseModel):
 
     dimensions_mm: SourcedDimensions | None = None
     volume_cm3: SourcedValue | None = Field(
-        None,
+        default=None,
         description="Only for a non-box shape. Defaults to the dimensions' L x W x H",
     )
 
@@ -189,10 +189,10 @@ class InputPowerSpec(BaseModel):
     ``ComputeProduct.power.thermal_profiles``."""
 
     input_voltage_v: tuple[float, float] | None = Field(
-        None, description="Accepted input range [min, max] in volts"
+        default=None, description="Accepted input range [min, max] in volts"
     )
     conversion_efficiency: SourcedValue | None = Field(
-        None,
+        default=None,
         description=(
             "Efficiency (0, 1] of a converter between the vehicle rail and the "
             "product, when that converter is outside the product. None = none modeled"
@@ -219,7 +219,7 @@ class CostSpec(BaseModel):
     unit_price_1_usd: SourcedValue | None = None
     unit_price_1k_usd: SourcedValue | None = None
     die_cost_usd: SourcedValue | None = Field(
-        None,
+        default=None,
         description=(
             "Variable cost of the product's good die(s) only (silicon_cost_v1): wafer "
             "price / good dies per wafer. Not a unit price -- it excludes package, "
@@ -227,7 +227,7 @@ class CostSpec(BaseModel):
         ),
     )
     chip_cost_usd: SourcedValue | None = Field(
-        None,
+        default=None,
         description=(
             "Variable cost of one packaged, tested chip (atp_cost_v1): die cost plus "
             "assembly, test and packaging. Still not a unit price -- no margin, no NRE -- "
@@ -332,19 +332,19 @@ class ResolvedSWaPC2(BaseModel):
     product_id: str
     thermal_profile: str
     cooling_solution_id: str
-    power_w: SourcedValue | None = Field(None, description="Draw at the vehicle input rail")
+    power_w: SourcedValue | None = Field(default=None, description="Draw at the vehicle input rail")
     mass_g: SourcedValue | None = None
     envelope: SourcedDimensions | None = Field(
-        None, description="Product + cooling envelope (cooling on the top face)"
+        default=None, description="Product + cooling envelope (cooling on the top face)"
     )
     envelope_cm3: SourcedValue | None = None
     unit_cost_1_usd: SourcedValue | None = None
     unit_cost_1k_usd: SourcedValue | None = None
     die_cost_usd: SourcedValue | None = Field(
-        None, description="The product's stated die cost, passed through (not a unit cost)"
+        default=None, description="The product's stated die cost, passed through (not a unit cost)"
     )
     chip_cost_usd: SourcedValue | None = Field(
-        None,
+        default=None,
         description="The product's packaged-chip cost, passed through (not a unit cost)",
     )
     unresolved: list[str] = Field(default_factory=list)

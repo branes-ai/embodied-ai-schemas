@@ -21,12 +21,12 @@ class OperatorTiming(BaseModel):
     execution_target: str = Field(..., description="Where this runs: cpu, gpu, npu, etc.")
     latency_ms: float = Field(..., description="Execution latency in milliseconds")
     memory_mb: float = Field(..., description="Memory footprint in MB")
-    power_w: float | None = Field(None, description="Power consumption in watts")
+    power_w: float | None = Field(default=None, description="Power consumption in watts")
 
     # Rate analysis
-    target_rate_hz: float | None = Field(None, description="Target execution rate")
+    target_rate_hz: float | None = Field(default=None, description="Target execution rate")
     achievable_rate_hz: float | None = Field(
-        None, description="Maximum achievable rate on this hardware"
+        default=None, description="Maximum achievable rate on this hardware"
     )
     rate_feasible: bool = Field(True, description="Whether target rate is achievable")
 
@@ -35,7 +35,7 @@ class OperatorTiming(BaseModel):
         False, description="Whether this operator is on the critical path"
     )
     limiting_factor: str | None = Field(
-        None, description="What limits this operator: compute, memory, dependency"
+        default=None, description="What limits this operator: compute, memory, dependency"
     )
 
 
@@ -46,7 +46,7 @@ class DataTransfer(BaseModel):
     destination: str = Field(..., description="Destination component")
     size_mb: float = Field(..., description="Transfer size in MB")
     latency_ms: float = Field(..., description="Transfer latency in milliseconds")
-    bandwidth_gbps: float | None = Field(None, description="Achieved bandwidth in GB/s")
+    bandwidth_gbps: float | None = Field(default=None, description="Achieved bandwidth in GB/s")
 
 
 class DataMovementAnalysis(BaseModel):
@@ -67,7 +67,7 @@ class DataMovementAnalysis(BaseModel):
     total_transfer_mb: float = Field(..., description="Total data transferred in MB")
     total_transfer_latency_ms: float = Field(..., description="Total time spent in transfers")
     bandwidth_bottleneck: str | None = Field(
-        None, description="Which link is the bottleneck, if any"
+        default=None, description="Which link is the bottleneck, if any"
     )
 
 
@@ -75,11 +75,13 @@ class ExecutionTargetUtilization(BaseModel):
     """Utilization of a specific execution target (CPU, GPU, etc.)."""
 
     target_id: str = Field(..., description="Execution target: cpu, gpu, npu, etc.")
-    hardware_name: str | None = Field(None, description="Hardware name if known")
+    hardware_name: str | None = Field(default=None, description="Hardware name if known")
 
     utilization_pct: float = Field(..., description="Utilization percentage (0-100)")
-    memory_utilization_pct: float | None = Field(None, description="Memory utilization percentage")
-    power_w: float | None = Field(None, description="Power consumption in watts")
+    memory_utilization_pct: float | None = Field(
+        default=None, description="Memory utilization percentage"
+    )
+    power_w: float | None = Field(default=None, description="Power consumption in watts")
 
     # Operators on this target
     assigned_operators: list[str] = Field(
@@ -93,12 +95,12 @@ class RateFeasibility(BaseModel):
     operator_instance_id: str = Field(..., description="Operator instance ID")
     target_rate_hz: float = Field(..., description="Target execution rate in Hz")
     achievable: bool = Field(..., description="Whether rate is achievable")
-    actual_rate_hz: float | None = Field(None, description="Actual achievable rate")
+    actual_rate_hz: float | None = Field(default=None, description="Actual achievable rate")
     margin_pct: float | None = Field(
-        None, description="Margin: positive=headroom, negative=exceeded"
+        default=None, description="Margin: positive=headroom, negative=exceeded"
     )
     limiting_factor: str | None = Field(
-        None, description="What prevents higher rate: compute, memory, dependency"
+        default=None, description="What prevents higher rate: compute, memory, dependency"
     )
 
 
@@ -117,7 +119,7 @@ class SchedulingAnalysisResult(BaseModel):
     # === Metadata ===
     architecture_id: str = Field(..., description="Architecture identifier")
     hardware_id: str = Field(..., description="Hardware platform identifier")
-    variant_id: str | None = Field(None, description="Architecture variant if used")
+    variant_id: str | None = Field(default=None, description="Architecture variant if used")
     timestamp: datetime = Field(default_factory=datetime.now, description="Analysis timestamp")
 
     # === Per-Target Utilization ===
@@ -134,7 +136,7 @@ class SchedulingAnalysisResult(BaseModel):
     # === Aggregate Metrics ===
     total_cpu_utilization_pct: float = Field(..., description="Total CPU utilization percentage")
     total_accelerator_utilization_pct: float | None = Field(
-        None, description="Total accelerator utilization percentage"
+        default=None, description="Total accelerator utilization percentage"
     )
     worst_case_latency_ms: float = Field(..., description="Worst-case end-to-end latency")
 
@@ -162,8 +164,8 @@ class ArchitectureAnalysisResult(BaseModel):
     architecture_id: str = Field(..., description="Architecture identifier")
     architecture_name: str = Field(..., description="Human-readable architecture name")
     hardware_id: str = Field(..., description="Hardware platform identifier")
-    hardware_name: str | None = Field(None, description="Human-readable hardware name")
-    variant_id: str | None = Field(None, description="Architecture variant if used")
+    hardware_name: str | None = Field(default=None, description="Human-readable hardware name")
+    variant_id: str | None = Field(default=None, description="Architecture variant if used")
     timestamp: datetime = Field(default_factory=datetime.now, description="Analysis timestamp")
 
     # === Key Metrics ===
@@ -174,14 +176,16 @@ class ArchitectureAnalysisResult(BaseModel):
 
     # === Constraint Checking ===
     latency_target_ms: float | None = Field(
-        None, description="Target latency from architecture spec"
+        default=None, description="Target latency from architecture spec"
     )
     latency_margin_pct: float | None = Field(
-        None, description="Latency margin: positive=headroom, negative=exceeded"
+        default=None, description="Latency margin: positive=headroom, negative=exceeded"
     )
-    power_budget_w: float | None = Field(None, description="Power budget from architecture spec")
+    power_budget_w: float | None = Field(
+        default=None, description="Power budget from architecture spec"
+    )
     power_margin_pct: float | None = Field(
-        None, description="Power margin: positive=headroom, negative=exceeded"
+        default=None, description="Power margin: positive=headroom, negative=exceeded"
     )
 
     # === Per-Operator Analysis ===
@@ -198,19 +202,23 @@ class ArchitectureAnalysisResult(BaseModel):
 
     # === Bottleneck Identification ===
     bottleneck_operator: str | None = Field(
-        None, description="Operator instance ID that limits throughput"
+        default=None, description="Operator instance ID that limits throughput"
     )
-    bottleneck_latency_ms: float | None = Field(None, description="Latency of bottleneck operator")
+    bottleneck_latency_ms: float | None = Field(
+        default=None, description="Latency of bottleneck operator"
+    )
     bottleneck_type: str | None = Field(
-        None, description="Type of bottleneck: compute, memory, transfer"
+        default=None, description="Type of bottleneck: compute, memory, transfer"
     )
 
     # === Data Movement ===
-    data_movement: DataMovementAnalysis | None = Field(None, description="Data movement analysis")
+    data_movement: DataMovementAnalysis | None = Field(
+        default=None, description="Data movement analysis"
+    )
 
     # === Scheduling Analysis ===
     scheduling: SchedulingAnalysisResult | None = Field(
-        None, description="Multi-rate scheduling analysis"
+        default=None, description="Multi-rate scheduling analysis"
     )
 
     # === Recommendations ===
@@ -233,22 +241,24 @@ class OperatorBenchmarkResult(BaseModel):
     std_latency_ms: float = Field(..., description="Standard deviation in ms")
     min_latency_ms: float = Field(..., description="Minimum latency in ms")
     max_latency_ms: float = Field(..., description="Maximum latency in ms")
-    p50_latency_ms: float | None = Field(None, description="50th percentile (median)")
-    p95_latency_ms: float | None = Field(None, description="95th percentile")
-    p99_latency_ms: float | None = Field(None, description="99th percentile")
+    p50_latency_ms: float | None = Field(default=None, description="50th percentile (median)")
+    p95_latency_ms: float | None = Field(default=None, description="95th percentile")
+    p99_latency_ms: float | None = Field(default=None, description="99th percentile")
 
     # Memory
-    peak_memory_mb: float | None = Field(None, description="Peak memory usage in MB")
+    peak_memory_mb: float | None = Field(default=None, description="Peak memory usage in MB")
 
     # Comparison with estimate
-    estimated_latency_ms: float | None = Field(None, description="Previously estimated latency")
+    estimated_latency_ms: float | None = Field(
+        default=None, description="Previously estimated latency"
+    )
     estimate_error_pct: float | None = Field(
-        None, description="Error in estimate: (measured-estimated)/estimated * 100"
+        default=None, description="Error in estimate: (measured-estimated)/estimated * 100"
     )
 
     # Status
     success: bool = Field(True, description="Whether benchmark completed successfully")
-    error_message: str | None = Field(None, description="Error if benchmark failed")
+    error_message: str | None = Field(default=None, description="Error if benchmark failed")
 
 
 class ArchitectureBenchmarkResult(BaseModel):
@@ -267,8 +277,8 @@ class ArchitectureBenchmarkResult(BaseModel):
     architecture_id: str = Field(..., description="Architecture identifier")
     architecture_name: str = Field(..., description="Human-readable architecture name")
     hardware_id: str = Field(..., description="Hardware platform identifier")
-    hardware_name: str | None = Field(None, description="Human-readable hardware name")
-    variant_id: str | None = Field(None, description="Architecture variant if used")
+    hardware_name: str | None = Field(default=None, description="Human-readable hardware name")
+    variant_id: str | None = Field(default=None, description="Architecture variant if used")
     timestamp: datetime = Field(default_factory=datetime.now, description="Benchmark timestamp")
 
     # === Benchmark Configuration ===
@@ -280,8 +290,8 @@ class ArchitectureBenchmarkResult(BaseModel):
     measured_latency_ms: float = Field(..., description="Measured end-to-end latency")
     measured_latency_std_ms: float = Field(..., description="Standard deviation")
     measured_throughput_fps: float = Field(..., description="Measured throughput in FPS")
-    measured_memory_mb: float | None = Field(None, description="Peak memory usage")
-    measured_power_w: float | None = Field(None, description="Measured power consumption")
+    measured_memory_mb: float | None = Field(default=None, description="Peak memory usage")
+    measured_power_w: float | None = Field(default=None, description="Measured power consumption")
 
     # === Per-Operator Results ===
     operator_results: list[OperatorBenchmarkResult] = Field(
@@ -290,34 +300,36 @@ class ArchitectureBenchmarkResult(BaseModel):
 
     # === Comparison with Estimates ===
     estimated_latency_ms: float | None = Field(
-        None, description="Previously estimated end-to-end latency"
+        default=None, description="Previously estimated end-to-end latency"
     )
-    latency_estimate_error_pct: float | None = Field(None, description="Error in latency estimate")
+    latency_estimate_error_pct: float | None = Field(
+        default=None, description="Error in latency estimate"
+    )
 
     # === Constraint Checking ===
     latency_target_ms: float | None = Field(
-        None, description="Target latency from architecture spec"
+        default=None, description="Target latency from architecture spec"
     )
     meets_latency_target: bool | None = Field(
-        None, description="Whether measured latency meets target"
+        default=None, description="Whether measured latency meets target"
     )
     latency_margin_pct: float | None = Field(
-        None, description="Margin from target: positive=headroom"
+        default=None, description="Margin from target: positive=headroom"
     )
 
     # === Bottleneck Analysis (from measurements) ===
     measured_bottleneck_operator: str | None = Field(
-        None, description="Operator with highest measured latency"
+        default=None, description="Operator with highest measured latency"
     )
     measured_bottleneck_latency_ms: float | None = Field(
-        None, description="Latency of bottleneck operator"
+        default=None, description="Latency of bottleneck operator"
     )
     measured_bottleneck_contribution_pct: float | None = Field(
-        None, description="Percentage of total latency from bottleneck"
+        default=None, description="Percentage of total latency from bottleneck"
     )
 
     # === Warnings and Notes ===
     warnings: list[str] = Field(default_factory=list, description="Warnings about the benchmark")
-    notes: str | None = Field(None, description="Additional notes")
+    notes: str | None = Field(default=None, description="Additional notes")
 
     model_config = {"extra": "forbid"}

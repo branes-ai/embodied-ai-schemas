@@ -59,21 +59,21 @@ class ModelVariant(BaseModel):
     name: str = Field(..., description="Variant name, e.g., 'fp16', 'int8-tensorrt'")
     dtype: DataType = Field(..., description="Primary data type")
     format: ModelFormat = Field(..., description="Model format")
-    file_size_mb: float | None = Field(None, description="Model file size in MB")
+    file_size_mb: float | None = Field(default=None, description="Model file size in MB")
     accuracy_delta: float = Field(
         0.0, description="Accuracy change relative to FP32 baseline (negative = worse)"
     )
     calibration_dataset: str | None = Field(
-        None, description="Dataset used for quantization calibration"
+        default=None, description="Dataset used for quantization calibration"
     )
     calibration_samples: int | None = Field(
-        None, description="Number of samples used for calibration"
+        default=None, description="Number of samples used for calibration"
     )
     optimizations: list[str] = Field(
         default_factory=list,
         description="Applied optimizations: layer_fusion, channel_pruning, etc.",
     )
-    notes: str | None = Field(None, description="Variant-specific notes")
+    notes: str | None = Field(default=None, description="Variant-specific notes")
 
 
 class InputSpec(BaseModel):
@@ -82,13 +82,13 @@ class InputSpec(BaseModel):
     shape: list[int] = Field(..., description="Input shape [N, C, H, W] or similar")
     dtype: str = Field("float32", description="Input data type")
     normalization: list[float] | None = Field(
-        None, description="Normalization range, e.g., [0, 1] or [-1, 1]"
+        default=None, description="Normalization range, e.g., [0, 1] or [-1, 1]"
     )
-    mean: list[float] | None = Field(None, description="Per-channel mean for normalization")
-    std: list[float] | None = Field(None, description="Per-channel std for normalization")
+    mean: list[float] | None = Field(default=None, description="Per-channel mean for normalization")
+    std: list[float] | None = Field(default=None, description="Per-channel std for normalization")
     channel_order: str = Field("rgb", description="Channel order: rgb, bgr")
     dynamic_axes: dict[str, list[int]] | None = Field(
-        None, description="Dynamic axes for variable input sizes"
+        default=None, description="Dynamic axes for variable input sizes"
     )
 
 
@@ -96,8 +96,10 @@ class OutputSpec(BaseModel):
     """Model output specification."""
 
     format: str = Field(..., description="Output format description")
-    num_classes: int | None = Field(None, description="Number of output classes")
-    max_detections: int | None = Field(None, description="Max detections for detection models")
+    num_classes: int | None = Field(default=None, description="Number of output classes")
+    max_detections: int | None = Field(
+        default=None, description="Max detections for detection models"
+    )
     output_names: list[str] = Field(default_factory=list, description="Named output tensor names")
 
 
@@ -105,45 +107,55 @@ class ArchitectureSpec(BaseModel):
     """Model architecture specification."""
 
     type: ModelType = Field(..., description="Model task type")
-    family: str | None = Field(None, description="Model family: yolov8, rt-detr, etc.")
-    backbone: str | None = Field(None, description="Backbone architecture")
-    neck: str | None = Field(None, description="Neck architecture: fpn, pan, etc.")
-    head: str | None = Field(None, description="Head architecture")
+    family: str | None = Field(default=None, description="Model family: yolov8, rt-detr, etc.")
+    backbone: str | None = Field(default=None, description="Backbone architecture")
+    neck: str | None = Field(default=None, description="Neck architecture: fpn, pan, etc.")
+    head: str | None = Field(default=None, description="Head architecture")
     params_millions: float = Field(..., description="Total parameters in millions")
-    flops_billions: float | None = Field(None, description="FLOPs in billions (at reference input)")
-    macs_billions: float | None = Field(None, description="MACs in billions")
-    layers: int | None = Field(None, description="Total number of layers")
-    attention_layers: int | None = Field(None, description="Number of attention layers")
+    flops_billions: float | None = Field(
+        default=None, description="FLOPs in billions (at reference input)"
+    )
+    macs_billions: float | None = Field(default=None, description="MACs in billions")
+    layers: int | None = Field(default=None, description="Total number of layers")
+    attention_layers: int | None = Field(default=None, description="Number of attention layers")
 
 
 class AccuracyBenchmark(BaseModel):
     """Accuracy benchmark on a specific dataset."""
 
     dataset: str = Field(..., description="Dataset name: coco_val2017, imagenet, etc.")
-    map_50: float | None = Field(None, description="mAP@0.5 for detection")
-    map_50_95: float | None = Field(None, description="mAP@0.5:0.95 for detection")
-    map_small: float | None = Field(None, description="mAP for small objects")
-    map_medium: float | None = Field(None, description="mAP for medium objects")
-    map_large: float | None = Field(None, description="mAP for large objects")
-    miou: float | None = Field(None, description="Mean IoU for segmentation")
-    accuracy_top1: float | None = Field(None, description="Top-1 accuracy for classification")
-    accuracy_top5: float | None = Field(None, description="Top-5 accuracy for classification")
-    pck: float | None = Field(None, description="PCK for pose estimation")
-    abs_rel: float | None = Field(None, description="Absolute relative error for depth")
-    rmse: float | None = Field(None, description="RMSE for depth estimation")
-    methodology: str | None = Field(
-        None, description="Evaluation methodology: official, custom, etc."
+    map_50: float | None = Field(default=None, description="mAP@0.5 for detection")
+    map_50_95: float | None = Field(default=None, description="mAP@0.5:0.95 for detection")
+    map_small: float | None = Field(default=None, description="mAP for small objects")
+    map_medium: float | None = Field(default=None, description="mAP for medium objects")
+    map_large: float | None = Field(default=None, description="mAP for large objects")
+    miou: float | None = Field(default=None, description="Mean IoU for segmentation")
+    accuracy_top1: float | None = Field(
+        default=None, description="Top-1 accuracy for classification"
     )
-    notes: str | None = Field(None, description="Additional notes about the benchmark")
+    accuracy_top5: float | None = Field(
+        default=None, description="Top-5 accuracy for classification"
+    )
+    pck: float | None = Field(default=None, description="PCK for pose estimation")
+    abs_rel: float | None = Field(default=None, description="Absolute relative error for depth")
+    rmse: float | None = Field(default=None, description="RMSE for depth estimation")
+    methodology: str | None = Field(
+        default=None, description="Evaluation methodology: official, custom, etc."
+    )
+    notes: str | None = Field(default=None, description="Additional notes about the benchmark")
 
 
 class MemoryRequirements(BaseModel):
     """Runtime memory requirements."""
 
     weights_mb: float = Field(..., description="Model weights size in MB")
-    peak_activation_mb: float | None = Field(None, description="Peak activation memory at batch=1")
+    peak_activation_mb: float | None = Field(
+        default=None, description="Peak activation memory at batch=1"
+    )
     workspace_mb: float = Field(0, description="Additional workspace memory (TensorRT, etc.)")
-    total_inference_mb: float | None = Field(None, description="Total memory during inference")
+    total_inference_mb: float | None = Field(
+        default=None, description="Total memory during inference"
+    )
 
 
 class ModelEntry(BaseModel):
@@ -192,9 +204,9 @@ class ModelEntry(BaseModel):
 
     # Metadata
     license: str = Field(..., description="License: MIT, Apache-2.0, AGPL-3.0, etc.")
-    source_url: str | None = Field(None, description="Source repository URL")
-    paper_url: str | None = Field(None, description="Research paper URL")
-    weights_url: str | None = Field(None, description="Pre-trained weights URL")
+    source_url: str | None = Field(default=None, description="Source repository URL")
+    paper_url: str | None = Field(default=None, description="Research paper URL")
+    weights_url: str | None = Field(default=None, description="Pre-trained weights URL")
     last_updated: str = Field(..., description="Last update date (YYYY-MM-DD)")
 
     model_config = {"extra": "forbid"}

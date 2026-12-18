@@ -99,7 +99,7 @@ class IddCurrent(BaseModel):
     current_ma: float = Field(..., ge=0, allow_inf_nan=False)
     statistic: IddStatistic = IddStatistic.MAX
     temperature_c: float | None = Field(
-        None,
+        default=None,
         allow_inf_nan=False,
         description="Case temperature the value is stated at (self refresh); None = the grade's range",
     )

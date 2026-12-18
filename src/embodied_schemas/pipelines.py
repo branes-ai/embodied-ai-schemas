@@ -86,28 +86,29 @@ class PipelineStage(BaseModel):
     )
     name: str = Field(..., description="Human-readable name: IMU propagation and update")
     rate_hz: float | None = Field(
-        None,
+        default=None,
         gt=0,
         allow_inf_nan=False,
         description="The rate the stage runs at, and is measured and checked at, in Hz",
     )
     rate_range_hz: tuple[float, float] | None = Field(
-        None,
+        default=None,
         description="The range of rates the stage may run at, in Hz, for a stage given as a "
         "range (detection at 10-30 Hz); rate_hz, if given too, lies in it",
     )
     coverage: StageCoverage = Field(..., description="Whether a workload measures the stage")
     workload: str | None = Field(
-        None, description="The BenchmarkResult model_id of the workload that measures the stage"
+        default=None,
+        description="The BenchmarkResult model_id of the workload that measures the stage",
     )
     parameters: dict[str, int | float | str] | None = Field(
-        None,
+        default=None,
         description="The stage's size, as the workload's BenchmarkConditions.parameters: "
         "a run is the stage's when its parameters include these",
     )
-    size: str | None = Field(None, description="The stage's size in words")
+    size: str | None = Field(default=None, description="The stage's size in words")
     note: str | None = Field(
-        None, description="Where a stage not measured yet will come from, or other notes"
+        default=None, description="Where a stage not measured yet will come from, or other notes"
     )
 
     @model_validator(mode="after")
@@ -154,13 +155,17 @@ class PipelineEntry(BaseModel):
 
     id: str = Field(..., description="Unique pipeline id: isr_quadrotor")
     name: str = Field(..., description="Human-readable name: ISR quadrotor")
-    description: str | None = Field(None, description="What the pipeline is for")
-    platform: str | None = Field(None, description="The platform it flies or drives: quadrotor")
+    description: str | None = Field(default=None, description="What the pipeline is for")
+    platform: str | None = Field(
+        default=None, description="The platform it flies or drives: quadrotor"
+    )
     stages: list[PipelineStage] = Field(..., min_length=1, description="The stages, in order")
     references: list[str] = Field(
         default_factory=list, description="Where the pipeline is defined or discussed (URLs)"
     )
-    last_updated: str | None = Field(None, description="Date of the last change (YYYY-MM-DD)")
+    last_updated: str | None = Field(
+        default=None, description="Date of the last change (YYYY-MM-DD)"
+    )
 
     @model_validator(mode="after")
     def _check(self) -> "PipelineEntry":
@@ -197,8 +202,10 @@ class PipelineStageResult(BaseModel):
         "name more (eliminate: qr, batch: stacked)",
     )
     placement: StagePlacement = Field(..., description="Where the stage ran")
-    backend: Backend | None = Field(None, description="The compute backend of the stage's run")
-    variant: str | None = Field(None, description="The run's number format: f32, f64")
+    backend: Backend | None = Field(
+        default=None, description="The compute backend of the stage's run"
+    )
+    variant: str | None = Field(default=None, description="The run's number format: f32, f64")
     result_ids: list[str] = Field(
         default_factory=list,
         description="The BenchmarkResult ids the stage's numbers come from: its stand-alone "
@@ -208,13 +215,15 @@ class PipelineStageResult(BaseModel):
         ..., description="The stage's latency per update (under contention, if concurrent)"
     )
     energy_per_update_mj: float | None = Field(
-        None,
+        default=None,
         allow_inf_nan=False,
         description="Energy per update above idle, in mJ; from the stand-alone run even in a "
         "concurrent result, since one rail cannot split the energy of stages running at once",
     )
-    power_source: PowerSource | None = Field(None, description="The energy's instrument")
-    power_scope: PowerScope | None = Field(None, description="What the energy reading covers")
+    power_source: PowerSource | None = Field(default=None, description="The energy's instrument")
+    power_scope: PowerScope | None = Field(
+        default=None, description="What the energy reading covers"
+    )
 
     @model_validator(mode="after")
     def _check_latency(self) -> "PipelineStageResult":
@@ -263,12 +272,12 @@ class PipelineResult(BaseModel):
     pipeline_id: str = Field(..., description="The PipelineEntry id")
     hardware_id: str = Field(..., description="Hardware id from the catalog")
     power_mode: str | None = Field(
-        None,
+        default=None,
         description="The power mode the stages' runs share (BenchmarkConditions.power_mode): "
         "25W; None when it is not recorded",
     )
     clocks: str | None = Field(
-        None,
+        default=None,
         description="The clock setting the stages' runs share (BenchmarkConditions.clocks): "
         "fixed when the CPU and accelerator clocks were pinned (jetson_clocks), dvfs when "
         "the governors scaled them; None when it is not recorded",
@@ -276,7 +285,7 @@ class PipelineResult(BaseModel):
     method: PipelineMethod = Field(..., description="Composed or measured concurrently")
     placement: PipelinePlacement = Field(..., description="How the stages are placed")
     picked_by: PickCriterion | None = Field(
-        None, description="What each stage's run was picked by; composed results only"
+        default=None, description="What each stage's run was picked by; composed results only"
     )
     stages: list[PipelineStageResult] = Field(
         ..., min_length=1, description="The measured stages' results"
@@ -287,11 +296,11 @@ class PipelineResult(BaseModel):
         "nothing to the totals",
     )
     measured_power: PowerMetrics | None = Field(
-        None, description="The whole pipeline's power, read during a concurrent run"
+        default=None, description="The whole pipeline's power, read during a concurrent run"
     )
-    reproducibility: Reproducibility | None = Field(None, description="How to reproduce it")
+    reproducibility: Reproducibility | None = Field(default=None, description="How to reproduce it")
     timestamp: str = Field(..., description="When the result was made (ISO 8601)")
-    notes: str | None = Field(None, description="Additional notes")
+    notes: str | None = Field(default=None, description="Additional notes")
 
     @model_validator(mode="after")
     def _check(self) -> "PipelineResult":

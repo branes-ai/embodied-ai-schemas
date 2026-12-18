@@ -38,7 +38,7 @@ class DatedEvent(BaseModel):
     """A dated milestone with the source that states it."""
 
     year: int = Field(..., ge=1990, le=2100)
-    month: int | None = Field(None, ge=1, le=12)
+    month: int | None = Field(default=None, ge=1, le=12)
     source: str = Field(..., min_length=1, description="Publisher, title and URL")
     quote: str = Field(..., min_length=1, description="The exact text stating the milestone")
     notes: str = ""

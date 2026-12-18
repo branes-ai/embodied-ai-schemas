@@ -101,7 +101,7 @@ class CoolingSolutionEntry(BaseModel):
         description="Whole-package thermal envelope -- sum of all blocks must fit",
     )
     ambient_c_max: float | None = Field(
-        None,
+        default=None,
         description=(
             "Maximum ambient (air) operating temperature (C) for this rating. "
             "None when no air rating exists -- e.g. a surface-rated COM heat "
@@ -110,7 +110,7 @@ class CoolingSolutionEntry(BaseModel):
         ),
     )
     surface_c_max: float | None = Field(
-        None,
+        default=None,
         description=(
             "Maximum temperature at the solution's reference surface (C), for "
             "entries rated at a surface rather than in air -- e.g. a SMARC / COM "
@@ -135,13 +135,13 @@ class CoolingSolutionEntry(BaseModel):
         ),
     )
     weight_g: float | None = Field(
-        None,
+        default=None,
         ge=0,
         description="Solution weight in grams (mechanical budget). With "
         "mass_g_per_w set, the fixed part of the mass",
     )
     cost_usd: float | None = Field(
-        None,
+        default=None,
         ge=0,
         description="Approximate BOM cost contribution in USD (variable unit "
         "cost, RFC 0001 D9). With cost_usd_per_w set, the fixed part",
@@ -149,35 +149,35 @@ class CoolingSolutionEntry(BaseModel):
 
     # SWaP-C² (RFC 0001 R1, phase S1). All optional; see ``swapc2.py``.
     dimensions_mm: tuple[float, float, float] | None = Field(
-        None,
+        default=None,
         description="Stated L x W x H in mm. Mounted on the product's top face: "
         "the envelope takes the larger footprint and adds H",
     )
     volume_cm3: float | None = Field(
-        None, ge=0, description="Volume in cm^3; with volume_cm3_per_w, the fixed part"
+        default=None, ge=0, description="Volume in cm^3; with volume_cm3_per_w, the fixed part"
     )
     max_height_mm: float | None = Field(
-        None,
+        default=None,
         gt=0,
         description="Height limit of the solution. Sized by volume, it fills the product's "
         "footprint up to this height and beyond that takes its own, larger footprint",
     )
     parasitic_power_w: float | None = Field(
-        None,
+        default=None,
         ge=0,
         description="Electrical load of fans / pumps, at the vehicle input rail",
     )
     mass_g_per_w: float | None = Field(
-        None, ge=0, description="Mass added per W removed (sizing model)"
+        default=None, ge=0, description="Mass added per W removed (sizing model)"
     )
     volume_cm3_per_w: float | None = Field(
-        None, ge=0, description="Volume added per W removed (sizing model)"
+        default=None, ge=0, description="Volume added per W removed (sizing model)"
     )
     cost_usd_per_w: float | None = Field(
-        None, ge=0, description="Unit cost added per W removed (sizing model)"
+        default=None, ge=0, description="Unit cost added per W removed (sizing model)"
     )
     sizing_source: str | None = Field(
-        None,
+        default=None,
         description="Estimator id + version and parameter sources, for entries whose "
         "SWaP-C² fields scripts/swapc2_estimators.py writes (cooling_sizing_v1)",
     )
@@ -187,21 +187,21 @@ class CoolingSolutionEntry(BaseModel):
         description="Sink-to-ambient resistance at stated airflows, ascending; 0 m/s = natural",
     )
     convection_correlation: str | None = Field(
-        None,
+        default=None,
         description="Id of a correlation (source DB subject or estimator) that gives "
         "resistance from volume and airflow, for sized mechanism-class entries",
     )
     thermal_capacitance_j_per_c: SourcedValue | None = Field(
-        None, description="Heat capacity of the solution, J/C"
+        default=None, description="Heat capacity of the solution, J/C"
     )
     material: HeatsinkMaterial | None = Field(
-        None, description="Bulk material, to derive heat capacity from mass"
+        default=None, description="Bulk material, to derive heat capacity from mass"
     )
     tim_resistance_c_per_w: SourcedValue | None = Field(
-        None, description="Package-to-sink interface resistance, C/W (total)"
+        default=None, description="Package-to-sink interface resistance, C/W (total)"
     )
     tim_specific_resistance_k_cm2_per_w: SourcedValue | None = Field(
-        None, description="Package-to-sink interface resistance per area, K cm^2 / W"
+        default=None, description="Package-to-sink interface resistance per area, K cm^2 / W"
     )
     basis: ValueBasis = Field(
         ValueBasis.ESTIMATED,

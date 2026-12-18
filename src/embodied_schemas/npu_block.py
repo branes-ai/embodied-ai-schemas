@@ -540,7 +540,7 @@ class NPUBlock(BaseModel):
     # Per-block peak (RFC 0001 D4, v14). Optional; feeds the product's
     # sum / min / max peak aggregation.
     theoretical_performance: TheoreticalPerformance | None = Field(
-        None,
+        default=None,
         description="Peak ops/s of this block at the product's default thermal profile",
     )
 

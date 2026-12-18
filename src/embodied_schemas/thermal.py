@@ -102,13 +102,13 @@ class PackageThermalSpec(BaseModel):
     """Thermal facts of a chip package, at the package's own boundary."""
 
     theta_jc_c_per_w: SourcedValue | None = Field(
-        None, description="Junction to case top (the face a heatsink sits on), C/W"
+        default=None, description="Junction to case top (the face a heatsink sits on), C/W"
     )
     theta_jb_c_per_w: SourcedValue | None = Field(
-        None, description="Junction to board (conduction into the PCB), C/W"
+        default=None, description="Junction to board (conduction into the PCB), C/W"
     )
     thermal_capacitance_j_per_c: SourcedValue | None = Field(
-        None, description="Heat capacity of die + package, J/C"
+        default=None, description="Heat capacity of die + package, J/C"
     )
 
     model_config = {"extra": "forbid"}

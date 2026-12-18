@@ -159,7 +159,7 @@ class IOMemorySubsystem(BaseModel):
         True, description="Datacenter IODs all support ECC; client IODs often don't"
     )
     memory_controller_energy_pj_per_byte: float | None = Field(
-        None,
+        default=None,
         ge=0,
         description="Per-byte access energy at the IMC level (distinct from PHY-only); useful for IO-side roofline modeling",
     )
@@ -233,7 +233,7 @@ class IOBlock(BaseModel):
     # CXL surface (piggybacks on PCIe physical layer)
     cxl_supported: bool = Field(False)
     cxl_version: str | None = Field(
-        None,
+        default=None,
         description="CXL spec version, e.g., '1.1', '2.0', '3.0'. Free-form because CXL version space is volatile.",
     )
 
@@ -245,10 +245,10 @@ class IOBlock(BaseModel):
 
     # Security + management silicon
     security_processor_kind: str | None = Field(
-        None,
+        default=None,
         description="Free-form kind label, e.g., 'AMD PSP', 'Intel TXT/SGX', 'ARM TrustZone-CSE'",
     )
-    security_processor_die_area_mm2: float | None = Field(None, ge=0)
+    security_processor_die_area_mm2: float | None = Field(default=None, ge=0)
     power_management_controller: bool = Field(
         False,
         description="Does this IOD own the PMC / SMU? Most datacenter IODs do; client SoCs sometimes put it on the CPU die.",
@@ -257,11 +257,11 @@ class IOBlock(BaseModel):
 
     # Energy + power roll-ups (optional in v13; most datasheets don't publish)
     idle_power_watts: float | None = Field(
-        None,
+        default=None,
         ge=0,
         description="IODs have non-trivial idle power (memory PHY refresh, PSP heartbeat). ~30-50W for datacenter IODs.",
     )
-    pcie_aggregate_energy_pj_per_byte: float | None = Field(None, ge=0)
-    inter_socket_aggregate_energy_pj_per_byte: float | None = Field(None, ge=0)
+    pcie_aggregate_energy_pj_per_byte: float | None = Field(default=None, ge=0)
+    inter_socket_aggregate_energy_pj_per_byte: float | None = Field(default=None, ge=0)
 
     model_config = {"extra": "forbid"}

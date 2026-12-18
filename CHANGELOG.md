@@ -11,6 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Session log** `docs/sessions/2026-12-18-kpu-package-swapc2.md`, for 2026-12-16 to 12-18. It covers the KPU package work (#177, #181 to #184), the observation links (#178, #179), the rename docs (#185) and graphs#417, along with the sourcing decisions and what is still open.
 
+## [0.67.1] - 2026-12-18
+
+### Changed
+
+- **`Field(None, ...)` becomes `Field(default=None, ...)` everywhere in `src/`** (#23). This is the Pydantic v2 keyword form. All 741 occurrences in 39 files were rewritten, including those split across lines.
+  - **No behavior change:** every model's JSON schema, and every field's default and required flag, is identical before and after, across 248 models.
+  - **Formatting:** black re-wrapped the lines the rewrite made longer, in the changed files only.
+
 ## [0.67.0] - 2026-12-18
 
 ### Changed

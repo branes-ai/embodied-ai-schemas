@@ -60,13 +60,13 @@ class FormFactorConstraints(BaseModel):
     """Physical form factor constraints for a capability tier."""
 
     max_compute_weight_kg: float | None = Field(
-        None, description="Maximum compute module weight in kg"
+        default=None, description="Maximum compute module weight in kg"
     )
     max_compute_volume_cm3: float | None = Field(
-        None, description="Maximum compute module volume in cm3"
+        default=None, description="Maximum compute module volume in cm3"
     )
     max_total_system_weight_kg: float | None = Field(
-        None, description="Maximum total system weight in kg"
+        default=None, description="Maximum total system weight in kg"
     )
     typical_form_factors: list[str] = Field(
         default_factory=list, description="Typical form factors for this tier"
@@ -172,7 +172,7 @@ class CapabilityTierEntry(BaseModel):
 
     # Power allocation
     typical_allocation: PowerAllocation | None = Field(
-        None, description="Typical power allocation across subsystems"
+        default=None, description="Typical power allocation across subsystems"
     )
 
     # Metadata
@@ -220,16 +220,16 @@ class MissionProfileEntry(BaseModel):
 
     # Power requirements (optional, for reference)
     peak_perception_power_w: float | None = Field(
-        None, description="Peak perception power requirement in watts"
+        default=None, description="Peak perception power requirement in watts"
     )
     cruise_perception_power_w: float | None = Field(
-        None, description="Cruising perception power in watts"
+        default=None, description="Cruising perception power in watts"
     )
     peak_movement_power_w: float | None = Field(
-        None, description="Peak movement power (sprinting, climbing) in watts"
+        default=None, description="Peak movement power (sprinting, climbing) in watts"
     )
     cruise_movement_power_w: float | None = Field(
-        None, description="Cruising movement power in watts"
+        default=None, description="Cruising movement power in watts"
     )
 
     # Environment and constraints
@@ -290,7 +290,7 @@ class BatteryEntry(BaseModel):
 
     # Classification
     typical_tier: CapabilityTierName | None = Field(
-        None, description="Typical capability tier for this battery"
+        default=None, description="Typical capability tier for this battery"
     )
 
     # Metadata

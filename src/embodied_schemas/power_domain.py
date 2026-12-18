@@ -115,8 +115,8 @@ class PowerDomain(BaseModel):
         description="cluster: the grid region of the domain (required); not "
         "allowed for the other kinds",
     )
-    rail_id: str | None = Field(None, description="Supply rail; None = the chip core rail")
-    clock_domain_id: str | None = Field(None, description="Clock; None = the chip clock")
+    rail_id: str | None = Field(default=None, description="Supply rail; None = the chip core rail")
+    clock_domain_id: str | None = Field(default=None, description="Clock; None = the chip clock")
     gateable: bool = Field(False, description="Can be power-gated (clock + leakage)")
     notes: str = ""
 
@@ -162,11 +162,11 @@ class DomainOperatingPoint(BaseModel):
     Vdd or activity to set.
     """
 
-    clock_mhz: float | None = Field(None, gt=0)
-    vdd_v: float | None = Field(None, gt=0)
+    clock_mhz: float | None = Field(default=None, gt=0)
+    vdd_v: float | None = Field(default=None, gt=0)
     gated: bool = False
     activity: float | None = Field(
-        None, ge=0, le=1, description="Fraction of peak switching activity, in [0, 1]"
+        default=None, ge=0, le=1, description="Fraction of peak switching activity, in [0, 1]"
     )
 
     model_config = {"extra": "forbid"}

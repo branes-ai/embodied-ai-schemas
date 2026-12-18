@@ -250,11 +250,11 @@ class OperatorInstance(BaseModel):
         description="Operator-specific configuration overriding defaults",
     )
     rate_hz: float | None = Field(
-        None, description="Execution rate in Hz (None = event-driven/triggered)"
+        default=None, description="Execution rate in Hz (None = event-driven/triggered)"
     )
     priority: int = Field(0, description="Scheduling priority (higher = more urgent)")
     execution_target: str | None = Field(
-        None, description="Execution target: cpu, gpu, npu, dsp, etc."
+        default=None, description="Execution target: cpu, gpu, npu, dsp, etc."
     )
 
 
@@ -281,10 +281,10 @@ class ArchitectureVariant(BaseModel):
         default_factory=list, description="Hardware IDs this variant targets"
     )
     expected_latency_ms: float | None = Field(
-        None, description="Expected end-to-end latency on target hardware"
+        default=None, description="Expected end-to-end latency on target hardware"
     )
     expected_power_w: float | None = Field(
-        None, description="Expected power consumption on target hardware"
+        default=None, description="Expected power consumption on target hardware"
     )
 
 
@@ -322,15 +322,17 @@ class SoftwareArchitecture(BaseModel):
 
     # Timing requirements
     end_to_end_latency_ms: float | None = Field(
-        None, description="Maximum end-to-end latency requirement in milliseconds"
+        default=None, description="Maximum end-to-end latency requirement in milliseconds"
     )
     min_throughput_fps: float | None = Field(
-        None, description="Minimum throughput requirement in frames per second"
+        default=None, description="Minimum throughput requirement in frames per second"
     )
 
     # Resource envelope
-    power_budget_w: float | None = Field(None, description="Total power budget in watts")
-    memory_budget_mb: float | None = Field(None, description="Total memory budget in megabytes")
+    power_budget_w: float | None = Field(default=None, description="Total power budget in watts")
+    memory_budget_mb: float | None = Field(
+        default=None, description="Total memory budget in megabytes"
+    )
 
     # Variants
     variants: list[ArchitectureVariant] = Field(
@@ -339,11 +341,13 @@ class SoftwareArchitecture(BaseModel):
     )
 
     # Metadata
-    reference_impl: str | None = Field(None, description="Reference implementation path or URL")
+    reference_impl: str | None = Field(
+        default=None, description="Reference implementation path or URL"
+    )
     tags: list[str] = Field(
         default_factory=list, description="Searchable tags: real-time, perception, etc."
     )
-    last_updated: str | None = Field(None, description="Last update date (YYYY-MM-DD)")
+    last_updated: str | None = Field(default=None, description="Last update date (YYYY-MM-DD)")
 
     model_config = {"extra": "forbid"}
 
