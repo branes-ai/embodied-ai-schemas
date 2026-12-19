@@ -1,6 +1,7 @@
 # Embedded CPUs (RFC 0001 S3): cores, base clocks and TDPs from Intel ARK. The
 # catalog's chip YAMLs (compute_products/intel/) are held to these figures by
-# tests/test_compute_product_v14_elma_conversions.py.
+# tests/test_compute_product_v14_elma_conversions.py. The NXP i.MX entries (#4)
+# are held to theirs by tests/test_compute_product_nxp_imx.py.
 #
 # ARK gives the Xeon W-11865MRE no plain TDP or base frequency, only the
 # configurable TDP-up and TDP-down points.
@@ -46,3 +47,37 @@
 - {subject: intel_core_i7_1185gre, category: cpu, quantity: power, variant: ctdp_down,
    value: 12, unit: w, as_of: "2020-07", basis: datasheet, source_id: intel_ark_core_i7_1185gre,
    quote: "Configurable TDP-down 12 W"}
+
+# --- NXP i.MX 93 (#4) -----------------------------------------------------------
+- {subject: nxp_imx93, category: cpu, quantity: cpu_cores, value: 2, unit: count,
+   as_of: "2026-07-23", basis: datasheet, source_id: nxp_imx93_datasheet,
+   quote: "Two Cortex®-A55 processors operating up to 1.7 GHz"}
+- {subject: nxp_imx93, category: cpu, quantity: frequency, variant: cpu_max, value: 1700,
+   unit: mhz, as_of: "2026-07-23", basis: datasheet, source_id: nxp_imx93_datasheet,
+   quote: "Two Cortex®-A55 processors operating up to 1.7 GHz"}
+- {subject: nxp_imx93, category: cpu, quantity: memory_bus_width, value: 16, unit: bits,
+   as_of: "2026-07-23", basis: datasheet, source_id: nxp_imx93_datasheet,
+   quote: "Bus Width 16-bit"}
+- {subject: nxp_imx93, category: cpu, quantity: memory_capacity, variant: max, value: 2,
+   unit: gb, as_of: "2026-07-23", basis: datasheet, source_id: nxp_imx93_datasheet,
+   quote: "Supports up to 2 Gbyte DDR memory space"}
+- {subject: nxp_imx93, category: cpu, quantity: mac_units, variant: npu, value: 256,
+   unit: count, as_of: "2026-07-23", basis: datasheet, source_id: nxp_imx93_datasheet,
+   quote: "Neural Network performance (256 MACs operating up to 1.0 GHz and 2 OPS/MAC)"}
+- {subject: nxp_imx93, category: cpu, quantity: frequency, variant: npu_max, value: 1000,
+   unit: mhz, as_of: "2026-07-23", basis: datasheet, source_id: nxp_imx93_datasheet,
+   quote: "Neural Network performance (256 MACs operating up to 1.0 GHz and 2 OPS/MAC)"}
+
+# --- NXP i.MX 8M Plus (#4) ------------------------------------------------------
+- {subject: nxp_imx8m_plus, category: cpu, quantity: cpu_cores, value: 4, unit: count,
+   as_of: "2021", basis: datasheet, source_id: nxp_imx8mplus_fact_sheet,
+   quote: "2 x or 4 x Cortex-A53 @ 1.8 GHz"}
+- {subject: nxp_imx8m_plus, category: cpu, quantity: frequency, variant: cpu_max, value: 1800,
+   unit: mhz, as_of: "2021", basis: datasheet, source_id: nxp_imx8mplus_fact_sheet,
+   quote: "2 x or 4 x Cortex-A53 @ 1.8 GHz"}
+- {subject: nxp_imx8m_plus, category: cpu, quantity: ai_throughput, variant: npu_int8,
+   value: 2.3, unit: tops, as_of: "2021", basis: datasheet,
+   source_id: nxp_imx8mplus_fact_sheet, quote: "Neural Processing Unit: 2.3 TOPS"}
+- {subject: nxp_imx8m_plus, category: cpu, quantity: memory_bus_width, value: 32, unit: bits,
+   as_of: "2026-12-19", basis: datasheet, source_id: nxp_imx8mplus_product_page,
+   quote: "32-bit DDR4 and LPDDR4 up to 4.0GT/s"}

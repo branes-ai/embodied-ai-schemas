@@ -1,0 +1,106 @@
+# NXP i.MX 93: dual Cortex-A55 applications processor with a 0.5 TOPS NPU.
+#
+# CPU block only (D1, decided 2026-12-13): the NPU is not modeled; its INT8
+# headline is derived from the datasheet's stated MAC count and clock.
+# Migrated from data/cpus/nxp/imx93.yaml (#4), from NXP's datasheet rather than
+# the legacy figures: the legacy entry gave 256 KB of L2 (it is per-core 64 KB
+# L2 plus a 256 KB L3), LPDDR4 only, and named the NPU wrongly.
+
+id: nxp_imx93
+name: NXP i.MX 93
+vendor: nxp
+kind: chip
+packaging:
+  kind: monolithic
+  num_dies: 1
+
+lifecycle: production
+
+dies:
+- die_id: imx93_die
+  die_role: compute
+  # process_node_id unset: the datasheet does not state the process.
+  blocks:
+  - kind: cpu
+    total_effective_cores: 2            # stated: 'Two Cortex-A55 processors operating up to 1.7 GHz'
+    simd_width_lanes: 4                 # NEON 128-bit = 4 FP32 lanes
+    multi_precision_alu:
+    - fp64
+    - fp32
+    - int8
+    core_clusters:
+    - cluster_kind: homogeneous
+      num_cores: 2
+      smt_threads: 1
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: neon
+        circuit_class: balanced_logic
+        ops_per_core_per_clock:
+          fp64: 4                       # estimate: 2 x 64-bit NEON pipes = 2 lanes x FMA 2
+          fp32: 8                       # estimate: 2 x 64-bit NEON pipes = 4 lanes x FMA 2
+          int8: 32                      # estimate: Armv8.2 SDOT on 2 x 64-bit pipes = 16 MACs
+        energy_per_flop_fp32_pj: 4.0    # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.25
+      l1_kib_per_core: 32               # stated: '32 KB L1 Data Cache'
+      l2_layout: private_per_core
+      l2_kib_per_core: 64               # stated: '64 KB per-core L2 cache'
+      l2_kib_shared: 0
+    memory:
+      memory_type: lpddr4x              # stated: 'LPDDR4X/LPDDR4 with inline ECC'
+      memory_size_gb: 2.0               # stated: 'Supports up to 2 Gbyte DDR memory space'
+      memory_bus_bits: 16               # stated: 'Bus Width 16-bit'
+      memory_bandwidth_gbps: 7.466      # derived: 16 bit x 3733 MT/s (stated overdrive rate; 3200 MT/s on the 9 x 9 mm package)
+      memory_controllers: 1             # stated: 'Number of Controllers 1'
+      l3_present: true
+      l3_total_kib: 256                 # stated: '256 KB cluster L3 cache'
+      coherence_protocol: snoopy_moesi  # estimate
+    noc:
+      topology: ring                    # estimate: a 2-core cluster; no fabric is published
+      bisection_bandwidth_gbps: 16.0    # estimate
+      unit_count: 2
+      flit_size_bytes: 16
+      hop_latency_ns: 2.0
+      pj_per_flit_per_hop: 2.0
+    simd_efficiency_by_op_kind:
+      elementwise: 0.80
+      matrix: 0.60
+      default: 0.50
+    min_occupancy: 0.5
+    max_concurrent_threads: 2
+    wave_quantization: 1
+    theoretical_performance:            # estimate: the CPU block alone, at 1.7 GHz
+      peak_ops_per_sec_by_precision:
+        fp64: 13600000000.0             # 2 cores x 4 x 1.7e9
+        fp32: 27200000000.0             # 2 cores x 8 x 1.7e9
+        int8: 108800000000.0            # 2 cores x 32 x 1.7e9 (the NPU's 0.512 TOPS is not the CPU's)
+  interconnects: []
+
+performance:
+  fp32_tflops: 0.0272                   # estimate: the CPU block (2 cores x 8 x 1.7e9)
+  bf16_tflops: 0.0                      # no BF16 arithmetic on the A55
+  int8_tops: 0.512                      # derived: NPU '256 MACs operating up to 1.0 GHz and 2 OPS/MAC'
+
+market:
+  target_market: embedded
+  product_family: i.MX 9
+  model_tier: entry
+  is_available: true
+
+confidence: theoretical
+notes: >
+  CPU block only (D1, decided 2026-12-13): the NPU and the Cortex-M33 real-time
+  core are not modeled. Stated in NXP's datasheet IMX93CEC Rev. 8: two
+  Cortex-A55 at up to 1.7 GHz, 32 KB L1D and 64 KB L2 per core, a 256 KB
+  cluster L3, one 16-bit LPDDR4X/LPDDR4 controller at up to 3733 MT/s
+  (overdrive; 3200 MT/s on the 9 x 9 mm package) and up to 2 GB, and an NPU of
+  256 MACs at up to 1.0 GHz and 2 ops per MAC, from which the 0.512 TOPS
+  headline is derived. Packages: 14 x 14 mm (0.65 mm pitch), 11 x 11 mm and
+  9 x 9 mm (0.5 mm pitch). The per-core NEON throughput is an estimate. The
+  datasheet does not state the process node.
+datasheet_url: https://www.nxp.com/docs/en/data-sheet/IMX93CEC.pdf
+product_url: https://www.nxp.com/products/i.MX93
+last_updated: '2026-12-19'

@@ -514,8 +514,8 @@ def test_v6_does_not_break_existing_catalog():
     assert counts["kpu"] == 20
     assert counts["gpu"] == 10  # 9 Orin / Thor SKUs (S3e) + the Jetson TX2 (S3)
     assert (
-        counts["cpu"] == 14
-    )  # + BCM2711 / BCM2712, Xeon W-11865MRE, i7-1185GRE (S3), AM67A (#189)
+        counts["cpu"] == 16
+    )  # + BCM2711 / BCM2712, Xeon W-11865MRE, i7-1185GRE (S3), AM67A (#189), i.MX 93 / 8M Plus (#4)
     assert counts["npu"] == 4  # + Hailo-8L (S3, 0.45.0)
     assert counts["cgra"] == 1
     # dpu_count was 0 at the v6 schema PR baseline; the Vitis AI B4096

@@ -134,7 +134,11 @@ def test_catalog_has_15_total_products(all_products):
     # The T64 memory-width sweep added six KPU SKUs (128- and 256-bit).
     # RFC 0001 S3 added the BCM2711 / BCM2712 (Raspberry Pi 4 / 5): 11 CPU.
     # S3 also added the Xeon W-11865MRE and Core i7-1185GRE: 13 CPU.
-    expected_subset = {"kpu": 20, "gpu": 10, "cpu": 14}  # + Jetson TX2 (S3): 10 GPU; AM67A (#189)
+    expected_subset = {
+        "kpu": 20,
+        "gpu": 10,
+        "cpu": 16,
+    }  # + Jetson TX2 (S3): 10 GPU; AM67A (#189); i.MX 93 / 8M Plus (#4)
     for kind, count in expected_subset.items():
         assert (
             counts_by_kind.get(kind, 0) == count

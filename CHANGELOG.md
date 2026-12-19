@@ -12,6 +12,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Session log** `docs/sessions/2026-12-19-instruction-energy-board-glue.md`, for 2026-12-19. It covers the issue triage, #188, #191 (instruction energy, part of #29) and #192 (board glue, #189), the decisions behind them, and what is still open.
 - **Session log** `docs/sessions/2026-12-18-kpu-package-swapc2.md`, for 2026-12-16 to 12-18. It covers the KPU package work (#177, #181 to #184), the observation links (#178, #179), the rename docs (#185) and graphs#417, along with the sourcing decisions and what is still open.
 
+## [0.69.1] - 2026-12-19
+
+### Added
+
+- **NXP i.MX 93 and i.MX 8M Plus as `ComputeProduct` chips** (#4, the first batch of the legacy CPU migration). Both carry a CPU block only (D1), whose own `theoretical_performance` keeps the NPU's INT8 headline off the CPU block. The legacy entries in `data/cpus/nxp/` stay for now.
+  - **`nxp_imx93`**, from NXP's datasheet IMX93CEC Rev. 8. Stated:
+    - two Cortex-A55 at 1.7 GHz;
+    - 32 KB L1D and 64 KB L2 per core, plus a 256 KB L3;
+    - 16-bit LPDDR4X/LPDDR4 at up to 3733 MT/s, up to 2 GB;
+    - an NPU of 256 MACs at 1.0 GHz, from which the 0.512 TOPS headline is derived.
+  - **`nxp_imx8m_plus`**, from NXP's fact sheet (IMX8MPLUSFS Rev 5) and product page. Stated:
+    - four Cortex-A53 at 1.8 GHz, with 512 KB L2;
+    - 32-bit LPDDR4/DDR4 at up to 4.0 GT/s;
+    - the NPU's 2.3 TOPS.
+
+    The memory size is an estimate. The datasheet needs an NXP login and was not used.
+  - **Corrections against the legacy figures:**
+    - the i.MX 93's L2 was 256 KB, which is its L3;
+    - the i.MX 8M Plus's L2 was 1 MB, where the fact sheet states 512 KB.
+  - **Source data:** the stated figures are observations in `observations/embedded_cpus.yaml`, and `tests/test_compute_product_nxp_imx.py` holds the chips to them. The catalog's CPU count pins move to 16.
+
 ## [0.69.0] - 2026-12-19
 
 ### Added
