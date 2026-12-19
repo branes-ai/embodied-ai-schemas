@@ -1,0 +1,44 @@
+# Energy per instruction measured on CPU cores (#29), register operands. A
+# vector instruction costs 1.5x to 2.2x a scalar one while working on 4 to 16
+# lanes: SIMD amortizes the per-instruction overhead, which dwarfs the datapath
+# energy the process nodes carry (energy_per_op_pj). Neither core is in the
+# catalog, and CPUComputeFabric.instruction_energy takes a figure only from its
+# own core, so these are recorded here and not carried over.
+
+# --- Intel Xeon Phi (Knights Corner), 22 nm, 1.09 GHz: dynamic energy ---------
+- {subject: intel_xeon_phi_knc, category: cpu, quantity: instruction_energy,
+   variant: scalar_reg, value: 0.45, unit: nj, as_of: "2013", basis: measured,
+   source_id: shao_brooks_2013_xeon_phi_epi, quote: "Register 0.45 1.00 N/A N/A",
+   conditions: {table: "Table 2, Scalar Op column", scope: dynamic, cores: 1, threads_per_core: 1}}
+- {subject: intel_xeon_phi_knc, category: cpu, quantity: instruction_energy,
+   variant: vector512_reg, value: 1.00, unit: nj, as_of: "2013", basis: measured,
+   source_id: shao_brooks_2013_xeon_phi_epi, quote: "Register 0.45 1.00 N/A N/A",
+   conditions: {table: "Table 2, Vector Op column", scope: dynamic, cores: 1, threads_per_core: 1,
+   vector_bits: 512}}
+
+# --- Intel Core i7-4770 (Haswell), 3.40 GHz, one core at turbo: RAPL,
+# domain not named by the source (scope unresolved)
+- {subject: intel_core_i7_4770, category: cpu, quantity: instruction_energy,
+   variant: int_add_scalar, value: 2, unit: nj, as_of: "2016", basis: measured,
+   source_id: fagan_2016_anl_cots_precision, quote: "Integer ADD (scalar) 2 1",
+   conditions: {table: "Table II", scope: unresolved}}
+- {subject: intel_core_i7_4770, category: cpu, quantity: instruction_energy,
+   variant: fp32_add_scalar, value: 4.9, unit: nj, as_of: "2016", basis: measured,
+   source_id: fagan_2016_anl_cots_precision, quote: "Single ADD (scalar) 4.9 2.45",
+   conditions: {table: "Table II", scope: unresolved}}
+- {subject: intel_core_i7_4770, category: cpu, quantity: instruction_energy,
+   variant: fp64_add_scalar, value: 5, unit: nj, as_of: "2016", basis: measured,
+   source_id: fagan_2016_anl_cots_precision, quote: "Double ADD (scalar) 5 2.5",
+   conditions: {table: "Table II", scope: unresolved}}
+- {subject: intel_core_i7_4770, category: cpu, quantity: instruction_energy,
+   variant: fp32_add_vector128, value: 7.5, unit: nj, as_of: "2016", basis: measured,
+   source_id: fagan_2016_anl_cots_precision, quote: "128 Vector ADD (singles) 7.5 3.75",
+   conditions: {table: "Table II", scope: unresolved, vector_bits: 128}}
+- {subject: intel_core_i7_4770, category: cpu, quantity: instruction_energy,
+   variant: fp32_add_vector256, value: 9, unit: nj, as_of: "2016", basis: measured,
+   source_id: fagan_2016_anl_cots_precision, quote: "256 Vector ADD (singles) 9 4.5",
+   conditions: {table: "Table II", scope: unresolved, vector_bits: 256}}
+- {subject: intel_core_i7_4770, category: cpu, quantity: instruction_energy,
+   variant: nop, value: 1.4, unit: nj, as_of: "2016", basis: measured,
+   source_id: fagan_2016_anl_cots_precision, quote: "NOP 1.4 0.7",
+   conditions: {table: "Table II", scope: unresolved}}

@@ -98,6 +98,7 @@ QUANTITY_UNITS: dict[str, str] = {
     "area": "mm2",
     "hbm_stacks": "count",
     "signal_count": "count",
+    "instruction_energy": "nj",
     "part_count": "count",
 }
 
@@ -131,6 +132,7 @@ QUANTITY_BOUNDS: dict[str, tuple[str, float]] = {
     "area": ("gt", 0.0),
     "hbm_stacks": ("gt", 0.0),
     "signal_count": ("gt", 0.0),
+    "instruction_energy": ("gt", 0.0),
     "part_count": ("gt", 0.0),
     "memory_capacity": ("gt", 0.0),
     "memory_bandwidth": ("gt", 0.0),
