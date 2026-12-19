@@ -55,7 +55,7 @@ from embodied_schemas.serialization import omit_if_default
 from embodied_schemas.gpu import MemoryType
 from embodied_schemas.gpu_block import ClockDomain  # cross-block-kind reuse
 from embodied_schemas.process_node import CircuitClass
-from embodied_schemas.swapc2 import SourcedValue
+from embodied_schemas.swapc2 import SourcedValue, ValueBasis
 
 # ---------------------------------------------------------------------------
 # Helper enums
@@ -181,7 +181,11 @@ class InstructionEnergy(BaseModel):
     model_config = {"extra": "forbid"}
 
     @model_validator(mode="after")
-    def _positive(self) -> InstructionEnergy:
+    def _measured_and_positive(self) -> InstructionEnergy:
+        if self.energy_nj.basis != ValueBasis.MEASURED:
+            raise ValueError(
+                f"energy_nj must be measured on the core, got basis {self.energy_nj.basis.value}"
+            )
         value = self.energy_nj.value
         if not math.isfinite(value) or value <= 0:
             raise ValueError(f"energy_nj must be finite and > 0, got {value}")

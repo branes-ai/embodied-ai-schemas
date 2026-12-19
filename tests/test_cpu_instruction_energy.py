@@ -40,11 +40,16 @@ def db() -> SourceDB:
     return load_source_db()
 
 
-def _energy(value: float = 1.0, lanes: int = 16, keys: list[str] | None = None):
+def _energy(
+    value: float = 1.0,
+    lanes: int = 16,
+    keys: list[str] | None = None,
+    basis: ValueBasis = ValueBasis.MEASURED,
+):
     return InstructionEnergy(
         energy_nj=SourcedValue(
             value=value,
-            basis=ValueBasis.MEASURED,
+            basis=basis,
             confidence=DataConfidence.CALIBRATED,
             source="test",
             observations=keys or [],
@@ -153,3 +158,11 @@ def test_a_borrowed_measurement_is_caught() -> None:
     fabric = block.core_clusters[0].compute_fabrics[0]
     fabric.instruction_energy = _energy(keys=[TABLE_FIGURES[1][0]])  # Xeon Phi's figure
     assert _borrowed(product) == [f"intel_core_i7_12700k: {TABLE_FIGURES[1][0]}"]
+
+
+@pytest.mark.parametrize("basis", [ValueBasis.ESTIMATED, ValueBasis.DERIVED, ValueBasis.DATASHEET])
+def test_energy_must_be_measured(basis: ValueBasis) -> None:
+    """The field holds a measurement on the core: an estimate, a figure derived
+    from others or a vendor's claim is refused."""
+    with pytest.raises(ValidationError, match="measured"):
+        _energy(basis=basis)
