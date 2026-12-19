@@ -1,0 +1,24 @@
+# TI TPS74801 1.5 A adjustable LDO (DRCRM3).
+# On the BeagleY-AI (#189 board glue).
+
+id: ti_tps74801drcrm3
+name: TI TPS74801 1.5 A adjustable LDO (DRCRM3)
+category: regulator
+vendor: ti
+part_number: TPS74801DRCRM3
+package: 'VSON-10 (DRC)'
+mount: smt
+pin_count: 10
+dimensions_mm:
+  length_mm: 3.0
+  width_mm: 3.0
+  height_mm: 1.0
+  basis: derived
+  confidence: theoretical
+  source: 'BeagleY-AI Rev A BOM (design/BeagleY-AI_Rev A_BOM_240426.xlsx, github.com/beagleboard/beagley-ai, read 2026-12-19): footprint ''vson10_0d5_3x3x1mm'''
+converter:
+  output_rails: 1
+  max_output_current_a: 1.5
+source: 'BeagleY-AI Rev A BOM (design/BeagleY-AI_Rev A_BOM_240426.xlsx, github.com/beagleboard/beagley-ai, read 2026-12-19): ''SMD IC PMIC;LDO-ADJ-1.5A;VSON-10'''
+last_updated: '2026-12-19'
+notes: 'Body from the board vendor''s PCB footprint name, not the part vendor''s drawing. mass_g and cost are not set: no source found states them.'

@@ -1,0 +1,21 @@
+# Murata DLW21SN900HQ2 common-mode choke.
+# On the BeagleBone AI-64 and the BeagleY-AI (#189 board glue).
+
+id: murata_dlw21sn900hq2l
+name: Murata DLW21SN900HQ2 common-mode choke
+category: passive
+vendor: murata
+part_number: DLW21SN900HQ2L
+package: '0805 (2012)'
+mount: smt
+pin_count: 4
+dimensions_mm:
+  length_mm: 2.0
+  width_mm: 1.2
+  height_mm: 1.4
+  basis: datasheet
+  confidence: theoretical
+  source: 'BeagleBone AI-64 Rev B1 BOM (hw/BeagleBone_AI-64_Rev_B1_BOM_220602.csv, github.com/beagleboard/beaglebone-ai-64, read 2026-12-19): description ''L2.0*W1.2*H1.4mm'''
+source: 'BeagleBone AI-64 Rev B1 BOM (hw/BeagleBone_AI-64_Rev_B1_BOM_220602.csv, github.com/beagleboard/beaglebone-ai-64, read 2026-12-19): ''SMD Common Mode Chokes 90R-280mA;L2.0*W1.2*H1.4mm'''
+last_updated: '2026-12-19'
+notes: 'mass_g and cost are not set: no source found states them.'

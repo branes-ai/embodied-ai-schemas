@@ -1,0 +1,23 @@
+# TI TPS6521910 PMIC (3 DC-DC, 4 LDO).
+# On the BeagleY-AI (#189 board glue).
+
+id: ti_tps6521910rsmr
+name: TI TPS6521910 PMIC (3 DC-DC, 4 LDO)
+category: pmic
+vendor: ti
+part_number: TPS6521910RSMR
+package: 'VQFN-32 (RSM)'
+mount: smt
+pin_count: 32
+dimensions_mm:
+  length_mm: 4.0
+  width_mm: 4.0
+  height_mm: 1.0
+  basis: derived
+  confidence: theoretical
+  source: 'BeagleY-AI Rev A BOM (design/BeagleY-AI_Rev A_BOM_240426.xlsx, github.com/beagleboard/beagley-ai, read 2026-12-19): footprint ''vqfn32_0d4_4x4x1mm'''
+converter:
+  output_rails: 7
+source: 'BeagleY-AI Rev A BOM (design/BeagleY-AI_Rev A_BOM_240426.xlsx, github.com/beagleboard/beagley-ai, read 2026-12-19): ''SMD IC PMIC;3x DC-DC and 4x LDO, IIC interface;VQFN-32(4.0*4.0mm)'''
+last_updated: '2026-12-19'
+notes: 'Body from the board vendor''s PCB footprint name, not the part vendor''s drawing. mass_g and cost are not set: no source found states them.'

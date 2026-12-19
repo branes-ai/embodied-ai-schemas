@@ -1,0 +1,19 @@
+# Codaca CSHB0421-R47M 0.47 uH power inductor.
+# On the BeagleBone AI-64 (#189 board glue).
+
+id: codaca_cshb0421_r47m
+name: Codaca CSHB0421-R47M 0.47 uH power inductor
+category: inductor
+vendor: codaca
+part_number: CSHB0421-R47M
+mount: smt
+dimensions_mm:
+  length_mm: 4.4
+  width_mm: 4.4
+  height_mm: 1.9
+  basis: datasheet
+  confidence: theoretical
+  source: 'BeagleBone AI-64 Rev B1 BOM (hw/BeagleBone_AI-64_Rev_B1_BOM_220602.csv, github.com/beagleboard/beaglebone-ai-64, read 2026-12-19): description ''4.4*4.4*1.9MM'''
+source: 'BeagleBone AI-64 Rev B1 BOM (hw/BeagleBone_AI-64_Rev_B1_BOM_220602.csv, github.com/beagleboard/beaglebone-ai-64, read 2026-12-19): ''SMD Power Inductor 0.47uH-20%-10.2A;2P-4.4*4.4*1.9MM'''
+last_updated: '2026-12-19'
+notes: 'mass_g and cost are not set: no source found states them.'

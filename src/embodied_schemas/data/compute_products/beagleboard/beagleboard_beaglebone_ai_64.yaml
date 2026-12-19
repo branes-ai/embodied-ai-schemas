@@ -1,0 +1,178 @@
+# BeagleBone AI-64 (Rev B1): TI TDA4VM single-board computer, open hardware.
+#
+# The board's glue (PMICs, regulators, power switches, inductors, passives by
+# size) is listed from BeagleBoard.org's published BOM, so graphs can calibrate
+# its glue model (branes-ai/embodied-ai-schemas#189, graphs#417 G2). Do-not-fit
+# lines are excluded. Logic, ESD, crystals, memory and connectors are not
+# catalogued yet.
+
+id: beagleboard_beaglebone_ai_64
+name: BeagleBone AI-64
+vendor: beagleboard
+kind: board
+packaging:
+  kind: board
+lifecycle: production
+dies: []
+contains:
+- id: ti_tda4vm
+  role: compute
+performance:                            # headline, as the contained SoC
+  int8_tops: 8.0
+  bf16_tflops: 0.0
+  fp32_tflops: 0.08
+market:
+  target_market: embodied
+  product_family: BeagleBone
+  model_tier: mid
+  is_available: true
+  target_applications:
+  - robotics
+  - industrial
+swapc2:
+  weight:
+    mass_g:
+      value: 192.0
+      basis: datasheet
+      confidence: theoretical
+      source: 'BeagleBone AI-64 Features and Specification, Table 32, docs.beagleboard.org/boards/beaglebone/ai-64/01-introduction.html
+        (read 2026-12-19): ''Weight 192gm (with heatsink)'''
+      notes: Includes the heatsink; the board's own mass is not stated.
+      observations:
+      - beagleboard_beaglebone_ai_64.mass.with_heatsink@beagleboard_bbai64_docs_intro
+memory:
+  memory_gb: 4.0                         # stated: 'LPDDR4 3.2GHz (4GB) Kingston Q3222PM1WDGTK-U'
+  memory_type: LPDDR4
+board:
+  pcb:
+    outline_mm:
+      length_mm: 102.5
+      width_mm: 80.0
+      height_mm: 2.0
+      basis: datasheet
+      confidence: theoretical
+      source: 'BeagleBone AI-64 Rev B1 BOM (hw/BeagleBone_AI-64_Rev_B1_BOM_220602.csv, github.com/beagleboard/beaglebone-ai-64, read 2026-12-19): PCB line ''102.5*80*2.0mm-Immersion Gold-FR4'''
+      observations:
+      - beagleboard_beaglebone_ai_64.length.pcb@beagleboard_bbai64_rev_b1_bom
+      - beagleboard_beaglebone_ai_64.width.pcb@beagleboard_bbai64_rev_b1_bom
+      - beagleboard_beaglebone_ai_64.height.pcb@beagleboard_bbai64_rev_b1_bom
+    material: fr4
+  components:
+  - component_id: generic_resistor_0402
+    count: 65
+  - component_id: generic_resistor_0805
+    count: 1
+    notes: 'R399'
+  - component_id: generic_resistor_1206
+    count: 2
+    notes: 'R35, R9'
+  - component_id: generic_resistor_0201
+    count: 275
+  - component_id: generic_resistor_0406
+    count: 5
+    notes: 'R29, R31, R32, R33, R34'
+  - component_id: generic_capacitor_0402
+    count: 75
+  - component_id: generic_capacitor_0603
+    count: 51
+  - component_id: generic_capacitor_0805
+    count: 57
+  - component_id: generic_capacitor_0201
+    count: 264
+  - component_id: generic_capacitor_1210
+    count: 5
+    notes: 'C44, C458, C467, C546, C8'
+  - component_id: generic_capacitor_1206
+    count: 29
+  - component_id: xiangyee_ca45_c010k157t
+    count: 2
+    role: bulk capacitor
+    notes: 'C142, C388'
+  - component_id: codaca_cshb0421_r47m
+    count: 1
+    role: power inductor
+    notes: 'L15'
+  - component_id: tdk_tfm252012almar47mtaa
+    count: 10
+    role: power inductor
+    notes: 'L16, L17, L18, L19, L20, L21, L22, L23, L24, L25'
+  - component_id: coilcraft_xal7070_182mec
+    count: 1
+    role: power inductor
+    notes: 'L2'
+  - component_id: murata_blm18pg121sn1d
+    count: 25
+    role: ferrite bead
+  - component_id: murata_dlw21sn900hq2l
+    count: 18
+    role: common-mode choke
+  - component_id: ti_csd17308q3
+    count: 1
+    role: N-MOSFET
+    notes: 'Q3'
+  - component_id: ti_csd17575q3
+    count: 1
+    role: N-MOSFET
+    notes: 'Q2'
+  - component_id: murata_nfm18hc106d0g3l
+    count: 12
+    role: feed-through capacitor
+    notes: 'C341, C416, C422, C426, C437, C441, C444, C454, C461, C479, C86, C95'
+  - component_id: murata_nfm15hc105d0g3d
+    count: 32
+    role: feed-through capacitor
+  - component_id: ti_tps22965dsgr
+    count: 1
+    role: load switch
+    notes: 'U23'
+  - component_id: ti_tps74801drcr
+    count: 2
+    role: LDO
+    notes: 'U18, U9'
+  - component_id: ti_tps2561drcr
+    count: 1
+    role: power switch
+    notes: 'U4'
+  - component_id: ti_tps3808g33dbvr
+    count: 1
+    role: supervisor
+    notes: 'U10'
+  - component_id: ti_tps2121ruxr
+    count: 1
+    role: power multiplexer
+    notes: 'U1'
+  - component_id: ti_lm5141rger
+    count: 1
+    role: buck controller
+    notes: 'U3'
+  - component_id: ti_tps2553dbvr
+    count: 1
+    role: power switch
+    notes: 'U22'
+  - component_id: ti_tps22918dbvr
+    count: 1
+    role: load switch
+    notes: 'U5'
+  - component_id: ti_tps62813qwrwyrq1
+    count: 1
+    role: step-down converter
+    notes: 'U28'
+  - component_id: ti_tps65941111rwerq1
+    count: 1
+    role: PMIC
+    notes: 'U29'
+  - component_id: ti_tps65941213rwerq1
+    count: 1
+    role: PMIC
+    notes: 'U30'
+datasheet_url: https://docs.beagleboard.org/boards/beaglebone/ai-64/01-introduction.html
+product_url: https://www.beagleboard.org/boards/beaglebone-ai-64
+last_updated: '2026-12-19'
+notes: 'BeagleBone AI-64 around the TI TDA4VM (4 GB LPDDR4, 16 GB eMMC). The components list is the
+  board''s power tree and passives from BeagleBoard.org''s open-hardware BOM (Rev B1, 2022-06-02),
+  944 of its 1061 fitted parts: two TPS6594-Q1 PMICs (5 buck and 4 LDO
+  each), a TPS62813-Q1 buck, an LM5141 buck controller, two CSD173xx N-MOSFETs, two TPS74801 LDOs,
+  six power switches and a supervisor, 12 power inductors, the filters and the resistors and
+  capacitors counted by size. Part masses are not stated by any source found, and per-rail currents
+  are not catalogued (the schematic gives the rails), so a bottom-up mass check against the 192 g
+  (with heatsink) is not yet possible.'

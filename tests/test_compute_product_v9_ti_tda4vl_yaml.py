@@ -45,7 +45,7 @@ def tda4vl_block(tda4vl) -> DSPBlock:
 
 def test_ti_vendor_has_all_four_tda4_skus(all_products):
     """**Closes TI TDA4 family** (graphs#223 batch 2 complete)."""
-    ti_skus = {s for s, cp in all_products.items() if cp.vendor == "ti"}
+    ti_skus = {s for s, cp in all_products.items() if cp.vendor == "ti" and s.startswith("ti_tda4")}
     assert ti_skus == {"ti_tda4vm", "ti_tda4al", "ti_tda4vh", "ti_tda4vl"}
 
 

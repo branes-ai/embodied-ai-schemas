@@ -1,0 +1,14 @@
+# Murata NFM18HC106D0G3 0603 feed-through capacitor.
+# On the BeagleBone AI-64 and the BeagleY-AI (#189 board glue).
+
+id: murata_nfm18hc106d0g3l
+name: Murata NFM18HC106D0G3 0603 feed-through capacitor
+category: passive
+vendor: murata
+part_number: NFM18HC106D0G3L
+package: '0603 (3-terminal)'
+mount: smt
+pin_count: 3
+source: 'BeagleBone AI-64 Rev B1 BOM (hw/BeagleBone_AI-64_Rev_B1_BOM_220602.csv, github.com/beagleboard/beaglebone-ai-64, read 2026-12-19): ''SMD Feed Through Capacitor(Filters);10uF-20%-DC 4V-4A-20mOhm;0603'''
+last_updated: '2026-12-19'
+notes: 'dimensions_mm, mass_g and cost are not set: no source found states them.'
