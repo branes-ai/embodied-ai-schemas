@@ -1,0 +1,20 @@
+# Sunlord SDMM0806H-2-900T common-mode filter.
+# On the BeagleY-AI (#189 board glue).
+
+id: sunlord_sdmm0806h_2_900t
+name: Sunlord SDMM0806H-2-900T common-mode filter
+category: passive
+vendor: sunlord
+part_number: SDMM0806H-2-900T
+mount: smt
+pin_count: 4
+dimensions_mm:
+  length_mm: 0.85
+  width_mm: 0.65
+  height_mm: 0.4
+  basis: datasheet
+  confidence: theoretical
+  source: 'BeagleY-AI Rev A BOM (design/BeagleY-AI_Rev A_BOM_240426.xlsx, github.com/beagleboard/beagley-ai, read 2026-12-19): description ''L0.85*W0.65*H0.40mm'''
+source: 'BeagleY-AI Rev A BOM (design/BeagleY-AI_Rev A_BOM_240426.xlsx, github.com/beagleboard/beagley-ai, read 2026-12-19): ''SMD Common Mode Filter 90R-100mA;4P-L0.85*W0.65*H0.40mm'''
+last_updated: '2026-12-19'
+notes: 'mass_g and cost are not set: no source found states them.'

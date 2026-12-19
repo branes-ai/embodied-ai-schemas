@@ -1,0 +1,1842 @@
+# Board glue from published BOMs (#189): one observation per fitted BOM line
+# behind a component a board lists, quoting the BOM row (the BeagleY-AI BOM is
+# an xlsx, its rows quoted as CSV), plus each PCB's
+# outline. The boards' component counts are the sums of these lines
+# (tests/test_board_glue.py).
+
+# --- BeagleBone AI-64, BOM 2022-06-02 --------------------------------------------
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_1
+  value: 9
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '1,9,"R8,R157,R192,R365,R368,R369,R370,R371,R372",,1K,5%,R0402,301010006,RES,YAGEO,RC0402JR-071KL,SMD RES 1K-5%-1/16W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_2
+  value: 2
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '2,2,"R183,R191",,470R,5%,R0402,301010013,RES,YAGEO,RC0402JR-07470RL,SMD RES 470R-5%-1/16W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_3
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '3,1,R295,,1M,1%,R0402,301010043,RES,YAGEO,RC0402FR-071ML,SMD RES 1M-1%-1/16W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_4
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '4,1,R141,,3K,1%,R0402,301010068,RES,YAGEO,RC0402FR-073KL,SMD RES 3K-1%-1/16W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_5
+  value: 5
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '5,5,"R16,R86,R296,R352,R354",,20K,1%,R0402,301010072,RES,YAGEO,RC0402FR-0720KL,SMD RES 20K-1%-1/16W;0402,-55°C to 155°C '
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_6
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '6,1,R82,,200K,1%,R0402,301010081,RES,YAGEO,RC0402FR-07200KL,SMD RES 200K-1%-1/16W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_7
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '7,1,R399,,4.7K,5%,R0805,301010306,RES,YAGEO,RC0805JR-074K7L,SMD RES 4.7K-5%-1/8W;0805,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0805}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_8
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '8,1,R9,,0R,5%,R1206,301010407,RES,YAGEO,RC1206JR-070RL,SMD RES 0R-5%-1/4W;1206,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_1206}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_9
+  value: 2
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '9,2,"R80,R318",,10R,1%,R0402,301010444,RES,YAGEO,RC0402FR-0710RL,SMD RES 10R-1%-1/16W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_10
+  value: 6
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '10,6,"R85,R298,R307,R311,R346,R347",,100K,1%,R0402,301010456,RES,YAGEO,RC0402FR-07100KL,SMD RES 100K-1%-1/16W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_11
+  value: 96
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '11,96,"R1,R4,R7,R12,R15,R23,R26,R46,R48,R49,R53,R55,R57,R60,R61,R62,R67,R69,R72,R73,R77,R78,R93,R95,R101,R103,R104,R105,R108,R109,R127,R128,R129,R130,R131,R132,R150,R151,R158,R172,R174,R176,R194,R200,R206,R211,R217,R219,R220,R221,R222,R223,R224,R226,R227,R234,R239,R240,R242,R245,R250,R251,R252,R253,R254,R255,R256,R257,R260,R264,R278,R279,R280,R281,R282,R283,R284,R288,R300,R302,R308,R309,R313,R316,R338,R349,R351,R373,R375,R377,R378,R379,R392,R393,R395,R396",,0R,1%,R0201,301010525,RES,YAGEO,RC0201FR-070RL,SMD RES 0R-±1%-1/20W;0201,-55°C to 125°C'
+  conditions: {component_id: generic_resistor_0201}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_12
+  value: 95
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '12,95,"R5,R10,R21,R24,R27,R28,R36,R38,R39,R40,R44,R47,R56,R65,R66,R68,R70,R79,R84,R87,R106,R110,R113,R114,R116,R117,R118,R120,R125,R126,R133,R136,R138,R140,R144,R145,R146,R148,R149,R153,R155,R161,R162,R163,R169,R171,R173,R177,R178,R182,R187,R193,R218,R228,R229,R232,R238,R243,R244,R247,R259,R261,R262,R263,R265,R266,R267,R269,R271,R272,R273,R276,R297,R301,R314,R315,R317,R329,R331,R332,R337,R345,R357,R358,R359,R360,R363,R364,R366,R374,R376,R380,R381,R382,R383",,10K,1%,R0201,301010526,RES,YAGEO,RC0201FR-0710KL,SMD RES 10K-±1%-1/20W;0201,-55°C to 125°C'
+  conditions: {component_id: generic_resistor_0201}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_13
+  value: 2
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '13,2,"R142,R154",,11K,1%,R0402,301010568,RES,YAGEO,RC0402FR-0711KL,SMD RES;11K-1%-1/16W-0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_14
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '14,1,R299,,4.99K,1%,R0402,301010572,RES,YAGEO,RC0402FR-074K99L,SMD RES;4.99K-1/16W-1%-0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_15
+  value: 12
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '15,12,"R6,R14,R17,R22,R159,R160,R165,R286,R287,R291,R294,R310",,4.7K,1%,R0402,301010633,RES,YAGEO,RC0402FR-074K7L,SMD RES;4.7K-1%-1/16W-0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_16
+  value: 36
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '16,36,"R41,R122,R190,R198,R205,R207,R208,R212,R213,R214,R215,R216,R225,R230,R237,R248,R249,R274,R275,R304,R305,R319,R321,R323,R325,R327,R340,R341,R342,R343,R386,R387,R388,R389,R390,R391",,33R,5%,R0201,301010675,RES,YAGEO,RC0201JR-0733RL,SMD RES;33R-5%-1/20W;0201,-55°C to 125°C'
+  conditions: {component_id: generic_resistor_0201}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_17
+  value: 18
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '17,18,"R188,R189,R201,R202,R203,R303,R320,R322,R324,R326,R328,R333,R334,R335,R336,R361,R397,R398",,47K,5%,R0201,301010678,RES,YAGEO,RC0201JR-0747KL,SMD RES;47K-5%-1/20W;0201,-55°C to 125°C'
+  conditions: {component_id: generic_resistor_0201}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_18
+  value: 20
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '18,20,"R20,R50,R51,R52,R54,R63,R64,R75,R76,R102,R111,R134,R147,R181,R199,R209,R210,R235,R236,R330",,2.2K,1%,R0201,301010753,RES,YAGEO,RC0201FR-072K2L,SMD RES 2.2K-1%-1/20W;0201,-55°C to 125°C'
+  conditions: {component_id: generic_resistor_0201}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_19
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '19,1,R195,,2.49K,1%,R0402,301010856,RES,YAGEO,RC0402FR-072K49L,SMD RES 2.49K-1%-1/16W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_20
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '20,1,R344,,8.06K,1%,R0402,301010861,RES,YAGEO,RC0402FR-078K06L,SMD RES 8.06K-1%-1/16W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_21
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '21,1,R312,,52.3K,1%,R0402,301011070,RES,YAGEO,RC0402FR-0752K3L,SMD RES 52.3K-1/16W-1%;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_22
+  value: 3
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '22,3,"R42,R43,R83",,240R,1%,R0201,301011318,RES,YAGEO,RC0201FR-07240RL,SMD RES 240R-1%-1/20W;0201,-55°C to 125°C'
+  conditions: {component_id: generic_resistor_0201}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_23
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '23,1,R350,,13K,1%,R0402,301011848,RES,YAGEO,RC0402FR-0713KL,SMD RES 13K-1%-1/16W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_24
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '24,1,R59,,44.2K,1%,R0402,301011887,RES,YAGEO,RC0402FR-0744K2L,SMD RES 44.2K-1%-1/16W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_25
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '25,1,R71,,9.09K,1%,R0402,301011914,RES,Panasonic,ERJ-2RKF9091X,SMD RES 9.09K-1%-1/10W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_26
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '26,1,R348,,82.5K,1%,R0402,301011920,RES,Vishay,CRCW040282K5FKED,RES SMD 82.5K-1%-1/16W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_27
+  value: 2
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '27,2,"R91,R96",,49.9R,1%,R0201,301012326,RES,YAGEO,RC0201FR-0749R9L,SMD RES 49.9R-1%-1/20W;0201,-55°C to 125°C'
+  conditions: {component_id: generic_resistor_0201}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_28
+  value: 5
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '28,5,"R81,R90,R92,R98,R99",,499R,1%,R0402,301012386,RES,YAGEO,RC0402FR-07499RL,SMD RES 499R-1%-1/16W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_29
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '29,1,R277,,1.87K,1%,R0402,301012683,RES,YAGEO,RC0402FR-071K87L,SMD RES 1.87k-1%-1/16W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_30
+  value: 5
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '30,5,"R88,R89,R94,R97,R100",,3.01K,1%,R0402,301012826,RES,YAGEO,RC0402FR-073K01L,SMD RES 3.01K-1%-1/16W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_31
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '31,1,R290,,9.53K,1%,R0402,301013066,RES,YAGEO,RC0402FR-079K53L,SMD RES 9.53K-1%-1/16W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_32
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '32,1,R306,,909K,1%,R0402,301013073,RES,YAGEO,RC0402FR-07909KL,SMD RES-909K-1%-1/16W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_33
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '33,1,R204,,5.76K,1%,R0402,301013075,RES,YAGEO,RC0402FR-075K76L,SMD RES 5.76K-1%-1/16W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_34
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '34,1,R74,,16.5K,1%,R0201,301013267,RES,YAGEO,RC0201FR-0716K5L,SMD RES;16.5K-1%-1/20W;0201,-55°C to 125°C'
+  conditions: {component_id: generic_resistor_0201}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_35
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '35,1,R58,,3.4K,1%,R0201,301013268,RES,YAGEO,RC0201FR-073K4L,SMD RES;3.4K-1%-1/20W;0201,-55°C to 125°C'
+  conditions: {component_id: generic_resistor_0201}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_36
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '36,1,R3,,21K,1%,R0201,301013269,RES,YAGEO,RC0201FR-0721KL,SMD RES;21K-1%-1/20W;0201,-55°C to 125°C'
+  conditions: {component_id: generic_resistor_0201}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_37
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '37,1,R2,,26.1K,1%,R0201,301013270,RES,YAGEO,RC0201FR-0726K1L,SMD RES;26.1K-1%-1/20W;0201,-55°C to 125°C'
+  conditions: {component_id: generic_resistor_0201}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_38
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '38,1,R45,,2.05K,1%,R0201,301013271,RES,YAGEO,RC0201FR-072K05L,SMD RES;2.05K-1%-1/20W;0201,-55°C to 125°C'
+  conditions: {component_id: generic_resistor_0201}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_39
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '39,1,R35,,0.005R,1%,R1206,301013272,RES,YAGEO,PA1206FRE470R005L,SMD RES;0.005R-1%-50ppm/°C-1W;1206,-55°C to 170°C'
+  conditions: {component_id: generic_resistor_1206}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_40
+  value: 5
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '40,5,"R29,R31,R32,R33,R34",,0R,4A,R0406,301013275,RES,Vishay,RCA04060000Z0EALS,SMD RES;0R-Jumper-10mR-4A-1/4W;0406,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0406}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_41
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '41,1,R164,,1.69K,1%,R0402,301013290,RES,YAGEO,RC0402FR-071K69L,SMD RES 1.69K-1%-1/16W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_42
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '42,1,R166,,3.57K,1%,R0402,301013291,RES,YAGEO,RC0402FR-073K57L,SMD RES 3.57K-1%-1/16W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_43
+  value: 3
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '43,3,"C328,C334,C504",,10pF,"50V,NPO",C0402,302010001,Ceramic,YAGEO,CC0402JRNPO9BN100,SMD CAP Ceramic 10pF-50V-5%-NPO;0402,-55°C to 125°C'
+  conditions: {component_id: generic_capacitor_0402}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_44
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '44,1,C455,,220pF,"50V,NPO",C0402,302010013,Ceramic,YAGEO,CC0402JRNPO9BN221,SMD CAP Ceramic 220pF-50V-5%-NPO;0402,-55°C to 125°C'
+  conditions: {component_id: generic_capacitor_0402}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_45
+  value: 4
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '45,4,"C11,C36,C92,C406",,100nF,"25V,X7R",C0402,302010024,Ceramic,YAGEO,CC0402KRX7R8BB104,SMD CAP Ceramic 100nF-25V-10%-X7R;0402,-55°C to 125°C'
+  conditions: {component_id: generic_capacitor_0402}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_46
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '46,1,C91,,330pF,"50V,X7R",C0402,302010025,Ceramic,YAGEO,CC0402KRX7R9BB331,SMD CAP Ceramic 330pF-50V-10%-X7R;0402,-55°C to 125°C'
+  conditions: {component_id: generic_capacitor_0402}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_47
+  value: 4
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '47,4,"C321,C322,C350,C351",,27pF,"50V,NPO",C0402,302010027,Ceramic,YAGEO,CC0402JRNPO9BN270,SMD CAP Ceramic 27pF-50V-5%-NPO;0402,-55°C to 125°C'
+  conditions: {component_id: generic_capacitor_0402}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_48
+  value: 41
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '48,41,"C19,C66,C94,C112,C124,C136,C153,C191,C200,C213,C227,C230,C248,C256,C262,C263,C266,C271,C275,C287,C290,C291,C293,C294,C299,C303,C304,C305,C314,C352,C354,C363,C370,C378,C383,C386,C390,C399,C463,C499,C541",,1uF,"10V,X5R",C0402,302010040,Ceramic,YAGEO,CC0402KRX5R6BB105,SMD CAP Ceramic 1uF-10V-10%-X5R;0402,-55°C to 85°C'
+  conditions: {component_id: generic_capacitor_0402}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_49
+  value: 4
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '49,4,"C325,C335,C527,C529",,12pF,"50V,NPO",C0402,302010049,Ceramic,YAGEO,CC0402JRNPO9BN120,SMD CAP Ceramic 12pF-50V-5%-NPO;0402,-55°C to 125°C'
+  conditions: {component_id: generic_capacitor_0402}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_50
+  value: 27
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '50,27,"C15,C20,C25,C26,C27,C28,C29,C39,C40,C41,C42,C43,C68,C93,C453,C482,C483,C484,C485,C486,C487,C489,C490,C491,C492,C493,C494",,2.2uF,"10V,X7R",C0603,302010054,Ceramic,YAGEO,CC0603KRX7R6BB225,SMD CAP Ceramic 2.2uF-10V-10%-X7R;0603,-55°C to 125°C'
+  conditions: {component_id: generic_capacitor_0603}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_51
+  value: 23
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '51,23,"C113,C149,C186,C211,C226,C238,C254,C283,C284,C285,C329,C330,C360,C364,C365,C372,C379,C382,C389,C401,C421,C427,C543",,4.7uF,"10V,X5R",C0603,302010111,Ceramic,YAGEO,CC0603KRX5R6BB475,SMD CAP Ceramic 4.7uF-10V-10%-X5R;0603,-55°C to 85°C'
+  conditions: {component_id: generic_capacitor_0603}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_52
+  value: 15
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '52,15,"C37,C45,C47,C87,C109,C120,C148,C276,C300,C301,C349,C369,C387,C446,C447",,22uF,"6.3V,X5R",C0805,302010171,Ceramic,YAGEO,CC0805MKX5R5BB226,SMD CAP Ceramic 22uF-6.3V-20%-X5R;0805,-55°C to 85°C'
+  conditions: {component_id: generic_capacitor_0805}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_53
+  value: 15
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '53,15,"C343,C344,C346,C404,C428,C429,C430,C442,C451,C452,C457,C466,C469,C470,C475",,470nF,"10V,X5R",C0402,302010232,Ceramic,YAGEO,CC0402KRX5R6BB474,SMD CAP Ceramic 470nF-10V-10%-X5R;0402,-55°C to 85°C'
+  conditions: {component_id: generic_capacitor_0402}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_54
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '54,1,C495,,4.7nF,"50V,X7R",C0402,302010261,Ceramic,YAGEO,CC0402KRX7R9BB472,SMD CAP Ceramic;4.7nF-50V-10%-X7R;0402,-55°C to 125°C'
+  conditions: {component_id: generic_capacitor_0402}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_55
+  value: 207
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '55,207,"C4,C7,C31,C38,C48,C51,C54,C63,C64,C67,C72,C76,C78,C81,C83,C84,C106,C111,C115,C116,C118,C122,C123,C127,C128,C130,C131,C133,C134,C137,C138,C139,C140,C141,C144,C145,C146,C147,C150,C152,C154,C155,C156,C157,C158,C159,C160,C161,C162,C163,C165,C166,C167,C168,C170,C171,C172,C173,C175,C176,C178,C179,C180,C181,C182,C183,C184,C187,C189,C190,C192,C193,C194,C196,C197,C198,C199,C201,C202,C203,C204,C205,C206,C208,C209,C210,C212,C214,C215,C216,C217,C218,C220,C221,C222,C223,C224,C225,C228,C229,C231,C232,C233,C234,C235,C236,C237,C239,C241,C242,C244,C245,C246,C247,C249,C251,C252,C253,C255,C257,C258,C259,C260,C261,C264,C265,C267,C268,C269,C270,C272,C273,C274,C277,C279,C286,C288,C289,C292,C295,C296,C297,C298,C302,C306,C307,C308,C309,C310,C313,C316,C317,C318,C319,C320,C323,C324,C342,C348,C353,C355,C356,C357,C358,C359,C361,C371,C380,C381,C384,C385,C394,C396,C397,C398,C402,C408,C409,C414,C419,C433,C439,C440,C445,C449,C456,C459,C462,C472,C478,C480,C481,C496,C510,C511,C520,C522,C523,C530,C540,C542,C545,C547,C550,C552,C554,C556",,100nF,"10V,X5R",C0201,302010271,Ceramic,YAGEO,CC0201KRX5R6BB104,SMD CAP Ceramic 100nF-10V-10%-X5R;0201,-55°C to 85°C'
+  conditions: {component_id: generic_capacitor_0201}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_56
+  value: 30
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '56,30,"C49,C50,C55,C56,C57,C58,C59,C60,C61,C65,C69,C70,C73,C77,C79,C82,C85,C89,C90,C97,C98,C99,C100,C103,C311,C327,C337,C460,C468,C498",,10nF,"16V,X7R",C0201,302010431,Ceramic,YAGEO,CC0201KRX7R7BB103,SMD CAP Ceramic 10nF-16V-10%-X7R;0201,-55°C to 125°C'
+  conditions: {component_id: generic_capacitor_0201}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_57
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '57,1,C96,,120nF,"16V,X7R",C0603,302010781,Ceramic,Murata,GRM188R71C124KA01D,SMD CAP Ceramic 120nF-16V-10%-X7R;0603,-55°C to 125°C'
+  conditions: {component_id: generic_capacitor_0603}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_58
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '58,1,C88,,0.015uF,"16V,X7R",C0402,302011139,Ceramic,Murata,GRM155R71C153KA01D,SMD CAP Ceramic 0.015uF-16V-10%-X7R;0402,-55°C to 125°C'
+  conditions: {component_id: generic_capacitor_0402}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_59
+  value: 42
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '59,42,"C2,C5,C12,C13,C17,C18,C21,C22,C23,C33,C34,C52,C53,C278,C312,C315,C326,C336,C339,C405,C407,C434,C443,C476,C488,C497,C501,C502,C507,C508,C509,C512,C513,C516,C517,C521,C525,C526,C549,C551,C553,C555",,10uF,"16V,X7R",C0805,302011546,Ceramic,YAGEO,CC0805MKX7R7BB106,SMD CAP Ceramic 10uF-16V-20%-X7R;0805,-55°C to 125°C'
+  conditions: {component_id: generic_capacitor_0805}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_60
+  value: 4
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '60,4,"C8,C44,C458,C467",,100uF,"10V,X5R",C1210,302011571,Ceramic,YAGEO,CC1210MKX5R6BB107,SMD CAP Ceramic 100uF-10V-20%-X5R;1210,-55°C to 85°C'
+  conditions: {component_id: generic_capacitor_1210}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_61
+  value: 28
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '61,28,"C3,C9,C10,C14,C16,C24,C30,C32,C35,C46,C62,C71,C74,C75,C80,C105,C464,C465,C500,C503,C505,C506,C514,C515,C518,C519,C524,C528",,47uF,"10V,X5R",C1206,302011605,Ceramic,YAGEO,CC1206MKX5R6BB476,SMD CAP Ceramic 47uF-10V-20%-X5R;1206,-55°C to 85°C'
+  conditions: {component_id: generic_capacitor_1206}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_62
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '62,1,C6,,1nF,"2KV,X7R",C1206,302011962,Ceramic,YAGEO,CC1206KKX7RDBB102,SMD CAP Ceramic 1nF-2kV-10%-X7R;1206,-55°C to 125°C'
+  conditions: {component_id: generic_capacitor_1206}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_63
+  value: 27
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '63,27,"C101,C119,C121,C125,C126,C129,C132,C135,C143,C151,C164,C174,C177,C185,C188,C368,C373,C375,C377,C531,C532,C533,C534,C535,C536,C537,C538",,220nF,"10V,X5R",C0201,302012841,Ceramic,YAGEO,CC0201KRX5R6BB224,SMD CAP Ceramic;220nF-10V-10%-X5R;0201,-55°C to 85°C'
+  conditions: {component_id: generic_capacitor_0201}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_64
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '64,1,C546,,4.7uF,"16V,X5R",C1210,302012979,Ceramic,YAGEO,CC1210KKX5R7BB475,SMD CAP Ceramic 4.7uF-16V-10%-X5R;1210,-55°C to 85°C'
+  conditions: {component_id: generic_capacitor_1210}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_65
+  value: 2
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '65,2,"C142,C388",,150uF,"10V,Tantalum",AVX_C,302020529,Tantalum,XIANGYEE,CA45-C010K157T,SMD CAP Tantalum 150uF-10V-10%;C,-55°C to 125°C'
+  conditions: {component_id: xiangyee_ca45_c010k157t}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_66
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '66,1,L15,,0.47uH,10.2A,L4242,303011529,Inductor,CODACA,CSHB0421-R47M ,SMD Power Inductor 0.47uH-20%-10.2A;2P-4.4*4.4*1.9MM,-40°C to 125°C'
+  conditions: {component_id: codaca_cshb0421_r47m}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_67
+  value: 10
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '67,10,"L16,L17,L18,L19,L20,L21,L22,L23,L24,L25",,0.47uH,4.9A,L1008,303011635,Inductor,TDK,TFM252012ALMAR47MTAA,SMD Inductor;0.47uH-20%-4.9A-2.5*2.0*1.2mm,-55°C to 150°C'
+  conditions: {component_id: tdk_tfm252012almar47mtaa}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_68
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '68,1,L2,,1.8uH,21A,L7572_xal7070,303011641,Inductor,Coilcraft,XAL7070-182MEC,SMD Inductor;1.8uH-20%-21A-7.5*7.2*7mm,-40°C to 125°C'
+  conditions: {component_id: coilcraft_xal7070_182mec}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_69
+  value: 25
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '69,25,"FL1,FL2,FL3,FL4,FL5,FL6,FL7,FL8,FL10,FL11,FL12,FL13,FL14,FL15,FL16,FL17,FL18,FL19,FL20,FL21,FL22,FL23,FL24,FL25,FL26",,120R,2A,L0603,303030024,Ferrite Bead,Murata,BLM18PG121SN1D,SMD Ferrite Bead;120R-2A;0603,-55°C to 125°C'
+  conditions: {component_id: murata_blm18pg121sn1d}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_70
+  value: 18
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '70,18,"L1,L3,L4,L5,L6,L7,L8,L9,L10,L11,L12,L13,L14,L26,L27,L28,L29,L30",,90R,280mA,L2012,303050266,Common Mode Filter,Murata,DLW21SN900HQ2L,SMD Common Mode Chokes 90R-280mA;L2.0*W1.2*H1.4mm,-40°C to 85°C'
+  conditions: {component_id: murata_dlw21sn900hq2l}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_81
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '81,1,Q3,,CSD17308Q3,"30V,50A",vson8_0d65_3_3x3_3x1mm,305031301,NMOS,TI,CSD17308Q3,"SMD MOSFET N-CH;30V-50A,11.8 mOhm;VSON 3.3*3.3mm",-55°C to 150°C'
+  conditions: {component_id: ti_csd17308q3}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_82
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '82,1,Q2,,CSD17575Q3,"30V,60A",vson8_0d65_3_3x3_3x1mm,305031302,NMOS,TI,CSD17575Q3,"SMD MOSFET N-CH;30V-60A,3.2 mOhm;VSON 3.3*3.3mm",-55°C to 150°C'
+  conditions: {component_id: ti_csd17575q3}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_88
+  value: 12
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '88,12,"C86,C95,C341,C416,C422,C426,C437,C441,C444,C454,C461,C479",,10uF,"4V,4A",EMIFIL_0603_3P,306050550,EMIFIL,Murata,NFM18HC106D0G3L,SMD Feed Through Capacitor(Filters);10uF-20%-DC 4V-4A-20mOhm;0603,-55°C to 125°C'
+  conditions: {component_id: murata_nfm18hc106d0g3l}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_89
+  value: 32
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '89,32,"C108,C110,C117,C169,C195,C207,C219,C250,C280,C338,C340,C345,C347,C367,C374,C392,C393,C410,C412,C413,C415,C417,C418,C431,C432,C435,C436,C438,C471,C473,C474,C477",,1uF,"4V,2A",EMIFIL_0402_3P,306050551,EMIFIL,Murata,NFM15HC105D0G3D,SMD Feed Through Capacitor(Filters);1uF-20%-DC 4V-2A-30mOhm;0402,-55°C to 125°C'
+  conditions: {component_id: murata_nfm15hc105d0g3d}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_92
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '92,1,U23,,TPS22965DSGR,6A,WSON8_0D5_2X2X0_8MM,310031694,Power Switch,TI,TPS22965DSGR,SMD IC PMIC;LOAD-SWITCH-6A-8WSON,-40°C to 105°C'
+  conditions: {component_id: ti_tps22965dsgr}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_93
+  value: 2
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '93,2,"U9,U18",,TPS74801DRCR,,vson10_0d5_3x3x1mm,310031697,LDO,TI,TPS74801DRCR,SMD IC PMIC;LDO-ADJ-1.5A;VSON-10,-40°C to 125°C'
+  conditions: {component_id: ti_tps74801drcr}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_94
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '94,1,U4,,TPS2561DRCR,2.5A,vson10_0d5_3x3x1mm,310031700,Power Switch,TI,TPS2561DRCR,SMD IC PMIC;Dual Channel Current-limited Power Switches 2.5A;SON-10,-40°C to 125°C'
+  conditions: {component_id: ti_tps2561drcr}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_95
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '95,1,U10,,TPS3808G33DBVR,3.3V,sot23_6,310031703,Reset IC,TI,TPS3808G33DBVR,SMD IC PMIC;Programmable-Delay Supervisory Circuit 3.3V;SOT23-6,-40°C to 125°C'
+  conditions: {component_id: ti_tps3808g33dbvr}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_96
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '96,1,U1,,TPS2121RUXR,"2.8V-22V,4.5A",vqfn12_0d5_2x2_5x1mm,310032001,Power Switch,TI,TPS2121RUXR,SMD IC Priority Power MUX;2.8V-22V 4.5A;VQFN-12,-40°C to 125°C'
+  conditions: {component_id: ti_tps2121ruxr}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_97
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '97,1,U3,,LM5141RGER,,vqfn24_0d5_4x4x1mm,310032354,DCDC,TI,LM5141RGER,"SMD IC DCDC;Synchronous Buck Controller,External Switch,3.8V to 65V;QFN24",-40°C to 125°C'
+  conditions: {component_id: ti_lm5141rger}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_98
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '98,1,U22,,TPS2553DBVR,,sot23_6,310032355,Power Switch,TI,TPS2553DBVR,"SMD IC PMIC;75mA to 1.5A adjustable limit,2.5 to 6.5V high-enable power switch,85 mΩ;SOT23-6",-40°C to 85°C'
+  conditions: {component_id: ti_tps2553dbvr}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_99
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '99,1,U5,,TPS22918DBVR,"5.5V,2A",sot23_6,310032357,Power Switch,TI,TPS22918DBVR,"SMD IC Load Switch;1V to 5.5V,2A,52mOhm;SOT-23-6",-40°C to 105°C'
+  conditions: {component_id: ti_tps22918dbvr}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_100
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '100,1,U28,,TPS62813QWRWYRQ1,3A,vqfnhr9_0d55_3x2x1mm,310032371,DCDC,TI,TPS62813QWRWYRQ1,"SMD IC PMIC;DCDC;Automotive 2.75V to 6V, 3-A step-down converter with fixed Fsw and SYNC;VQFN 3mm*2mm",-40°C to 125°C'
+  conditions: {component_id: ti_tps62813qwrwyrq1}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_101
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '101,1,U29,,TPS65941111RWERQ1,2.8V to 5.5V,vqfn56_0d5_8x8x0_9mm,310032382,PMIC,TI,TPS65941111RWERQ1,"SMD IC PMIC;Automotive,2.8V to 5.5V,5 buck & 4 LDO;VQFNP (56)",-40°C to 125°C'
+  conditions: {component_id: ti_tps65941111rwerq1}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: part_count
+  variant: bom_item_102
+  value: 1
+  unit: count
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '102,1,U30,,TPS65941213RWERQ1,2.8V to 5.5V,vqfn56_0d5_8x8x0_9mm,310032383,PMIC,TI,TPS65941213RWERQ1,"SMD IC PMIC;Automotive,2.8V to 5.5V,5 buck & 4 LDO;VQFNP (56)",-40°C to 125°C'
+  conditions: {component_id: ti_tps65941213rwerq1}
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: length
+  variant: pcb
+  value: 102.5
+  unit: mm
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '118,1,PCB1,,BeagleBone AI-64_PCB,,NA,319015025,PCB,,102.5*80*2.0mm-Immersion Gold-FR4,"PCB;BeagleBone AI-64_Rev B1-White Soldermask,Black Silkscreen-14 Layers",'
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: width
+  variant: pcb
+  value: 80.0
+  unit: mm
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '118,1,PCB1,,BeagleBone AI-64_PCB,,NA,319015025,PCB,,102.5*80*2.0mm-Immersion Gold-FR4,"PCB;BeagleBone AI-64_Rev B1-White Soldermask,Black Silkscreen-14 Layers",'
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: height
+  variant: pcb
+  value: 2.0
+  unit: mm
+  as_of: '2022-06-02'
+  basis: datasheet
+  source_id: beagleboard_bbai64_rev_b1_bom
+  quote: '118,1,PCB1,,BeagleBone AI-64_PCB,,NA,319015025,PCB,,102.5*80*2.0mm-Immersion Gold-FR4,"PCB;BeagleBone AI-64_Rev B1-White Soldermask,Black Silkscreen-14 Layers",'
+
+# --- BeagleY-AI, BOM 2024-04-26 --------------------------------------------------
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_1
+  value: 2
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '1,2,"R320,R321",0R,0.05,R0402,301010000,YAGEO,RC0402JR-070RL,SMD RES 0R-5%-1/16W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_2
+  value: 2
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '2,2,"R120,R121",470R,0.05,R0402,301010013,YAGEO,RC0402JR-07470RL,SMD RES 470R-5%-1/16W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_3
+  value: 1
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '3,1,R197,40.2K,0.01,R0402,301010062,YAGEO,RC0402FR-0740K2L,SMD RES 40.2K-1%-1/16W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_4
+  value: 4
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '4,4,"R14,R122,R324,R325",0R,0.05,R0805,301010359,YAGEO,RC0805JR-070RL,SMD RES 0R-5%-1/8W;0805,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0805}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_5
+  value: 1
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '5,1,R168,33K,0.01,R0402,301010441,YAGEO,RC0402FR-0733KL,SMD RES 33K-1%-1/16W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_6
+  value: 2
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '6,2,"R151,R156",5.1K,0.01,R0402,301010495,YAGEO,RC0402FR-075K1L,SMD RES;5.1K-1%-1/16W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_7
+  value: 65
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '7,65,"R3,R4,R5,R7,R11,R15,R18,R19,R20,R22,R23,R25,R41,R43,R44,R45,R48,R102,R106,R134,R136,R138,R139,R144,R145,R152,R155,R158,R159,R162,R163,R175,R177,R178,R179,R180,R221,R222,R230,R232,R233,R234,R245,R249,R250,R253,R254,R256,R257,R258,R259,R260,R262,R271,R276,R282,R283,R286,R289,R291,R292,R305,R310,R322,R323",0R,0.01,R0201,301010525,YAGEO,RC0201FR-070RL,SMD RES 0R-±1%-1/20W;0201,-55°C to 125°C'
+  conditions: {component_id: generic_resistor_0201}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_8
+  value: 77
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '8,77,"R1,R2,R10,R17,R24,R26,R27,R28,R31,R33,R38,R40,R42,R46,R49,R50,R52,R55,R64,R68,R75,R76,R77,R78,R84,R86,R87,R88,R89,R90,R99,R104,R107,R108,R112,R132,R135,R137,R147,R148,R149,R150,R153,R157,R173,R176,R182,R198,R203,R217,R223,R227,R228,R229,R239,R242,R252,R263,R265,R277,R281,R284,R285,R287,R288,R295,R296,R297,R298,R299,R300,R307,R308,R313,R314,R316,R318",10K,0.01,R0201,301010526,YAGEO,RC0201FR-0710KL,SMD RES 10K-±1%-1/20W;0201,-55°C to 125°C'
+  conditions: {component_id: generic_resistor_0201}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_9
+  value: 1
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '9,1,R123,300R,0.01,R0402,301010542,YAGEO,RC0402FR-07300RL,SMD RES 300R-1%-1/16W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_10
+  value: 1
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '10,1,R56,5.6K,0.01,R0402,301010546,Vishay,CRCW04025K60FKED,SMD RES 5.6K-1%-1/16W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_11
+  value: 1
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '11,1,R100,11K,0.01,R0402,301010568,YAGEO,RC0402FR-0711KL,SMD RES;11K-1%-1/16W-0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_12
+  value: 1
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '12,1,R190,4.99K,0.01,R0402,301010572,YAGEO,RC0402FR-074K99L,SMD RES;4.99K-1/16W-1%-0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_13
+  value: 31
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '13,31,"R105,R161,R169,R171,R172,R181,R183,R185,R186,R187,R188,R189,R191,R192,R194,R195,R196,R204,R205,R206,R207,R208,R209,R210,R211,R212,R213,R214,R215,R216,R294",33R,0.05,R0201,301010675,YAGEO,RC0201JR-0733RL,SMD RES;33R-5%-1/20W;0201,-55°C to 125°C'
+  conditions: {component_id: generic_resistor_0201}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_14
+  value: 1
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '14,1,R220,1M,0.05,R0201,301010676,YAGEO,RC0201JR-071ML,SMD RES 1M-5%-1/20W;0201,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0201}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_15
+  value: 8
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '15,8,"R235,R241,R246,R247,R248,R315,R317,R319",4.7K,0.05,R0201,301010677,YAGEO,RC0201JR-074K7L,SMD RES;4.7K-5%-1/20W;0201,-55°C to 125°C'
+  conditions: {component_id: generic_resistor_0201}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_16
+  value: 6
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '16,6,"R6,R8,R9,R12,R21,R225",47K,0.05,R0201,301010678,YAGEO,RC0201JR-0747KL,SMD RES;47K-5%-1/20W;0201,-55°C to 125°C'
+  conditions: {component_id: generic_resistor_0201}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_17
+  value: 17
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '17,17,"R30,R36,R61,R62,R82,R83,R129,R130,R164,R165,R170,R243,R244,R275,R293,R311,R312",2.2K,0.01,R0201,301010753,YAGEO,RC0201FR-072K2L,SMD RES 2.2K-1%-1/20W;0201,-55°C to 125°C'
+  conditions: {component_id: generic_resistor_0201}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_18
+  value: 2
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '18,2,"R32,R110",100K,0.01,R0201,301010765,YAGEO,RC0201FR-07100KL,SMD RES 100K-±1%-1/20W;0201,-55°C to 125°C'
+  conditions: {component_id: generic_resistor_0201}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_19
+  value: 1
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '19,1,R142,2.4K,0.01,R0402,301010770,YAGEO,RC0402FR-072K4L,SMD RES 2.4K-1%-1/16W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_20
+  value: 1
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '20,1,R124,680R,0.01,R0402,301010829,YAGEO,RC0402FR-07680RL,SMD RES 680R-1%-1/16W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_21
+  value: 3
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '21,3,"R58,R59,R200",240R,0.01,R0201,301011318,YAGEO,RC0201FR-07240RL,SMD RES 240R-1%-1/20W;0201,-55°C to 125°C'
+  conditions: {component_id: generic_resistor_0201}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_22
+  value: 1
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '22,1,R326,200K,0.01,R0201,301011319,YAGEO,RC0201FR-07200KL,SMD RES 200K-1%-1/20W;0201,-55°C to 125°C'
+  conditions: {component_id: generic_resistor_0201}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_23
+  value: 3
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '23,3,"R274,R327,R328",2.49K,0.01,R0201,301011350,YAGEO,RC0201FR-072K49L,SMD RES 2.49K-1%-1/20W;0201,-55°C to 125°C'
+  conditions: {component_id: generic_resistor_0201}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_24
+  value: 1
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '24,1,R278,9.09K,0.01,R0402,301011914,Panasonic,ERJ-2RKF9091X,SMD RES 9.09K-1%-1/10W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_25
+  value: 5
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '25,5,"R66,R101,R251,R255,R279",49.9R,0.01,R0201,301012326,YAGEO,RC0201FR-0749R9L,SMD RES 49.9R-1%-1/20W;0201,-55°C to 125°C'
+  conditions: {component_id: generic_resistor_0201}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_26
+  value: 2
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '26,2,"R109,R240",20K,0.01,R0201,301012648,YAGEO,RC0201FR-0720KL,SMD RES 20K-1%-1/20W;0201,-55°C to 125°C'
+  conditions: {component_id: generic_resistor_0201}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_27
+  value: 1
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '27,1,R193,1.87K,0.01,R0402,301012683,YAGEO,RC0402FR-071K87L,SMD RES 1.87k-1%-1/16W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_28
+  value: 2
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '28,2,"R79,R268",3.01K,0.01,R0402,301012826,YAGEO,RC0402FR-073K01L,SMD RES 3.01K-1%-1/16W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_29
+  value: 1
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '29,1,R218,9.53K,0.01,R0402,301013066,YAGEO,RC0402FR-079K53L,SMD RES 9.53K-1%-1/16W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_30
+  value: 1
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '30,1,R270,5.76K,0.01,R0402,301013075,YAGEO,RC0402FR-075K76L,SMD RES 5.76K-1%-1/16W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_31
+  value: 1
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '31,1,R69,16.5K,0.01,R0201,301013267,YAGEO,RC0201FR-0716K5L,SMD RES;16.5K-1%-1/20W;0201,-55°C to 125°C'
+  conditions: {component_id: generic_resistor_0201}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_32
+  value: 1
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '32,1,R67,3.4K,0.01,R0201,301013268,YAGEO,RC0201FR-073K4L,SMD RES;3.4K-1%-1/20W;0201,-55°C to 125°C'
+  conditions: {component_id: generic_resistor_0201}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_33
+  value: 1
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '33,1,R80,1.69K,0.01,R0402,301013290,YAGEO,RC0402FR-071K69L,SMD RES 1.69K-1%-1/16W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_34
+  value: 1
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '34,1,R81,3.57K,0.01,R0402,301013291,YAGEO,RC0402FR-073K57L,SMD RES 3.57K-1%-1/16W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_35
+  value: 7
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '35,7,"R70,R71,R72,R73,R74,R231,R264",499R,0.01,R0201,301013555,YAGEO,RC0201FR-07499RL,SMD RES 499R-1%-1/20W;0201,-55°C to 125°C'
+  conditions: {component_id: generic_resistor_0201}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_36
+  value: 1
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '36,1,R37,453K,0.01,R0201,301013608,YAGEO,RC0201FR-07453KL,SMD RES 453K-1%-1/20W;0201,-55°C to 125°C'
+  conditions: {component_id: generic_resistor_0201}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_37
+  value: 2
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '37,2,"R126,R127",6.2K,0.01,R0201,301013669,YAGEO,RC0201FR-076K2L,SMD RES 6.2K-1%-1/20W;0201,-55°C to 125°C'
+  conditions: {component_id: generic_resistor_0201}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_38
+  value: 1
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '38,1,R199,4.81K,1E-3,R0402,301013670,YAGEO,RT0402BRD074K81L,SMD RES 4.81K-0.1%-1/16W;0402,-55°C to 155°C'
+  conditions: {component_id: generic_resistor_0402}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_39
+  value: 1
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '39,1,C244,10pF,"50V,NPO",C0402,302010001,YAGEO,CC0402JRNPO9BN100,SMD CAP Ceramic 10pF-50V-5%-NPO;0402,-55°C to 125°C'
+  conditions: {component_id: generic_capacitor_0402}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_40
+  value: 38
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '40,38,"C30,C37,C40,C75,C81,C85,C91,C99,C120,C124,C125,C131,C157,C162,C172,C173,C177,C181,C191,C193,C194,C197,C198,C200,C201,C207,C209,C216,C218,C220,C222,C226,C227,C286,C337,C354,C376,C384",1uF,"10V,X5R",C0402,302010040,YAGEO,CC0402KRX5R6BB105,SMD CAP Ceramic 1uF-10V-10%-X5R;0402,-55°C to 85°C'
+  conditions: {component_id: generic_capacitor_0402}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_41
+  value: 15
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '41,15,"C28,C43,C46,C51,C55,C69,C175,C184,C185,C268,C273,C278,C283,C285,C294",10uF,"6.3V,X5R",C0402,302010053,YAGEO,CC0402MRX5R5BB106,SMD CAP Ceramic 10uF-6.3V-20%-X5R;0402,-55°C to 85°C'
+  conditions: {component_id: generic_capacitor_0402}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_42
+  value: 20
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '42,20,"C3,C4,C7,C23,C126,C188,C232,C236,C239,C252,C254,C255,C256,C257,C267,C270,C272,C276,C324,C372",10uF,"10V,X5R",C0603,302010103,YAGEO,CC0603KRX5R6BB106,SMD CAP Ceramic 10uF-10V-10%-X5R;0603,-55°C to 85°C'
+  conditions: {component_id: generic_capacitor_0603}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_43
+  value: 12
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '43,12,"C84,C98,C112,C113,C128,C142,C182,C189,C219,C258,C284,C305",4.7uF,"10V,X5R",C0603,302010111,YAGEO,CC0603KRX5R6BB475,SMD CAP Ceramic 4.7uF-10V-10%-X5R;0603,-55°C to 85°C'
+  conditions: {component_id: generic_capacitor_0603}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_44
+  value: 1
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '44,1,C403,100nF,"50V,X7R",C0603,302010138,YAGEO,CC0603KRX7R9BB104,SMD CAP Ceramic 100nF-50V-10%-X7R;0603,-55°C to 125°C'
+  conditions: {component_id: generic_capacitor_0603}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_45
+  value: 6
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '45,6,"C262,C263,C266,C271,C274,C275",47uF,"6.3V,X5R",C0805,302010166,YAGEO,CC0805MKX5R5BB476,SMD CAP Ceramic 47uF-6.3V-20%-X5R;0805,-55°C to 85°C'
+  conditions: {component_id: generic_capacitor_0805}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_46
+  value: 3
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '46,3,"C93,C235,C331",100uF,"6.3V,X5R",C1206,302010183,Murata,GRM31CR60J107ME39L,SMD CAP Ceramic 100uF-6.3V-20%-X5R;1206,-55°C to 85°C'
+  conditions: {component_id: generic_capacitor_1206}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_47
+  value: 166
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '47,166,"C2,C5,C6,C9,C10,C24,C33,C41,C42,C48,C49,C50,C53,C59,C61,C62,C63,C68,C70,C71,C73,C76,C77,C78,C80,C82,C83,C86,C87,C88,C89,C94,C95,C96,C97,C101,C102,C103,C104,C106,C107,C108,C109,C110,C111,C114,C115,C117,C118,C119,C122,C129,C130,C132,C133,C135,C136,C137,C138,C139,C141,C144,C147,C148,C150,C151,C152,C154,C155,C158,C159,C161,C163,C164,C165,C166,C167,C169,C171,C174,C176,C178,C179,C186,C190,C195,C196,C199,C202,C203,C204,C205,C206,C208,C210,C211,C212,C213,C214,C215,C217,C221,C223,C224,C225,C228,C229,C230,C231,C238,C260,C261,C264,C265,C269,C277,C279,C280,C281,C282,C287,C288,C289,C290,C291,C293,C300,C301,C304,C306,C307,C308,C311,C312,C315,C317,C318,C321,C323,C327,C329,C338,C339,C341,C345,C351,C352,C353,C355,C356,C368,C374,C375,C377,C378,C379,C385,C386,C392,C408,C409,C410,C411,C412,C413,C417",100nF,"10V,X5R",C0201,302010271,YAGEO,CC0201KRX5R6BB104,SMD CAP Ceramic 100nF-10V-10%-X5R;0201,-55°C to 85°C'
+  conditions: {component_id: generic_capacitor_0201}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_48
+  value: 2
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '48,2,"C247,C248",10pF,50V，NPO,C0201,302010367,YAGEO,CC0201JRNPO8BN100,SMD CAP Ceramic;10pF-25V-5%-NP0;0201,-55°C to 125°C'
+  conditions: {component_id: generic_capacitor_0201}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_49
+  value: 4
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '49,4,"C316,C326,C405,C407",27pF,"25V,NP0",C0201,302010388,YAGEO,CC0201JRNPO8BN270,SMD CAP Ceramic 27pF-25V-5%-NPO;0201,-55°C to 125°C'
+  conditions: {component_id: generic_capacitor_0201}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_50
+  value: 1
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '50,1,C416,100pF,"50V,NPO",C0201,302010420,YAGEO,CC0201JRNPO9BN101,SMD CAP Ceramic 100pF-50V-5%-NP0;0201,-55°C to 85°C'
+  conditions: {component_id: generic_capacitor_0201}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_51
+  value: 28
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '51,28,"C29,C31,C32,C34,C35,C36,C38,C39,C44,C45,C47,C52,C54,C56,C57,C58,C60,C64,C65,C66,C67,C183,C187,C192,C295,C296,C299,C302",10nF,"16V,X7R",C0201,302010431,YAGEO,CC0201KRX7R7BB103,SMD CAP Ceramic 10nF-16V-10%-X7R;0201,-55°C to 125°C'
+  conditions: {component_id: generic_capacitor_0201}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_52
+  value: 4
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '52,4,"C15,C237,C360,C361",1nF,"2KV,X7R",C1206,302011962,YAGEO,CC1206KKX7RDBB102,SMD CAP Ceramic 1nF-2kV-10%-X7R;1206,-55°C to 125°C'
+  conditions: {component_id: generic_capacitor_1206}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_53
+  value: 1
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '53,1,C240,1800pF,,C0402,302012039,AVX Corporation,04023C182JAT2A,SMD CAP Ceramic 1800pF-25V-5%-X7R;0402,-55°C to 125°C'
+  conditions: {component_id: generic_capacitor_0402}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_54
+  value: 12
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '54,12,"C1,C8,C11,C12,C13,C17,C79,C146,C168,C233,C328,C397",22uF,"10V,X5R",C0805,302012264,Samsung,CL21A226KPCLRNC,SMD CAP Ceramic 22uF-10V-10%-X5R;0805,-55°C to 85°C'
+  conditions: {component_id: generic_capacitor_0805}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_55
+  value: 10
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '55,10,"C25,C145,C242,C243,C246,C249,C250,C251,C253,C259",2.2uF,"10V,X5R",C0402,302012819,YAGEO,CC0402KRX5R6BB225,SMD CAP Ceramic 2.2uF-10V-10%-X5R;0402,-55°C to 85°C'
+  conditions: {component_id: generic_capacitor_0402}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_56
+  value: 14
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '56,14,"C309,C310,C313,C314,C322,C325,C332,C333,C334,C336,C362,C363,C369,C373",220nF,"10V,X5R",C0201,302012841,YAGEO,CC0201KRX5R6BB224,SMD CAP Ceramic;220nF-10V-10%-X5R;0201,-55°C to 85°C'
+  conditions: {component_id: generic_capacitor_0201}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_57
+  value: 2
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '57,2,"C14,C22",100uF,"10V,X5R",C1210,302013264,SAMSUNG,CL32A107MPVNNNE,SMD CAP Ceramic 100uF-10V-20%-X5R;1210,-55°C to 85°C'
+  conditions: {component_id: generic_capacitor_1210}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_58
+  value: 1
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '58,1,C18,120pF,"50V,X7R",C0201,302013319,YAGEO,CC0201JRX7R9BB121,SMD CAP Ceramic 120pF-50V-5%-X7R;0201,-55°C to 125°C'
+  conditions: {component_id: generic_capacitor_0201}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_59
+  value: 4
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '59,4,"C330,C335,C340,C346",15pF,"50V,NP0",C0201,302013320,YAGEO,CC0201JRNPO9BN150,SMD CAP Ceramic;15pF-50V-5%-NP0;0201,-55°C to 125°C'
+  conditions: {component_id: generic_capacitor_0201}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_60
+  value: 2
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '60,2,"C402,C404",150uF,"10V,Tantalum",AVX_C,302020529,XIANGYEE,CA45-C010K157T,SMD CAP Tantalum 150uF-10V-10%;C,-55°C to 125°C'
+  conditions: {component_id: xiangyee_ca45_c010k157t}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_61
+  value: 3
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '61,3,"L8,L11,L12",0.47uH,5A,L1008,303011709,CODACA,CSTB252012H-R47M,SMD Inductor 0.47uH-20%-0.0215R-5.0A;2P-2520,-40°C to 125°C'
+  conditions: {component_id: codaca_cstb252012h_r47m}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_62
+  value: 1
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '62,1,L10,110nH,19.9A,L2P_4_3x4_3x2mm,303011963,CODACA,CSEB0420H-R11M,SMD Inductor;110nH-20%-2.43mR-31.6A-19.9A-4.3*4.3*2.0mm,-40°C to 125°C'
+  conditions: {component_id: codaca_cseb0420h_r11m}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_63
+  value: 1
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '63,1,L1,0.22uH,8.2A,L2P_4_2x4_2x1_9MM,303011964,Sunlord,MWSA0402S-R22MT,SMD Inductor;0.22uH-20%-6.6mR-10A-8.2A-4.2*4.4*1.8mm,-40°C to 125°C'
+  conditions: {component_id: sunlord_mwsa0402s_r22mt}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_64
+  value: 12
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '64,12,"FB17,FB18,FB22,FB24,FB27,FB30,FB31,FB32,FB33,FB34,FB35,FB37",120R,2A,L0603,303030024,Murata,BLM18PG121SN1D,SMD Ferrite Bead;120R-2A;0603,-55°C to 125°C'
+  conditions: {component_id: murata_blm18pg121sn1d}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_65
+  value: 20
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '65,20,"FB1,FB4,FB5,FB6,FB7,FB8,FB9,FB10,FB11,FB12,FB13,FB14,FB15,FB19,FB20,FB21,FB23,FB25,FB26,FB28",120R,1.3A,L0402,303030040,Murata,BLM15PD121SN1D,SMD Ferrite Bead 120R-1.3A;0402,-55°C to 125°C'
+  conditions: {component_id: murata_blm15pd121sn1d}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_66
+  value: 13
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '66,13,"L9,L17,L18,L19,L20,L21,L22,L23,L24,L25,L26,L27,L28",90R,280mA,L2012,303050266,Murata,DLW21SN900HQ2L,SMD Common Mode Chokes 90R-280mA;L2.0*W1.2*H1.4mm,-40°C to 85°C'
+  conditions: {component_id: murata_dlw21sn900hq2l}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_67
+  value: 6
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '67,6,"L2,L3,L13,L14,L15,L16",90R,100mA,L4P_0_85x0_65mm,303050463,Sunlord,SDMM0806H-2-900T,SMD Common Mode Filter 90R-100mA;4P-L0.85*W0.65*H0.40mm,-40°C to 85°C'
+  conditions: {component_id: sunlord_sdmm0806h_2_900t}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_83
+  value: 8
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '83,8,"C140,C156,C319,C320,C358,C364,C400,C401",10uF,"4V,4A",EMIFIL_0603_3P,306050550,Murata,NFM18HC106D0G3L,SMD Feed Through Capacitor(Filters);10uF-20%-DC 4V-4A-20mOhm;0603,-55°C to 125°C'
+  conditions: {component_id: murata_nfm18hc106d0g3l}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_84
+  value: 42
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '84,42,"C90,C92,C100,C105,C116,C121,C123,C127,C134,C143,C149,C153,C160,C170,C297,C298,C303,C347,C348,C349,C350,C357,C359,C365,C366,C367,C370,C371,C380,C381,C382,C383,C387,C388,C389,C390,C391,C393,C394,C395,C396,C398",1uF,"4V,2A",EMIFIL_0402_3P,306050551,Murata,NFM15HC105D0G3D,SMD Feed Through Capacitor(Filters);1uF-20%-DC 4V-2A-30mOhm;0402,-55°C to 125°C'
+  conditions: {component_id: murata_nfm15hc105d0g3d}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_88
+  value: 1
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '88,1,U11,TPS2561DRCR,2.5A,vson10_0d5_3x3x1mm,310031700,TI,TPS2561DRCR,SMD IC PMIC;Dual Channel Current-limited Power Switches 2.5A;SON-10,-40°C to 125°C'
+  conditions: {component_id: ti_tps2561drcr}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_89
+  value: 1
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '89,1,U1,TPS22918DBVR,"5.5V,2A",sot23_6,310032357,TI,TPS22918DBVR,"SMD IC Load Switch;1V to 5.5V,2A,52mOhm;SOT-23-6",-40°C to 105°C'
+  conditions: {component_id: ti_tps22918dbvr}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_90
+  value: 1
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '90,1,U3,TPS62A06DRLR,6A,SOT563,310032752,TI,TPS62A06DRLR,"SMD IC DCDC;Synchronous Buck Converter,2.5V to 5.5V,6A;SOT563",-40°C to 125°C'
+  conditions: {component_id: ti_tps62a06drlr}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_91
+  value: 1
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '91,1,U13,TPS62872QWRXSRQ1,12A,vqfn16_0d5_3_55x2_55x1mm,310032817,TI,TPS62872QWRXSRQ1,"SMD IC PMIC;Step-Down;2.7V to 6V Input,12A, Fast Transient Response;RXS(VQFN-16)",-40°C to 125°C'
+  conditions: {component_id: ti_tps62872qwrxsrq1}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_92
+  value: 2
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '92,2,"U8,U18",TPS74801DRCRM3,1.5A,vson10_0d5_3x3x1mm,310032838,TI,TPS74801DRCRM3,SMD IC PMIC;LDO-ADJ-1.5A;VSON-10,-40°C to 125°C'
+  conditions: {component_id: ti_tps74801drcrm3}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: part_count
+  variant: bom_item_93
+  value: 1
+  unit: count
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '93,1,U14,TPS6521910RSMR,,vqfn32_0d4_4x4x1mm,310032852,TI,TPS6521910RSMR,"SMD IC PMIC;3x DC-DC and 4x LDO, IIC interface;VQFN-32(4.0*4.0mm)",-40°C to 125°C'
+  conditions: {component_id: ti_tps6521910rsmr}
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: length
+  variant: pcb
+  value: 85.0
+  unit: mm
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '119,1,PCB1,BeagleY-AI PCB,,NA,319015691,,56*85*1.6mm-Immersion Gold-FR4,"PCB;BeagleY- AI_Rev A-Black Soldermask,White Silkscreen-14 Layers"'
+  notes: 'The BOM gives the outline as 56*85*1.6mm; length is the longer side.'
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: width
+  variant: pcb
+  value: 56.0
+  unit: mm
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '119,1,PCB1,BeagleY-AI PCB,,NA,319015691,,56*85*1.6mm-Immersion Gold-FR4,"PCB;BeagleY- AI_Rev A-Black Soldermask,White Silkscreen-14 Layers"'
+  notes: 'The BOM gives the outline as 56*85*1.6mm; length is the longer side.'
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: height
+  variant: pcb
+  value: 1.6
+  unit: mm
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '119,1,PCB1,BeagleY-AI PCB,,NA,319015691,,56*85*1.6mm-Immersion Gold-FR4,"PCB;BeagleY- AI_Rev A-Black Soldermask,White Silkscreen-14 Layers"'
+  notes: 'The BOM gives the outline as 56*85*1.6mm; length is the longer side.'
+- subject: beagleboard_beaglebone_ai_64
+  category: board
+  quantity: mass
+  variant: with_heatsink
+  value: 192
+  unit: g
+  as_of: '2026-12-19'
+  basis: datasheet
+  source_id: beagleboard_bbai64_docs_intro
+  quote: 'Weight 192gm (with heatsink)'

@@ -1,0 +1,21 @@
+# TI CSD17308Q3 30 V N-channel MOSFET.
+# On the BeagleBone AI-64 (#189 board glue).
+
+id: ti_csd17308q3
+name: TI CSD17308Q3 30 V N-channel MOSFET
+category: other
+vendor: ti
+part_number: CSD17308Q3
+package: 'VSON-8 3.3 x 3.3 mm'
+mount: smt
+pin_count: 8
+dimensions_mm:
+  length_mm: 3.3
+  width_mm: 3.3
+  height_mm: 1.0
+  basis: derived
+  confidence: theoretical
+  source: 'BeagleBone AI-64 Rev B1 BOM (hw/BeagleBone_AI-64_Rev_B1_BOM_220602.csv, github.com/beagleboard/beaglebone-ai-64, read 2026-12-19): footprint ''vson8_0d65_3_3x3_3x1mm'''
+source: 'BeagleBone AI-64 Rev B1 BOM (hw/BeagleBone_AI-64_Rev_B1_BOM_220602.csv, github.com/beagleboard/beaglebone-ai-64, read 2026-12-19): ''SMD MOSFET N-CH;30V-50A,11.8 mOhm;VSON 3.3*3.3mm'''
+last_updated: '2026-12-19'
+notes: 'Body from the board vendor''s PCB footprint name, not the part vendor''s drawing. mass_g and cost are not set: no source found states them.'

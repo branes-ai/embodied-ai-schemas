@@ -1,0 +1,14 @@
+# Xiangyee CA45-C010K157T 150 uF tantalum capacitor.
+# On the BeagleBone AI-64 and the BeagleY-AI (#189 board glue).
+
+id: xiangyee_ca45_c010k157t
+name: Xiangyee CA45-C010K157T 150 uF tantalum capacitor
+category: passive
+vendor: xiangyee
+part_number: CA45-C010K157T
+package: 'EIA case C'
+mount: smt
+pin_count: 2
+source: 'BeagleBone AI-64 Rev B1 BOM (hw/BeagleBone_AI-64_Rev_B1_BOM_220602.csv, github.com/beagleboard/beaglebone-ai-64, read 2026-12-19): ''SMD CAP Tantalum 150uF-10V-10%;C'''
+last_updated: '2026-12-19'
+notes: 'dimensions_mm, mass_g and cost are not set: no source found states them.'

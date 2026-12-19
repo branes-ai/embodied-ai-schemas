@@ -780,3 +780,36 @@
     measure the energy per instruction (EPI)". The paper names no RAPL domain
     (package or cores) and does not say idle power is subtracted, so the
     figures' scope is unresolved.
+
+# --- Board glue from published BOMs (#189) ------------------------------------
+- id: beagleboard_bbai64_rev_b1_bom
+  title: BeagleBone AI-64 Rev B1 bill of materials (BeagleBone_AI-64_Rev_B1_BOM_220602.csv)
+  publisher: BeagleBoard.org Foundation
+  kind: datasheet
+  published: "2022-06-02"
+  url: https://github.com/beagleboard/beaglebone-ai-64/blob/main/hw/BeagleBone_AI-64_Rev_B1_BOM_220602.csv
+  accessed: "2026-12-19"
+  access_note: Read from the GitHub mirror; openbeagle.org's raw-file links serve an anti-bot challenge.
+  notes: >-
+    Open-hardware BOM, one row per part line (Item, Quantity, Reference, ASSY, Value, Rating,
+    PCB Footprint, PN, Part Type, Manufacturer, Manufacturer Part Number, Description,
+    Temperature). Rows with ASSY 'DNP' are not fitted and are not counted.
+- id: beagleboard_beagley_ai_rev_a_bom
+  title: BeagleY-AI Rev A bill of materials (BeagleY-AI_Rev A_BOM_240426.xlsx)
+  publisher: BeagleBoard.org Foundation
+  kind: datasheet
+  published: "2024-04-26"
+  url: https://github.com/beagleboard/beagley-ai/blob/main/design/BeagleY-AI_Rev%20A_BOM_240426.xlsx
+  accessed: "2026-12-19"
+  access_note: Read from the GitHub mirror; openbeagle.org's raw-file links serve an anti-bot challenge.
+  notes: >-
+    Open-hardware BOM, one row per part line (Item, Quantity, Reference, Value, Rating, PCB
+    Footprint, PN, Manufacturer, Manufacturer Part Number, Description, Temperature). An xlsx;
+    observations quote a row as CSV (its cells, comma-separated, CSV-quoted).
+- id: beagleboard_bbai64_docs_intro
+  title: BeagleBone AI-64 Introduction (Features and Specification)
+  publisher: BeagleBoard.org Foundation
+  kind: datasheet
+  url: https://docs.beagleboard.org/boards/beaglebone/ai-64/01-introduction.html
+  accessed: "2026-12-19"
+  notes: Table 32, "BeagleBone AI-64 Features and Specification".

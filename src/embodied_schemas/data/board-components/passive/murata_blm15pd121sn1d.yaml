@@ -1,0 +1,13 @@
+# Murata BLM15PD121SN1D 0402 ferrite bead.
+# On the BeagleY-AI (#189 board glue).
+
+id: murata_blm15pd121sn1d
+name: Murata BLM15PD121SN1D 0402 ferrite bead
+category: passive
+vendor: murata
+part_number: BLM15PD121SN1D
+package: '0402'
+mount: smt
+source: 'BeagleY-AI Rev A BOM (design/BeagleY-AI_Rev A_BOM_240426.xlsx, github.com/beagleboard/beagley-ai, read 2026-12-19): ''SMD Ferrite Bead 120R-1.3A;0402'''
+last_updated: '2026-12-19'
+notes: 'dimensions_mm, mass_g and cost are not set: no source found states them.'

@@ -1,0 +1,19 @@
+# Codaca CSEB0420H-R11M 110 nH power inductor.
+# On the BeagleY-AI (#189 board glue).
+
+id: codaca_cseb0420h_r11m
+name: Codaca CSEB0420H-R11M 110 nH power inductor
+category: inductor
+vendor: codaca
+part_number: CSEB0420H-R11M
+mount: smt
+dimensions_mm:
+  length_mm: 4.3
+  width_mm: 4.3
+  height_mm: 2.0
+  basis: datasheet
+  confidence: theoretical
+  source: 'BeagleY-AI Rev A BOM (design/BeagleY-AI_Rev A_BOM_240426.xlsx, github.com/beagleboard/beagley-ai, read 2026-12-19): description ''4.3*4.3*2.0mm'''
+source: 'BeagleY-AI Rev A BOM (design/BeagleY-AI_Rev A_BOM_240426.xlsx, github.com/beagleboard/beagley-ai, read 2026-12-19): ''SMD Inductor;110nH-20%-2.43mR-31.6A-19.9A-4.3*4.3*2.0mm'''
+last_updated: '2026-12-19'
+notes: 'mass_g and cost are not set: no source found states them.'

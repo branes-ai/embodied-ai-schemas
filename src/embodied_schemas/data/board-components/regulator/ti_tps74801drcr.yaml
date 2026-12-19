@@ -1,0 +1,24 @@
+# TI TPS74801 1.5 A adjustable LDO.
+# On the BeagleBone AI-64 (#189 board glue).
+
+id: ti_tps74801drcr
+name: TI TPS74801 1.5 A adjustable LDO
+category: regulator
+vendor: ti
+part_number: TPS74801DRCR
+package: 'VSON-10 (DRC)'
+mount: smt
+pin_count: 10
+dimensions_mm:
+  length_mm: 3.0
+  width_mm: 3.0
+  height_mm: 1.0
+  basis: derived
+  confidence: theoretical
+  source: 'BeagleBone AI-64 Rev B1 BOM (hw/BeagleBone_AI-64_Rev_B1_BOM_220602.csv, github.com/beagleboard/beaglebone-ai-64, read 2026-12-19): footprint ''vson10_0d5_3x3x1mm'''
+converter:
+  output_rails: 1
+  max_output_current_a: 1.5
+source: 'BeagleBone AI-64 Rev B1 BOM (hw/BeagleBone_AI-64_Rev_B1_BOM_220602.csv, github.com/beagleboard/beaglebone-ai-64, read 2026-12-19): ''SMD IC PMIC;LDO-ADJ-1.5A;VSON-10'''
+last_updated: '2026-12-19'
+notes: 'Body from the board vendor''s PCB footprint name, not the part vendor''s drawing. mass_g and cost are not set: no source found states them.'

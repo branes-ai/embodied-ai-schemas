@@ -1,0 +1,14 @@
+# TI TPS22918 2 A load switch.
+# On the BeagleBone AI-64 and the BeagleY-AI (#189 board glue).
+
+id: ti_tps22918dbvr
+name: TI TPS22918 2 A load switch
+category: other
+vendor: ti
+part_number: TPS22918DBVR
+package: 'SOT-23-6 (DBV)'
+mount: smt
+pin_count: 6
+source: 'BeagleBone AI-64 Rev B1 BOM (hw/BeagleBone_AI-64_Rev_B1_BOM_220602.csv, github.com/beagleboard/beaglebone-ai-64, read 2026-12-19): ''SMD IC Load Switch;1V to 5.5V,2A,52mOhm;SOT-23-6'''
+last_updated: '2026-12-19'
+notes: 'dimensions_mm, mass_g and cost are not set: no source found states them.'

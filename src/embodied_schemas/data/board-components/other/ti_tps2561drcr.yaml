@@ -1,0 +1,21 @@
+# TI TPS2561 dual current-limited power switch.
+# On the BeagleBone AI-64 and the BeagleY-AI (#189 board glue).
+
+id: ti_tps2561drcr
+name: TI TPS2561 dual current-limited power switch
+category: other
+vendor: ti
+part_number: TPS2561DRCR
+package: 'VSON-10 (DRC)'
+mount: smt
+pin_count: 10
+dimensions_mm:
+  length_mm: 3.0
+  width_mm: 3.0
+  height_mm: 1.0
+  basis: derived
+  confidence: theoretical
+  source: 'BeagleBone AI-64 Rev B1 BOM (hw/BeagleBone_AI-64_Rev_B1_BOM_220602.csv, github.com/beagleboard/beaglebone-ai-64, read 2026-12-19): footprint ''vson10_0d5_3x3x1mm'''
+source: 'BeagleBone AI-64 Rev B1 BOM (hw/BeagleBone_AI-64_Rev_B1_BOM_220602.csv, github.com/beagleboard/beaglebone-ai-64, read 2026-12-19): ''SMD IC PMIC;Dual Channel Current-limited Power Switches 2.5A;SON-10'''
+last_updated: '2026-12-19'
+notes: 'Body from the board vendor''s PCB footprint name, not the part vendor''s drawing. mass_g and cost are not set: no source found states them.'

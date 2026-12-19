@@ -23,6 +23,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Shao and Brooks, ISLPED 2013, Table 2: Xeon Phi (Knights Corner), 22 nm, dynamic energy. Scalar 0.45 nJ and 512-bit vector 1.00 nJ.
   - Fagan et al., Argonne ANL/MCS-P6040-0816 (2016), Table II: Core i7-4770 (Haswell), RAPL with the domain unnamed, so the scope is `unresolved`. Scalar FP32 add 4.9 nJ, 128-bit 7.5 nJ, 256-bit 9 nJ, NOP 1.4 nJ, and the integer and FP64 adds.
 
+## [0.68.1] - 2026-12-19
+
+### Added
+
+- **Board glue for two incumbent boards** (#189, for graphs#417 G2): the power tree and passives of two open-hardware boards, listed from BeagleBoard.org's published BOMs. graphs needs these to calibrate its glue model (PM-3). The VOXL 2 and the Jetson Orin modules have no public BOM, so on 2026-12-19 the owner chose these two boards instead; the VOXL 2 and Orin stay gaps.
+  - **`beagleboard_beaglebone_ai_64`** (contains `ti_tda4vm`; Rev B1 BOM, 2022-06-02): 944 of its 1061 fitted parts.
+    - 2 PMICs: TPS65941111-Q1 and TPS65941213-Q1, each with 5 bucks and 4 LDOs.
+    - 4 regulators: a TPS62813-Q1 buck, an LM5141 buck controller, and 2 TPS74801 LDOs.
+    - The LM5141 controller's 2 N-MOSFETs, 6 power switches, a supervisor and 12 power inductors.
+    - PCB 102.5 x 80 x 2.0 mm. Stated weight 192 g, with the heatsink.
+  - **`beagleboard_beagley_ai`** (contains `ti_am67a`; Rev A BOM, 2024-04-26): 720 of its 806 parts.
+    - 1 PMIC: TPS6521910, with 3 DC-DC converters and 4 LDOs.
+    - 4 regulators: a TPS62872-Q1 12 A buck, a TPS62A06 6 A buck, and 2 TPS74801 LDOs.
+    - 2 power switches and 5 power inductors.
+    - PCB 85 x 56 x 1.6 mm, 14 layers. No stated weight.
+  - **Common to both boards:** passives counted by size, plus the ferrite beads, feed-through capacitors, common-mode chokes and filters, and tantalum bulk capacitors. Logic, ESD parts, crystals, memory and connectors are not catalogued yet.
+  - **New board components:** 30 parts, plus generic 1210 capacitors, 1206 resistors and 0406 jumpers. Package bodies come from the BOMs' footprint names or descriptions.
+  - **Gaps:** no source found states part masses, and per-rail currents are not catalogued, so neither board's mass can be checked bottom-up yet. TI's material-content pages, which give part masses, need a login.
+- **`ti_am67a`**, the BeagleY-AI's SoC: CPU block only (D1).
+  - **Stated on TI's product page:** four Cortex-A53 cores at 1.4 GHz, 32 KB L1D per core, 512 KB L2, 32-bit LPDDR4 at up to 4000 MT/s, 16 nm FinFET (mapped to `tsmc_n16`), and 4 TOPS.
+  - **Estimated:** the per-core NEON throughput, and from it the CPU block's own peak (`theoretical_performance`), so the 4 TOPS headline is not assigned to the CPU block.
+- **Source database:** quantity `part_count`. `observations/board_glue.yaml` holds one observation per fitted BOM line behind a listed component, quoting the row, plus each PCB's outline and the BeagleBone AI-64's stated mass. `tests/test_board_glue.py` holds each board's component counts to the sums of those lines.
+
 ## [0.68.0] - 2026-12-18
 
 ### Added

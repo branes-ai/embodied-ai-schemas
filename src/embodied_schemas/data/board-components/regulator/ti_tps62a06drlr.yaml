@@ -1,0 +1,18 @@
+# TI TPS62A06 6 A synchronous buck converter.
+# On the BeagleY-AI (#189 board glue).
+
+id: ti_tps62a06drlr
+name: TI TPS62A06 6 A synchronous buck converter
+category: regulator
+vendor: ti
+part_number: TPS62A06DRLR
+package: 'SOT-563 (DRL)'
+mount: smt
+pin_count: 6
+converter:
+  input_voltage_v: [2.5, 5.5]
+  output_rails: 1
+  max_output_current_a: 6.0
+source: 'BeagleY-AI Rev A BOM (design/BeagleY-AI_Rev A_BOM_240426.xlsx, github.com/beagleboard/beagley-ai, read 2026-12-19): ''SMD IC DCDC;Synchronous Buck Converter,2.5V to 5.5V,6A;SOT563'''
+last_updated: '2026-12-19'
+notes: 'dimensions_mm, mass_g and cost are not set: no source found states them.'

@@ -1,0 +1,24 @@
+# TI LM5141 synchronous buck controller (external switches).
+# On the BeagleBone AI-64 (#189 board glue).
+
+id: ti_lm5141rger
+name: TI LM5141 synchronous buck controller (external switches)
+category: regulator
+vendor: ti
+part_number: LM5141RGER
+package: 'VQFN-24 (RGE)'
+mount: smt
+pin_count: 24
+dimensions_mm:
+  length_mm: 4.0
+  width_mm: 4.0
+  height_mm: 1.0
+  basis: derived
+  confidence: theoretical
+  source: 'BeagleBone AI-64 Rev B1 BOM (hw/BeagleBone_AI-64_Rev_B1_BOM_220602.csv, github.com/beagleboard/beaglebone-ai-64, read 2026-12-19): footprint ''vqfn24_0d5_4x4x1mm'''
+converter:
+  input_voltage_v: [3.8, 65.0]
+  output_rails: 1
+source: 'BeagleBone AI-64 Rev B1 BOM (hw/BeagleBone_AI-64_Rev_B1_BOM_220602.csv, github.com/beagleboard/beaglebone-ai-64, read 2026-12-19): ''SMD IC DCDC;Synchronous Buck Controller,External Switch,3.8V to 65V;QFN24'''
+last_updated: '2026-12-19'
+notes: 'Body from the board vendor''s PCB footprint name, not the part vendor''s drawing. mass_g and cost are not set: no source found states them.'

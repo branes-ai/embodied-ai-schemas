@@ -1,0 +1,21 @@
+# TI TPS2121 priority power multiplexer.
+# On the BeagleBone AI-64 (#189 board glue).
+
+id: ti_tps2121ruxr
+name: TI TPS2121 priority power multiplexer
+category: other
+vendor: ti
+part_number: TPS2121RUXR
+package: 'VQFN-12 (RUX)'
+mount: smt
+pin_count: 12
+dimensions_mm:
+  length_mm: 2.0
+  width_mm: 2.5
+  height_mm: 1.0
+  basis: derived
+  confidence: theoretical
+  source: 'BeagleBone AI-64 Rev B1 BOM (hw/BeagleBone_AI-64_Rev_B1_BOM_220602.csv, github.com/beagleboard/beaglebone-ai-64, read 2026-12-19): footprint ''vqfn12_0d5_2x2_5x1mm'''
+source: 'BeagleBone AI-64 Rev B1 BOM (hw/BeagleBone_AI-64_Rev_B1_BOM_220602.csv, github.com/beagleboard/beaglebone-ai-64, read 2026-12-19): ''SMD IC Priority Power MUX;2.8V-22V 4.5A;VQFN-12'''
+last_updated: '2026-12-19'
+notes: 'Body from the board vendor''s PCB footprint name, not the part vendor''s drawing. mass_g and cost are not set: no source found states them.'

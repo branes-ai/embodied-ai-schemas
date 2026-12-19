@@ -1,0 +1,25 @@
+# TI TPS62872-Q1 12 A step-down converter.
+# On the BeagleY-AI (#189 board glue).
+
+id: ti_tps62872qwrxsrq1
+name: TI TPS62872-Q1 12 A step-down converter
+category: regulator
+vendor: ti
+part_number: TPS62872QWRXSRQ1
+package: 'VQFN-16 (RXS)'
+mount: smt
+pin_count: 16
+dimensions_mm:
+  length_mm: 3.55
+  width_mm: 2.55
+  height_mm: 1.0
+  basis: derived
+  confidence: theoretical
+  source: 'BeagleY-AI Rev A BOM (design/BeagleY-AI_Rev A_BOM_240426.xlsx, github.com/beagleboard/beagley-ai, read 2026-12-19): footprint ''vqfn16_0d5_3_55x2_55x1mm'''
+converter:
+  input_voltage_v: [2.7, 6.0]
+  output_rails: 1
+  max_output_current_a: 12.0
+source: 'BeagleY-AI Rev A BOM (design/BeagleY-AI_Rev A_BOM_240426.xlsx, github.com/beagleboard/beagley-ai, read 2026-12-19): ''SMD IC PMIC;Step-Down;2.7V to 6V Input,12A, Fast Transient Response;RXS(VQFN-16)'''
+last_updated: '2026-12-19'
+notes: 'Body from the board vendor''s PCB footprint name, not the part vendor''s drawing. mass_g and cost are not set: no source found states them.'

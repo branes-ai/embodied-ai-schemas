@@ -1,0 +1,13 @@
+# Murata BLM18PG121SN1D 0603 ferrite bead.
+# On the BeagleBone AI-64 and the BeagleY-AI (#189 board glue).
+
+id: murata_blm18pg121sn1d
+name: Murata BLM18PG121SN1D 0603 ferrite bead
+category: passive
+vendor: murata
+part_number: BLM18PG121SN1D
+package: '0603'
+mount: smt
+source: 'BeagleBone AI-64 Rev B1 BOM (hw/BeagleBone_AI-64_Rev_B1_BOM_220602.csv, github.com/beagleboard/beaglebone-ai-64, read 2026-12-19): ''SMD Ferrite Bead;120R-2A;0603'''
+last_updated: '2026-12-19'
+notes: 'dimensions_mm, mass_g and cost are not set: no source found states them.'
