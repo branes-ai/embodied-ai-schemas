@@ -54,6 +54,7 @@ from embodied_schemas.serialization import omit_if_default
 from embodied_schemas.gpu import MemoryType
 from embodied_schemas.gpu_block import ClockDomain  # cross-block-kind reuse
 from embodied_schemas.process_node import CircuitClass
+from embodied_schemas.swapc2 import SourcedValue
 
 # ---------------------------------------------------------------------------
 # Helper enums
@@ -139,6 +140,54 @@ class CPUNoCTopology(str, Enum):
 # ---------------------------------------------------------------------------
 
 
+class InstructionEnergyScope(str, Enum):
+    """What a measured energy per instruction includes.
+
+    DYNAMIC: the energy above idle (idle power subtracted), as in Shao and
+    Brooks, ISLPED 2013.
+    PACKAGE: the whole package's energy over the run, static and uncore
+    included (e.g. Intel RAPL's package counter), divided by the instruction
+    count.
+    """
+
+    DYNAMIC = "dynamic"
+    PACKAGE = "package"
+
+
+class InstructionEnergy(BaseModel):
+    """The energy one instruction of a fabric costs on its core, with register
+    operands: fetch, decode, register file, pipeline and datapath together.
+
+    SIMD amortizes this cost over the instruction's lanes, so it is a property
+    of the core, not of the process node. The node's ``energy_per_op_pj`` is
+    the datapath alone, far below it (#29). Only a measurement on the core
+    itself sets it: a figure from another chip is not carried over.
+    """
+
+    energy_nj: SourcedValue = Field(
+        ..., description="Energy per instruction in nJ, with the observations it is quoted from"
+    )
+    fp32_lanes: int = Field(
+        ...,
+        ge=1,
+        description="FP32 lanes one instruction works on: 1 scalar, 4 for 128-bit, 8 for 256-bit",
+    )
+    scope: InstructionEnergyScope = Field(..., description="What the measured energy includes")
+
+    model_config = {"extra": "forbid"}
+
+    @model_validator(mode="after")
+    def _positive(self) -> InstructionEnergy:
+        if self.energy_nj.value <= 0:
+            raise ValueError(f"energy_nj must be > 0, got {self.energy_nj.value}")
+        return self
+
+    @property
+    def fp32_lane_energy_nj(self) -> float:
+        """The instruction's energy spread over its FP32 lanes."""
+        return self.energy_nj.value / self.fp32_lanes
+
+
 class CPUComputeFabric(BaseModel):
     """One compute fabric on a CPU core (AVX2, AVX-512, AVX-VNNI, AMX,
     NEON, SVE, SME). A single core can host multiple fabrics; carry
@@ -182,8 +231,20 @@ class CPUComputeFabric(BaseModel):
             "precision. Empty means scale linearly by bytes_per_element."
         ),
     )
+    instruction_energy: InstructionEnergy | None = Field(
+        default=None,
+        description=(
+            "Measured energy per instruction of this fabric on this core, overhead "
+            "included (#29). Unset unless the core itself was measured."
+        ),
+    )
 
     model_config = {"extra": "forbid"}
+
+    # Left out of dumps while unset, so catalog dumps are unchanged.
+    @model_serializer(mode="wrap")
+    def _omit_unset_additions(self, handler: SerializerFunctionWrapHandler):
+        return omit_if_default(self, handler, ("instruction_energy",))
 
 
 # ---------------------------------------------------------------------------
