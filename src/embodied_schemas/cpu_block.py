@@ -38,6 +38,7 @@ Future-deferred (v4+):
 
 from __future__ import annotations
 
+import math
 from enum import Enum
 from typing import Literal
 
@@ -148,10 +149,13 @@ class InstructionEnergyScope(str, Enum):
     PACKAGE: the whole package's energy over the run, static and uncore
     included (e.g. Intel RAPL's package counter), divided by the instruction
     count.
+    UNRESOLVED: read from energy counters whose domain the source does not
+    name (RAPL package, or the cores alone), so neither of the above is known.
     """
 
     DYNAMIC = "dynamic"
     PACKAGE = "package"
+    UNRESOLVED = "unresolved"
 
 
 class InstructionEnergy(BaseModel):
@@ -178,8 +182,9 @@ class InstructionEnergy(BaseModel):
 
     @model_validator(mode="after")
     def _positive(self) -> InstructionEnergy:
-        if self.energy_nj.value <= 0:
-            raise ValueError(f"energy_nj must be > 0, got {self.energy_nj.value}")
+        value = self.energy_nj.value
+        if not math.isfinite(value) or value <= 0:
+            raise ValueError(f"energy_nj must be finite and > 0, got {value}")
         return self
 
     @property

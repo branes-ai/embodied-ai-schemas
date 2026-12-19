@@ -16,28 +16,29 @@
    conditions: {table: "Table 2, Vector Op column", scope: dynamic, cores: 1, threads_per_core: 1,
    vector_bits: 512}}
 
-# --- Intel Core i7-4770 (Haswell), 3.40 GHz, one core at turbo: package energy
+# --- Intel Core i7-4770 (Haswell), 3.40 GHz, one core at turbo: RAPL,
+# domain not named by the source (scope unresolved)
 - {subject: intel_core_i7_4770, category: cpu, quantity: instruction_energy,
    variant: int_add_scalar, value: 2, unit: nj, as_of: "2016", basis: measured,
    source_id: fagan_2016_anl_cots_precision, quote: "Integer ADD (scalar) 2 1",
-   conditions: {table: "Table II", scope: package}}
+   conditions: {table: "Table II", scope: unresolved}}
 - {subject: intel_core_i7_4770, category: cpu, quantity: instruction_energy,
    variant: fp32_add_scalar, value: 4.9, unit: nj, as_of: "2016", basis: measured,
    source_id: fagan_2016_anl_cots_precision, quote: "Single ADD (scalar) 4.9 2.45",
-   conditions: {table: "Table II", scope: package}}
+   conditions: {table: "Table II", scope: unresolved}}
 - {subject: intel_core_i7_4770, category: cpu, quantity: instruction_energy,
    variant: fp64_add_scalar, value: 5, unit: nj, as_of: "2016", basis: measured,
    source_id: fagan_2016_anl_cots_precision, quote: "Double ADD (scalar) 5 2.5",
-   conditions: {table: "Table II", scope: package}}
+   conditions: {table: "Table II", scope: unresolved}}
 - {subject: intel_core_i7_4770, category: cpu, quantity: instruction_energy,
    variant: fp32_add_vector128, value: 7.5, unit: nj, as_of: "2016", basis: measured,
    source_id: fagan_2016_anl_cots_precision, quote: "128 Vector ADD (singles) 7.5 3.75",
-   conditions: {table: "Table II", scope: package, vector_bits: 128}}
+   conditions: {table: "Table II", scope: unresolved, vector_bits: 128}}
 - {subject: intel_core_i7_4770, category: cpu, quantity: instruction_energy,
    variant: fp32_add_vector256, value: 9, unit: nj, as_of: "2016", basis: measured,
    source_id: fagan_2016_anl_cots_precision, quote: "256 Vector ADD (singles) 9 4.5",
-   conditions: {table: "Table II", scope: package, vector_bits: 256}}
+   conditions: {table: "Table II", scope: unresolved, vector_bits: 256}}
 - {subject: intel_core_i7_4770, category: cpu, quantity: instruction_energy,
    variant: nop, value: 1.4, unit: nj, as_of: "2016", basis: measured,
    source_id: fagan_2016_anl_cots_precision, quote: "NOP 1.4 0.7",
-   conditions: {table: "Table II", scope: package}}
+   conditions: {table: "Table II", scope: unresolved}}

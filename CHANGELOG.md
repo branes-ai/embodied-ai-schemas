@@ -16,12 +16,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **`CPUComputeFabric.instruction_energy`** (#29, v5-C): the measured energy one instruction of a fabric costs on its core, with register operands. It covers fetch, decode, register file, pipeline and datapath together.
-  - **Shape:** `InstructionEnergy` holds `energy_nj` (a `SourcedValue` citing its observations), `fp32_lanes`, and a `scope`. The scope is `dynamic` (idle power subtracted) or `package` (RAPL-style whole-package energy). `fp32_lane_energy_nj` spreads the instruction over its lanes.
+  - **Shape:** `InstructionEnergy` holds `energy_nj` (a `SourcedValue` citing its observations), `fp32_lanes`, and a `scope`. The scope is `dynamic` (idle power subtracted), `package` (RAPL-style whole-package energy), or `unresolved` (counters whose domain the source does not name). `energy_nj` must be finite and positive. `fp32_lane_energy_nj` spreads the instruction over its lanes.
   - **Why on the core, not the process node:** SIMD amortizes the per-instruction overhead, which dwarfs the datapath energy the process nodes carry. A vector instruction costs 1.5x to 2.2x a scalar one while working on 4 to 16 lanes. So the `simd_packed` circuit class or per-extension process-node keys that #29 first proposed would model the wrong thing.
   - **Only the core's own measurement:** a figure measured on another chip is not carried over. No catalog CPU is measured yet, so the field is unset everywhere and left out of dumps. A test holds the catalog to this rule.
 - **Source database:** quantity `instruction_energy` (nJ). `observations/cpu_instruction_energy.yaml` records:
   - Shao and Brooks, ISLPED 2013, Table 2: Xeon Phi (Knights Corner), 22 nm, dynamic energy. Scalar 0.45 nJ and 512-bit vector 1.00 nJ.
-  - Fagan et al., Argonne ANL/MCS-P6040-0816 (2016), Table II: Core i7-4770 (Haswell), RAPL package energy. Scalar FP32 add 4.9 nJ, 128-bit 7.5 nJ, 256-bit 9 nJ, NOP 1.4 nJ, and the integer and FP64 adds.
+  - Fagan et al., Argonne ANL/MCS-P6040-0816 (2016), Table II: Core i7-4770 (Haswell), RAPL with the domain unnamed, so the scope is `unresolved`. Scalar FP32 add 4.9 nJ, 128-bit 7.5 nJ, 256-bit 9 nJ, NOP 1.4 nJ, and the integer and FP64 adds.
 
 ## [0.68.0] - 2026-12-18
 

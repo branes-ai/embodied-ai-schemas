@@ -72,9 +72,10 @@ def test_observations_hold_the_table_figures(db: SourceDB, key: str, value: floa
 
 
 def test_scope_is_recorded_per_source(db: SourceDB) -> None:
-    # Shao and Brooks subtract idle power; Fagan et al. report RAPL package energy.
+    # Shao and Brooks subtract idle power; Fagan et al. read RAPL without naming
+    # the domain (package or cores), so their scope is unresolved.
     for key, _ in TABLE_FIGURES:
-        expected = "dynamic" if key.endswith(KNC) else "package"
+        expected = "dynamic" if key.endswith(KNC) else "unresolved"
         assert db.observations[key].conditions["scope"] == expected, key
 
 
@@ -98,7 +99,7 @@ def test_lane_energy_spreads_the_instruction() -> None:
     assert _energy(1.0, 16).fp32_lane_energy_nj == pytest.approx(0.0625)
 
 
-@pytest.mark.parametrize("value", [0.0, -1.0])
+@pytest.mark.parametrize("value", [0.0, -1.0, float("nan"), float("inf")])
 def test_energy_must_be_positive(value: float) -> None:
     with pytest.raises(ValidationError):
         _energy(value)

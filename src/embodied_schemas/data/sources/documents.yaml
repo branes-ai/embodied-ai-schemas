@@ -776,6 +776,7 @@
   accessed: "2026-12-19"
   notes: >-
     Table II, "Measured EPI". Intel Core i7-4770 (Haswell, 3.40 GHz), one core
-    at Turbo Boost, the others at the minimum P-state; measured with RAPL. The
-    paper does not say idle power is subtracted, so the figures are taken as
-    package energy per instruction.
+    at Turbo Boost, the others at the minimum P-state; "We employed RAPL to
+    measure the energy per instruction (EPI)". The paper names no RAPL domain
+    (package or cores) and does not say idle power is subtracted, so the
+    figures' scope is unresolved.
