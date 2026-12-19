@@ -50,20 +50,53 @@ def test_stated_figures_match_the_source_db(products, db, chip):
     assert cpu.memory.memory_bus_bits == _obs(db, chip, "memory_bus_width")
 
 
-@pytest.mark.parametrize(
-    "chip, ops_per_core",
-    [(IMX93, {"fp32": 8, "int8": 32}), (IMX8MP, {"fp32": 4, "int8": 8})],
-)
-def test_cpu_peak_is_its_own(products, db, chip, ops_per_core):
-    """The CPU block's peak is cores x ops x the stated clock, not the NPU's TOPS."""
+OPS_PER_CORE = {
+    IMX93: {"fp64": 4, "fp32": 8, "int8": 32},
+    IMX8MP: {"fp64": 2, "fp32": 4, "int8": 8},
+}
+
+
+@pytest.mark.parametrize("chip", [IMX93, IMX8MP])
+def test_cpu_peak_is_its_own(products, db, chip):
+    """The CPU block's peak is cores x the fabric's ops per clock x the stated
+    clock, not the NPU's TOPS."""
     cp = products[chip]
     cpu = cp.dies[0].blocks[0]
+    (fabric,) = cpu.core_clusters[0].compute_fabrics
+    rates = fabric.ops_per_core_per_clock
+    assert rates == OPS_PER_CORE[chip]
     hz = _obs(db, chip, "frequency", "cpu_max") * 1e6
     peak = cp.performance_by_aggregation
     assert chip not in peak.headline_fallback
-    for precision, ops in ops_per_core.items():
+    for precision, ops in rates.items():
         assert peak.max[precision] == pytest.approx(cpu.total_effective_cores * ops * hz)
     assert cp.performance.fp32_tflops == pytest.approx(peak.max["fp32"] / 1e12)
+
+
+@pytest.mark.parametrize("chip", [IMX93, IMX8MP])
+def test_caches_match_the_source_db(products, db, chip):
+    cpu = products[chip].dies[0].blocks[0]
+    cluster = cpu.core_clusters[0]
+    assert cluster.l1_kib_per_core == _obs(db, chip, "cache_capacity", "l1d_per_core")
+    if chip == IMX93:
+        assert cluster.l2_kib_per_core == _obs(db, chip, "cache_capacity", "l2_per_core")
+        assert cpu.memory.l3_total_kib == _obs(db, chip, "cache_capacity", "l3")
+    else:
+        assert cluster.l2_kib_shared == _obs(db, chip, "cache_capacity", "l2")
+
+
+@pytest.mark.parametrize("chip", [IMX93, IMX8MP])
+def test_bandwidth_is_bus_width_times_data_rate(products, db, chip):
+    memory = products[chip].dies[0].blocks[0].memory
+    rate = _obs(db, chip, "memory_data_rate", "max")
+    assert memory.memory_bandwidth_gbps == pytest.approx(
+        memory.memory_bus_bits * rate / 8 / 1000, rel=1e-3
+    )
+
+
+def test_imx93_controller_count(products, db):
+    memory = products[IMX93].dies[0].blocks[0].memory
+    assert memory.memory_controllers == _obs(db, IMX93, "memory_controllers")
 
 
 def test_imx93_headline_is_its_npu(products, db):

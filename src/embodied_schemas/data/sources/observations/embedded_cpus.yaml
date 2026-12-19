@@ -58,6 +58,22 @@
 - {subject: nxp_imx93, category: cpu, quantity: memory_bus_width, value: 16, unit: bits,
    as_of: "2026-07-23", basis: datasheet, source_id: nxp_imx93_datasheet,
    quote: "Bus Width 16-bit"}
+- {subject: nxp_imx93, category: cpu, quantity: cache_capacity, variant: l1d_per_core,
+   value: 32, unit: kib, as_of: "2026-07-23", basis: datasheet,
+   source_id: nxp_imx93_datasheet, quote: "32 KB L1 Data Cache"}
+- {subject: nxp_imx93, category: cpu, quantity: cache_capacity, variant: l2_per_core,
+   value: 64, unit: kib, as_of: "2026-07-23", basis: datasheet,
+   source_id: nxp_imx93_datasheet, quote: "64 KB per-core L2 cache"}
+- {subject: nxp_imx93, category: cpu, quantity: cache_capacity, variant: l3, value: 256,
+   unit: kib, as_of: "2026-07-23", basis: datasheet, source_id: nxp_imx93_datasheet,
+   quote: "256 KB cluster L3 cache"}
+- {subject: nxp_imx93, category: cpu, quantity: memory_controllers, value: 1, unit: count,
+   as_of: "2026-07-23", basis: datasheet, source_id: nxp_imx93_datasheet,
+   quote: "Number of Controllers 1"}
+- {subject: nxp_imx93, category: cpu, quantity: memory_data_rate, variant: max, value: 3733,
+   unit: mt_per_s, as_of: "2026-07-23", basis: datasheet, source_id: nxp_imx93_datasheet,
+   quote: "Overdrive mode 3733 MT/s",
+   notes: "Table 34; 3200 MT/s on the 9 x 9 mm package."}
 - {subject: nxp_imx93, category: cpu, quantity: memory_capacity, variant: max, value: 2,
    unit: gb, as_of: "2026-07-23", basis: datasheet, source_id: nxp_imx93_datasheet,
    quote: "Supports up to 2 Gbyte DDR memory space"}
@@ -81,3 +97,13 @@
 - {subject: nxp_imx8m_plus, category: cpu, quantity: memory_bus_width, value: 32, unit: bits,
    as_of: "2026-12-19", basis: datasheet, source_id: nxp_imx8mplus_product_page,
    quote: "32-bit DDR4 and LPDDR4 up to 4.0GT/s"}
+- {subject: nxp_imx8m_plus, category: cpu, quantity: memory_data_rate, variant: max,
+   value: 4000, unit: mt_per_s, as_of: "2026-12-19", basis: datasheet,
+   source_id: nxp_imx8mplus_product_page, quote: "32-bit DDR4 and LPDDR4 up to 4.0GT/s",
+   notes: "4.0 GT/s is 4000 MT/s."}
+- {subject: nxp_imx8m_plus, category: cpu, quantity: cache_capacity, variant: l1d_per_core,
+   value: 32, unit: kib, as_of: "2021", basis: datasheet,
+   source_id: nxp_imx8mplus_fact_sheet, quote: "32 KB D-cache"}
+- {subject: nxp_imx8m_plus, category: cpu, quantity: cache_capacity, variant: l2, value: 512,
+   unit: kib, as_of: "2021", basis: datasheet, source_id: nxp_imx8mplus_fact_sheet,
+   quote: "512 KB L2 Cache (ECC)"}

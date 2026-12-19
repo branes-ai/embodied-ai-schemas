@@ -31,7 +31,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **Corrections against the legacy figures:**
     - the i.MX 93's L2 was 256 KB, which is its L3;
     - the i.MX 8M Plus's L2 was 1 MB, where the fact sheet states 512 KB.
-  - **Source data:** the stated figures are observations in `observations/embedded_cpus.yaml`, and `tests/test_compute_product_nxp_imx.py` holds the chips to them. The catalog's CPU count pins move to 16.
+  - **Source data:** the stated figures (cores, clocks, caches, memory bus width, data rate and controllers, NPU figures) are observations in `observations/embedded_cpus.yaml`. `tests/test_compute_product_nxp_imx.py` holds the chips to them, including each memory bandwidth as bus width times data rate. The catalog's CPU count pins move to 16.
+- **Source database:** quantities `cache_capacity` (KiB), `memory_data_rate` (MT/s) and `memory_controllers` (count).
 
 ## [0.69.0] - 2026-12-19
 

@@ -100,6 +100,9 @@ QUANTITY_UNITS: dict[str, str] = {
     "signal_count": "count",
     "instruction_energy": "nj",
     "part_count": "count",
+    "cache_capacity": "kib",
+    "memory_data_rate": "mt_per_s",
+    "memory_controllers": "count",
 }
 
 
@@ -134,6 +137,9 @@ QUANTITY_BOUNDS: dict[str, tuple[str, float]] = {
     "signal_count": ("gt", 0.0),
     "instruction_energy": ("gt", 0.0),
     "part_count": ("gt", 0.0),
+    "cache_capacity": ("gt", 0.0),
+    "memory_data_rate": ("gt", 0.0),
+    "memory_controllers": ("gt", 0.0),
     "memory_capacity": ("gt", 0.0),
     "memory_bandwidth": ("gt", 0.0),
     "memory_bus_width": ("gt", 0.0),
