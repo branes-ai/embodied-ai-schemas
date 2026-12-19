@@ -1,0 +1,19 @@
+# Sunlord MWSA0402S-R22MT 0.22 uH power inductor.
+# On the BeagleY-AI (#189 board glue).
+
+id: sunlord_mwsa0402s_r22mt
+name: Sunlord MWSA0402S-R22MT 0.22 uH power inductor
+category: inductor
+vendor: sunlord
+part_number: MWSA0402S-R22MT
+mount: smt
+dimensions_mm:
+  length_mm: 4.2
+  width_mm: 4.4
+  height_mm: 1.8
+  basis: datasheet
+  confidence: theoretical
+  source: 'BeagleY-AI Rev A BOM (design/BeagleY-AI_Rev A_BOM_240426.xlsx, github.com/beagleboard/beagley-ai, read 2026-12-19): description ''4.2*4.4*1.8mm'''
+source: 'BeagleY-AI Rev A BOM (design/BeagleY-AI_Rev A_BOM_240426.xlsx, github.com/beagleboard/beagley-ai, read 2026-12-19): ''SMD Inductor;0.22uH-20%-6.6mR-10A-8.2A-4.2*4.4*1.8mm'''
+last_updated: '2026-12-19'
+notes: 'mass_g and cost are not set: no source found states them.'

@@ -1,0 +1,24 @@
+# TI TPS65941213-Q1 PMIC (5 buck, 4 LDO).
+# On the BeagleBone AI-64 (#189 board glue).
+
+id: ti_tps65941213rwerq1
+name: TI TPS65941213-Q1 PMIC (5 buck, 4 LDO)
+category: pmic
+vendor: ti
+part_number: TPS65941213RWERQ1
+package: 'VQFN-56 (RWE)'
+mount: smt
+pin_count: 56
+dimensions_mm:
+  length_mm: 8.0
+  width_mm: 8.0
+  height_mm: 0.9
+  basis: derived
+  confidence: theoretical
+  source: 'BeagleBone AI-64 Rev B1 BOM (hw/BeagleBone_AI-64_Rev_B1_BOM_220602.csv, github.com/beagleboard/beaglebone-ai-64, read 2026-12-19): footprint ''vqfn56_0d5_8x8x0_9mm'''
+converter:
+  input_voltage_v: [2.8, 5.5]
+  output_rails: 9
+source: 'BeagleBone AI-64 Rev B1 BOM (hw/BeagleBone_AI-64_Rev_B1_BOM_220602.csv, github.com/beagleboard/beaglebone-ai-64, read 2026-12-19): ''SMD IC PMIC;Automotive,2.8V to 5.5V,5 buck & 4 LDO;VQFNP (56)'''
+last_updated: '2026-12-19'
+notes: 'Body from the board vendor''s PCB footprint name, not the part vendor''s drawing. mass_g and cost are not set: no source found states them.'

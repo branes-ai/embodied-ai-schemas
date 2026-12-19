@@ -1,0 +1,21 @@
+# TI TPS22965 6 A load switch.
+# On the BeagleBone AI-64 (#189 board glue).
+
+id: ti_tps22965dsgr
+name: TI TPS22965 6 A load switch
+category: other
+vendor: ti
+part_number: TPS22965DSGR
+package: 'WSON-8 (DSG)'
+mount: smt
+pin_count: 8
+dimensions_mm:
+  length_mm: 2.0
+  width_mm: 2.0
+  height_mm: 0.8
+  basis: derived
+  confidence: theoretical
+  source: 'BeagleBone AI-64 Rev B1 BOM (hw/BeagleBone_AI-64_Rev_B1_BOM_220602.csv, github.com/beagleboard/beaglebone-ai-64, read 2026-12-19): footprint ''WSON8_0D5_2X2X0_8MM'''
+source: 'BeagleBone AI-64 Rev B1 BOM (hw/BeagleBone_AI-64_Rev_B1_BOM_220602.csv, github.com/beagleboard/beaglebone-ai-64, read 2026-12-19): ''SMD IC PMIC;LOAD-SWITCH-6A-8WSON'''
+last_updated: '2026-12-19'
+notes: 'Body from the board vendor''s PCB footprint name, not the part vendor''s drawing. mass_g and cost are not set: no source found states them.'

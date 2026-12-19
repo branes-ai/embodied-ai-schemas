@@ -1,0 +1,143 @@
+# BeagleY-AI (Rev A): TI AM67A single-board computer, open hardware.
+#
+# The board's glue is listed from BeagleBoard.org's published BOM, as for the
+# BeagleBone AI-64 (branes-ai/embodied-ai-schemas#189, graphs#417 G2).
+
+id: beagleboard_beagley_ai
+name: BeagleY-AI
+vendor: beagleboard
+kind: board
+packaging:
+  kind: board
+lifecycle: production
+dies: []
+contains:
+- id: ti_am67a
+  role: compute
+performance:                            # headline, as the contained SoC
+  int8_tops: 4.0
+  bf16_tflops: 0.0
+  fp32_tflops: 0.0224
+market:
+  target_market: embodied
+  product_family: BeagleY
+  model_tier: entry
+  is_available: true
+  target_applications:
+  - robotics
+  - industrial
+memory:
+  memory_gb: 4.0                         # stated: 'RAM 4GB LPDDR4 (x32)'
+  memory_type: LPDDR4
+board:
+  pcb:
+    outline_mm:
+      length_mm: 85.0
+      width_mm: 56.0
+      height_mm: 1.6
+      basis: datasheet
+      confidence: theoretical
+      source: 'BeagleY-AI Rev A BOM (design/BeagleY-AI_Rev A_BOM_240426.xlsx, github.com/beagleboard/beagley-ai, read 2026-12-19): PCB line ''56*85*1.6mm-Immersion Gold-FR4'', ''14 Layers'''
+      observations:
+      - beagleboard_beagley_ai.length.pcb@beagleboard_beagley_ai_rev_a_bom
+      - beagleboard_beagley_ai.width.pcb@beagleboard_beagley_ai_rev_a_bom
+      - beagleboard_beagley_ai.height.pcb@beagleboard_beagley_ai_rev_a_bom
+    layers:
+      value: 14
+      basis: datasheet
+      confidence: theoretical
+      source: 'BeagleY-AI Rev A BOM (design/BeagleY-AI_Rev A_BOM_240426.xlsx, github.com/beagleboard/beagley-ai, read 2026-12-19): PCB line ''PCB;BeagleY- AI_Rev A-Black Soldermask,White Silkscreen-14 Layers'''
+    material: fr4
+  components:
+  - component_id: generic_resistor_0402
+    count: 23
+  - component_id: generic_resistor_0805
+    count: 4
+    notes: 'R122, R14, R324, R325'
+  - component_id: generic_resistor_0201
+    count: 233
+  - component_id: generic_capacitor_0402
+    count: 65
+  - component_id: generic_capacitor_0603
+    count: 33
+  - component_id: generic_capacitor_0805
+    count: 18
+  - component_id: generic_capacitor_1206
+    count: 7
+    notes: 'C15, C235, C237, C331, C360, C361, C93'
+  - component_id: generic_capacitor_0201
+    count: 220
+  - component_id: generic_capacitor_1210
+    count: 2
+    notes: 'C14, C22'
+  - component_id: xiangyee_ca45_c010k157t
+    count: 2
+    role: bulk capacitor
+    notes: 'C402, C404'
+  - component_id: codaca_cstb252012h_r47m
+    count: 3
+    role: power inductor
+    notes: 'L11, L12, L8'
+  - component_id: codaca_cseb0420h_r11m
+    count: 1
+    role: power inductor
+    notes: 'L10'
+  - component_id: sunlord_mwsa0402s_r22mt
+    count: 1
+    role: power inductor
+    notes: 'L1'
+  - component_id: murata_blm18pg121sn1d
+    count: 12
+    role: ferrite bead
+    notes: 'FB17, FB18, FB22, FB24, FB27, FB30, FB31, FB32, FB33, FB34, FB35, FB37'
+  - component_id: murata_blm15pd121sn1d
+    count: 20
+    role: ferrite bead
+  - component_id: murata_dlw21sn900hq2l
+    count: 13
+    role: common-mode choke
+  - component_id: sunlord_sdmm0806h_2_900t
+    count: 6
+    role: common-mode filter
+    notes: 'L13, L14, L15, L16, L2, L3'
+  - component_id: murata_nfm18hc106d0g3l
+    count: 8
+    role: feed-through capacitor
+    notes: 'C140, C156, C319, C320, C358, C364, C400, C401'
+  - component_id: murata_nfm15hc105d0g3d
+    count: 42
+    role: feed-through capacitor
+  - component_id: ti_tps2561drcr
+    count: 1
+    role: power switch
+    notes: 'U11'
+  - component_id: ti_tps22918dbvr
+    count: 1
+    role: load switch
+    notes: 'U1'
+  - component_id: ti_tps62a06drlr
+    count: 1
+    role: step-down converter
+    notes: 'U3'
+  - component_id: ti_tps62872qwrxsrq1
+    count: 1
+    role: step-down converter
+    notes: 'U13'
+  - component_id: ti_tps74801drcrm3
+    count: 2
+    role: LDO
+    notes: 'U18, U8'
+  - component_id: ti_tps6521910rsmr
+    count: 1
+    role: PMIC
+    notes: 'U14'
+datasheet_url: https://docs.beagleboard.org/boards/beagley/ai/01-introduction.html
+product_url: https://www.beagleboard.org/boards/beagley-ai
+last_updated: '2026-12-19'
+notes: 'BeagleY-AI around the TI AM67A (4 GB LPDDR4 x32). The BOM names the SoC as TI XJ722S5AAMW
+  (J722S silicon, FCBGA594 18 x 18 mm); BeagleBoard.org''s documentation calls it the AM67A. The
+  components list is the board''s power tree and passives from BeagleBoard.org''s open-hardware BOM
+  (Rev A, 2024-04-26), 720 of its 806 parts: a TPS6521910 PMIC (3 DC-DC and 4 LDO),
+  a TPS62872-Q1 12 A buck, a TPS62A06 6 A buck, two TPS74801 LDOs, two power switches, five power
+  inductors, the filters and the resistors and capacitors counted by size. No source found states
+  the board''s mass or its parts'' masses.'

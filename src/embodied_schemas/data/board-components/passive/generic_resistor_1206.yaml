@@ -1,0 +1,9 @@
+# Generic 1206 chip resistor.
+
+id: generic_resistor_1206
+name: 1206 chip resistor
+category: passive
+package: '1206'
+source: 'EIA 1206 chip size; seen on the BeagleBone AI-64 Rev B1 BOM (#189)'
+last_updated: '2026-12-19'
+notes: 'A generic part: one passive of this size. dimensions_mm, mass_g and cost are not set: no source found states them.'

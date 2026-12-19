@@ -1,0 +1,98 @@
+# Texas Instruments AM67A: quad Cortex-A53 vision SoC, 4 TOPS (2x C7x + MMA).
+#
+# CPU block only (D1, decided 2026-12-13): the GPU and the two C7x/MMA deep
+# learning accelerators are not modeled; their 4 TOPS is the stated headline.
+# Added as the SoC of the BeagleY-AI board (#189).
+
+id: ti_am67a
+name: Texas Instruments AM67A
+vendor: ti
+kind: chip
+packaging:
+  kind: monolithic
+  num_dies: 1
+
+lifecycle: production
+
+dies:
+- die_id: am67a_die
+  die_role: compute
+  process_node_id: tsmc_n16      # stated '16-nm FinFET technology'; only TSMC sells a node by that name
+  blocks:
+  - kind: cpu
+    total_effective_cores: 4            # stated: 'Quad-core Cortex-A53 cluster'
+    simd_width_lanes: 4                 # NEON 128-bit = 4 FP32 lanes
+    multi_precision_alu:
+    - fp64
+    - fp32
+    - int8
+    core_clusters:
+    - cluster_kind: homogeneous
+      num_cores: 4
+      smt_threads: 1
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: neon
+        circuit_class: balanced_logic
+        ops_per_core_per_clock:
+          fp64: 2                       # estimate: 64-bit NEON datapath = 1 lane x FMA 2
+          fp32: 4                       # estimate: 64-bit NEON datapath = 2 lanes x FMA 2
+          int8: 8                       # estimate: 64-bit MLA, no dot product (Armv8.0)
+        energy_per_flop_fp32_pj: 4.0    # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.5
+      l1_kib_per_core: 32               # stated: 'Each A53 core has 32KB L1 DCache'
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 512                # stated: '512KB L2 shared cache'
+    memory:
+      memory_type: lpddr4               # stated: 'Supports LPDDR4 memory types'
+      memory_size_gb: 4.0               # as fitted on the BeagleY-AI (4 GB LPDDR4 x32)
+      memory_bus_bits: 32               # stated: '32-bit data bus with inline ECC'
+      memory_bandwidth_gbps: 16.0       # derived: 32 bit x 4000 MT/s (stated 'up to 4000MT/s')
+      memory_controllers: 1             # estimate
+      l3_present: false
+      coherence_protocol: snoopy_moesi  # estimate
+    noc:
+      topology: ring                    # estimate: a 4-core cluster; no fabric is published
+      bisection_bandwidth_gbps: 32.0    # estimate
+      unit_count: 4
+      flit_size_bytes: 16
+      hop_latency_ns: 2.0
+      pj_per_flit_per_hop: 2.0
+    simd_efficiency_by_op_kind:
+      elementwise: 0.80
+      matrix: 0.60
+      default: 0.50
+    min_occupancy: 0.5
+    max_concurrent_threads: 4
+    wave_quantization: 1
+  interconnects: []
+
+performance:
+  fp32_tflops: 0.0224                   # estimate: 4 cores x 4 x 1.4e9 (CPU only)
+  bf16_tflops: 0.0                      # no BF16 arithmetic (Armv8.0-A)
+  int8_tops: 4.0                        # stated: 'Two Deep Learning Accelerators (up to 4 TOPS total)'
+
+market:
+  target_market: embedded
+  product_family: AM6x
+  model_tier: entry
+  is_available: true
+
+confidence: theoretical
+notes: >
+  CPU block only (D1, decided 2026-12-13): the 3D GPU and the two deep
+  learning accelerators (C7x 256-bit vector DSP with a 2 TOPS MMA each, up to
+  1.0 GHz) are not modeled; the 4 TOPS headline is TI's stated figure, not a
+  sum over modeled blocks. Stated on TI's product page: four Cortex-A53 at up
+  to 1.4 GHz, 32 KB L1D per core, 512 KB shared L2, LPDDR4 32-bit at up to
+  4000 MT/s, 16-nm FinFET, 18 mm x 18 mm package at 0.65 mm pitch. The
+  per-core NEON throughput is an estimate. The process node maps to
+  tsmc_n16 because TSMC is the only foundry selling a node named 16 nm
+  FinFET; TI does not name its foundry.
+datasheet_url: https://www.ti.com/lit/ds/symlink/am67a.pdf
+product_url: https://www.ti.com/product/AM67A
+last_updated: '2026-12-19'

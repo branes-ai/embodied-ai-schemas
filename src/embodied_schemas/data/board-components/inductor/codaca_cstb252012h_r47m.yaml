@@ -1,0 +1,13 @@
+# Codaca CSTB252012H-R47M 0.47 uH power inductor.
+# On the BeagleY-AI (#189 board glue).
+
+id: codaca_cstb252012h_r47m
+name: Codaca CSTB252012H-R47M 0.47 uH power inductor
+category: inductor
+vendor: codaca
+part_number: CSTB252012H-R47M
+package: '2520'
+mount: smt
+source: 'BeagleY-AI Rev A BOM (design/BeagleY-AI_Rev A_BOM_240426.xlsx, github.com/beagleboard/beagley-ai, read 2026-12-19): ''SMD Inductor 0.47uH-20%-0.0215R-5.0A;2P-2520'''
+last_updated: '2026-12-19'
+notes: 'dimensions_mm, mass_g and cost are not set: no source found states them.'

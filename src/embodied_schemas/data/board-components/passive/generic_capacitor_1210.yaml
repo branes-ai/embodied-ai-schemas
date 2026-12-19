@@ -1,0 +1,9 @@
+# Generic 1210 ceramic capacitor.
+
+id: generic_capacitor_1210
+name: 1210 ceramic capacitor
+category: passive
+package: '1210'
+source: 'EIA 1210 chip size; seen on the BeagleBone AI-64 Rev B1 BOM (#189)'
+last_updated: '2026-12-19'
+notes: 'A generic part: one passive of this size. dimensions_mm, mass_g and cost are not set: no source found states them.'
