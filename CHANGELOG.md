@@ -11,6 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Session log** `docs/sessions/2026-12-18-kpu-package-swapc2.md`, for 2026-12-16 to 12-18. It covers the KPU package work (#177, #181 to #184), the observation links (#178, #179), the rename docs (#185) and graphs#417, along with the sourcing decisions and what is still open.
 
+## [0.68.0] - 2026-12-18
+
+### Added
+
+- **A pipeline divides the machine among its stages** (`PipelineStage.share`, `PipelineEntry.reserved_share`). A stage's `share` is the fraction of its period its compute may take on a machine that runs the whole pipeline, and `budget_ms` (computed) is share × `deadline_ms`. A stage at share s keeps the machine busy s of the time at any rate, so the shares and `reserved_share` (what the pipeline does not list: capture, ISP, feature detection, the OS) add up to at most 1. A pipeline either gives every stage a share or none. embodied-ai-workloads' summary figures read the shares to rank machines by the largest problem each holds within its stage's budget, not the whole period, since an operator does not run alone (branes-ai/embodied-ai-workloads#72).
+- **The ISR pipeline's shares** (`isr_quadrotor`), initial estimates, not measurements: detection 30%, VIO 15%, control 10%, IMU, tracking and mapping 5% each, and 20% reserved for the front end and the OS, which leaves 10% unallocated.
+
 ## [0.67.1] - 2026-12-18
 
 ### Changed

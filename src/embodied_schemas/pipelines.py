@@ -13,6 +13,8 @@ stage's stand-alone runs, or measured with all stages running at once (``Pipelin
 The derived numbers are computed, not stored, so they cannot disagree with the inputs:
 
 - a stage's deadline is its period, 1000 / rate ms, and it meets it when its p99 is within it;
+- a stage's budget is its share of that period, share x deadline ms: on a machine that runs
+  the whole pipeline, the time its compute may take each period;
 - its compute time per second is its mean latency times its rate, in ms per second;
 - its power at the mission rate is its energy per update above idle times its rate, in W.
 """
@@ -107,6 +109,16 @@ class PipelineStage(BaseModel):
         "a run is the stage's when its parameters include these",
     )
     size: str | None = Field(default=None, description="The stage's size in words")
+    share: float | None = Field(
+        default=None,
+        gt=0,
+        le=1,
+        allow_inf_nan=False,
+        description="The fraction of the stage's period its compute may take on a machine "
+        "that runs the whole pipeline, the rest going to the other stages: its budget is "
+        "share x deadline_ms. A stage at share s keeps the machine busy s of the time, at "
+        "any rate. None when the pipeline does not divide the machine",
+    )
     note: str | None = Field(
         default=None, description="Where a stage not measured yet will come from, or other notes"
     )
@@ -143,6 +155,13 @@ class PipelineStage(BaseModel):
         """The stage's deadline, its period at rate_hz, in ms."""
         return _deadline_ms(self.rate_hz)
 
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def budget_ms(self) -> float | None:
+        """The stage's share of its period, in ms; None without a share or a rate_hz."""
+        d = self.deadline_ms
+        return None if d is None or self.share is None else self.share * d
+
 
 def _unique_keys(keys: list[str], what: str) -> None:
     dup = sorted({k for k in keys if keys.count(k) > 1})
@@ -160,6 +179,15 @@ class PipelineEntry(BaseModel):
         default=None, description="The platform it flies or drives: quadrotor"
     )
     stages: list[PipelineStage] = Field(..., min_length=1, description="The stages, in order")
+    reserved_share: float | None = Field(
+        default=None,
+        ge=0,
+        lt=1,
+        allow_inf_nan=False,
+        description="The fraction of the machine kept for what the pipeline does not list "
+        "(image capture, ISP, feature detection, the operating system); with the stages' "
+        "shares it adds up to at most 1",
+    )
     references: list[str] = Field(
         default_factory=list, description="Where the pipeline is defined or discussed (URLs)"
     )
@@ -170,6 +198,22 @@ class PipelineEntry(BaseModel):
     @model_validator(mode="after")
     def _check(self) -> "PipelineEntry":
         _unique_keys([s.key for s in self.stages], f"pipeline {self.id!r}")
+        shares = [s.share for s in self.stages if s.share is not None]
+        if self.reserved_share is not None and not shares:
+            raise ValueError(f"pipeline {self.id!r}: reserved_share without stage shares")
+        if shares:
+            bare = [s.key for s in self.stages if s.share is None]
+            if bare:
+                raise ValueError(
+                    f"pipeline {self.id!r} divides the machine, so every stage needs a share; "
+                    f"{', '.join(bare)} has none"
+                )
+            total = sum(shares) + (self.reserved_share or 0.0)
+            if total > 1.0 + 1e-9:
+                raise ValueError(
+                    f"pipeline {self.id!r}: the shares and reserved_share add up to "
+                    f"{total:.3g}, more than the whole machine"
+                )
         return self
 
     def stage(self, key: str) -> PipelineStage:

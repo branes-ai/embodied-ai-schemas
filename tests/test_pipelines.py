@@ -114,6 +114,60 @@ def test_a_stage_deadline_is_its_period(isr):
         isr.stage("lidar")
 
 
+def test_the_isr_stages_share_the_machine(isr):
+    """Each stage's share of its period, and what is kept for the unlisted front end."""
+    got = {s.key: s.share for s in isr.stages}
+    assert got == {
+        "imu": 0.05,
+        "vio": 0.15,
+        "detect": 0.3,
+        "track": 0.05,
+        "map": 0.05,
+        "control": 0.1,
+    }
+    assert isr.reserved_share == 0.2
+    assert sum(got.values()) + isr.reserved_share <= 1.0
+
+
+def test_a_stage_budget_is_its_share_of_the_period(isr):
+    assert isr.stage("imu").budget_ms == pytest.approx(0.25)  # 5% of 5 ms
+    assert isr.stage("control").budget_ms == pytest.approx(1.0)  # 10% of 10 ms
+    assert isr.stage("detect").budget_ms is None  # a rate range has no single period
+    assert PipelineStage(key="x", name="X", rate_hz=10, coverage="planned").budget_ms is None
+
+
+def _entry(shares, reserved=None):
+    return PipelineEntry(
+        id="p",
+        name="P",
+        reserved_share=reserved,
+        stages=[
+            PipelineStage(key=f"s{i}", name="S", rate_hz=10, coverage="planned", share=sh)
+            for i, sh in enumerate(shares)
+        ],
+    )
+
+
+def test_the_shares_add_up_to_at_most_the_machine():
+    assert _entry([0.5, 0.3], reserved=0.2).reserved_share == 0.2
+    with pytest.raises(ValidationError, match="add up to 1.1, more than the whole machine"):
+        _entry([0.5, 0.4], reserved=0.2)
+
+
+def test_a_divided_machine_gives_every_stage_a_share():
+    assert _entry([None, None]).reserved_share is None  # no shares at all is fine
+    with pytest.raises(ValidationError, match="every stage needs a share; s1 has none"):
+        _entry([0.5, None])
+    with pytest.raises(ValidationError, match="reserved_share without stage shares"):
+        _entry([None], reserved=0.2)
+
+
+@pytest.mark.parametrize("share", [0.0, -0.1, 1.5, math.inf])
+def test_a_share_is_a_fraction_above_zero(share):
+    with pytest.raises(ValidationError):
+        PipelineStage(key="x", name="X", rate_hz=10, coverage="planned", share=share)
+
+
 # Definition rules
 
 
