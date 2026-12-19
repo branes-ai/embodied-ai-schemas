@@ -137,8 +137,8 @@ def test_catalog_has_15_total_products(all_products):
     expected_subset = {
         "kpu": 20,
         "gpu": 10,
-        "cpu": 16,
-    }  # + Jetson TX2 (S3): 10 GPU; AM67A (#189); i.MX 93 / 8M Plus (#4)
+        "cpu": 17,
+    }  # + Jetson TX2 (S3): 10 GPU; AM67A (#189); i.MX 93 / 8M Plus, STM32H743 (#4)
     for kind, count in expected_subset.items():
         assert (
             counts_by_kind.get(kind, 0) == count

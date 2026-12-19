@@ -12,10 +12,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Session log** `docs/sessions/2026-12-19-instruction-energy-board-glue.md`, for 2026-12-19. It covers the issue triage, #188, #191 (instruction energy, part of #29) and #192 (board glue, #189), the decisions behind them, and what is still open.
 - **Session log** `docs/sessions/2026-12-18-kpu-package-swapc2.md`, for 2026-12-16 to 12-18. It covers the KPU package work (#177, #181 to #184), the observation links (#178, #179), the rename docs (#185) and graphs#417, along with the sourcing decisions and what is still open.
 
-## [0.69.1] - 2026-12-19
+## [0.70.0] - 2026-12-19
+
+### Changed
+
+- **A CPU's external memory is optional** (#4). Microcontrollers run from on-chip SRAM, so `CPUMemorySubsystem` failed to describe them.
+  - **External memory:** `memory_type`, `memory_size_gb`, `memory_bus_bits`, `memory_bandwidth_gbps` and `memory_controllers` are now `None` by default. They are set together or not at all.
+  - **On-chip SRAM:** a new `on_chip_sram_kib` field. A CPU with no external memory must state it.
+  - **Helper and dumps:** `has_external_memory` says which kind of chip it is. Unset fields are left out of dumps, so the catalog's existing CPUs dump as before.
+  - **Downstream:** code that reads these fields from any CPU block must allow `None`. graphs' `cpu_yaml_loader` loads CPUs by id and multiplies `memory_bandwidth_gbps` and `memory_size_gb`, so it would fail on `stmicro_stm32h743` until it handles `None`.
+- **`L2Layout.NONE`**, for a core with no L2 (the Cortex-M7 has L1 and TCM only). `shared_global` had been the only layout that allowed zero L2, and it claims the L2 lives elsewhere.
 
 ### Added
 
+- **`stmicro_stm32h743`**, the catalog's first microcontroller (#4), from ST's datasheet DS12110 Rev 11.
+  - **Stated:** one Cortex-M7 with a double-precision FPU at 480 MHz, and 16 KB L1D.
+  - **On-chip SRAM:** 1060 KB, the sum of 192 KB TCM, 864 KB user SRAM and 4 KB backup SRAM.
+  - **Not modeled:** no external memory and no L2.
+  - **Estimated:** the per-clock throughput and the on-die fabric.
+  - **Legacy entry:** it was named "STM32H7 Dual-Core", but the H743 is single-core.
 - **NXP i.MX 93 and i.MX 8M Plus as `ComputeProduct` chips** (#4, the first batch of the legacy CPU migration). Both carry a CPU block only (D1), whose own `theoretical_performance` keeps the NPU's INT8 headline off the CPU block. The legacy entries in `data/cpus/nxp/` stay for now.
   - **`nxp_imx93`**, from NXP's datasheet IMX93CEC Rev. 8. Stated:
     - two Cortex-A55 at 1.7 GHz;
@@ -31,8 +46,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **Corrections against the legacy figures:**
     - the i.MX 93's L2 was 256 KB, which is its L3;
     - the i.MX 8M Plus's L2 was 1 MB, where the fact sheet states 512 KB.
-  - **Source data:** the stated figures (cores, clocks, caches, memory bus width, data rate and controllers, NPU figures) are observations in `observations/embedded_cpus.yaml`. `tests/test_compute_product_nxp_imx.py` holds the chips to them, including each memory bandwidth as bus width times data rate. The catalog's CPU count pins move to 16.
-- **Source database:** quantities `cache_capacity` (KiB), `memory_data_rate` (MT/s) and `memory_controllers` (count).
+  - **Source data:** the stated figures (cores, clocks, caches, memory bus width, data rate and controllers, NPU figures) are observations in `observations/embedded_cpus.yaml`. `tests/test_compute_product_nxp_imx.py` holds the chips to them, including each memory bandwidth as bus width times data rate; `tests/test_compute_product_stm32h743.py` does the same for the STM32H743. The catalog's CPU count pins move to 17.
+- **Source database:** quantities `cache_capacity` (KiB), `sram_capacity` (KiB), `memory_data_rate` (MT/s) and `memory_controllers` (count).
 
 ## [0.69.0] - 2026-12-19
 

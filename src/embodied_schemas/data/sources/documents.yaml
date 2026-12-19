@@ -460,6 +460,14 @@
   url: https://www.nxp.com/products/i.MX8MPLUS
   accessed: "2026-12-19"
   notes: Features, 'Multicore Processing and Memory Interfaces'.
+- id: st_stm32h743_datasheet
+  title: STM32H742xI/G STM32H743xI/G datasheet (DS12110), Rev 11
+  publisher: STMicroelectronics
+  kind: datasheet
+  published: "2026-01"
+  url: https://www.st.com/resource/en/datasheet/stm32h743zi.pdf
+  accessed: "2026-12-19"
+  notes: Features list, page 1 (core, caches, memories, external memory controller).
 - id: intel_ark_core_i7_1185gre
   title: Intel Core i7-1185GRE Processor (12M Cache, up to 4.40 GHz), product specifications
   publisher: Intel Corporation

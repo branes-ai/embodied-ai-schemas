@@ -1,7 +1,8 @@
 # Embedded CPUs (RFC 0001 S3): cores, base clocks and TDPs from Intel ARK. The
 # catalog's chip YAMLs (compute_products/intel/) are held to these figures by
 # tests/test_compute_product_v14_elma_conversions.py. The NXP i.MX entries (#4)
-# are held to theirs by tests/test_compute_product_nxp_imx.py.
+# are held to theirs by tests/test_compute_product_nxp_imx.py, and the
+# STM32H743 (#4) by tests/test_compute_product_stm32h743.py.
 #
 # ARK gives the Xeon W-11865MRE no plain TDP or base frequency, only the
 # configurable TDP-up and TDP-down points.
@@ -107,3 +108,18 @@
 - {subject: nxp_imx8m_plus, category: cpu, quantity: cache_capacity, variant: l2, value: 512,
    unit: kib, as_of: "2021", basis: datasheet, source_id: nxp_imx8mplus_fact_sheet,
    quote: "512 KB L2 Cache (ECC)"}
+
+# --- STMicroelectronics STM32H743 (#4) ------------------------------------------
+- {subject: stmicro_stm32h743, category: cpu, quantity: cpu_cores, value: 1, unit: count,
+   as_of: "2026-01", basis: datasheet, source_id: st_stm32h743_datasheet, quote: "32-bit Arm® Cortex®-M7 core with double-precision FPU"}
+- {subject: stmicro_stm32h743, category: cpu, quantity: frequency, variant: cpu_max,
+   value: 480, unit: mhz, as_of: "2026-01", basis: datasheet, source_id: st_stm32h743_datasheet, quote: "frequency up to 480 MHz"}
+- {subject: stmicro_stm32h743, category: cpu, quantity: cache_capacity, variant: l1d_per_core,
+   value: 16, unit: kib, as_of: "2026-01", basis: datasheet, source_id: st_stm32h743_datasheet, quote: "L1 cache: 16 Kbytes of data and 16 Kbytes of instruction cache"}
+- {subject: stmicro_stm32h743, category: cpu, quantity: sram_capacity, variant: tcm,
+   value: 192, unit: kib, as_of: "2026-01", basis: datasheet, source_id: st_stm32h743_datasheet,
+   quote: "192 Kbytes of TCM RAM (inc. 64 Kbytes of ITCM RAM + 128 Kbytes of DTCM RAM for time critical routines)"}
+- {subject: stmicro_stm32h743, category: cpu, quantity: sram_capacity, variant: user_sram,
+   value: 864, unit: kib, as_of: "2026-01", basis: datasheet, source_id: st_stm32h743_datasheet, quote: "Up to 864 Kbytes of user SRAM"}
+- {subject: stmicro_stm32h743, category: cpu, quantity: sram_capacity, variant: backup_sram,
+   value: 4, unit: kib, as_of: "2026-01", basis: datasheet, source_id: st_stm32h743_datasheet, quote: "4 Kbytes of SRAM in Backup domain"}
