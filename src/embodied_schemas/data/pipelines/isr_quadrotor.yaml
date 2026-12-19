@@ -11,10 +11,17 @@ description: >-
   stages before these (image capture, ISP, feature detection and KLT tracking)
   are not linear algebra and are not listed.
 platform: quadrotor
+# Each stage's share of its period on a machine that runs the whole pipeline, and the
+# share kept for what is not listed. These are initial estimates (2026-12-18), not
+# measurements: detection takes the largest share, VIO the next, the front end (capture,
+# ISP, feature detection and KLT tracking) and the OS are reserved 20%, and 10% is left
+# unallocated. A stage holds a size when its p99 is within share x period.
+reserved_share: 0.2
 stages:
   - key: imu
     name: IMU propagation and update
     rate_hz: 200
+    share: 0.05
     coverage: measured
     workload: eskf
     parameters: {landmarks: 32}
@@ -22,6 +29,7 @@ stages:
   - key: vio
     name: VIO update
     rate_hz: 20
+    share: 0.15
     coverage: measured
     workload: msckf
     parameters: {features: 100, window: 10}
@@ -29,12 +37,14 @@ stages:
   - key: detect
     name: Detection
     rate_range_hz: [10, 30]
+    share: 0.3
     coverage: planned
     size: synapse's ViT encoder block
     note: embodied-ai-workloads phase 2 (#5), on the GPUs in phase 4 (#7)
   - key: track
     name: Multi-target tracking
     rate_hz: 20
+    share: 0.05
     coverage: measured
     workload: mtt
     parameters: {targets: 32}
@@ -42,12 +52,14 @@ stages:
   - key: map
     name: Mapping and loop closure
     rate_hz: 1
+    share: 0.05
     coverage: planned
     size: a pose-graph Gauss-Newton step
     note: embodied-ai-workloads phase 5 (#8)
   - key: control
     name: Control
     rate_hz: 100
+    share: 0.1
     coverage: measured
     workload: mpc
     parameters: {horizon: 20}
