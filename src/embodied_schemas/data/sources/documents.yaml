@@ -751,3 +751,32 @@
   url: https://www.ti.com/lit/ds/symlink/tps62873-q1.pdf
   accessed: "2026-12-17"
   notes: Revised August 2026. The device comparison table gives each part's output current.
+
+# --- CPU energy per instruction (#29) ---------------------------------------
+- id: shao_brooks_2013_xeon_phi_epi
+  title: "Energy Characterization and Instruction-Level Energy Model of Intel's Xeon Phi Processor"
+  author: Yakun Sophia Shao, David Brooks
+  publisher: ISLPED 2013 (IEEE), pp. 389-394, doi:10.1109/ISLPED.2013.6629328
+  kind: report
+  published: "2013"
+  url: https://people.eecs.berkeley.edu/~ysshao/assets/papers/shao2013-islped.pdf
+  accessed: "2026-12-18"
+  notes: >-
+    Table 2, "EPIs (nJs) of instruction types and modes of data operand access
+    for single-core, single-thread". Xeon Phi (Knights Corner), 22 nm, 1.09 GHz,
+    512-bit VPU. Board power measured with a DAQ at 1 kHz; idle power p0 is
+    subtracted (Eq. 1), so the figures are dynamic energy.
+- id: fagan_2016_anl_cots_precision
+  title: "Overcoming the Power Wall by Exploiting Application Inexactness and Emerging COTS Architectural Features"
+  author: Mike Fagan, Jeremy Schlachter, Kazutomo Yoshii, Sven Leyffer, Krishna Palem, Marc Snir, Stefan M. Wild, Christian Enz
+  publisher: Argonne National Laboratory, preprint ANL/MCS-P6040-0816
+  kind: report
+  published: "2016-08"
+  url: https://www.osti.gov/servlets/purl/1366460
+  accessed: "2026-12-19"
+  notes: >-
+    Table II, "Measured EPI". Intel Core i7-4770 (Haswell, 3.40 GHz), one core
+    at Turbo Boost, the others at the minimum P-state; "We employed RAPL to
+    measure the energy per instruction (EPI)". The paper names no RAPL domain
+    (package or cores) and does not say idle power is subtracted, so the
+    figures' scope is unresolved.

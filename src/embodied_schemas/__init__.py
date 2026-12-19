@@ -366,6 +366,8 @@ from embodied_schemas.gpu_block import (
 from embodied_schemas.cpu_block import (
     CPUBlock,
     CPUComputeFabric,
+    InstructionEnergy,
+    InstructionEnergyScope,
     CoreClusterSpec,
     CPUMemorySubsystem,
     CPUOnDieFabric,
@@ -516,7 +518,7 @@ from embodied_schemas.loaders import (
 # It drifted before that test existed: 0.10.0 and 0.11.0 both shipped
 # reporting "0.9.0", because a release bumps pyproject and nothing pointed
 # back here.
-__version__ = "0.68.0"
+__version__ = "0.69.0"
 
 __all__ = [
     # Hardware
@@ -910,6 +912,8 @@ __all__ = [
     # CPUBlock + supporting types (v3, additive)
     "CPUBlock",
     "CPUComputeFabric",
+    "InstructionEnergy",
+    "InstructionEnergyScope",
     "CoreClusterSpec",
     "CPUMemorySubsystem",
     "CPUOnDieFabric",
