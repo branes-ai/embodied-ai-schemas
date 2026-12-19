@@ -69,6 +69,11 @@ dies:
     min_occupancy: 0.5
     max_concurrent_threads: 4
     wave_quantization: 1
+    theoretical_performance:            # estimate: the CPU block alone, at 1.4 GHz
+      peak_ops_per_sec_by_precision:
+        fp64: 11200000000.0             # 4 cores x 2 x 1.4e9
+        fp32: 22400000000.0             # 4 cores x 4 x 1.4e9
+        int8: 44800000000.0             # 4 cores x 8 x 1.4e9 (the 4 TOPS is the accelerators')
   interconnects: []
 
 performance:

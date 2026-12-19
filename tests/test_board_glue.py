@@ -3,6 +3,7 @@ the BOM lines recorded in ``data/sources/observations/board_glue.yaml``."""
 
 from __future__ import annotations
 
+import csv
 from collections import defaultdict
 
 import pytest
@@ -86,3 +87,28 @@ def test_beagley_ai_power_tree(products) -> None:
     assert listed["generic_capacitor_0201"] == 220
     assert components["ti_tps6521910rsmr"].converter.output_rails == 7  # '3x DC-DC and 4x LDO'
     assert products[BOARDS[1]].board.pcb.layers.value == 14
+
+
+@pytest.mark.parametrize("board", BOARDS)
+def test_bom_counts_are_the_quoted_quantities(db: SourceDB, board: str) -> None:
+    """Each line's count is its quoted row's Quantity column (the second field)."""
+    for key, obs in db.observations.items():
+        if obs.subject == board and obs.quantity == "part_count":
+            row = next(csv.reader([obs.quote]))
+            assert int(row[1]) == obs.value, key
+
+
+@pytest.mark.parametrize("board", BOARDS)
+def test_pcb_observations_match_the_outline(db: SourceDB, products, board: str) -> None:
+    outline = products[board].board.pcb.outline_mm
+    for key in outline.observations:
+        axis = key.split(".")[1]
+        assert db.observations[key].value == getattr(outline, f"{axis}_mm"), key
+
+
+def test_am67a_cpu_block_has_its_own_peak(products) -> None:
+    """The 4 TOPS headline is the accelerators': the CPU block must not take it."""
+    peak = products["ti_am67a"].performance_by_aggregation
+    assert "ti_am67a" not in peak.headline_fallback
+    assert peak.max["int8"] == pytest.approx(4 * 8 * 1.4e9)
+    assert peak.max["fp32"] == pytest.approx(4 * 4 * 1.4e9)

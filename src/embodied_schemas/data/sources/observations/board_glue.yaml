@@ -1801,22 +1801,24 @@
   category: board
   quantity: length
   variant: pcb
-  value: 56.0
-  unit: mm
-  as_of: '2024-04-26'
-  basis: datasheet
-  source_id: beagleboard_beagley_ai_rev_a_bom
-  quote: '119,1,PCB1,BeagleY-AI PCB,,NA,319015691,,56*85*1.6mm-Immersion Gold-FR4,"PCB;BeagleY- AI_Rev A-Black Soldermask,White Silkscreen-14 Layers"'
-- subject: beagleboard_beagley_ai
-  category: board
-  quantity: width
-  variant: pcb
   value: 85.0
   unit: mm
   as_of: '2024-04-26'
   basis: datasheet
   source_id: beagleboard_beagley_ai_rev_a_bom
   quote: '119,1,PCB1,BeagleY-AI PCB,,NA,319015691,,56*85*1.6mm-Immersion Gold-FR4,"PCB;BeagleY- AI_Rev A-Black Soldermask,White Silkscreen-14 Layers"'
+  notes: 'The BOM gives the outline as 56*85*1.6mm; length is the longer side.'
+- subject: beagleboard_beagley_ai
+  category: board
+  quantity: width
+  variant: pcb
+  value: 56.0
+  unit: mm
+  as_of: '2024-04-26'
+  basis: datasheet
+  source_id: beagleboard_beagley_ai_rev_a_bom
+  quote: '119,1,PCB1,BeagleY-AI PCB,,NA,319015691,,56*85*1.6mm-Immersion Gold-FR4,"PCB;BeagleY- AI_Rev A-Black Soldermask,White Silkscreen-14 Layers"'
+  notes: 'The BOM gives the outline as 56*85*1.6mm; length is the longer side.'
 - subject: beagleboard_beagley_ai
   category: board
   quantity: height
@@ -1827,6 +1829,7 @@
   basis: datasheet
   source_id: beagleboard_beagley_ai_rev_a_bom
   quote: '119,1,PCB1,BeagleY-AI PCB,,NA,319015691,,56*85*1.6mm-Immersion Gold-FR4,"PCB;BeagleY- AI_Rev A-Black Soldermask,White Silkscreen-14 Layers"'
+  notes: 'The BOM gives the outline as 56*85*1.6mm; length is the longer side.'
 - subject: beagleboard_beaglebone_ai_64
   category: board
   quantity: mass

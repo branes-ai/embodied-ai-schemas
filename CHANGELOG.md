@@ -31,7 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **Gaps:** no source found states part masses, and per-rail currents are not catalogued, so neither board's mass can be checked bottom-up yet. TI's material-content pages, which give part masses, need a login.
 - **`ti_am67a`**, the BeagleY-AI's SoC: CPU block only (D1).
   - **Stated on TI's product page:** four Cortex-A53 cores at 1.4 GHz, 32 KB L1D per core, 512 KB L2, 32-bit LPDDR4 at up to 4000 MT/s, 16 nm FinFET (mapped to `tsmc_n16`), and 4 TOPS.
-  - **Estimated:** the per-core NEON throughput.
+  - **Estimated:** the per-core NEON throughput, and from it the CPU block's own peak (`theoretical_performance`), so the 4 TOPS headline is not assigned to the CPU block.
 - **Source database:** quantity `part_count`. `observations/board_glue.yaml` holds one observation per fitted BOM line behind a listed component, quoting the row, plus each PCB's outline and the BeagleBone AI-64's stated mass. `tests/test_board_glue.py` holds each board's component counts to the sums of those lines.
 
 ## [0.68.0] - 2026-12-18
