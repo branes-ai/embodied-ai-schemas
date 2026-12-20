@@ -153,5 +153,6 @@ notes: >
   shared per SM, 10 512-bit memory controllers, 814 mm2, 80 billion transistors. No SXM5 clock is
   stated: the 1980 MHz profile clock is derived from the FP32 peak. The per-unit rates, threads,
   fabric, energies and the 200 W minimum are estimates.
+datasheet_url: https://www.nvidia.com/en-us/data-center/h100/   # the Product Specifications table
 product_url: https://www.nvidia.com/en-us/data-center/h100/
 last_updated: '2026-12-20'

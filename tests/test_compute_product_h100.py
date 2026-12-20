@@ -148,3 +148,9 @@ def test_cuda_core_peaks_match_the_profile_clock(products, db, gpu):
 @pytest.mark.parametrize("gpu", GPUS)
 def test_no_catalog_node_for_4n(products, gpu):
     assert products[gpu].dies[0].process_node_id is None
+
+
+@pytest.mark.parametrize("gpu", GPUS)
+def test_datasheet_url_is_set(products, gpu):
+    """CLAUDE.md: include ``datasheet_url`` for traceability."""
+    assert products[gpu].datasheet_url
