@@ -425,7 +425,7 @@ def test_v4_does_not_break_existing_catalog():
     )
 
     assert kpu_count == 20
-    assert gpu_count == 12  # 9 Orin / Thor SKUs (S3e) + the Jetson TX2 (S3), 2 H100s (#4)
+    assert gpu_count == 14  # 9 Orin / Thor (S3e), Jetson TX2 (S3), 4 data-center GPUs (#4)
     assert (
         cpu_count == 31
     )  # + 4 S3 chips, AM67A (#189), 16 legacy migrations (#4), STM32H5F5 (eaw #79)

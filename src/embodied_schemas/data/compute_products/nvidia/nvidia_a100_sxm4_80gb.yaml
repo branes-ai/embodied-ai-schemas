@@ -1,0 +1,175 @@
+# NVIDIA A100 SXM4 80GB: GA100 with 108 SMs and 80 GB of HBM2e.
+#
+# Migrated from data/gpus/nvidia/a100_sxm4_80gb_hbm2e.yaml (#4), from NVIDIA's A100 page and its
+# Ampere Architecture In-Depth blog (data/sources/observations/datacenter_gpus.yaml);
+# tests/test_compute_product_a100_h200.py holds it to them. The page states the peaks (dense and
+# sparse), memory and TDP; the blog's Table 3 the SM structure, the 1410 MHz boost clock its peaks
+# are based on, the caches and N7. Its A100 column is the 40 GB SXM4; the 80 GB part states the
+# same peaks, so the compute structure is the same.
+#
+# The per-unit rates are derived: each stated peak / (units x 1410 MHz). No base clock is stated,
+# so the die clocks are unset; the 400W profile runs at the stated boost.
+
+id: nvidia_a100_sxm4_80gb
+name: NVIDIA A100 SXM4 80GB
+vendor: nvidia
+kind: module
+packaging:
+  kind: board                           # SXM4 module; the schema has no SXM form factor
+  num_dies: 1
+lifecycle: mature
+
+dies:
+- die_id: ga100
+  die_role: compute
+  process_node_id: tsmc_n7              # stated: 'TSMC Manufacturing Process ... 7 nm N7'
+  die_size_mm2: 826.0                   # stated: 'a die size of 826 mm2'
+  transistors_billion: 54.2             # stated: '54.2 billion transistors'
+  blocks:
+  - kind: gpu
+    num_sms: 108                        # derived: 6,912 stated cores / 64 per SM
+    cuda_cores_per_sm: 64               # stated: 'FP32 Cores / SM'
+    tensor_cores_per_sm: 4              # stated: 'Tensor Cores / SM'
+    threads_per_sm: 2048                # estimate
+    warps_per_sm: 64                    # estimate
+    warp_size: 32
+    multi_precision_alu:
+    - fp64
+    - fp32
+    - tf32
+    - fp16
+    - bf16
+    - int8
+    compute_fabrics:
+    - fabric_kind: cuda_core
+      circuit_class: hp_logic
+      units_per_sm: 64
+      ops_per_unit_per_clock:           # derived: Table 3's non-Tensor peaks / (6,912 x 1410 MHz)
+        fp64: 1                         # 9.7 TFLOPS
+        fp32: 2                         # 19.5 TFLOPS
+        fp16: 8                         # 78 TFLOPS
+        bf16: 4                         # 39 TFLOPS
+      energy_per_flop_fp32_pj: 1.8      # estimate
+      energy_scaling:
+        fp64: 2.0
+        fp32: 1.0
+        fp16: 0.5
+        bf16: 0.5
+    - fabric_kind: tensor_core
+      circuit_class: hp_logic
+      units_per_sm: 4
+      ops_per_unit_per_clock:           # derived: the stated dense peaks / (432 x 1410 MHz)
+        fp64: 32
+        tf32: 256
+        fp16: 512
+        bf16: 512
+        int8: 1024
+      energy_per_flop_fp32_pj: 0.9      # estimate
+      energy_scaling:
+        fp64: 4.0
+        tf32: 1.0
+        fp16: 0.5
+        bf16: 0.5
+        int8: 0.25
+    memory:
+      memory_type: hbm2e                # stated: '80GB HBM2e'
+      memory_size_gb: 80.0              # stated
+      memory_bus_bits: 5120             # derived: 10 x 512-bit memory controllers (stated)
+      memory_bandwidth_gbps: 2039.0     # stated: the SXM column's '2,039 GB/s'
+      memory_controllers: 10            # stated: '10 512-bit memory controllers'
+      l1_kib_per_sm: 192                # stated: '192 KB of combined shared memory and L1 data cache'
+      l1_kind: unified
+      l2_total_kib: 40960               # stated: 'L2 Cache Size ... 40960 KB'
+      l3_present: false
+      coherence_protocol: none
+    noc:
+      topology: crossbar                # estimate
+      bisection_bandwidth_gbps: 4096.0  # estimate
+      unit_count: 108
+      flit_size_bytes: 32
+      hop_latency_ns: 2.0
+      pj_per_flit_per_hop: 8.0
+      routing_distance_factor: 1.0
+    min_occupancy: 0.3
+    max_concurrent_kernels: 128         # estimate
+    wave_quantization: 4
+    theoretical_performance:            # stated: the A100 page (dense, then '* With sparsity')
+      peak_ops_per_sec_by_precision:
+        fp64: 19500000000000.0          # stated: FP64 Tensor Core (9.7 TFLOPS on the CUDA cores)
+        fp32: 19500000000000.0
+        tf32: 156000000000000.0
+        fp16: 312000000000000.0
+        bf16: 312000000000000.0
+        int8: 624000000000000.0
+      sparse_peak_ops_per_sec_by_precision:
+        tf32: 312000000000000.0
+        fp16: 624000000000000.0
+        bf16: 624000000000000.0
+        int8: 1248000000000000.0
+  interconnects: []
+
+performance:
+  fp32_tflops: 19.5                     # stated
+  bf16_tflops: 312.0                    # stated: dense
+  int8_tops: 624.0                      # stated: dense
+
+power:
+  tdp_watts: 400.0                      # stated: '400W TDP for standard configuration'
+  max_power_watts: 500.0                # stated: the HGX A100-80GB CTS SKU 'can support TDPs up to 500W'
+  min_power_watts: 150.0                # estimate: NVIDIA states no minimum
+  default_thermal_profile: 400W
+  thermal_profiles:
+  - name: 400W
+    tdp_watts: 400.0
+    clock_mhz: 1410.0                   # stated: the boost clock the peaks are based on
+    cooling_solution_id: datacenter_air
+
+interfaces:
+  pcie_gen: 4                           # stated: 'PCIe Gen4: 64 GB/s'
+
+memory:
+  memory_gb: 80.0
+  memory_type: HBM2e
+
+market:
+  target_market: datacenter
+  product_family: NVIDIA A100
+  model_tier: datacenter
+  is_available: true
+
+swapc2:
+  cost:
+    die_cost_usd:
+      value: 302.82
+      basis: estimated
+      confidence: theoretical
+      source: 'silicon_cost_v1: wafer_cost_usd / (gross dies x Murphy yield), tsmc_n7 (source DB (data/sources/):
+        wafer_cost_usd = tsmc_n7.wafer_price@cset_2020_ai_chips (model_estimate, 2020 USD); defect_density_per_cm2
+        = tsmc_n7.defect_density@anandtech_2020_08_25_tsmc_d0 (HVM+3Q))'
+      notes: 62 gross dies, yield 0.498; die only, no package or test
+      observations:
+      - tsmc_n7.wafer_price@cset_2020_ai_chips
+      - tsmc_n7.defect_density@anandtech_2020_08_25_tsmc_d0
+    chip_cost_usd:
+      value: 404.2
+      basis: estimated
+      confidence: theoretical
+      source: 'atp_cost_v1: die_cost_usd x (1 + ATP fraction); ATP fraction = osat_atp.atp_cost_fraction@cset_2020_ai_chips
+        (0.3348, model_estimate, 2018); die_cost_usd from silicon_cost_v1'
+      notes: no margin or NRE; the ATP fraction is industry-wide, not per package
+      observations:
+      - tsmc_n7.wafer_price@cset_2020_ai_chips
+      - tsmc_n7.defect_density@anandtech_2020_08_25_tsmc_d0
+      - osat_atp.atp_cost_fraction@cset_2020_ai_chips
+confidence: theoretical
+notes: >
+  Stated on NVIDIA's A100 page: FP64 9.7 and FP64 Tensor 19.5 TFLOPS, FP32 19.5 TFLOPS, TF32 156
+  / 312, BF16 and FP16 312 / 624 TFLOPS and INT8 624 / 1248 TOPS (dense / with sparsity), 80 GB
+  HBM2e at 2,039 GB/s (SXM), 400 W standard and up to 500 W in the HGX CTS SKU, NVLink 600 GB/s and
+  PCIe Gen4. Stated in NVIDIA's Ampere In-Depth blog: 108 SMs (6,912 FP32 cores, 432 Tensor
+  Cores), 1410 MHz boost (the peaks' clock), 40 MB L2, 192 KB L1 / shared per SM, 10 512-bit
+  memory controllers, 826 mm2, 54.2 billion transistors, TSMC N7. The per-unit rates are derived
+  from the peaks; threads, fabric, energies and the 150 W minimum are estimates.
+datasheet_url: https://www.nvidia.com/en-us/data-center/a100/   # the Specifications table
+product_url: https://www.nvidia.com/en-us/data-center/a100/
+last_updated: '2026-12-20'
