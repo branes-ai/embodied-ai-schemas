@@ -47,10 +47,14 @@ def _cpu(products, chip):
 
 
 def _clusters(products, chip):
-    """(P-cluster, E-cluster or None)."""
-    clusters = {c.cluster_kind: c for c in _cpu(products, chip).core_clusters}
-    p = clusters.get(CoreClusterKind.PERFORMANCE) or clusters[CoreClusterKind.HOMOGENEOUS]
-    return p, clusters.get(CoreClusterKind.EFFICIENT)
+    """(the P-cluster, the E-clusters): one E-cluster per 4 E-cores, each sharing its own L2."""
+    clusters = _cpu(products, chip).core_clusters
+    (p,) = [
+        c
+        for c in clusters
+        if c.cluster_kind in (CoreClusterKind.PERFORMANCE, CoreClusterKind.HOMOGENEOUS)
+    ]
+    return p, [c for c in clusters if c.cluster_kind is CoreClusterKind.EFFICIENT]
 
 
 @pytest.mark.parametrize("chip", CHIPS)
@@ -65,11 +69,11 @@ def test_chip_has_a_cpu_block_only(products, chip):
 @pytest.mark.parametrize("chip", CHIPS)
 def test_cores_match_ark(products, db, chip):
     p, e = _clusters(products, chip)
-    e_cores = e.num_cores if e else 0
+    e_cores = sum(c.num_cores for c in e)
     assert p.num_cores + e_cores == _obs(db, chip, "cpu_cores")
     assert p.num_cores == _obs(db, chip, "cpu_cores", "performance")
     if e:
-        assert e.num_cores == _obs(db, chip, "cpu_cores", "efficient")
+        assert e_cores == _obs(db, chip, "cpu_cores", "efficient")
     threads = p.num_cores * p.smt_threads + e_cores
     assert _cpu(products, chip).max_concurrent_threads == threads
 
@@ -80,8 +84,15 @@ def test_caches_match_ark(products, db, chip):
     cpu = _cpu(products, chip)
     p, e = _clusters(products, chip)
     assert cpu.memory.l3_total_kib == _obs(db, chip, "cache_capacity", "l3")
-    l2 = p.num_cores * p.l2_kib_per_core + (e.l2_kib_shared if e else 0)
+    l2 = p.num_cores * p.l2_kib_per_core + sum(c.l2_kib_shared for c in e)
     assert l2 == _obs(db, chip, "cache_capacity", "l2_total")
+
+
+@pytest.mark.parametrize("chip", HYBRID)
+def test_each_e_cluster_is_four_cores_sharing_its_l2(products, chip):
+    """An L2 is shared within one 4-core E cluster, not across all the E-cores."""
+    _, e = _clusters(products, chip)
+    assert e and all(c.num_cores == 4 and c.l2_kib_shared == 4096 for c in e)
 
 
 @pytest.mark.parametrize("chip", CHIPS)
@@ -108,9 +119,7 @@ def test_clocks_match_ark(products, db, chip):
 def test_fma_counts_as_two_ops(products, chip):
     """AVX2: a P-core has 2 x 256-bit FMA, an E-core 2 x 128-bit; VNNI does 4 MACs per lane."""
     p, e = _clusters(products, chip)
-    for cluster, fp32 in [(p, 2 * 8 * 2), (e, 2 * 4 * 2)]:
-        if cluster is None:
-            continue
+    for cluster, fp32 in [(p, 2 * 8 * 2)] + [(c, 2 * 4 * 2) for c in e]:
         (fabric,) = cluster.compute_fabrics
         rates = fabric.ops_per_core_per_clock
         assert rates["fp32"] == fp32
@@ -127,8 +136,8 @@ def test_peak_sums_core_types_at_their_max_turbo(products, db, chip):
     peak = cp.performance_by_aggregation
     for precision in ("fp64", "fp32", "int8"):
         expected = p.num_cores * p.compute_fabrics[0].ops_per_core_per_clock[precision] * p_hz
-        if e:
-            expected += e.num_cores * e.compute_fabrics[0].ops_per_core_per_clock[precision] * e_hz
+        for c in e:
+            expected += c.num_cores * c.compute_fabrics[0].ops_per_core_per_clock[precision] * e_hz
         assert peak.max[precision] == pytest.approx(expected)
     assert cp.performance.fp32_tflops == pytest.approx(peak.max["fp32"] / 1e12, rel=1e-4)
     assert cp.performance.int8_tops == pytest.approx(peak.max["int8"] / 1e12, rel=1e-4)
@@ -136,6 +145,8 @@ def test_peak_sums_core_types_at_their_max_turbo(products, db, chip):
 
 @pytest.mark.parametrize("chip", HYBRID)
 def test_effective_cores_weigh_e_cores_at_0_6(products, chip):
+    """The 0.6 weight is applied once, over all the E-cores, then rounded down."""
     p, e = _clusters(products, chip)
-    assert e.aggregate_weight == 0.6
-    assert _cpu(products, chip).total_effective_cores == p.num_cores + int(e.num_cores * 0.6)
+    assert all(c.aggregate_weight == 0.6 for c in e)
+    e_cores = sum(c.num_cores for c in e)
+    assert _cpu(products, chip).total_effective_cores == p.num_cores + int(e_cores * 0.6)

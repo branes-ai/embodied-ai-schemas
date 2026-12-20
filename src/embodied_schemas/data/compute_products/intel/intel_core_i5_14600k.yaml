@@ -56,8 +56,8 @@ dies:
       l2_layout: private_per_core
       l2_kib_per_core: 2048    # estimate: 20 MB total (stated) less the estimated E-core L2, over 6 P-cores
       l2_kib_shared: 0
-    - cluster_kind: efficient            # stated: '# of Efficient-cores 8'
-      num_cores: 8
+    - cluster_kind: efficient            # E cluster 1 of 2 ('# of Efficient-cores 8')
+      num_cores: 4
       smt_threads: 1
       aggregate_weight: 0.6
       compute_fabrics:
@@ -75,7 +75,27 @@ dies:
       l1_kib_per_core: 32             # estimate: ARK states no L1
       l2_layout: shared_per_cluster
       l2_kib_per_core: 0
-      l2_kib_shared: 8192    # estimate: 4 MB per 4-core cluster x 2; ARK states the total only
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core cluster; ARK states the total only
+    - cluster_kind: efficient            # E cluster 2 of 2 ('# of Efficient-cores 8')
+      num_cores: 4
+      smt_threads: 1
+      aggregate_weight: 0.6
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2; 'Intel® Deep Learning Boost (Intel® DL Boost) on CPU Yes'
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.65  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core cluster; ARK states the total only
     memory:
       memory_type: ddr5               # stated: 'Up to DDR5 5600 MT/s'
       memory_size_gb: 192.0           # stated: 'Max Memory Size (dependent on memory type) 192 GB'
