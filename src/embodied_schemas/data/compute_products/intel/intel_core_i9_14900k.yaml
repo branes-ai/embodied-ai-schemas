@@ -1,0 +1,138 @@
+# Intel Core i9-14900K: 8 P-cores at up to 5.6 GHz, 16 E-cores at up to 4.4 GHz.
+#
+# Migrated from data/cpus/intel/core_i9_14900k_lga1700.yaml (#4), from Intel ARK
+# (data/sources/observations/desktop_cpus.yaml). CPU block only (D1): the UHD
+# Graphics 770 is not modeled.
+# ARK states no L1, per-core L2 or all-core clock; the per-core rates are estimates and the
+# peak takes each core type's stated max turbo, so it is a ceiling.
+#
+# Ops per clock count an FMA as 2 ops (owner's decision, 2026-12-19).
+
+id: intel_core_i9_14900k
+name: Intel Core i9-14900K
+vendor: intel
+kind: chip
+packaging:
+  kind: monolithic
+  num_dies: 1
+  package_type: fclga1700             # stated: 'Sockets Supported FCLGA1700'
+
+lifecycle: production
+
+dies:
+- die_id: raptor_lake_die
+  die_role: compute
+  process_node_id: intel_7            # stated: 'Lithography Intel 7'
+  clocks:
+    base_clock_mhz: 3200.0            # stated: P-core base
+    boost_clock_mhz: 6000.0           # stated: 'Max Turbo Frequency 6 GHz'
+  blocks:
+  - kind: cpu
+    total_effective_cores: 17        # 8 P + int(16 E x 0.6)
+    simd_width_lanes: 8               # AVX2 256-bit = 8 FP32 lanes
+    multi_precision_alu:
+    - fp64
+    - fp32
+    - int8
+    core_clusters:
+    - cluster_kind: performance            # stated: '# of Performance-cores 8'
+      num_cores: 8
+      smt_threads: 2
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2; 'Intel® Deep Learning Boost (Intel® DL Boost) on CPU Yes'
+        circuit_class: hp_logic
+        ops_per_core_per_clock:       # estimate: FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 16
+          fp32: 32
+          int8: 128
+        energy_per_flop_fp32_pj: 0.85  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 48             # estimate: ARK states no L1
+      l2_layout: private_per_core
+      l2_kib_per_core: 2048    # estimate: 32 MB total (stated) less the estimated E-core L2, over 8 P-cores
+      l2_kib_shared: 0
+    - cluster_kind: efficient            # stated: '# of Efficient-cores 16'
+      num_cores: 16
+      smt_threads: 1
+      aggregate_weight: 0.6
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2; 'Intel® Deep Learning Boost (Intel® DL Boost) on CPU Yes'
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.65  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 16384    # estimate: 4 MB per 4-core cluster x 4; ARK states the total only
+    memory:
+      memory_type: ddr5               # stated: 'Up to DDR5 5600 MT/s'
+      memory_size_gb: 192.0           # stated: 'Max Memory Size (dependent on memory type) 192 GB'
+      memory_bus_bits: 128            # derived: 2 channels x 64 bits
+      memory_bandwidth_gbps: 89.6      # stated: 'Max Memory Bandwidth 89.6 GB/s'
+      memory_controllers: 2           # stated: 'Max # of Memory Channels 2'
+      l3_present: true
+      l3_total_kib: 36864             # stated: '36 MB Intel® Smart Cache'
+      coherence_protocol: snoopy_mesi # estimate
+    noc:
+      topology: ring                  # estimate: Intel's client ring bus
+      bisection_bandwidth_gbps: 512.0 # estimate
+      unit_count: 12                  # estimate: one ring stop per P-core and per E-core cluster
+      flit_size_bytes: 32
+      hop_latency_ns: 1.5
+      pj_per_flit_per_hop: 5.0
+    simd_efficiency_by_op_kind:
+      elementwise: 0.90
+      matrix: 0.75
+      default: 0.60
+    min_occupancy: 0.5
+    max_concurrent_threads: 32       # stated: 'Total Threads 32'
+    wave_quantization: 1
+    theoretical_performance:          # derived: 8 P x ops x 5.6e9 + 16 E x ops x 4.4e9 (each type's max turbo)
+      peak_ops_per_sec_by_precision:
+        fp64: 1280000000000.0
+        fp32: 2560000000000.0
+        int8: 10240000000000.0
+  interconnects: []
+
+performance:
+  fp32_tflops: 2.5600               # derived: the CPU block's peak
+  bf16_tflops: 0.0                    # no native BF16 (AVX2 / AVX-VNNI)
+  int8_tops: 10.2400                # derived: the CPU block's peak
+
+power:
+  tdp_watts: 125.0                     # stated: 'Processor Base Power 125 W'
+  max_power_watts: 253.0               # stated: 'Maximum Turbo Power 253 W'
+  min_power_watts: 10.0               # estimate: ARK states no minimum
+  default_thermal_profile: 125W-base
+  thermal_profiles:
+  - name: 125W-base
+    tdp_watts: 125.0
+    clock_mhz: 3200.0                  # stated: P-core base frequency
+    cooling_solution_id: active_fan
+
+market:
+  target_market: desktop
+  product_family: Core i9
+  model_tier: enthusiast
+  is_available: true
+
+confidence: theoretical
+notes: >
+  Stated on Intel ARK: 24 cores (8 P, 16 E), 32 threads, P-core base 3.2 GHz and max turbo
+  5.6 GHz, E-core base 2.4 GHz and max turbo 4.4 GHz, max turbo 6 GHz, 36 MB
+  Smart Cache, 32 MB total L2, 125 W base and 253 W maximum turbo power, DDR5 up to 5600
+  MT/s on 2 channels and 89.6 GB/s, up to 192 GB, Intel 7, FCLGA1700, launched Q4'23. The
+  per-core rates, L1 sizes, ring and energies are estimates.
+datasheet_url: https://www.intel.com/content/www/us/en/products/sku/236773/intel-core-i9-processor-14900k-36m-cache-up-to-6-00-ghz/specifications.html
+last_updated: '2026-12-19'

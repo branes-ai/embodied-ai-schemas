@@ -107,8 +107,12 @@ def test_catalog_now_includes_one_cpu_sku(all_products):
     carries 2 SKUs."""
     intel_skus = sorted(s for s, cp in all_products.items() if cp.vendor == "intel")
     assert intel_skus == [
+        "intel_core_i3_14100",  # #4, Raptor Lake
+        "intel_core_i5_14600k",  # #4
         "intel_core_i7_1185gre",  # RFC 0001 S3 (Trident Raptor)
         "intel_core_i7_12700k",
+        "intel_core_i7_14700k",  # #4
+        "intel_core_i9_14900k",  # #4
         "intel_xeon_6980p",
         "intel_xeon_platinum_8490h",
         "intel_xeon_platinum_8592plus",
@@ -137,8 +141,8 @@ def test_catalog_has_15_total_products(all_products):
     expected_subset = {
         "kpu": 20,
         "gpu": 10,
-        "cpu": 21,
-    }  # + Jetson TX2 (S3), AM67A (#189), 7 legacy CPUs (#4)
+        "cpu": 25,
+    }  # + Jetson TX2 (S3), AM67A (#189), 11 legacy CPUs (#4)
     for kind, count in expected_subset.items():
         assert (
             counts_by_kind.get(kind, 0) == count

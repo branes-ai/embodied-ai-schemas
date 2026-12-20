@@ -1,0 +1,188 @@
+# Desktop CPUs migrated from the legacy CPU catalog (#4): Intel Core i3-14100, i5-14600K,
+# i7-14700K and i9-14900K (Raptor Lake), from Intel ARK. The chip YAMLs
+# (compute_products/intel/) are held to these figures by
+# tests/test_compute_product_raptor_lake.py. Each quote joins ARK's row label and value.
+
+- {subject: intel_core_i3_14100, category: cpu, quantity: cpu_cores, value: 4, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i3_14100,
+   quote: "Total Cores 4"}
+- {subject: intel_core_i3_14100, category: cpu, quantity: cpu_cores, variant: performance, value: 4, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i3_14100,
+   quote: "# of Performance-cores 4"}
+- {subject: intel_core_i3_14100, category: cpu, quantity: frequency, variant: p_base, value: 3500, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i3_14100,
+   quote: "Performance-core Base Frequency 3.5 GHz"}
+- {subject: intel_core_i3_14100, category: cpu, quantity: frequency, variant: p_max_turbo, value: 4700, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i3_14100,
+   quote: "Performance-core Max Turbo Frequency 4.7 GHz"}
+- {subject: intel_core_i3_14100, category: cpu, quantity: frequency, variant: max_turbo, value: 4700, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i3_14100,
+   quote: "Max Turbo Frequency 4.7 GHz"}
+- {subject: intel_core_i3_14100, category: cpu, quantity: cache_capacity, variant: l3, value: 12288, unit: kib,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i3_14100,
+   quote: "Cache 12 MB Intel® Smart Cache"}
+- {subject: intel_core_i3_14100, category: cpu, quantity: cache_capacity, variant: l2_total, value: 5120, unit: kib,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i3_14100,
+   quote: "Total L2 Cache 5 MB"}
+- {subject: intel_core_i3_14100, category: cpu, quantity: power, variant: base, value: 60, unit: w,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i3_14100,
+   quote: "Processor Base Power 60 W"}
+- {subject: intel_core_i3_14100, category: cpu, quantity: power, variant: max_turbo, value: 110, unit: w,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i3_14100,
+   quote: "Maximum Turbo Power 110 W"}
+- {subject: intel_core_i3_14100, category: cpu, quantity: memory_capacity, variant: max, value: 192, unit: gb,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i3_14100,
+   quote: "Max Memory Size (dependent on memory type) 192 GB"}
+- {subject: intel_core_i3_14100, category: cpu, quantity: memory_data_rate, variant: max, value: 4800, unit: mt_per_s,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i3_14100,
+   quote: "Memory Types Up to DDR5 4800 MT/s"}
+- {subject: intel_core_i3_14100, category: cpu, quantity: memory_controllers, value: 2, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i3_14100,
+   quote: "Max # of Memory Channels 2"}
+- {subject: intel_core_i3_14100, category: cpu, quantity: memory_bandwidth, variant: max, value: 76.8, unit: gb_per_s,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i3_14100,
+   quote: "Max Memory Bandwidth 76.8 GB/s"}
+- {subject: intel_core_i5_14600k, category: cpu, quantity: cpu_cores, value: 14, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i5_14600k,
+   quote: "Total Cores 14"}
+- {subject: intel_core_i5_14600k, category: cpu, quantity: cpu_cores, variant: performance, value: 6, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i5_14600k,
+   quote: "# of Performance-cores 6"}
+- {subject: intel_core_i5_14600k, category: cpu, quantity: cpu_cores, variant: efficient, value: 8, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i5_14600k,
+   quote: "# of Efficient-cores 8"}
+- {subject: intel_core_i5_14600k, category: cpu, quantity: frequency, variant: p_base, value: 3500, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i5_14600k,
+   quote: "Performance-core Base Frequency 3.5 GHz"}
+- {subject: intel_core_i5_14600k, category: cpu, quantity: frequency, variant: p_max_turbo, value: 5300, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i5_14600k,
+   quote: "Performance-core Max Turbo Frequency 5.3 GHz"}
+- {subject: intel_core_i5_14600k, category: cpu, quantity: frequency, variant: e_base, value: 2600, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i5_14600k,
+   quote: "Efficient-core Base Frequency 2.6 GHz"}
+- {subject: intel_core_i5_14600k, category: cpu, quantity: frequency, variant: e_max_turbo, value: 4000, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i5_14600k,
+   quote: "Efficient-core Max Turbo Frequency 4 GHz"}
+- {subject: intel_core_i5_14600k, category: cpu, quantity: frequency, variant: max_turbo, value: 5300, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i5_14600k,
+   quote: "Max Turbo Frequency 5.3 GHz"}
+- {subject: intel_core_i5_14600k, category: cpu, quantity: cache_capacity, variant: l3, value: 24576, unit: kib,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i5_14600k,
+   quote: "Cache 24 MB Intel® Smart Cache"}
+- {subject: intel_core_i5_14600k, category: cpu, quantity: cache_capacity, variant: l2_total, value: 20480, unit: kib,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i5_14600k,
+   quote: "Total L2 Cache 20 MB"}
+- {subject: intel_core_i5_14600k, category: cpu, quantity: power, variant: base, value: 125, unit: w,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i5_14600k,
+   quote: "Processor Base Power 125 W"}
+- {subject: intel_core_i5_14600k, category: cpu, quantity: power, variant: max_turbo, value: 181, unit: w,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i5_14600k,
+   quote: "Maximum Turbo Power 181 W"}
+- {subject: intel_core_i5_14600k, category: cpu, quantity: memory_capacity, variant: max, value: 192, unit: gb,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i5_14600k,
+   quote: "Max Memory Size (dependent on memory type) 192 GB"}
+- {subject: intel_core_i5_14600k, category: cpu, quantity: memory_data_rate, variant: max, value: 5600, unit: mt_per_s,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i5_14600k,
+   quote: "Memory Types Up to DDR5 5600 MT/s"}
+- {subject: intel_core_i5_14600k, category: cpu, quantity: memory_controllers, value: 2, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i5_14600k,
+   quote: "Max # of Memory Channels 2"}
+- {subject: intel_core_i5_14600k, category: cpu, quantity: memory_bandwidth, variant: max, value: 89.6, unit: gb_per_s,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i5_14600k,
+   quote: "Max Memory Bandwidth 89.6 GB/s"}
+- {subject: intel_core_i7_14700k, category: cpu, quantity: cpu_cores, value: 20, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i7_14700k,
+   quote: "Total Cores 20"}
+- {subject: intel_core_i7_14700k, category: cpu, quantity: cpu_cores, variant: performance, value: 8, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i7_14700k,
+   quote: "# of Performance-cores 8"}
+- {subject: intel_core_i7_14700k, category: cpu, quantity: cpu_cores, variant: efficient, value: 12, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i7_14700k,
+   quote: "# of Efficient-cores 12"}
+- {subject: intel_core_i7_14700k, category: cpu, quantity: frequency, variant: p_base, value: 3400, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i7_14700k,
+   quote: "Performance-core Base Frequency 3.4 GHz"}
+- {subject: intel_core_i7_14700k, category: cpu, quantity: frequency, variant: p_max_turbo, value: 5500, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i7_14700k,
+   quote: "Performance-core Max Turbo Frequency 5.5 GHz"}
+- {subject: intel_core_i7_14700k, category: cpu, quantity: frequency, variant: e_base, value: 2500, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i7_14700k,
+   quote: "Efficient-core Base Frequency 2.5 GHz"}
+- {subject: intel_core_i7_14700k, category: cpu, quantity: frequency, variant: e_max_turbo, value: 4300, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i7_14700k,
+   quote: "Efficient-core Max Turbo Frequency 4.3 GHz"}
+- {subject: intel_core_i7_14700k, category: cpu, quantity: frequency, variant: max_turbo, value: 5600, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i7_14700k,
+   quote: "Max Turbo Frequency 5.6 GHz"}
+- {subject: intel_core_i7_14700k, category: cpu, quantity: cache_capacity, variant: l3, value: 33792, unit: kib,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i7_14700k,
+   quote: "Cache 33 MB Intel® Smart Cache"}
+- {subject: intel_core_i7_14700k, category: cpu, quantity: cache_capacity, variant: l2_total, value: 28672, unit: kib,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i7_14700k,
+   quote: "Total L2 Cache 28 MB"}
+- {subject: intel_core_i7_14700k, category: cpu, quantity: power, variant: base, value: 125, unit: w,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i7_14700k,
+   quote: "Processor Base Power 125 W"}
+- {subject: intel_core_i7_14700k, category: cpu, quantity: power, variant: max_turbo, value: 253, unit: w,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i7_14700k,
+   quote: "Maximum Turbo Power 253 W"}
+- {subject: intel_core_i7_14700k, category: cpu, quantity: memory_capacity, variant: max, value: 192, unit: gb,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i7_14700k,
+   quote: "Max Memory Size (dependent on memory type) 192 GB"}
+- {subject: intel_core_i7_14700k, category: cpu, quantity: memory_data_rate, variant: max, value: 5600, unit: mt_per_s,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i7_14700k,
+   quote: "Memory Types Up to DDR5 5600 MT/s"}
+- {subject: intel_core_i7_14700k, category: cpu, quantity: memory_controllers, value: 2, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i7_14700k,
+   quote: "Max # of Memory Channels 2"}
+- {subject: intel_core_i7_14700k, category: cpu, quantity: memory_bandwidth, variant: max, value: 89.6, unit: gb_per_s,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i7_14700k,
+   quote: "Max Memory Bandwidth 89.6 GB/s"}
+- {subject: intel_core_i9_14900k, category: cpu, quantity: cpu_cores, value: 24, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i9_14900k,
+   quote: "Total Cores 24"}
+- {subject: intel_core_i9_14900k, category: cpu, quantity: cpu_cores, variant: performance, value: 8, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i9_14900k,
+   quote: "# of Performance-cores 8"}
+- {subject: intel_core_i9_14900k, category: cpu, quantity: cpu_cores, variant: efficient, value: 16, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i9_14900k,
+   quote: "# of Efficient-cores 16"}
+- {subject: intel_core_i9_14900k, category: cpu, quantity: frequency, variant: p_base, value: 3200, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i9_14900k,
+   quote: "Performance-core Base Frequency 3.2 GHz"}
+- {subject: intel_core_i9_14900k, category: cpu, quantity: frequency, variant: p_max_turbo, value: 5600, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i9_14900k,
+   quote: "Performance-core Max Turbo Frequency 5.6 GHz"}
+- {subject: intel_core_i9_14900k, category: cpu, quantity: frequency, variant: e_base, value: 2400, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i9_14900k,
+   quote: "Efficient-core Base Frequency 2.4 GHz"}
+- {subject: intel_core_i9_14900k, category: cpu, quantity: frequency, variant: e_max_turbo, value: 4400, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i9_14900k,
+   quote: "Efficient-core Max Turbo Frequency 4.4 GHz"}
+- {subject: intel_core_i9_14900k, category: cpu, quantity: frequency, variant: max_turbo, value: 6000, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i9_14900k,
+   quote: "Max Turbo Frequency 6 GHz"}
+- {subject: intel_core_i9_14900k, category: cpu, quantity: cache_capacity, variant: l3, value: 36864, unit: kib,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i9_14900k,
+   quote: "Cache 36 MB Intel® Smart Cache"}
+- {subject: intel_core_i9_14900k, category: cpu, quantity: cache_capacity, variant: l2_total, value: 32768, unit: kib,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i9_14900k,
+   quote: "Total L2 Cache 32 MB"}
+- {subject: intel_core_i9_14900k, category: cpu, quantity: power, variant: base, value: 125, unit: w,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i9_14900k,
+   quote: "Processor Base Power 125 W"}
+- {subject: intel_core_i9_14900k, category: cpu, quantity: power, variant: max_turbo, value: 253, unit: w,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i9_14900k,
+   quote: "Maximum Turbo Power 253 W"}
+- {subject: intel_core_i9_14900k, category: cpu, quantity: memory_capacity, variant: max, value: 192, unit: gb,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i9_14900k,
+   quote: "Max Memory Size (dependent on memory type) 192 GB"}
+- {subject: intel_core_i9_14900k, category: cpu, quantity: memory_data_rate, variant: max, value: 5600, unit: mt_per_s,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i9_14900k,
+   quote: "Memory Types Up to DDR5 5600 MT/s"}
+- {subject: intel_core_i9_14900k, category: cpu, quantity: memory_controllers, value: 2, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i9_14900k,
+   quote: "Max # of Memory Channels 2"}
+- {subject: intel_core_i9_14900k, category: cpu, quantity: memory_bandwidth, variant: max, value: 89.6, unit: gb_per_s,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i9_14900k,
+   quote: "Max Memory Bandwidth 89.6 GB/s"}
