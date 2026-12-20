@@ -495,6 +495,20 @@
   notes: >-
     The example output of describe-instance-types for c7g.4xlarge gives the Graviton3 sustained
     clock.
+- id: qualcomm_snapdragon_8_gen3_brief
+  title: Snapdragon 8 Gen 3 Mobile Platform Product Brief (87-71408-1 Rev G)
+  publisher: Qualcomm
+  kind: datasheet
+  url: https://docs.qualcomm.com/doc/87-71408-1/87-71408-1_REV_G_Snapdragon_8_gen_3_Mobile_Platform_Product_Brief.pdf
+  accessed: "2026-12-20"
+  notes: CPU core counts and clocks, memory type, clock and density, process (SM8650-AB / AC / AA).
+- id: qualcomm_snapdragon_x_elite_brief
+  title: Snapdragon X Elite Product Brief (87-71417-1 Rev F)
+  publisher: Qualcomm
+  kind: datasheet
+  url: https://docs.qualcomm.com/bundle/publicresource/87-71417-1_REV_F_Snapdragon_X_Elite_Product_Brief.pdf
+  accessed: "2026-12-20"
+  notes: SKU table (cores, total cache, clocks, GPU TFLOPs, NPU TOPS) and memory specifications.
 - id: aws_ec2_m8g_page
   title: Amazon EC2 M8g Instances
   publisher: Amazon Web Services

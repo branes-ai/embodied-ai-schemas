@@ -56,6 +56,8 @@ def test_qualcomm_vendor_skus(all_products):
         "qualcomm_qcs6490",
         "qualcomm_iq8275",
         "qualcomm_iq8275_evk",
+        "qualcomm_snapdragon_8_gen3",  # #4
+        "qualcomm_snapdragon_x_elite_x1e_84_100",  # #4
     }
 
 

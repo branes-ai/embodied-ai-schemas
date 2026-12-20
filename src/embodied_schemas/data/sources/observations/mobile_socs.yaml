@@ -1,0 +1,72 @@
+# Phone and laptop SoCs migrated from the legacy CPU catalog (#4): Qualcomm Snapdragon 8 Gen 3
+# and Snapdragon X Elite X1E-84-100. The chip YAMLs (compute_products/qualcomm/) are held to
+# these figures by tests/test_compute_product_snapdragon_cpus.py.
+#
+# The X Elite row quotes are one row of the product brief's SKU comparison table; `notes` names
+# the column.
+
+# --- Qualcomm Snapdragon 8 Gen 3 ----------------------------------------------
+- {subject: qualcomm_snapdragon_8_gen3, category: cpu, quantity: cpu_cores, variant: prime,
+   value: 1, unit: count, as_of: "2026-12", basis: datasheet,
+   source_id: qualcomm_snapdragon_8_gen3_brief, quote: "1 Prime core, up to 3.4 GHz"}
+- {subject: qualcomm_snapdragon_8_gen3, category: cpu, quantity: frequency, variant: prime_max,
+   value: 3400, unit: mhz, as_of: "2026-12", basis: datasheet,
+   source_id: qualcomm_snapdragon_8_gen3_brief, quote: "1 Prime core, up to 3.4 GHz",
+   notes: "SM8650-AB; the brief's footnote: also sold in 3.0 GHz and 3.3 GHz versions"}
+- {subject: qualcomm_snapdragon_8_gen3, category: cpu, quantity: cpu_cores, variant: performance,
+   value: 5, unit: count, as_of: "2026-12", basis: datasheet,
+   source_id: qualcomm_snapdragon_8_gen3_brief, quote: "5 Performance cores, up to 3.2 GHz"}
+- {subject: qualcomm_snapdragon_8_gen3, category: cpu, quantity: frequency,
+   variant: performance_max, value: 3200, unit: mhz, as_of: "2026-12", basis: datasheet,
+   source_id: qualcomm_snapdragon_8_gen3_brief, quote: "5 Performance cores, up to 3.2 GHz"}
+- {subject: qualcomm_snapdragon_8_gen3, category: cpu, quantity: cpu_cores, variant: efficiency,
+   value: 2, unit: count, as_of: "2026-12", basis: datasheet,
+   source_id: qualcomm_snapdragon_8_gen3_brief, quote: "2 Efficiency cores, up to 2.3 GHz"}
+- {subject: qualcomm_snapdragon_8_gen3, category: cpu, quantity: frequency,
+   variant: efficiency_max, value: 2300, unit: mhz, as_of: "2026-12", basis: datasheet,
+   source_id: qualcomm_snapdragon_8_gen3_brief, quote: "2 Efficiency cores, up to 2.3 GHz"}
+- {subject: qualcomm_snapdragon_8_gen3, category: cpu, quantity: frequency, variant: memory_clock,
+   value: 4800, unit: mhz, as_of: "2026-12", basis: datasheet,
+   source_id: qualcomm_snapdragon_8_gen3_brief,
+   quote: "Support for LP-DDR5x memory, up to 4800 MHz",
+   notes: "the memory clock; two transfers per clock give 9600 MT/s"}
+- {subject: qualcomm_snapdragon_8_gen3, category: cpu, quantity: memory_capacity, variant: max,
+   value: 24, unit: gb, as_of: "2026-12", basis: datasheet,
+   source_id: qualcomm_snapdragon_8_gen3_brief, quote: "Memory Density: Up to 24 GB"}
+
+# --- Qualcomm Snapdragon X Elite X1E-84-100 -----------------------------------
+- {subject: qualcomm_snapdragon_x_elite_x1e_84_100, category: cpu, quantity: cpu_cores,
+   value: 12, unit: count, as_of: "2026-12", basis: datasheet,
+   source_id: qualcomm_snapdragon_x_elite_brief,
+   quote: "Snapdragon X Elite X1E-84-100 12 42 MB 3.8 GHz 4.2 GHz 4.6 45 LPDDR5x 8448 MT/s",
+   notes: "SKU table: part, cores, total cache, max multithread, dual-core boost, GPU TFLOPs, NPU TOPS, memory, rate"}
+- {subject: qualcomm_snapdragon_x_elite_x1e_84_100, category: cpu, quantity: cache_capacity,
+   variant: total, value: 43008, unit: kib, as_of: "2026-12", basis: datasheet,
+   source_id: qualcomm_snapdragon_x_elite_brief,
+   quote: "Snapdragon X Elite X1E-84-100 12 42 MB 3.8 GHz 4.2 GHz 4.6 45 LPDDR5x 8448 MT/s",
+   notes: "SKU table: the total cache column; 42 x 1024 KiB"}
+- {subject: qualcomm_snapdragon_x_elite_x1e_84_100, category: cpu, quantity: frequency,
+   variant: all_core, value: 3800, unit: mhz, as_of: "2026-12", basis: datasheet,
+   source_id: qualcomm_snapdragon_x_elite_brief,
+   quote: "Snapdragon X Elite X1E-84-100 12 42 MB 3.8 GHz 4.2 GHz 4.6 45 LPDDR5x 8448 MT/s",
+   notes: "SKU table: the max multithread frequency column"}
+- {subject: qualcomm_snapdragon_x_elite_x1e_84_100, category: cpu, quantity: frequency,
+   variant: boost, value: 4200, unit: mhz, as_of: "2026-12", basis: datasheet,
+   source_id: qualcomm_snapdragon_x_elite_brief,
+   quote: "Snapdragon X Elite X1E-84-100 12 42 MB 3.8 GHz 4.2 GHz 4.6 45 LPDDR5x 8448 MT/s",
+   notes: "SKU table: the dual-core boost column"}
+- {subject: qualcomm_snapdragon_x_elite_x1e_84_100, category: cpu, quantity: memory_data_rate,
+   variant: max, value: 8448, unit: mt_per_s, as_of: "2026-12", basis: datasheet,
+   source_id: qualcomm_snapdragon_x_elite_brief, quote: "Transfer Rate: 8448 MT/s"}
+- {subject: qualcomm_snapdragon_x_elite_x1e_84_100, category: cpu, quantity: memory_bandwidth,
+   value: 135, unit: gb_per_s, as_of: "2026-12", basis: datasheet,
+   source_id: qualcomm_snapdragon_x_elite_brief, quote: "Bandwidth: 135 GB/s"}
+- {subject: qualcomm_snapdragon_x_elite_x1e_84_100, category: cpu, quantity: memory_capacity,
+   variant: max, value: 64, unit: gb, as_of: "2026-12", basis: datasheet,
+   source_id: qualcomm_snapdragon_x_elite_brief, quote: "Capacity: Up to 64 GB"}
+- {subject: qualcomm_snapdragon_x_elite_x1e_84_100, category: cpu, quantity: memory_controllers,
+   value: 8, unit: count, as_of: "2026-12", basis: datasheet,
+   source_id: qualcomm_snapdragon_x_elite_brief, quote: "Number of Channels: 8"}
+- {subject: qualcomm_snapdragon_x_elite_x1e_84_100, category: cpu, quantity: memory_bus_width,
+   variant: per_channel, value: 16, unit: bits, as_of: "2026-12", basis: datasheet,
+   source_id: qualcomm_snapdragon_x_elite_brief, quote: "Bit Width: 16-bit"}

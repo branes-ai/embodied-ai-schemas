@@ -577,8 +577,8 @@ def test_v3_does_not_break_existing_catalog():
     # Xeon 8592+ Emerald Rapids (8), PR 3 -> Xeon 6 6980P Granite
     # Rapids (9) -- first Intel 3 SKU + first AMX_FP16 SKU.
     assert (
-        cpu_count == 28
-    )  # + 4 S3 chips, AM67A (#189), 14 legacy migrations (#4)
+        cpu_count == 30
+    )  # + 4 S3 chips, AM67A (#189), 16 legacy migrations (#4)
     # The catalog also has 1 NPU (hailo_hailo_8) added in v4 data PR.
     # We only count KPU/GPU/CPU here; the leftover are other block kinds.
     assert kpu_count + gpu_count + cpu_count <= len(products)

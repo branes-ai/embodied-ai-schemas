@@ -1,0 +1,157 @@
+# Qualcomm Snapdragon X Elite X1E-84-100: 12 Oryon cores, from Qualcomm's product brief.
+#
+# Migrated from data/cpus/qualcomm/snapdragon_x_elite_x1e_84_100_bga.yaml (#4), from the
+# Snapdragon X Elite product brief (data/sources/observations/mobile_socs.yaml). CPU block only
+# (D1): the brief states the Adreno GPU's 4.6 TFLOPs and the Hexagon NPU's 45 TOPS, but no
+# structure for either, so neither is modeled. Qualcomm states the cores, the 42 MB total cache,
+# the clocks and the memory; it states no cluster layout, L1, cache split, SIMD units, foundry or
+# power. Those are estimates; the peak takes all 12 cores at the 3.8 GHz multithread clock.
+#
+# Ops per clock count an FMA as 2 ops (owner's decision, 2026-12-19).
+
+id: qualcomm_snapdragon_x_elite_x1e_84_100
+name: Qualcomm Snapdragon X Elite X1E-84-100
+vendor: qualcomm
+kind: chip
+packaging:
+  kind: monolithic                    # estimate: modeled as one die
+  num_dies: 1
+
+lifecycle: production
+
+dies:
+- die_id: snapdragon_x_elite_die
+  die_role: compute
+  # process_node_id unset: the brief states '4nm' and names no foundry.
+  clocks:
+    base_clock_mhz: 3800.0            # stated: max multithread frequency (the brief states no base)
+    boost_clock_mhz: 4200.0           # stated: dual-core boost
+  blocks:
+  - kind: cpu
+    total_effective_cores: 12         # stated: 12 cores
+    simd_width_lanes: 4               # NEON 128-bit = 4 FP32 lanes
+    multi_precision_alu:
+    - fp64
+    - fp32
+    - fp16
+    - int8
+    core_clusters:
+    - cluster_kind: homogeneous            # estimate: three 4-core clusters; the brief states 12 cores
+      num_cores: 4
+      smt_threads: 1
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: neon
+        circuit_class: hp_logic
+        ops_per_core_per_clock:       # estimate: 4 x 128-bit NEON FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 16
+          fp32: 32
+          fp16: 64
+          int8: 128
+        energy_per_flop_fp32_pj: 0.7  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          fp16: 0.55
+          int8: 0.30
+      l1_kib_per_core: 96             # estimate: Qualcomm states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 12288            # estimate: 12 MB per cluster; the brief states the 42 MB total only
+    - cluster_kind: homogeneous            # estimate: three 4-core clusters; the brief states 12 cores
+      num_cores: 4
+      smt_threads: 1
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: neon
+        circuit_class: hp_logic
+        ops_per_core_per_clock:       # estimate: 4 x 128-bit NEON FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 16
+          fp32: 32
+          fp16: 64
+          int8: 128
+        energy_per_flop_fp32_pj: 0.7  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          fp16: 0.55
+          int8: 0.30
+      l1_kib_per_core: 96             # estimate: Qualcomm states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 12288            # estimate: 12 MB per cluster; the brief states the 42 MB total only
+    - cluster_kind: homogeneous            # estimate: three 4-core clusters; the brief states 12 cores
+      num_cores: 4
+      smt_threads: 1
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: neon
+        circuit_class: hp_logic
+        ops_per_core_per_clock:       # estimate: 4 x 128-bit NEON FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 16
+          fp32: 32
+          fp16: 64
+          int8: 128
+        energy_per_flop_fp32_pj: 0.7  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          fp16: 0.55
+          int8: 0.30
+      l1_kib_per_core: 96             # estimate: Qualcomm states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 12288            # estimate: 12 MB per cluster; the brief states the 42 MB total only
+    memory:
+      memory_type: lpddr5x            # stated: 'Memory Type: LPDDR5x'
+      memory_size_gb: 64.0            # stated: 'Capacity: Up to 64 GB'
+      memory_bus_bits: 128            # derived: 8 channels x 16 bits (both stated)
+      memory_bandwidth_gbps: 135.0    # stated: 'Bandwidth: 135 GB/s' (128 bit x 8448 MT/s = 135.2)
+      memory_controllers: 8           # stated: 'Number of Channels: 8'
+      l3_present: true
+      l3_total_kib: 6144              # estimate: the 42 MB total less 3 x 12 MB L2
+      coherence_protocol: directory_mesi   # estimate
+    noc:
+      topology: ring                  # estimate
+      bisection_bandwidth_gbps: 512.0 # estimate
+      unit_count: 4                   # estimate: one stop per cluster and one for the L3
+      flit_size_bytes: 32
+      hop_latency_ns: 1.5
+      pj_per_flit_per_hop: 5.0
+    simd_efficiency_by_op_kind:
+      elementwise: 0.85
+      matrix: 0.70
+      default: 0.60
+    min_occupancy: 0.5
+    max_concurrent_threads: 12        # estimate: one thread per core
+    wave_quantization: 1
+    theoretical_performance:          # derived: 12 cores x ops x 3.8e9 (the per-core rates are estimates)
+      peak_ops_per_sec_by_precision:
+        fp64: 729600000000.0
+        fp32: 1459200000000.0
+        fp16: 2918400000000.0
+        int8: 5836800000000.0
+  interconnects: []
+
+performance:
+  fp32_tflops: 1.4592                 # derived: the CPU block's peak (the GPU is not modeled)
+  bf16_tflops: 0.0                    # no BF16 modeled
+  int8_tops: 5.8368                   # derived: the CPU block's peak (the NPU is not modeled)
+
+market:
+  target_market: mobile
+  product_family: Snapdragon X Elite
+  model_tier: high
+  is_available: true
+
+confidence: theoretical
+notes: >
+  Stated in Qualcomm's Snapdragon X Elite product brief (Rev F): 12 Oryon cores, 42 MB total
+  cache, 3.8 GHz max multithread and 4.2 GHz dual-core boost, an Adreno GPU of up to 4.6 TFLOPs
+  and a 45 TOPS Hexagon NPU (neither modeled), LPDDR5x-8448 on 8 channels of 16 bits, up to 64 GB
+  and 135 GB/s, 4 nm. Qualcomm states no cluster layout, L1, L2 / L3 split, SIMD units, foundry or
+  power: the three 4-core clusters with 12 MB L2 each, the 6 MB L3, the per-core rates, the fabric
+  and the energies are estimates. The legacy entry's 23 W TDP is unsourced and not carried.
+datasheet_url: https://docs.qualcomm.com/bundle/publicresource/87-71417-1_REV_F_Snapdragon_X_Elite_Product_Brief.pdf
+product_url: https://www.qualcomm.com/laptops/products/snapdragon-x-elite
+last_updated: '2026-12-20'
