@@ -42,10 +42,11 @@ dies:
         energy_scaling:
           fp32: 1.0
           int8: 0.5
-      # The Cortex-M33 has no L1 of its own: this is the ART Accelerator's 16 KB
-      # instruction cache + 8 KB data cache (stated), aggregated as the field asks.
-      # The data cache serves external memories only.
-      l1_kib_per_core: 24
+      # The Cortex-M33 has no L1 of its own. As in the catalog's other CPUs, this is
+      # the data cache: the ART Accelerator's 8 KB DCACHE (stated), which serves
+      # external memories only, so code running from SRAM sees no data cache. The
+      # 16 KB ICACHE is in the notes.
+      l1_kib_per_core: 8
       l2_layout: none
       l2_kib_per_core: 0
       l2_kib_shared: 0

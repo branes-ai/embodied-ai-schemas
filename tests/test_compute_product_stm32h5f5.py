@@ -54,11 +54,13 @@ def test_on_chip_sram_is_the_stated_parts(chip, db) -> None:
     assert chip.dies[0].blocks[0].memory.on_chip_sram_kib == parts == 1540
 
 
-def test_l1_is_the_art_accelerator_caches(chip, db) -> None:
+def test_l1_is_the_art_accelerator_data_cache(chip, db) -> None:
+    """The data cache, as the catalog's other CPUs state theirs; the 16 KB
+    instruction cache is recorded as an observation only."""
     cpu = chip.dies[0].blocks[0]
     assert cpu.total_effective_cores == _obs(db, "cpu_cores")
-    caches = _obs(db, "cache_capacity", "icache") + _obs(db, "cache_capacity", "dcache")
-    assert cpu.core_clusters[0].l1_kib_per_core == caches == 24
+    assert cpu.core_clusters[0].l1_kib_per_core == _obs(db, "cache_capacity", "dcache") == 8
+    assert _obs(db, "cache_capacity", "icache") == 16
 
 
 def test_no_fp64_alu(chip) -> None:
