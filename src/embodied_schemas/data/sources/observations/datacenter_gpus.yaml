@@ -1,0 +1,128 @@
+# Data-center GPUs migrated from the legacy GPU catalog (#4): NVIDIA H100 SXM5 80GB and H100
+# PCIe 80GB. The YAMLs (compute_products/nvidia/) are held to these figures by
+# tests/test_compute_product_h100.py.
+#
+# Product-page quotes are rows of the Product Specifications table (columns H100 SXM | H100 NVL);
+# the SXM column is the one recorded. Hopper In-Depth quotes are rows of its Table 3 (columns
+# A100 | H100 SXM5 | H100 PCIe), its cells joined by spaces.
+
+# --- NVIDIA H100 SXM5 80GB ----------------------------------------------------
+- {subject: nvidia_h100_sxm5_80gb, category: gpu, quantity: fp64_throughput, variant: cuda_core, value: 34,
+   unit: tflops, as_of: "2026-12", basis: datasheet, source_id: nvidia_h100_product_page,
+   quote: "| FP64 | 34 teraFLOPS | 30 teraFLOPs |"}
+- {subject: nvidia_h100_sxm5_80gb, category: gpu, quantity: fp64_throughput, variant: tensor_core,
+   value: 67, unit: tflops, as_of: "2026-12", basis: datasheet,
+   source_id: nvidia_h100_product_page, quote: "| FP64 Tensor Core | 67 teraFLOPS | 60 teraFLOPs |"}
+- {subject: nvidia_h100_sxm5_80gb, category: gpu, quantity: fp32_throughput, variant: peak, value: 67,
+   unit: tflops, as_of: "2026-12", basis: datasheet, source_id: nvidia_h100_product_page,
+   quote: "| FP32 | 67 teraFLOPS | 60 teraFLOPs |"}
+- {subject: nvidia_h100_sxm5_80gb, category: gpu, quantity: tensor_throughput, variant: tf32_sparse,
+   value: 989, unit: tflops, as_of: "2026-12", basis: datasheet,
+   source_id: nvidia_h100_product_page,
+   quote: "| TF32 Tensor Core\\* | 989 teraFLOPS | 835 teraFLOPs |", notes: "'* With sparsity'"}
+- {subject: nvidia_h100_sxm5_80gb, category: gpu, quantity: tensor_throughput, variant: bf16_sparse,
+   value: 1979, unit: tflops, as_of: "2026-12", basis: datasheet,
+   source_id: nvidia_h100_product_page,
+   quote: "| BFLOAT16 Tensor Core\\* | 1,979 teraFLOPS | 1,671 teraFLOPS |",
+   notes: "'* With sparsity'"}
+- {subject: nvidia_h100_sxm5_80gb, category: gpu, quantity: tensor_throughput, variant: fp16_sparse,
+   value: 1979, unit: tflops, as_of: "2026-12", basis: datasheet,
+   source_id: nvidia_h100_product_page,
+   quote: "| FP16 Tensor Core\\* | 1,979 teraFLOPS | 1,671 teraFLOPS |",
+   notes: "'* With sparsity'"}
+- {subject: nvidia_h100_sxm5_80gb, category: gpu, quantity: tensor_throughput, variant: fp8_sparse,
+   value: 3958, unit: tflops, as_of: "2026-12", basis: datasheet,
+   source_id: nvidia_h100_product_page,
+   quote: "| FP8 Tensor Core\\* | 3,958 teraFLOPS | 3,341 teraFLOPS |",
+   notes: "'* With sparsity'"}
+- {subject: nvidia_h100_sxm5_80gb, category: gpu, quantity: ai_throughput,
+   variant: int8_sparse, value: 3958, unit: tops, as_of: "2026-12", basis: datasheet,
+   source_id: nvidia_h100_product_page,
+   quote: "| INT8 Tensor Core\\* | 3,958 TOPS | 3,341 TOPS |", notes: "'* With sparsity'"}
+- {subject: nvidia_h100_sxm5_80gb, category: gpu, quantity: memory_capacity, value: 80, unit: gb,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_h100_product_page,
+   quote: "| GPU Memory | 80GB | 94GB |"}
+- {subject: nvidia_h100_sxm5_80gb, category: gpu, quantity: memory_bandwidth, value: 3350,
+   unit: gb_per_s, as_of: "2026-12", basis: datasheet, source_id: nvidia_h100_product_page,
+   quote: "| GPU Memory Bandwidth | 3.35TB/s | 3.9TB/s |"}
+- {subject: nvidia_h100_sxm5_80gb, category: gpu, quantity: power, variant: max_tdp, value: 700,
+   unit: w, as_of: "2026-12", basis: datasheet, source_id: nvidia_h100_product_page,
+   quote: "| Max Thermal Design Power (TDP) | Up to 700W (configurable) | 350-400W (configurable) |"}
+- {subject: nvidia_h100_sxm5_80gb, category: gpu, quantity: cuda_cores, value: 16896,
+   unit: count, as_of: "2026-12", basis: datasheet, source_id: nvidia_hopper_in_depth_blog,
+   quote: "FP32 Cores / GPU 6912 16896 14592", notes: "Table 3: the H100 SXM5 column"}
+- {subject: nvidia_h100_sxm5_80gb, category: gpu, quantity: tensor_cores, value: 528,
+   unit: count, as_of: "2026-12", basis: datasheet, source_id: nvidia_hopper_in_depth_blog,
+   quote: "Tensor Cores / GPU 432 528 456", notes: "Table 3: the H100 SXM5 column"}
+- {subject: nvidia_h100_sxm5_80gb, category: gpu, quantity: memory_controllers, value: 10,
+   unit: count, as_of: "2026-12", basis: datasheet, source_id: nvidia_hopper_in_depth_blog,
+   quote: "80 GB HBM3, 5 HBM3 stacks, 10 512-bit memory controllers"}
+
+# --- NVIDIA H100 PCIe 80GB ----------------------------------------------------
+- {subject: nvidia_h100_pcie_80gb, category: gpu, quantity: fp32_throughput, variant: peak, value: 51,
+   unit: tflops, as_of: "2026-12", basis: datasheet, source_id: nvidia_h100_risk_blog,
+   quote: "a theoretical peak performance of 51 TFLOPS for single-precision and 26 TFLOPS for double-precision calculations"}
+- {subject: nvidia_h100_pcie_80gb, category: gpu, quantity: fp64_throughput, variant: cuda_core, value: 26,
+   unit: tflops, as_of: "2026-12", basis: datasheet, source_id: nvidia_h100_risk_blog,
+   quote: "a theoretical peak performance of 51 TFLOPS for single-precision and 26 TFLOPS for double-precision calculations"}
+- {subject: nvidia_h100_pcie_80gb, category: gpu, quantity: tensor_throughput, variant: bf16_sparse,
+   value: 1513, unit: tflops, as_of: "2026-12", basis: datasheet,
+   source_id: nvidia_h100_risk_blog,
+   quote: "a theoretical peak performance of 1,513 TFLOPS for BF16 and 51 TFLOPS for FP64 matrix",
+   notes: "the blog does not say 'with sparsity'; 1,513 / 51 matches the SXM page's sparse BF16 / FP32 ratio"}
+- {subject: nvidia_h100_pcie_80gb, category: gpu, quantity: fp64_throughput, variant: tensor_core,
+   value: 51, unit: tflops, as_of: "2026-12", basis: datasheet, source_id: nvidia_h100_risk_blog,
+   quote: "a theoretical peak performance of 1,513 TFLOPS for BF16 and 51 TFLOPS for FP64 matrix"}
+- {subject: nvidia_h100_pcie_80gb, category: gpu, quantity: cuda_cores, value: 14592, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_h100_risk_blog,
+   quote: "It uses 14,592 CUDA cores, plus 456 fourth-generation Tensor Core modules"}
+- {subject: nvidia_h100_pcie_80gb, category: gpu, quantity: tensor_cores, value: 456, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_h100_risk_blog,
+   quote: "It uses 14,592 CUDA cores, plus 456 fourth-generation Tensor Core modules"}
+- {subject: nvidia_h100_pcie_80gb, category: gpu, quantity: frequency, variant: base,
+   value: 1125, unit: mhz, as_of: "2026-12", basis: datasheet, source_id: nvidia_h100_pcie_brief,
+   quote: "GPU clocks Base: 1,125 MHz"}
+- {subject: nvidia_h100_pcie_80gb, category: gpu, quantity: frequency, variant: boost,
+   value: 1755, unit: mhz, as_of: "2026-12", basis: datasheet, source_id: nvidia_h100_pcie_brief,
+   quote: "Boost: 1,755 MHz"}
+- {subject: nvidia_h100_pcie_80gb, category: gpu, quantity: frequency, variant: memory_clock,
+   value: 1593, unit: mhz, as_of: "2026-12", basis: datasheet, source_id: nvidia_h100_pcie_brief,
+   quote: "Memory clock 1,593 MHz"}
+- {subject: nvidia_h100_pcie_80gb, category: gpu, quantity: memory_capacity, value: 80, unit: gb,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_h100_pcie_brief,
+   quote: "Memory size 80 GB"}
+- {subject: nvidia_h100_pcie_80gb, category: gpu, quantity: memory_bus_width, value: 5120,
+   unit: bits, as_of: "2026-12", basis: datasheet, source_id: nvidia_h100_pcie_brief,
+   quote: "Memory bus width 5,120 bits"}
+- {subject: nvidia_h100_pcie_80gb, category: gpu, quantity: memory_bandwidth, value: 2000,
+   unit: gb_per_s, as_of: "2026-12", basis: datasheet, source_id: nvidia_h100_pcie_brief,
+   quote: "Peak memory bandwidth 2,000 GB/s"}
+- {subject: nvidia_h100_pcie_80gb, category: gpu, quantity: power, variant: default, value: 350,
+   unit: w, as_of: "2026-12", basis: datasheet, source_id: nvidia_h100_pcie_brief,
+   quote: "350 W default", notes: "Total board power, 450 W or 600 W 16-pin power mode"}
+- {subject: nvidia_h100_pcie_80gb, category: gpu, quantity: power, variant: min, value: 200,
+   unit: w, as_of: "2026-12", basis: datasheet, source_id: nvidia_h100_pcie_brief,
+   quote: "200 W minimum", notes: "Total board power"}
+- {subject: nvidia_h100_pcie_80gb, category: gpu, quantity: mass, value: 1200, unit: g,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_h100_pcie_brief,
+   quote: "Weight Board: 1200g grams (excluding bracket, extenders, and bridges)"}
+- {subject: nvidia_h100_pcie_80gb, category: gpu, quantity: memory_controllers, value: 10,
+   unit: count, as_of: "2026-12", basis: datasheet, source_id: nvidia_hopper_in_depth_blog,
+   quote: "80 GB HBM2e, 5 HBM2e stacks, 10 512-bit memory controllers"}
+
+# --- GH100, both parts (Hopper In-Depth Table 3) -------------------------------
+- {subject: nvidia_gh100, category: gpu, quantity: cuda_cores_per_sm, value: 128,
+   unit: count, as_of: "2026-12", basis: datasheet, source_id: nvidia_hopper_in_depth_blog,
+   quote: "FP32 Cores / SM 64 128 128", notes: "Table 3: H100 SXM5 and H100 PCIe columns"}
+- {subject: nvidia_gh100, category: gpu, quantity: tensor_cores_per_sm, value: 4,
+   unit: count, as_of: "2026-12", basis: datasheet, source_id: nvidia_hopper_in_depth_blog,
+   quote: "Tensor Cores / SM 4 4 4"}
+- {subject: nvidia_gh100, category: gpu, quantity: cache_capacity, variant: l2, value: 51200,
+   unit: kib, as_of: "2026-12", basis: datasheet, source_id: nvidia_hopper_in_depth_blog,
+   quote: "L2 Cache Size 40 MB 50 MB 50 MB", notes: "50 x 1024 KiB, both H100 columns"}
+- {subject: nvidia_gh100, category: gpu, quantity: cache_capacity, variant: l1_per_sm, value: 256,
+   unit: kib, as_of: "2026-12", basis: datasheet, source_id: nvidia_hopper_in_depth_blog,
+   quote: "256 KB of combined shared memory and L1 data cache"}
+- {subject: nvidia_gh100, category: gpu, quantity: area, variant: die, value: 814, unit: mm2,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_hopper_in_depth_blog,
+   quote: "GPU Die Size 826 mm2 814 mm2 814 mm2"}

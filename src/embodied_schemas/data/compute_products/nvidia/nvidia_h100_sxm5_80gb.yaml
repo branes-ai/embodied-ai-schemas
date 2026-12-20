@@ -1,0 +1,157 @@
+# NVIDIA H100 SXM5 80GB: GH100 with 132 SMs and 80 GB of HBM3.
+#
+# Migrated from data/gpus/nvidia/h100_sxm5_80gb_hbm3.yaml (#4), from NVIDIA's H100 product page
+# and its Hopper Architecture In-Depth blog (data/sources/observations/datacenter_gpus.yaml);
+# tests/test_compute_product_h100.py holds it to them. The page states the peaks, memory and TDP;
+# the blog's Table 3 the SM, core and cache counts, die size and transistors (its peaks and clocks
+# are preliminary and not used).
+#
+# NVIDIA states no SXM5 clock, so the die clocks are unset. The 700W profile's 1980 MHz is
+# derived from the stated 67 TFLOPS FP32 (16896 cores x 2 x f). The block's peak is the stated
+# set: dense Tensor rates are half the page's 'With sparsity' figures. The stated dense Tensor
+# peaks are 92% of 528 Tensor Cores x the estimated per-core rate at 1980 MHz; NVIDIA does not
+# state the clock behind them.
+
+id: nvidia_h100_sxm5_80gb
+name: NVIDIA H100 SXM5 80GB
+vendor: nvidia
+kind: module
+packaging:
+  kind: board                           # SXM5 module; the schema has no SXM form factor
+  num_dies: 1
+lifecycle: production
+
+dies:
+- die_id: gh100
+  die_role: compute
+  # process_node_id unset: '4N customized for NVIDIA' is not a catalog node.
+  die_size_mm2: 814.0                   # stated: 'GPU Die Size ... 814 mm2'
+  transistors_billion: 80.0             # stated: 'Transistors ... 80 billion'
+  blocks:
+  - kind: gpu
+    num_sms: 132                       # derived: the stated CUDA cores / 128 per SM
+    cuda_cores_per_sm: 128              # stated: 'FP32 Cores / SM' (Hopper In-Depth Table 3)
+    tensor_cores_per_sm: 4              # stated: 'Tensor Cores / SM'
+    threads_per_sm: 2048                # estimate
+    warps_per_sm: 64                    # estimate
+    warp_size: 32
+    multi_precision_alu:
+    - fp64
+    - fp32
+    - tf32
+    - fp16
+    - bf16
+    - fp8
+    - int8
+    compute_fabrics:
+    - fabric_kind: cuda_core
+      circuit_class: hp_logic
+      units_per_sm: 128
+      ops_per_unit_per_clock:           # FMA = 2 ops; FP64 at half rate (64 FP64 cores / SM)
+        fp64: 1
+        fp32: 2
+        fp16: 4                         # estimate: 2 x FP32
+        bf16: 4                         # estimate: 2 x FP32
+      energy_per_flop_fp32_pj: 1.2      # estimate
+      energy_scaling:
+        fp64: 2.0
+        fp32: 1.0
+        fp16: 0.5
+        bf16: 0.5
+    - fabric_kind: tensor_core
+      circuit_class: hp_logic
+      units_per_sm: 4
+      ops_per_unit_per_clock:           # estimate: dense ops per Tensor Core per clock
+        fp64: 64
+        tf32: 512
+        fp16: 1024
+        bf16: 1024
+        fp8: 2048
+        int8: 2048
+      energy_per_flop_fp32_pj: 0.6      # estimate
+      energy_scaling:
+        fp64: 4.0
+        tf32: 1.0
+        fp16: 0.5
+        bf16: 0.5
+        fp8: 0.25
+        int8: 0.25
+    memory:
+      memory_type: hbm3
+      memory_size_gb: 80.0              # stated
+      memory_bus_bits: 5120             # derived: 10 x 512-bit memory controllers (stated)
+      memory_bandwidth_gbps: 3350.0       # stated
+      memory_controllers: 10            # stated: '10 512-bit memory controllers'
+      l1_kib_per_sm: 256                # stated: '256 KB of combined shared memory and L1 data cache'
+      l1_kind: unified
+      l2_total_kib: 51200               # stated: 'L2 Cache Size ... 50 MB'
+      l3_present: false
+      coherence_protocol: none
+    noc:
+      topology: crossbar                # stated: 'a partitioned crossbar structure' (L2)
+      bisection_bandwidth_gbps: 8192.0  # estimate
+      unit_count: 132
+      flit_size_bytes: 32
+      hop_latency_ns: 2.0
+      pj_per_flit_per_hop: 8.0
+      routing_distance_factor: 1.0
+    min_occupancy: 0.3
+    max_concurrent_kernels: 128         # estimate
+    wave_quantization: 4
+    theoretical_performance:            # stated: the product page (dense = half the sparse figure)
+      peak_ops_per_sec_by_precision:
+        fp64: 67000000000000.0          # stated: FP64 Tensor Core (34 TFLOPS on the CUDA cores)
+        fp32: 67000000000000.0          # stated
+        tf32: 494500000000000.0         # derived: 989 sparse / 2
+        fp16: 989500000000000.0         # derived: 1,979 sparse / 2
+        bf16: 989500000000000.0         # derived: 1,979 sparse / 2
+        fp8: 1979000000000000.0         # derived: 3,958 sparse / 2
+        int8: 1979000000000000.0        # derived: 3,958 sparse / 2
+      sparse_peak_ops_per_sec_by_precision:   # stated: '* With sparsity'
+        tf32: 989000000000000.0
+        fp16: 1979000000000000.0
+        bf16: 1979000000000000.0
+        fp8: 3958000000000000.0
+        int8: 3958000000000000.0
+  interconnects: []
+
+performance:
+  fp32_tflops: 67.0                     # stated
+  bf16_tflops: 989.5                    # derived: dense, half the stated sparse 1,979
+  int8_tops: 1979.0                     # derived: dense, half the stated sparse 3,958
+
+power:
+  tdp_watts: 700.0                      # stated: 'Up to 700W (configurable)'
+  max_power_watts: 700.0                # stated
+  min_power_watts: 200.0                # estimate: the H100 PCIe card's stated minimum; SXM states none
+  default_thermal_profile: 700W
+  thermal_profiles:
+  - name: 700W
+    tdp_watts: 700.0
+    clock_mhz: 1980.0                   # derived: 67e12 / (16896 x 2), rounded
+    cooling_solution_id: datacenter_air
+
+interfaces:
+  pcie_gen: 5                           # stated: 'PCIe Gen5: 128GB/s'
+
+memory:
+  memory_gb: 80.0
+  memory_type: HBM3
+
+market:
+  target_market: datacenter
+  product_family: NVIDIA H100
+  model_tier: datacenter
+  is_available: true
+
+confidence: theoretical
+notes: >
+  Stated on NVIDIA's H100 page (SXM column): FP64 34 and FP64 Tensor 67 TFLOPS, FP32 67 TFLOPS,
+  TF32 / BF16 / FP16 / FP8 Tensor 989 / 1,979 / 1,979 / 3,958 TFLOPS and INT8 3,958 TOPS with
+  sparsity, 80 GB at 3.35 TB/s, up to 700 W, NVLink 900 GB/s and PCIe Gen5. Stated in NVIDIA's
+  Hopper In-Depth Table 3: 132 SMs (16,896 FP32 cores, 528 Tensor Cores), 50 MB L2, 256 KB L1 /
+  shared per SM, 10 512-bit memory controllers, 814 mm2, 80 billion transistors. No SXM5 clock is
+  stated: the 1980 MHz profile clock is derived from the FP32 peak. The per-unit rates, threads,
+  fabric, energies and the 200 W minimum are estimates.
+product_url: https://www.nvidia.com/en-us/data-center/h100/
+last_updated: '2026-12-20'

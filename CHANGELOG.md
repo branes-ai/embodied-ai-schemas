@@ -12,6 +12,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Session log** `docs/sessions/2026-12-19-instruction-energy-board-glue.md`, for 2026-12-19. It covers the issue triage, #188, #191 (instruction energy, part of #29) and #192 (board glue, #189), the decisions behind them, and what is still open.
 - **Session log** `docs/sessions/2026-12-18-kpu-package-swapc2.md`, for 2026-12-16 to 12-18. It covers the KPU package work (#177, #181 to #184), the observation links (#178, #179), the rename docs (#185) and graphs#417, along with the sourcing decisions and what is still open.
 
+## [0.70.6] - 2026-12-20
+
+### Added
+
+- **NVIDIA H100 SXM5 80GB and H100 PCIe 80GB as `ComputeProduct`s** (#4, the first batch of the legacy GPU migration): `nvidia_h100_sxm5_80gb` (a module) and `nvidia_h100_pcie_80gb` (a PCIe board), each one GH100 GPU block.
+  - **Stated, SXM5** (NVIDIA's H100 page): FP64 34 and FP64 Tensor 67 TFLOPS, FP32 67 TFLOPS, the Tensor rates with sparsity, 80 GB HBM3 at 3.35 TB/s, up to 700 W.
+  - **Stated, PCIe** (product brief PB-11133 and an NVIDIA developer blog): base 1,125 and boost 1,755 MHz, 80 GB HBM2e on 5,120 bits at 2,000 GB/s, 350 W default and maximum and 200 W minimum board power, FP32 51, FP64 26, FP64 matrix 51 and BF16 1,513 TFLOPS.
+  - **Stated, both** (Hopper In-Depth Table 3): 128 FP32 cores and 4 Tensor Cores per SM, 132 / 114 SMs as total cores, 50 MB L2, 256 KB L1 / shared per SM, 10 512-bit memory controllers, 814 mm2, 80 billion transistors. The blog's preliminary peaks and clocks are not used.
+  - **Peaks:** each block carries a `theoretical_performance`. Its dense Tensor rates are half the stated sparse figures. The PCIe blog's BF16 1,513 TFLOPS is read as sparse, since its ratio to FP32 matches the SXM page's sparse ratio. The PCIe TF32, FP8 and INT8 peaks are derived from the SXM page's ratios.
+  - **Clocks:** NVIDIA states no SXM5 clock, so its die clocks are unset. Its 700 W profile's 1980 MHz is derived from the FP32 peak.
+  - **Estimated:** the per-unit rates, threads, fabric, energies, and the SXM5's 200 W minimum power.
+  - **Not carried:** the process node, since 4N is not a catalog node.
+- **Source DB:** four NVIDIA documents, in the new `observations/datacenter_gpus.yaml`, plus two quantities: `fp64_throughput` and `tensor_throughput` (TFLOPS). `tests/test_compute_product_h100.py` holds the two products to them.
+
 ## [0.70.5] - 2026-12-20
 
 ### Added

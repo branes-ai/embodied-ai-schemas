@@ -1,0 +1,160 @@
+# NVIDIA H100 PCIe 80GB: GH100 with 114 SMs and 80 GB of HBM2e, on a dual-slot PCIe card.
+#
+# Migrated from data/gpus/nvidia/h100_pcie_80gb_hbm2e.yaml (#4), from NVIDIA's H100 PCIe product
+# brief, an NVIDIA developer blog stating the card's peaks, and the Hopper Architecture In-Depth
+# blog (data/sources/observations/datacenter_gpus.yaml); tests/test_compute_product_h100.py holds
+# it to them.
+#
+# Stated peaks: FP32 51, FP64 26, FP64 matrix 51, BF16 1,513 TFLOPS. The blog does not say the
+# BF16 figure is with sparsity; 1,513 / 51 matches the SXM page's sparse BF16 / FP32 ratio, so it
+# is taken as sparse and the dense peak is half. FP16 equals BF16; TF32, FP8 and INT8 follow the
+# SXM page's ratios to BF16 (derived).
+
+id: nvidia_h100_pcie_80gb
+name: NVIDIA H100 PCIe 80GB
+vendor: nvidia
+kind: board
+packaging:
+  kind: board
+  num_dies: 1
+  form_factor: pcie                     # stated: 'Full-height, full-length (FHFL) 10.5", dual-slot'
+lifecycle: production
+
+dies:
+- die_id: gh100
+  die_role: compute
+  # process_node_id unset: '4N customized for NVIDIA' is not a catalog node.
+  die_size_mm2: 814.0                   # stated: 'GPU Die Size ... 814 mm2'
+  transistors_billion: 80.0             # stated: 'Transistors ... 80 billion'
+  clocks:
+    base_clock_mhz: 1125.0              # stated: 'GPU clocks Base: 1,125 MHz'
+    boost_clock_mhz: 1755.0             # stated: 'Boost: 1,755 MHz'
+  blocks:
+  - kind: gpu
+    num_sms: 114                       # derived: the stated CUDA cores / 128 per SM
+    cuda_cores_per_sm: 128              # stated: 'FP32 Cores / SM' (Hopper In-Depth Table 3)
+    tensor_cores_per_sm: 4              # stated: 'Tensor Cores / SM'
+    threads_per_sm: 2048                # estimate
+    warps_per_sm: 64                    # estimate
+    warp_size: 32
+    multi_precision_alu:
+    - fp64
+    - fp32
+    - tf32
+    - fp16
+    - bf16
+    - fp8
+    - int8
+    compute_fabrics:
+    - fabric_kind: cuda_core
+      circuit_class: hp_logic
+      units_per_sm: 128
+      ops_per_unit_per_clock:           # FMA = 2 ops; FP64 at half rate (64 FP64 cores / SM)
+        fp64: 1
+        fp32: 2
+        fp16: 4                         # estimate: 2 x FP32
+        bf16: 4                         # estimate: 2 x FP32
+      energy_per_flop_fp32_pj: 1.2      # estimate
+      energy_scaling:
+        fp64: 2.0
+        fp32: 1.0
+        fp16: 0.5
+        bf16: 0.5
+    - fabric_kind: tensor_core
+      circuit_class: hp_logic
+      units_per_sm: 4
+      ops_per_unit_per_clock:           # estimate: dense ops per Tensor Core per clock
+        fp64: 64
+        tf32: 512
+        fp16: 1024
+        bf16: 1024
+        fp8: 2048
+        int8: 2048
+      energy_per_flop_fp32_pj: 0.6      # estimate
+      energy_scaling:
+        fp64: 4.0
+        tf32: 1.0
+        fp16: 0.5
+        bf16: 0.5
+        fp8: 0.25
+        int8: 0.25
+    memory:
+      memory_type: hbm2e
+      memory_size_gb: 80.0              # stated
+      memory_bus_bits: 5120             # derived: 10 x 512-bit memory controllers (stated)
+      memory_bandwidth_gbps: 2000.0       # stated
+      memory_controllers: 10            # stated: '10 512-bit memory controllers'
+      l1_kib_per_sm: 256                # stated: '256 KB of combined shared memory and L1 data cache'
+      l1_kind: unified
+      l2_total_kib: 51200               # stated: 'L2 Cache Size ... 50 MB'
+      l3_present: false
+      coherence_protocol: none
+    noc:
+      topology: crossbar                # stated: 'a partitioned crossbar structure' (L2)
+      bisection_bandwidth_gbps: 8192.0  # estimate
+      unit_count: 114
+      flit_size_bytes: 32
+      hop_latency_ns: 2.0
+      pj_per_flit_per_hop: 8.0
+      routing_distance_factor: 1.0
+    min_occupancy: 0.3
+    max_concurrent_kernels: 128         # estimate
+    wave_quantization: 4
+    theoretical_performance:            # stated where marked; the rest derived (see the header)
+      peak_ops_per_sec_by_precision:
+        fp64: 51000000000000.0          # stated: FP64 matrix (26 TFLOPS on the CUDA cores)
+        fp32: 51000000000000.0          # stated
+        tf32: 378250000000000.0         # derived: BF16 / 2
+        fp16: 756500000000000.0         # derived: = BF16
+        bf16: 756500000000000.0         # derived: 1,513 sparse / 2
+        fp8: 1513000000000000.0         # derived: 2 x BF16
+        int8: 1513000000000000.0        # derived: 2 x BF16
+      sparse_peak_ops_per_sec_by_precision:
+        tf32: 756500000000000.0         # derived
+        fp16: 1513000000000000.0        # derived: = BF16
+        bf16: 1513000000000000.0        # stated: '1,513 TFLOPS for BF16'
+        fp8: 3026000000000000.0         # derived
+        int8: 3026000000000000.0        # derived
+  interconnects: []
+
+performance:
+  fp32_tflops: 51.0                     # stated
+  bf16_tflops: 756.5                    # derived: dense, half the stated 1,513
+  int8_tops: 1513.0                     # derived: dense, 2 x BF16
+
+power:
+  tdp_watts: 350.0                      # stated: '350 W default'
+  max_power_watts: 350.0                # stated: '350 W maximum'
+  min_power_watts: 200.0                # stated: '200 W minimum'
+  default_thermal_profile: 350W
+  thermal_profiles:
+  - name: 350W
+    tdp_watts: 350.0
+    clock_mhz: 1755.0                   # stated boost; whether 350 W sustains it is not stated
+    cooling_solution_id: datacenter_air # stated: 'Thermal solution Passive' (chassis airflow)
+
+interfaces:
+  pcie_gen: 5                           # stated: 'PCI Express Gen5 x16'
+
+memory:
+  memory_gb: 80.0
+  memory_type: HBM2e
+
+market:
+  target_market: datacenter
+  product_family: NVIDIA H100
+  model_tier: datacenter
+  is_available: true
+
+confidence: theoretical
+notes: >
+  Stated in NVIDIA's H100 PCIe product brief (PB-11133-001_v02): 350 W default and maximum, 200 W
+  minimum board power, base 1,125 and boost 1,755 MHz, 80 GB HBM2e on a 5,120-bit bus at 1,593 MHz
+  and 2,000 GB/s, PCIe Gen5 x16, a passive dual-slot FHFL card of 1,200 g (not carried into a
+  mass field). Stated in an NVIDIA developer blog: 14,592 CUDA cores, 456 Tensor Cores, FP32 51,
+  FP64 26, FP64 matrix 51 and BF16 1,513 TFLOPS. Hopper In-Depth Table 3 states the per-SM counts,
+  50 MB L2, 814 mm2 and 80 billion transistors. The per-unit rates, threads, fabric and energies
+  are estimates; TF32, FP16, FP8 and INT8 peaks are derived (see the header).
+datasheet_url: https://www.nvidia.com/content/dam/en-zz/Solutions/gtcs22/data-center/h100/PB-11133-001_v01.pdf
+product_url: https://www.nvidia.com/en-us/data-center/h100/
+last_updated: '2026-12-20'

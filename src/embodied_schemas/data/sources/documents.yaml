@@ -518,6 +518,37 @@
   url: https://docs.qualcomm.com/bundle/publicresource/87-71417-1_REV_F_Snapdragon_X_Elite_Product_Brief.pdf
   accessed: "2026-12-20"
   notes: SKU table (cores, total cache, clocks, GPU TFLOPs, NPU TOPS) and memory specifications.
+- id: nvidia_h100_product_page
+  title: NVIDIA H100 GPU (product page, Product Specifications table)
+  publisher: NVIDIA
+  kind: product_page
+  url: https://www.nvidia.com/en-us/data-center/h100/
+  accessed: "2026-12-20"
+  notes: Read as NVIDIA's Markdown rendition (h100.md). The H100 SXM column of the specifications table.
+- id: nvidia_h100_pcie_brief
+  title: NVIDIA H100 PCIe GPU Product Brief (PB-11133-001_v02)
+  publisher: NVIDIA
+  kind: datasheet
+  url: https://www.nvidia.com/content/dam/en-zz/Solutions/gtcs22/data-center/h100/PB-11133-001_v01.pdf
+  accessed: "2026-12-20"
+  notes: Board power, GPU clocks and memory specifications of the H100 PCIe card.
+- id: nvidia_hopper_in_depth_blog
+  title: NVIDIA Hopper Architecture In-Depth
+  publisher: NVIDIA
+  kind: article
+  url: https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/
+  accessed: "2026-12-20"
+  notes: >-
+    Table 3 (A100 | H100 SXM5 | H100 PCIe) for SM, core and cache counts, transistors and die
+    size, and the memory-controller lists. Its peak rates and clocks are marked preliminary and
+    are not used.
+- id: nvidia_h100_risk_blog
+  title: NVIDIA H100 System for HPC and Generative AI Sets Record for Financial Risk Calculations
+  publisher: NVIDIA
+  kind: article
+  url: https://developer.nvidia.com/blog/nvidia-h100-system-sets-records-for-hpc-and-generative-ai-financial-risk-calculations/
+  accessed: "2026-12-20"
+  notes: The H100 PCIe card's theoretical peaks (FP32, FP64, FP64 matrix, BF16).
 - id: aws_ec2_m8g_page
   title: Amazon EC2 M8g Instances
   publisher: Amazon Web Services
