@@ -1,0 +1,818 @@
+# Intel Xeon 6766E: 144 homogeneous cores, from Intel ARK.
+#
+# Migrated from data/cpus/intel/xeon_6766e_lga4710.yaml (#4), from Intel ARK
+# (data/sources/observations/desktop_cpus.yaml). CPU block only (D1): integrated graphics and
+# NPUs are not modeled. ARK states no L1 and no per-core rates: those are estimates. The peak
+# takes each core type at the clock named in theoretical_performance.
+#
+# Ops per clock count an FMA as 2 ops (owner's decision, 2026-12-19).
+
+id: intel_xeon_6766e
+name: Intel Xeon 6766E
+vendor: intel
+kind: chip
+packaging:
+  kind: monolithic                    # estimate: modeled as one die
+  num_dies: 1
+  package_type: fclga4710
+
+lifecycle: production
+
+dies:
+- die_id: xeon_6766e_die
+  die_role: compute
+  process_node_id: intel_3            # stated: 'Lithography Intel 3'
+  clocks:
+    base_clock_mhz: 1900.0            # stated: ARK base frequency
+    boost_clock_mhz: 2700.0           # stated: 'Max Turbo Frequency 2.7 GHz'
+  blocks:
+  - kind: cpu
+    total_effective_cores: 144        # E-cores weighed at 0.6
+    simd_width_lanes: 8               # AVX2 256-bit = 8 FP32 lanes
+    multi_precision_alu:
+    - fp64
+    - fp32
+    - int8
+    core_clusters:
+    - cluster_kind: homogeneous            # module 1 of 36 (Total Cores 144)
+      num_cores: 4
+      smt_threads: 1                  # stated: no Hyper-Threading
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core module; ARK states no per-module L2
+    - cluster_kind: homogeneous            # module 2 of 36 (Total Cores 144)
+      num_cores: 4
+      smt_threads: 1                  # stated: no Hyper-Threading
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core module; ARK states no per-module L2
+    - cluster_kind: homogeneous            # module 3 of 36 (Total Cores 144)
+      num_cores: 4
+      smt_threads: 1                  # stated: no Hyper-Threading
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core module; ARK states no per-module L2
+    - cluster_kind: homogeneous            # module 4 of 36 (Total Cores 144)
+      num_cores: 4
+      smt_threads: 1                  # stated: no Hyper-Threading
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core module; ARK states no per-module L2
+    - cluster_kind: homogeneous            # module 5 of 36 (Total Cores 144)
+      num_cores: 4
+      smt_threads: 1                  # stated: no Hyper-Threading
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core module; ARK states no per-module L2
+    - cluster_kind: homogeneous            # module 6 of 36 (Total Cores 144)
+      num_cores: 4
+      smt_threads: 1                  # stated: no Hyper-Threading
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core module; ARK states no per-module L2
+    - cluster_kind: homogeneous            # module 7 of 36 (Total Cores 144)
+      num_cores: 4
+      smt_threads: 1                  # stated: no Hyper-Threading
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core module; ARK states no per-module L2
+    - cluster_kind: homogeneous            # module 8 of 36 (Total Cores 144)
+      num_cores: 4
+      smt_threads: 1                  # stated: no Hyper-Threading
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core module; ARK states no per-module L2
+    - cluster_kind: homogeneous            # module 9 of 36 (Total Cores 144)
+      num_cores: 4
+      smt_threads: 1                  # stated: no Hyper-Threading
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core module; ARK states no per-module L2
+    - cluster_kind: homogeneous            # module 10 of 36 (Total Cores 144)
+      num_cores: 4
+      smt_threads: 1                  # stated: no Hyper-Threading
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core module; ARK states no per-module L2
+    - cluster_kind: homogeneous            # module 11 of 36 (Total Cores 144)
+      num_cores: 4
+      smt_threads: 1                  # stated: no Hyper-Threading
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core module; ARK states no per-module L2
+    - cluster_kind: homogeneous            # module 12 of 36 (Total Cores 144)
+      num_cores: 4
+      smt_threads: 1                  # stated: no Hyper-Threading
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core module; ARK states no per-module L2
+    - cluster_kind: homogeneous            # module 13 of 36 (Total Cores 144)
+      num_cores: 4
+      smt_threads: 1                  # stated: no Hyper-Threading
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core module; ARK states no per-module L2
+    - cluster_kind: homogeneous            # module 14 of 36 (Total Cores 144)
+      num_cores: 4
+      smt_threads: 1                  # stated: no Hyper-Threading
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core module; ARK states no per-module L2
+    - cluster_kind: homogeneous            # module 15 of 36 (Total Cores 144)
+      num_cores: 4
+      smt_threads: 1                  # stated: no Hyper-Threading
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core module; ARK states no per-module L2
+    - cluster_kind: homogeneous            # module 16 of 36 (Total Cores 144)
+      num_cores: 4
+      smt_threads: 1                  # stated: no Hyper-Threading
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core module; ARK states no per-module L2
+    - cluster_kind: homogeneous            # module 17 of 36 (Total Cores 144)
+      num_cores: 4
+      smt_threads: 1                  # stated: no Hyper-Threading
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core module; ARK states no per-module L2
+    - cluster_kind: homogeneous            # module 18 of 36 (Total Cores 144)
+      num_cores: 4
+      smt_threads: 1                  # stated: no Hyper-Threading
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core module; ARK states no per-module L2
+    - cluster_kind: homogeneous            # module 19 of 36 (Total Cores 144)
+      num_cores: 4
+      smt_threads: 1                  # stated: no Hyper-Threading
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core module; ARK states no per-module L2
+    - cluster_kind: homogeneous            # module 20 of 36 (Total Cores 144)
+      num_cores: 4
+      smt_threads: 1                  # stated: no Hyper-Threading
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core module; ARK states no per-module L2
+    - cluster_kind: homogeneous            # module 21 of 36 (Total Cores 144)
+      num_cores: 4
+      smt_threads: 1                  # stated: no Hyper-Threading
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core module; ARK states no per-module L2
+    - cluster_kind: homogeneous            # module 22 of 36 (Total Cores 144)
+      num_cores: 4
+      smt_threads: 1                  # stated: no Hyper-Threading
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core module; ARK states no per-module L2
+    - cluster_kind: homogeneous            # module 23 of 36 (Total Cores 144)
+      num_cores: 4
+      smt_threads: 1                  # stated: no Hyper-Threading
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core module; ARK states no per-module L2
+    - cluster_kind: homogeneous            # module 24 of 36 (Total Cores 144)
+      num_cores: 4
+      smt_threads: 1                  # stated: no Hyper-Threading
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core module; ARK states no per-module L2
+    - cluster_kind: homogeneous            # module 25 of 36 (Total Cores 144)
+      num_cores: 4
+      smt_threads: 1                  # stated: no Hyper-Threading
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core module; ARK states no per-module L2
+    - cluster_kind: homogeneous            # module 26 of 36 (Total Cores 144)
+      num_cores: 4
+      smt_threads: 1                  # stated: no Hyper-Threading
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core module; ARK states no per-module L2
+    - cluster_kind: homogeneous            # module 27 of 36 (Total Cores 144)
+      num_cores: 4
+      smt_threads: 1                  # stated: no Hyper-Threading
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core module; ARK states no per-module L2
+    - cluster_kind: homogeneous            # module 28 of 36 (Total Cores 144)
+      num_cores: 4
+      smt_threads: 1                  # stated: no Hyper-Threading
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core module; ARK states no per-module L2
+    - cluster_kind: homogeneous            # module 29 of 36 (Total Cores 144)
+      num_cores: 4
+      smt_threads: 1                  # stated: no Hyper-Threading
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core module; ARK states no per-module L2
+    - cluster_kind: homogeneous            # module 30 of 36 (Total Cores 144)
+      num_cores: 4
+      smt_threads: 1                  # stated: no Hyper-Threading
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core module; ARK states no per-module L2
+    - cluster_kind: homogeneous            # module 31 of 36 (Total Cores 144)
+      num_cores: 4
+      smt_threads: 1                  # stated: no Hyper-Threading
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core module; ARK states no per-module L2
+    - cluster_kind: homogeneous            # module 32 of 36 (Total Cores 144)
+      num_cores: 4
+      smt_threads: 1                  # stated: no Hyper-Threading
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core module; ARK states no per-module L2
+    - cluster_kind: homogeneous            # module 33 of 36 (Total Cores 144)
+      num_cores: 4
+      smt_threads: 1                  # stated: no Hyper-Threading
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core module; ARK states no per-module L2
+    - cluster_kind: homogeneous            # module 34 of 36 (Total Cores 144)
+      num_cores: 4
+      smt_threads: 1                  # stated: no Hyper-Threading
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core module; ARK states no per-module L2
+    - cluster_kind: homogeneous            # module 35 of 36 (Total Cores 144)
+      num_cores: 4
+      smt_threads: 1                  # stated: no Hyper-Threading
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core module; ARK states no per-module L2
+    - cluster_kind: homogeneous            # module 36 of 36 (Total Cores 144)
+      num_cores: 4
+      smt_threads: 1                  # stated: no Hyper-Threading
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096    # estimate: 4 MB per 4-core module; ARK states no per-module L2
+    memory:
+      memory_type: ddr5               # stated: 'Maximum Memory Speed 6400 MT/s'
+      memory_size_gb: 4096.0          # stated: 'Max Memory Size (dependent on memory type) 4 TB'
+      memory_bus_bits: 512            # derived: 8 channels x 64 bits
+      memory_bandwidth_gbps: 409.6    # derived: 512 bit x 6400 MT/s (ARK states no bandwidth)
+      memory_controllers: 8           # stated: 'Max # of Memory Channels 8'
+      l3_present: true
+      l3_total_kib: 110592             # stated: 'Cache 108 MB'
+      coherence_protocol: snoopy_mesi # estimate
+    noc:
+      topology: mesh_2d                  # estimate
+      bisection_bandwidth_gbps: 1500.0 # estimate
+      unit_count: 36                  # estimate: one stop per P-core and per 4-core E cluster
+      mesh_rows: 6
+      mesh_cols: 6
+      flit_size_bytes: 32
+      hop_latency_ns: 1.5
+      pj_per_flit_per_hop: 5.0
+    simd_efficiency_by_op_kind:
+      elementwise: 0.90
+      matrix: 0.75
+      default: 0.60
+    min_occupancy: 0.5
+    max_concurrent_threads: 144       # stated: 'Total Threads 144'
+    wave_quantization: 1
+    theoretical_performance:          # derived: 144 x ops x 2.7e9
+      peak_ops_per_sec_by_precision:
+        fp64: 3110400000000.0
+        fp32: 6220800000000.0
+        int8: 24883200000000.0
+  interconnects: []
+
+performance:
+  fp32_tflops: 6.2208               # derived: the CPU block's peak
+  bf16_tflops: 0.0                    # no native BF16 modeled (AVX2)
+  int8_tops: 24.8832                # derived: the CPU block's peak (the NPU is not modeled)
+
+power:
+  tdp_watts: 250.0                     # stated: 'TDP 250 W'
+  max_power_watts: 250.0               # stated: TDP; ARK gives no turbo power
+  min_power_watts: 10.0               # estimate: ARK states no minimum
+  default_thermal_profile: 250W-base
+  thermal_profiles:
+  - name: 250W-base
+    tdp_watts: 250.0
+    clock_mhz: 1900.0                  # stated: base frequency
+    cooling_solution_id: datacenter_air
+
+market:
+  target_market: datacenter
+  product_family: Xeon 6
+  model_tier: datacenter
+  is_available: true
+
+confidence: theoretical
+notes: >
+  Stated on Intel ARK: 144 cores (144 homogeneous), 144 threads, base 1.9 GHz,
+  max turbo 2.7 GHz, 108 MB cache, 250 W base power, launched
+  Q2'24; E-cores only (Sierra Forest), no Hyper-Threading, 8 DDR5-6400 channels up to 4 TB, 88 PCIe 5.0 lanes, 2S, FCLGA4710. The per-core rates, the L1 and per-core L2 sizes, the memory bandwidth
+  (ARK states none), the fabric and the energies are estimates.
+datasheet_url: https://www.intel.com/content/www/us/en/products/sku/240365/intel-xeon-6766e-processor-108m-cache-1-90-ghz/specifications.html
+last_updated: '2026-12-19'

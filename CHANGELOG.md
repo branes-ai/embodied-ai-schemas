@@ -12,6 +12,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Session log** `docs/sessions/2026-12-19-instruction-energy-board-glue.md`, for 2026-12-19. It covers the issue triage, #188, #191 (instruction energy, part of #29) and #192 (board glue, #189), the decisions behind them, and what is still open.
 - **Session log** `docs/sessions/2026-12-18-kpu-package-swapc2.md`, for 2026-12-16 to 12-18. It covers the KPU package work (#177, #181 to #184), the observation links (#178, #179), the rename docs (#185) and graphs#417, along with the sourcing decisions and what is still open.
 
+## [0.70.3] - 2026-12-20
+
+### Added
+
+- **Intel Core Ultra 9 285K, Core Ultra 7 268V and Xeon 6766E as `ComputeProduct` chips** (#4, the fourth batch of the legacy CPU migration), from Intel ARK. Each carries a CPU block only (D1): the integrated graphics and NPUs are not modeled.
+  - **`intel_core_ultra_9_285k`:**
+    - 8 P-cores and 16 E-cores, no Hyper-Threading.
+    - Stated: P / E max turbo 5.5 / 4.6 GHz, 36 MB cache and 40 MB L2, 125 / 250 W, DDR5-6400 on 2 channels up to 256 GB.
+  - **`intel_core_ultra_7_268v`:**
+    - 4 P-cores and 4 low-power E-cores.
+    - Stated: P / LPE max turbo 5.0 / 3.7 GHz, 12 MB cache, 17 / 37 W and an 8 W minimum assured power, LPDDR5X-8533 on 2 channels up to 32 GB.
+  - **`intel_xeon_6766e`:**
+    - 144 E-cores.
+    - Stated: 1.9 GHz base and 2.7 GHz all-core turbo, 108 MB cache, 250 W TDP, 8 DDR5-6400 channels up to 4 TB, Intel 3.
+  - **Estimated:**
+    - the per-core rates (FMA = 2 ops);
+    - the L1 sizes, and the per-core and per-module L2 (4 MB per 4-core E module, one cluster entry each);
+    - the memory bandwidth, which ARK does not state for these parts.
+  - **Peaks:** the Core Ultra parts sum each core type at its stated max turbo; the Xeon uses its all-core turbo.
+  - **Process node:** the 285K and 268V are on TSMC N3B per ARK, a node the catalog does not have yet, so it is unset.
+- **Source DB:** three ARK documents, added to `observations/desktop_cpus.yaml`. `tests/test_compute_product_intel_ultra_xeon6.py` holds the chips to them.
+
 ## [0.70.2] - 2026-12-19
 
 ### Added
