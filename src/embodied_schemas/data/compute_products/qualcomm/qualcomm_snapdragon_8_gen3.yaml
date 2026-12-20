@@ -1,0 +1,156 @@
+# Qualcomm Snapdragon 8 Gen 3 (SM8650-AB): 1 prime, 5 performance, 2 efficiency cores.
+#
+# Migrated from data/cpus/qualcomm/snapdragon_8_gen3.yaml (#4), from Qualcomm's product brief
+# (data/sources/observations/mobile_socs.yaml). CPU block only (D1): the brief states no Adreno
+# GPU or Hexagon NPU peak. Qualcomm states the core counts and clocks, the LPDDR5x clock, the
+# memory density and '4 nm'; it names no core design, cache size, bus width, foundry or power.
+# Those are estimates. The peak takes each cluster at its stated maximum clock.
+#
+# Ops per clock count an FMA as 2 ops (owner's decision, 2026-12-19).
+
+id: qualcomm_snapdragon_8_gen3
+name: Qualcomm Snapdragon 8 Gen 3
+vendor: qualcomm
+kind: chip
+packaging:
+  kind: monolithic                    # estimate: modeled as one die
+  num_dies: 1
+
+lifecycle: production
+
+dies:
+- die_id: snapdragon_8_gen3_die
+  die_role: compute
+  # process_node_id unset: the brief states '4 nm Process Technology' and names no foundry.
+  # clocks unset: the brief states each core type's maximum (3.4 / 3.2 / 2.3 GHz, in the source
+  # DB and the peak below) but no base clock, as for the Broadcom chips.
+  blocks:
+  - kind: cpu
+    total_effective_cores: 7          # efficiency cores weighed at 0.6
+    simd_width_lanes: 4               # NEON 128-bit = 4 FP32 lanes
+    multi_precision_alu:
+    - fp64
+    - fp32
+    - fp16
+    - int8
+    core_clusters:
+    - cluster_kind: big                 # stated: '1 Prime core, up to 3.4 GHz'
+      num_cores: 1
+      smt_threads: 1
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: neon
+        circuit_class: hp_logic
+        ops_per_core_per_clock:       # estimate: 4 x 128-bit NEON FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 16
+          fp32: 32
+          fp16: 64
+          int8: 128
+        energy_per_flop_fp32_pj: 0.7  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          fp16: 0.55
+          int8: 0.30
+      l1_kib_per_core: 64             # estimate: Qualcomm states no L1
+      l2_layout: private_per_core
+      l2_kib_per_core: 2048           # estimate: Qualcomm states no L2
+      l2_kib_shared: 0
+    - cluster_kind: big                 # stated: '5 Performance cores, up to 3.2 GHz'
+      num_cores: 5
+      smt_threads: 1
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: neon
+        circuit_class: hp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit NEON FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          fp16: 32
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          fp16: 0.55
+          int8: 0.30
+      l1_kib_per_core: 64             # estimate: Qualcomm states no L1
+      l2_layout: private_per_core
+      l2_kib_per_core: 512           # estimate: Qualcomm states no L2
+      l2_kib_shared: 0
+    - cluster_kind: little                 # stated: '2 Efficiency cores, up to 2.3 GHz'
+      num_cores: 2
+      smt_threads: 1
+      aggregate_weight: 0.6
+      compute_fabrics:
+      - isa_extension: neon
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 1 x 128-bit NEON FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 4
+          fp32: 8
+          fp16: 16
+          int8: 32
+        energy_per_flop_fp32_pj: 0.4  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          fp16: 0.55
+          int8: 0.30
+      l1_kib_per_core: 64             # estimate: Qualcomm states no L1
+      l2_layout: private_per_core
+      l2_kib_per_core: 256           # estimate: Qualcomm states no L2
+      l2_kib_shared: 0
+    memory:
+      memory_type: lpddr5x            # stated: 'Support for LP-DDR5x memory, up to 4800 MHz'
+      memory_size_gb: 24.0            # stated: 'Memory Density: Up to 24 GB'
+      memory_bus_bits: 64             # estimate: 4 channels x 16 bits; the brief states no width
+      memory_bandwidth_gbps: 76.8     # derived: 64 bit x 9600 MT/s (4800 MHz, two transfers per clock)
+      memory_controllers: 4           # estimate
+      l3_present: true
+      l3_total_kib: 12288             # estimate: the legacy entry's 12 MB; Qualcomm states none
+      coherence_protocol: snoopy_mesi # estimate
+    noc:
+      topology: ring                  # estimate
+      bisection_bandwidth_gbps: 256.0 # estimate
+      unit_count: 8                   # estimate: one stop per core
+      flit_size_bytes: 32
+      hop_latency_ns: 1.5
+      pj_per_flit_per_hop: 5.0
+    simd_efficiency_by_op_kind:
+      elementwise: 0.85
+      matrix: 0.70
+      default: 0.60
+    min_occupancy: 0.5
+    max_concurrent_threads: 8         # estimate: one thread per core
+    wave_quantization: 1
+    theoretical_performance:          # derived: 1 x ops x 3.4e9 + 5 x ops x 3.2e9 + 2 x ops x 2.3e9
+      peak_ops_per_sec_by_precision:
+        fp64: 200800000000.0
+        fp32: 401600000000.0
+        fp16: 803200000000.0
+        int8: 1606400000000.0
+  interconnects: []
+
+performance:
+  fp32_tflops: 0.4016                 # derived: the CPU block's peak (the GPU is not modeled)
+  bf16_tflops: 0.0                    # no BF16 modeled
+  int8_tops: 1.6064                   # derived: the CPU block's peak (the NPU is not modeled)
+
+market:
+  target_market: mobile
+  product_family: Snapdragon 8
+  model_tier: high
+  is_available: true
+
+confidence: theoretical
+notes: >
+  Stated in Qualcomm's Snapdragon 8 Gen 3 product brief (Rev G, SM8650-AB / AC / AA): one prime
+  core up to 3.4 GHz, five performance cores up to 3.2 GHz, two efficiency cores up to 2.3 GHz
+  (also sold in 3.0 GHz and 3.3 GHz versions), LPDDR5x up to 4800 MHz, up to 24 GB, 4 nm.
+  Qualcomm names no core design (the legacy entry's Cortex-X4 / A720 / A520) and states no cache,
+  bus width, foundry, GPU or NPU peak, or power: the caches, the 64-bit bus, the per-core rates,
+  the fabric and the energies are estimates. The legacy entry's 12 W TDP is unsourced and not
+  carried.
+datasheet_url: https://docs.qualcomm.com/doc/87-71408-1/87-71408-1_REV_G_Snapdragon_8_gen_3_Mobile_Platform_Product_Brief.pdf
+product_url: https://www.qualcomm.com/smartphones/products/8-series/snapdragon-8-gen-3-mobile-platform
+last_updated: '2026-12-20'

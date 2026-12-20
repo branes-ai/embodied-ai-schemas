@@ -12,6 +12,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Session log** `docs/sessions/2026-12-19-instruction-energy-board-glue.md`, for 2026-12-19. It covers the issue triage, #188, #191 (instruction energy, part of #29) and #192 (board glue, #189), the decisions behind them, and what is still open.
 - **Session log** `docs/sessions/2026-12-18-kpu-package-swapc2.md`, for 2026-12-16 to 12-18. It covers the KPU package work (#177, #181 to #184), the observation links (#178, #179), the rename docs (#185) and graphs#417, along with the sourcing decisions and what is still open.
 
+## [0.70.5] - 2026-12-20
+
+### Added
+
+- **Qualcomm Snapdragon 8 Gen 3 and Snapdragon X Elite X1E-84-100 as `ComputeProduct` chips** (#4, the fifth batch of the legacy CPU migration), from Qualcomm's product briefs. Each carries a CPU block only (D1): the Adreno GPU and Hexagon NPU are not modeled.
+  - **`qualcomm_snapdragon_8_gen3`:**
+    - 1 prime, 5 performance and 2 efficiency cores.
+    - Stated: 3.4 / 3.2 / 2.3 GHz, LPDDR5x up to 4800 MHz, up to 24 GB, 4 nm.
+  - **`qualcomm_snapdragon_x_elite_x1e_84_100`:**
+    - 12 Oryon cores.
+    - Stated: 3.8 GHz max multithread and 4.2 GHz dual-core boost, 42 MB total cache, LPDDR5x-8448 on 8 channels of 16 bits, up to 64 GB and 135 GB/s, 4 nm.
+  - **Estimated:**
+    - the per-core rates (FMA = 2 ops) and the core designs, which Qualcomm does not name;
+    - the cluster layout and the cache split (the X Elite's three 4-core clusters with 12 MB L2 each and a 6 MB L3, summing to the stated 42 MB);
+    - the 8 Gen 3's caches and 64-bit memory bus.
+  - **Peaks:** the 8 Gen 3 sums each core type at its stated maximum; the X Elite uses its max multithread clock.
+  - **Not carried:** the legacy entries' TDPs, which no Qualcomm source states; the process node, since the briefs name no foundry; and the die clocks, since the briefs state maxima but no base clock (the maxima are in the source DB).
+- **Source DB:** two Qualcomm product briefs, in the new `observations/mobile_socs.yaml`. `tests/test_compute_product_snapdragon_cpus.py` holds the chips to them.
+
 ## [0.70.4] - 2026-12-20
 
 ### Added
