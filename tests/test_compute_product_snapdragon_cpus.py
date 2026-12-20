@@ -81,16 +81,16 @@ def test_one_thread_per_core(products, chip):
     assert cpu.max_concurrent_threads == sum(c.num_cores for c in cpu.core_clusters)
 
 
-def test_8_gen_3_clocks_match_the_brief(products, db):
-    clocks = products[G3].dies[0].clocks
-    assert clocks.boost_clock_mhz == _obs(db, G3, "frequency", "prime_max")
-    assert clocks.base_clock_mhz == _obs(db, G3, "frequency", "efficiency_max")
+@pytest.mark.parametrize("chip", CHIPS)
+def test_die_clocks_unset_without_a_stated_base(products, chip):
+    """The briefs state maxima only: a maximum is never stored as ``base_clock_mhz``."""
+    assert products[chip].dies[0].clocks is None
 
 
-def test_x_elite_clocks_match_the_brief(products, db):
-    clocks = products[XE].dies[0].clocks
-    assert clocks.boost_clock_mhz == _obs(db, XE, "frequency", "boost")
-    assert clocks.base_clock_mhz == _obs(db, XE, "frequency", "all_core")
+def test_stated_maxima_are_in_the_source_db(db):
+    assert [_obs(db, G3, "frequency", clock) for _, clock in CLUSTERS[G3]] == [3400, 3200, 2300]
+    assert _obs(db, XE, "frequency", "all_core") == 3800
+    assert _obs(db, XE, "frequency", "boost") == 4200
 
 
 def test_8_gen_3_effective_cores_weigh_efficiency_cores_at_0_6(products):

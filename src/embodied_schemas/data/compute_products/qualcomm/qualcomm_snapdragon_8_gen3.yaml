@@ -22,9 +22,8 @@ dies:
 - die_id: snapdragon_8_gen3_die
   die_role: compute
   # process_node_id unset: the brief states '4 nm Process Technology' and names no foundry.
-  clocks:
-    base_clock_mhz: 2300.0            # stated: the efficiency cores' maximum (the brief states no base)
-    boost_clock_mhz: 3400.0           # stated: '1 Prime core, up to 3.4 GHz'
+  # clocks unset: the brief states each core type's maximum (3.4 / 3.2 / 2.3 GHz, in the source
+  # DB and the peak below) but no base clock, as for the Broadcom chips.
   blocks:
   - kind: cpu
     total_effective_cores: 7          # efficiency cores weighed at 0.6

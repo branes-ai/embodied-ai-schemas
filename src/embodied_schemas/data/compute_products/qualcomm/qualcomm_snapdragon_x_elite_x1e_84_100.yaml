@@ -23,9 +23,8 @@ dies:
 - die_id: snapdragon_x_elite_die
   die_role: compute
   # process_node_id unset: the brief states '4nm' and names no foundry.
-  clocks:
-    base_clock_mhz: 3800.0            # stated: max multithread frequency (the brief states no base)
-    boost_clock_mhz: 4200.0           # stated: dual-core boost
+  # clocks unset: the brief states the 3.8 GHz max multithread and 4.2 GHz dual-core boost (in
+  # the source DB; the peak below uses the former) but no base clock, as for the Broadcom chips.
   blocks:
   - kind: cpu
     total_effective_cores: 12         # stated: 12 cores

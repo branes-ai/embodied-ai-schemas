@@ -28,7 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - the cluster layout and the cache split (the X Elite's three 4-core clusters with 12 MB L2 each and a 6 MB L3, summing to the stated 42 MB);
     - the 8 Gen 3's caches and 64-bit memory bus.
   - **Peaks:** the 8 Gen 3 sums each core type at its stated maximum; the X Elite uses its max multithread clock.
-  - **Not carried:** the legacy entries' TDPs, which no Qualcomm source states, and the process node, since the briefs name no foundry.
+  - **Not carried:** the legacy entries' TDPs, which no Qualcomm source states; the process node, since the briefs name no foundry; and the die clocks, since the briefs state maxima but no base clock (the maxima are in the source DB).
 - **Source DB:** two Qualcomm product briefs, in the new `observations/mobile_socs.yaml`. `tests/test_compute_product_snapdragon_cpus.py` holds the chips to them.
 
 ## [0.70.3] - 2026-12-20
