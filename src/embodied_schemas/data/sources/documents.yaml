@@ -535,6 +535,24 @@
   kind: product_page
   url: https://www.intel.com/content/www/us/en/products/sku/236773/intel-core-i9-processor-14900k-36m-cache-up-to-6-00-ghz/specifications.html
   accessed: "2026-12-19"
+- id: intel_ark_core_ultra_9_285k
+  title: Intel Core Ultra 9 285K processor product specifications
+  publisher: Intel Corporation
+  kind: product_page
+  url: https://www.intel.com/content/www/us/en/products/sku/241060/intel-core-ultra-9-processor-285k-36m-cache-up-to-5-70-ghz/specifications.html
+  accessed: "2026-12-19"
+- id: intel_ark_core_ultra_7_268v
+  title: Intel Core Ultra 7 268V processor product specifications
+  publisher: Intel Corporation
+  kind: product_page
+  url: https://www.intel.com/content/www/us/en/products/sku/240958/intel-core-ultra-7-processor-268v-12m-cache-up-to-5-00-ghz/specifications.html
+  accessed: "2026-12-19"
+- id: intel_ark_xeon_6766e
+  title: Intel Xeon 6766E processor product specifications
+  publisher: Intel Corporation
+  kind: product_page
+  url: https://www.intel.com/content/www/us/en/products/sku/240365/intel-xeon-6766e-processor-108m-cache-1-90-ghz/specifications.html
+  accessed: "2026-12-19"
 - id: intel_ark_core_i7_1185gre
   title: Intel Core i7-1185GRE Processor (12M Cache, up to 4.40 GHz), product specifications
   publisher: Intel Corporation

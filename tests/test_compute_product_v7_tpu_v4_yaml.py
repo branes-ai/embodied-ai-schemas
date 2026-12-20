@@ -109,7 +109,7 @@ def test_other_vendors_unaffected_by_tpu_v4_addition(all_products):
         counts_by_vendor[cp.vendor] = counts_by_vendor.get(cp.vendor, 0) + 1
     assert counts_by_vendor.get("stillwater") == 20
     assert counts_by_vendor.get("nvidia") == 11  # 9 Orin / Thor (S3e), Jetson TX2 (S3), Grace (#4)
-    assert counts_by_vendor.get("intel") == 10  # 12700k, 3 Xeons (#68), 2 S3 chips, 4 Raptor Lake (#4)
+    assert counts_by_vendor.get("intel") == 13  # 12700k, 3 Xeons (#68), 2 S3 chips, 7 ARK CPUs (#4)
     assert counts_by_vendor.get("hailo") == 3  # + Hailo-8L (S3, 0.45.0)
     assert counts_by_vendor.get("stanford") == 1
     assert counts_by_vendor.get("xilinx") == 1

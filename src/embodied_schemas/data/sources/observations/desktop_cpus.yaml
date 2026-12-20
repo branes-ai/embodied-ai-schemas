@@ -1,7 +1,7 @@
-# Desktop CPUs migrated from the legacy CPU catalog (#4): Intel Core i3-14100, i5-14600K,
-# i7-14700K and i9-14900K (Raptor Lake), from Intel ARK. The chip YAMLs
-# (compute_products/intel/) are held to these figures by
-# tests/test_compute_product_raptor_lake.py. Each quote joins ARK's row label and value.
+# Intel CPUs migrated from the legacy CPU catalog (#4), from Intel ARK: Core i3-14100, i5-14600K,
+# i7-14700K and i9-14900K (Raptor Lake), held by tests/test_compute_product_raptor_lake.py; and
+# Core Ultra 9 285K, Core Ultra 7 268V and Xeon 6766E, held by
+# tests/test_compute_product_intel_ultra_xeon6.py. Each quote joins ARK's row label and value.
 
 - {subject: intel_core_i3_14100, category: cpu, quantity: cpu_cores, value: 4, unit: count,
    as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i3_14100,
@@ -186,3 +186,120 @@
 - {subject: intel_core_i9_14900k, category: cpu, quantity: memory_bandwidth, variant: max, value: 89.6, unit: gb_per_s,
    as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i9_14900k,
    quote: "Max Memory Bandwidth 89.6 GB/s"}
+- {subject: intel_core_ultra_9_285k, category: cpu, quantity: cpu_cores, value: 24, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_9_285k,
+   quote: "Total Cores 24"}
+- {subject: intel_core_ultra_9_285k, category: cpu, quantity: cpu_cores, variant: performance, value: 8, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_9_285k,
+   quote: "# of Performance-cores 8"}
+- {subject: intel_core_ultra_9_285k, category: cpu, quantity: frequency, variant: p_base, value: 3700, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_9_285k,
+   quote: "Performance-core Base Frequency 3.7 GHz"}
+- {subject: intel_core_ultra_9_285k, category: cpu, quantity: frequency, variant: p_max_turbo, value: 5500, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_9_285k,
+   quote: "Performance-core Max Turbo Frequency 5.5 GHz"}
+- {subject: intel_core_ultra_9_285k, category: cpu, quantity: cpu_cores, variant: efficient, value: 16, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_9_285k,
+   quote: "# of Efficient-cores 16"}
+- {subject: intel_core_ultra_9_285k, category: cpu, quantity: frequency, variant: e_base, value: 3200, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_9_285k,
+   quote: "Efficient-core Base Frequency 3.2 GHz"}
+- {subject: intel_core_ultra_9_285k, category: cpu, quantity: frequency, variant: e_max_turbo, value: 4600, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_9_285k,
+   quote: "Efficient-core Max Turbo Frequency 4.6 GHz"}
+- {subject: intel_core_ultra_9_285k, category: cpu, quantity: frequency, variant: max_turbo, value: 5700, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_9_285k,
+   quote: "Max Turbo Frequency 5.7 GHz"}
+- {subject: intel_core_ultra_9_285k, category: cpu, quantity: cache_capacity, variant: l3, value: 36864, unit: kib,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_9_285k,
+   quote: "Cache 36 MB Intel® Smart Cache"}
+- {subject: intel_core_ultra_9_285k, category: cpu, quantity: cache_capacity, variant: l2_total, value: 40960, unit: kib,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_9_285k,
+   quote: "Total L2 Cache 40 MB"}
+- {subject: intel_core_ultra_9_285k, category: cpu, quantity: power, variant: base, value: 125, unit: w,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_9_285k,
+   quote: "Processor Base Power 125 W"}
+- {subject: intel_core_ultra_9_285k, category: cpu, quantity: power, variant: max_turbo, value: 250, unit: w,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_9_285k,
+   quote: "Maximum Turbo Power 250 W"}
+- {subject: intel_core_ultra_9_285k, category: cpu, quantity: memory_capacity, variant: max, value: 256, unit: gb,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_9_285k,
+   quote: "Max Memory Size (dependent on memory type) 256 GB"}
+- {subject: intel_core_ultra_9_285k, category: cpu, quantity: memory_data_rate, variant: max, value: 6400, unit: mt_per_s,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_9_285k,
+   quote: "Memory Types Up to DDR5 6400 MT/s"}
+- {subject: intel_core_ultra_9_285k, category: cpu, quantity: memory_controllers, value: 2, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_9_285k,
+   quote: "Max # of Memory Channels 2"}
+- {subject: intel_core_ultra_7_268v, category: cpu, quantity: cpu_cores, value: 8, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_268v,
+   quote: "Total Cores 8"}
+- {subject: intel_core_ultra_7_268v, category: cpu, quantity: cpu_cores, variant: performance, value: 4, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_268v,
+   quote: "# of Performance-cores 4"}
+- {subject: intel_core_ultra_7_268v, category: cpu, quantity: frequency, variant: p_base, value: 2200, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_268v,
+   quote: "Performance-core Base Frequency 2.2 GHz"}
+- {subject: intel_core_ultra_7_268v, category: cpu, quantity: frequency, variant: p_max_turbo, value: 5000, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_268v,
+   quote: "Performance-core Max Turbo Frequency 5 GHz"}
+- {subject: intel_core_ultra_7_268v, category: cpu, quantity: cpu_cores, variant: efficient, value: 4, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_268v,
+   quote: "# of Low Power Efficient-cores 4"}
+- {subject: intel_core_ultra_7_268v, category: cpu, quantity: frequency, variant: lpe_base, value: 2200, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_268v,
+   quote: "Low Power Efficient-core Base Frequency 2.2 GHz"}
+- {subject: intel_core_ultra_7_268v, category: cpu, quantity: frequency, variant: lpe_max_turbo, value: 3700, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_268v,
+   quote: "Low Power Efficient-core Max Turbo Frequency 3.7 GHz"}
+- {subject: intel_core_ultra_7_268v, category: cpu, quantity: frequency, variant: max_turbo, value: 5000, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_268v,
+   quote: "Max Turbo Frequency 5 GHz"}
+- {subject: intel_core_ultra_7_268v, category: cpu, quantity: cache_capacity, variant: l3, value: 12288, unit: kib,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_268v,
+   quote: "Cache 12 MB Intel® Smart Cache"}
+- {subject: intel_core_ultra_7_268v, category: cpu, quantity: power, variant: base, value: 17, unit: w,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_268v,
+   quote: "Processor Base Power 17 W"}
+- {subject: intel_core_ultra_7_268v, category: cpu, quantity: power, variant: max_turbo, value: 37, unit: w,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_268v,
+   quote: "Maximum Turbo Power 37 W"}
+- {subject: intel_core_ultra_7_268v, category: cpu, quantity: power, variant: min_assured, value: 8, unit: w,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_268v,
+   quote: "Minimum Assured Power 8 W"}
+- {subject: intel_core_ultra_7_268v, category: cpu, quantity: memory_capacity, variant: max, value: 32, unit: gb,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_268v,
+   quote: "Max Memory Size (dependent on memory type) 32 GB"}
+- {subject: intel_core_ultra_7_268v, category: cpu, quantity: memory_data_rate, variant: max, value: 8533, unit: mt_per_s,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_268v,
+   quote: "Memory Types Up to LPDDR5X 8533 MT/s"}
+- {subject: intel_core_ultra_7_268v, category: cpu, quantity: memory_controllers, value: 2, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_268v,
+   quote: "Max # of Memory Channels 2"}
+- {subject: intel_xeon_6766e, category: cpu, quantity: cpu_cores, value: 144, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_xeon_6766e,
+   quote: "Total Cores 144"}
+- {subject: intel_xeon_6766e, category: cpu, quantity: frequency, variant: base, value: 1900, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_xeon_6766e,
+   quote: "Processor Base Frequency 1.9 GHz"}
+- {subject: intel_xeon_6766e, category: cpu, quantity: frequency, variant: all_core_turbo, value: 2700, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_xeon_6766e,
+   quote: "All Core Turbo Frequency 2.7 GHz"}
+- {subject: intel_xeon_6766e, category: cpu, quantity: frequency, variant: max_turbo, value: 2700, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_xeon_6766e,
+   quote: "Max Turbo Frequency 2.7 GHz"}
+- {subject: intel_xeon_6766e, category: cpu, quantity: cache_capacity, variant: l3, value: 110592, unit: kib,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_xeon_6766e,
+   quote: "Cache 108 MB"}
+- {subject: intel_xeon_6766e, category: cpu, quantity: power, variant: base, value: 250, unit: w,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_xeon_6766e,
+   quote: "TDP 250 W"}
+- {subject: intel_xeon_6766e, category: cpu, quantity: memory_capacity, variant: max, value: 4096, unit: gb,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_xeon_6766e,
+   quote: "Max Memory Size (dependent on memory type) 4 TB"}
+- {subject: intel_xeon_6766e, category: cpu, quantity: memory_data_rate, variant: max, value: 6400, unit: mt_per_s,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_xeon_6766e,
+   quote: "Maximum Memory Speed 6400 MT/s"}
+- {subject: intel_xeon_6766e, category: cpu, quantity: memory_controllers, value: 8, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_xeon_6766e,
+   quote: "Max # of Memory Channels 8"}
