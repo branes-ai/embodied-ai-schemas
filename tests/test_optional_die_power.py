@@ -64,6 +64,7 @@ def test_kpu_block_has_no_peak_without_a_clock(kpu):
 
 
 def test_peak_aggregation_works_without_power(products):
-    # The board has no power and contains the SoC, which has none either.
+    # The board has no power and contains the SoC and the MCU, which have none either:
+    # the SoC's 40 TOPS plus the STM32H5F5's estimated 1 GOPS.
     agg = aggregate_peak(products["arduino_ventuno_q"], products)
-    assert agg.sum["int8"] == pytest.approx(40e12)
+    assert agg.sum["int8"] == pytest.approx(40e12 + 1e9)

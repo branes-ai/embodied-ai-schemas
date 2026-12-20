@@ -73,7 +73,10 @@ def test_boards_contain_the_soc(products):
     for pid in BOARDS:
         board = products[pid]
         assert board.kind.value == "board"
-        assert [r.id for r in board.contains] == ["qualcomm_iq8275"]
+        assert [r.id for r in board.contains][0] == "qualcomm_iq8275"
+        # The Ventuno Q's STM32H5F5 runs embodied-ai-workloads' MCU results (#79).
+        mcu = ["stmicro_stm32h5f5"] if pid == "arduino_ventuno_q" else []
+        assert [r.id for r in board.contains][1:] == mcu
         assert board.performance.int8_tops == 40.0
         # The SoC is not placed on either board: neither source locates it.
         assert all(p.product_id is None for p in board.board.placements)
