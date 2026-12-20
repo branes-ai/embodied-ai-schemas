@@ -460,6 +460,15 @@
   url: https://www.nxp.com/products/i.MX8MPLUS
   accessed: "2026-12-19"
   notes: Features, 'Multicore Processing and Memory Interfaces'.
+- id: st_stm32h5fxxx_datasheet
+  title: STM32H5Fxxx datasheet (DS14972), Rev 1
+  publisher: STMicroelectronics
+  kind: datasheet
+  published: "2026-02"
+  url: https://www.st.com/resource/en/datasheet/stm32h5f5zj.pdf
+  accessed: "2026-12-20"
+  notes: Features list, page 1 (core, ART Accelerator caches, memories); section 3.3 (the
+    Cortex-M33's single-precision FPU). Covers the STM32H5F4 and STM32H5F5 lines.
 - id: st_stm32h743_datasheet
   title: STM32H742xI/G STM32H743xI/G datasheet (DS12110), Rev 11
   publisher: STMicroelectronics

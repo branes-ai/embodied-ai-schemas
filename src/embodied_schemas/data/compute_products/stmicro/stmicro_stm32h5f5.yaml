@@ -1,0 +1,101 @@
+# STMicroelectronics STM32H5F5: Cortex-M33 microcontroller at 250 MHz, the
+# Arduino Ventuno Q's MCU (embodied-ai-workloads #79).
+#
+# Like the STM32H743, it runs from on-chip SRAM with no external memory
+# (on_chip_sram_kib) and no L2. Unlike it, its FPU is single precision only, so
+# f64 is software and has no ALU here (multi_precision_alu omits fp64).
+# Source: ST's datasheet DS14972 Rev 1 (STM32H5Fxxx, February 2026).
+
+id: stmicro_stm32h5f5
+name: STMicroelectronics STM32H5F5
+vendor: stmicro
+kind: chip
+packaging:
+  kind: monolithic
+  num_dies: 1
+
+lifecycle: production
+
+dies:
+- die_id: stm32h5f5_die
+  die_role: compute
+  # process_node_id unset: the datasheet does not state the process.
+  blocks:
+  - kind: cpu
+    total_effective_cores: 1            # stated: 'Arm Cortex-M33 CPU with TrustZone, FPU'
+    simd_width_lanes: 1                 # scalar FPU; the DSP extension's SIMD is 32-bit integer
+    multi_precision_alu:
+    - fp32
+    - int8
+    core_clusters:
+    - cluster_kind: homogeneous
+      num_cores: 1
+      smt_threads: 1
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: scalar_arm
+        circuit_class: balanced_logic
+        ops_per_core_per_clock:
+          fp32: 2                       # estimate: one single-precision FMA per clock
+          int8: 4                       # estimate: SMLAD, two 16-bit MACs per clock (no 8-bit MAC)
+        energy_per_flop_fp32_pj: 4.0    # estimate
+        energy_scaling:
+          fp32: 1.0
+          int8: 0.5
+      # The Cortex-M33 has no L1 of its own: this is the ART Accelerator's 16 KB
+      # instruction cache + 8 KB data cache (stated), aggregated as the field asks.
+      # The data cache serves external memories only.
+      l1_kib_per_core: 24
+      l2_layout: none
+      l2_kib_per_core: 0
+      l2_kib_shared: 0
+    memory:
+      # No external memory: the FMC and Octo-SPI can drive SRAM, PSRAM, SDRAM and
+      # flash, but the chip needs none.
+      on_chip_sram_kib: 1540            # derived: 1536 KB contiguous SRAM + 4 KB backup SRAM (ST: '1.5 MB RAM')
+      l3_present: false
+      coherence_protocol: none          # one core
+    noc:
+      topology: ring                    # estimate: one core on an AHB bus matrix; no NoC is published
+      bisection_bandwidth_gbps: 1.0     # estimate
+      unit_count: 1
+      flit_size_bytes: 8
+      hop_latency_ns: 2.0
+      pj_per_flit_per_hop: 2.0
+    simd_efficiency_by_op_kind:
+      elementwise: 0.80
+      matrix: 0.60
+      default: 0.50
+    min_occupancy: 0.5
+    max_concurrent_threads: 1
+    wave_quantization: 1
+    theoretical_performance:            # estimate: at the stated 250 MHz
+      peak_ops_per_sec_by_precision:
+        fp32: 500000000.0               # 1 core x 2 x 250e6
+        int8: 1000000000.0              # 1 core x 4 x 250e6
+  interconnects: []
+
+performance:                            # estimate: the Cortex-M33 at 250 MHz
+  fp32_tflops: 0.0005
+  bf16_tflops: 0.0
+  int8_tops: 0.001
+
+market:
+  target_market: embedded
+  product_family: STM32H5
+  model_tier: entry
+  is_available: true
+
+confidence: theoretical
+notes: >
+  Stated in ST's datasheet DS14972 Rev 1: one Cortex-M33 with TrustZone and a
+  single-precision FPU at up to 250 MHz (1023 CoreMark), the ART Accelerator's
+  16 KB instruction cache and 8 KB data cache (for external memories), up to
+  4 MB of flash, 1536 KB of contiguous SRAM (384 KB with ECC) and 4 KB of backup
+  SRAM. Part numbers STM32H5F5LJ, IJ, VJ and ZJ; the Arduino Ventuno Q's is not
+  published. No double-precision FPU, so f64 runs in software. The per-clock
+  throughput and the on-die fabric are estimates. The datasheet does not state
+  the process node. Measured on the Ventuno Q (embodied-ai-workloads #79):
+  Arduino's Zephyr core clocks it at 240 MHz.
+datasheet_url: https://www.st.com/resource/en/datasheet/stm32h5f5zj.pdf
+last_updated: '2026-12-20'
