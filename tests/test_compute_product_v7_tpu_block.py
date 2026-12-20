@@ -515,8 +515,8 @@ def test_v7_does_not_break_existing_catalog():
     assert counts["kpu"] == 20
     assert counts["gpu"] == 10  # 9 Orin / Thor SKUs (S3e) + the Jetson TX2 (S3)
     assert (
-        counts["cpu"] == 17
-    )  # + BCM2711 / BCM2712, Xeon W-11865MRE, i7-1185GRE (S3), AM67A (#189), i.MX 93 / 8M Plus, STM32H743 (#4)
+        counts["cpu"] == 21
+    )  # + 4 S3 chips, AM67A (#189), 7 legacy migrations (#4)
     assert counts["npu"] == 4  # + Hailo-8L (S3, 0.45.0)
     assert counts["cgra"] == 1
     assert counts["dpu"] == 1

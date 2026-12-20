@@ -99,7 +99,7 @@ def test_other_vendors_unaffected_by_xilinx_addition(all_products):
             continue
         counts_by_vendor[cp.vendor] = counts_by_vendor.get(cp.vendor, 0) + 1
     assert counts_by_vendor.get("stillwater") == 20
-    assert counts_by_vendor.get("nvidia") == 10  # 9 Orin / Thor SKUs (S3e) + the Jetson TX2 (S3)
+    assert counts_by_vendor.get("nvidia") == 11  # 9 Orin / Thor (S3e), Jetson TX2 (S3), Grace (#4)
     assert counts_by_vendor.get("intel") == 6  # 12700k, 3 Xeons (#68), W-11865MRE, i7-1185GRE (S3)
     assert counts_by_vendor.get("hailo") == 3  # + Hailo-8L (S3, 0.45.0)
     assert counts_by_vendor.get("google") >= 1

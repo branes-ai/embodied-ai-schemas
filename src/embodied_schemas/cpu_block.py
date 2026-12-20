@@ -218,10 +218,12 @@ class CPUComputeFabric(BaseModel):
         ...,
         description=(
             "Ops per core per clock keyed on precision name "
-            "('fp64','fp32','fp16','bf16','int8','int4'). For an AVX2 "
-            "P-core: FP32=16 (8 lanes * 2 FMA pipes), INT8=64 (AVX-VNNI "
-            "VPDPBUSD: 4 INT8 ops/lane * 8 lanes * 2 pipes). For an "
-            "AMX tile: BF16=1024 ops/clock (16x16x32 tile * 2 ops)."
+            "('fp64','fp32','fp16','bf16','int8','int4'). An FMA, or a MAC "
+            "in a dot-product instruction, counts as 2 ops (owner's decision, "
+            "2026-12-19; entries still counting it as 1 are listed in #196). "
+            "For an AVX2 P-core: FP32=32 (2 FMA pipes * 8 lanes * 2), "
+            "INT8=128 (AVX-VNNI VPDPBUSD: 2 pipes * 8 lanes * 4 MACs * 2). "
+            "For 2x 128-bit NEON: FP32=16 (2 pipes * 4 lanes * 2)."
         ),
     )
     energy_per_flop_fp32_pj: float = Field(

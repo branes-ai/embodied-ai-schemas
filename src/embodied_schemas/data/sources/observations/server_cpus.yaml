@@ -1,0 +1,98 @@
+# Arm server CPUs migrated from the legacy CPU catalog (#4): Ampere Altra Max M128-30, AWS
+# Graviton3 and Graviton4, NVIDIA Grace. The chip YAMLs (compute_products/{ampere,aws,nvidia}/)
+# are held to these figures by tests/test_compute_product_arm_server_cpus.py.
+#
+# The AWS table quotes are single cells of the Graviton guide's processor table; `notes` names
+# the column. The Grace quotes are cells of the Grace CPU Superchip table's 1x Grace CPU column.
+
+# --- Ampere Altra Max M128-30 -------------------------------------------------
+- {subject: ampere_altra_max_m128_30, category: cpu, quantity: cpu_cores, value: 128, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: ampere_altra_family_brief,
+   quote: "M128-30 128 3.0 183", notes: "product table: name, cores, sustained GHz, usage W"}
+- {subject: ampere_altra_max_m128_30, category: cpu, quantity: frequency, variant: sustained,
+   value: 3000, unit: mhz, as_of: "2026-12", basis: datasheet,
+   source_id: ampere_altra_family_brief, quote: "M128-30 128 3.0 183",
+   notes: "product table: name, cores, sustained GHz, usage W"}
+- {subject: ampere_altra_max_m128_30, category: cpu, quantity: power, variant: usage, value: 183,
+   unit: w, as_of: "2026-12", basis: datasheet, source_id: ampere_altra_family_brief,
+   quote: "M128-30 128 3.0 183", notes: "product table: name, cores, sustained GHz, usage W"}
+- {subject: ampere_altra_max_m128_30, category: cpu, quantity: cache_capacity,
+   variant: l1d_per_core, value: 64, unit: kib, as_of: "2026-12", basis: datasheet,
+   source_id: ampere_altra_family_brief, quote: "L1: 64K Instruction and 64K Data per Core"}
+- {subject: ampere_altra_max_m128_30, category: cpu, quantity: cache_capacity,
+   variant: l2_per_core, value: 1024, unit: kib, as_of: "2026-12", basis: datasheet,
+   source_id: ampere_altra_family_brief, quote: "L2: 1 MB per Core"}
+- {subject: ampere_altra_max_m128_30, category: cpu, quantity: cache_capacity, variant: l3,
+   value: 16384, unit: kib, as_of: "2026-12", basis: datasheet,
+   source_id: ampere_altra_family_brief, quote: "Ampere Altra Max 96 Cores | 128 Cores 16 MB",
+   notes: "Features Specific to Core Count table: the System Level Cache column; 16 x 1024 KiB"}
+- {subject: ampere_altra_max_m128_30, category: cpu, quantity: memory_controllers, value: 8,
+   unit: count, as_of: "2026-12", basis: datasheet, source_id: ampere_altra_family_brief,
+   quote: "8 Channels 72-bit DDR4-3200 with ECC"}
+- {subject: ampere_altra_max_m128_30, category: cpu, quantity: memory_data_rate, variant: max,
+   value: 3200, unit: mt_per_s, as_of: "2026-12", basis: datasheet,
+   source_id: ampere_altra_family_brief, quote: "8 Channels 72-bit DDR4-3200 with ECC"}
+- {subject: ampere_altra_max_m128_30, category: cpu, quantity: memory_capacity, variant: max,
+   value: 4096, unit: gb, as_of: "2026-12", basis: datasheet,
+   source_id: ampere_altra_family_brief, quote: "Up to 16 DIMMs (2DPC) and 4 TB total memory"}
+
+# --- AWS Graviton3 ------------------------------------------------------------
+- {subject: aws_graviton3, category: cpu, quantity: cpu_cores, value: 64, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: aws_graviton_getting_started,
+   quote: "Cores |64 |64 |96 per socket (192 for 2-socket 48xlarge) | 192 |",
+   notes: "Graviton3(E) column (the third cell)"}
+- {subject: aws_graviton3, category: cpu, quantity: frequency, variant: sustained, value: 2600,
+   unit: mhz, as_of: "2026-12", basis: datasheet, source_id: aws_graviton_monitoring_tools,
+   quote: "\"SustainedClockSpeedInGhz\": 2.6", notes: "describe-instance-types for c7g.4xlarge"}
+- {subject: aws_graviton3, category: cpu, quantity: cache_capacity, variant: l1d_per_core,
+   value: 64, unit: kib, as_of: "2026-12", basis: datasheet,
+   source_id: aws_graviton_getting_started, quote: "64kB inst / 64kB data",
+   notes: "Graviton3(E) column"}
+- {subject: aws_graviton3, category: cpu, quantity: cache_capacity, variant: l2_per_core,
+   value: 1024, unit: kib, as_of: "2026-12", basis: datasheet,
+   source_id: aws_graviton_getting_started, quote: "1MB", notes: "Graviton3(E) column"}
+- {subject: aws_graviton3, category: cpu, quantity: memory_controllers, value: 8, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: aws_graviton_getting_started,
+   quote: "8x DDR5", notes: "Graviton3(E) column"}
+
+# --- AWS Graviton4 ------------------------------------------------------------
+- {subject: aws_graviton4, category: cpu, quantity: cpu_cores, value: 96, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: aws_graviton_getting_started,
+   quote: "96 per socket (192 for 2-socket 48xlarge)", notes: "Graviton4 column"}
+- {subject: aws_graviton4, category: cpu, quantity: cache_capacity, variant: l1d_per_core,
+   value: 64, unit: kib, as_of: "2026-12", basis: datasheet,
+   source_id: aws_graviton_getting_started, quote: "64kB inst / 64kB data",
+   notes: "Graviton4 column"}
+- {subject: aws_graviton4, category: cpu, quantity: cache_capacity, variant: l2_per_core,
+   value: 2048, unit: kib, as_of: "2026-12", basis: datasheet,
+   source_id: aws_graviton_getting_started, quote: "2MB", notes: "Graviton4 column"}
+- {subject: aws_graviton4, category: cpu, quantity: memory_controllers, value: 12, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: aws_graviton_getting_started,
+   quote: "12x DDR5 (24x for 48xlarge)", notes: "Graviton4 column; 24 is two sockets"}
+- {subject: aws_graviton4, category: cpu, quantity: memory_data_rate, variant: max, value: 5600,
+   unit: mt_per_s, as_of: "2026-12", basis: datasheet, source_id: aws_ec2_m8g_page,
+   quote: "M8g instances include DDR5-5600 memory"}
+
+# --- NVIDIA Grace (one Grace CPU, Grace C1) -------------------------------------
+- {subject: nvidia_grace_cpu, category: cpu, quantity: cpu_cores, value: 72, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_grace_perf_tuning_guide,
+   quote: "72 Arm Neoverse V2 Cores with 4x 128b SVE2 per core"}
+- {subject: nvidia_grace_cpu, category: cpu, quantity: cache_capacity, variant: l1d_per_core,
+   value: 64, unit: kib, as_of: "2026-12", basis: datasheet,
+   source_id: nvidia_grace_perf_tuning_guide,
+   quote: "64KB i-cache + 64KB d-cache per core"}
+- {subject: nvidia_grace_cpu, category: cpu, quantity: cache_capacity, variant: l2_per_core,
+   value: 1024, unit: kib, as_of: "2026-12", basis: datasheet,
+   source_id: nvidia_grace_perf_tuning_guide, quote: "1MB per core"}
+- {subject: nvidia_grace_cpu, category: cpu, quantity: cache_capacity, variant: l3, value: 116736,
+   unit: kib, as_of: "2026-12", basis: datasheet, source_id: nvidia_grace_perf_tuning_guide,
+   quote: "114MB", notes: "114 x 1024 KiB"}
+- {subject: nvidia_grace_cpu, category: cpu, quantity: memory_capacity, variant: max, value: 480,
+   unit: gb, as_of: "2026-12", basis: datasheet, source_id: nvidia_grace_perf_tuning_guide,
+   quote: "120GB, 240GB, and 480GB on-module memory options available"}
+- {subject: nvidia_grace_cpu, category: cpu, quantity: memory_bandwidth, variant: lpddr5x_240gb,
+   value: 512, unit: gb_per_s, as_of: "2026-12", basis: datasheet,
+   source_id: nvidia_grace_perf_tuning_guide, quote: "Up to 512 GB/s for 120GB, 240GB"}
+- {subject: nvidia_grace_cpu, category: cpu, quantity: memory_bandwidth, variant: lpddr5x_480gb,
+   value: 384, unit: gb_per_s, as_of: "2026-12", basis: datasheet,
+   source_id: nvidia_grace_perf_tuning_guide, quote: "Up to 384 GB/s for 480GB"}

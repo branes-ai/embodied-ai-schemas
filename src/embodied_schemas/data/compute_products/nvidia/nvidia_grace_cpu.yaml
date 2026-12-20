@@ -1,0 +1,119 @@
+# NVIDIA Grace CPU (one Grace, as in Grace C1): 72 Neoverse V2 cores and 114 MB of L3.
+#
+# Migrated from data/cpus/nvidia/grace_cpu.yaml (#4), from NVIDIA's Grace Performance Tuning
+# Guide (data/sources/observations/server_cpus.yaml). The legacy entry gave a 117 MB L3 (NVIDIA
+# states 114 MB) and 546 GB/s (NVIDIA states up to 512 GB/s for the 120 and 240 GB options).
+# Modeled with 240 GB, the largest option at 512 GB/s; the 480 GB option runs at up to 384 GB/s.
+# NVIDIA's public pages give no clock: the 3.1 GHz (the legacy entry's base) is an estimate.
+#
+# Ops per clock count an FMA as 2 ops (owner's decision, 2026-12-19).
+
+id: nvidia_grace_cpu
+name: NVIDIA Grace CPU
+vendor: nvidia
+kind: chip
+packaging:
+  kind: monolithic
+  num_dies: 1
+
+lifecycle: production
+
+dies:
+- die_id: grace_die
+  die_role: compute
+  # process_node_id unset: the tuning guide does not name the node.
+  clocks:
+    base_clock_mhz: 3100.0            # estimate: no clock in NVIDIA's public pages
+    boost_clock_mhz: 3100.0
+  blocks:
+  - kind: cpu
+    total_effective_cores: 72         # stated: '72 Arm Neoverse V2 Cores with 4x 128b SVE2 per core'
+    simd_width_lanes: 4               # SVE2 128-bit = 4 FP32 lanes
+    multi_precision_alu:
+    - fp64
+    - fp32
+    - fp16
+    - bf16
+    - int8
+    core_clusters:
+    - cluster_kind: homogeneous
+      num_cores: 72
+      smt_threads: 1
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: sve2
+        circuit_class: hp_logic
+        ops_per_core_per_clock:       # stated: '4x 128b SVE2 per core'
+          fp64: 16                    # 4 pipes x 2 lanes x FMA 2
+          fp32: 32                    # 4 pipes x 4 lanes x FMA 2
+          fp16: 64                    # 4 pipes x 8 lanes x FMA 2
+          bf16: 64                    # estimate: BFDOT, 2 BF16 MACs per FP32 lane
+          int8: 128                   # SDOT: 4 pipes x 4 lanes x 4 MACs x 2
+        energy_per_flop_fp32_pj: 0.8  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          fp16: 0.55
+          bf16: 0.55
+          int8: 0.30
+      l1_kib_per_core: 64             # stated: '64KB i-cache + 64KB d-cache per core'
+      l2_layout: private_per_core
+      l2_kib_per_core: 1024           # stated: '1MB per core'
+      l2_kib_shared: 0
+    memory:
+      memory_type: lpddr5x            # stated: 'LPDDR5X size'
+      memory_size_gb: 240.0           # stated option: '120GB, 240GB, and 480GB on-module memory options available'
+      memory_bus_bits: 512            # estimate: NVIDIA states no bus width
+      memory_bandwidth_gbps: 512.0    # stated: 'Up to 512 GB/s for 120GB, 240GB'
+      memory_controllers: 32          # estimate
+      l3_present: true
+      l3_total_kib: 116736            # stated: '114MB'
+      coherence_protocol: directory_mesi   # estimate
+    noc:
+      topology: mesh_2d               # estimate: the Scalable Coherency Fabric's shape is not stated
+      bisection_bandwidth_gbps: 3200.0     # estimate
+      unit_count: 72                  # estimate: one mesh stop per core
+      mesh_rows: 8
+      mesh_cols: 9
+      flit_size_bytes: 32
+      hop_latency_ns: 2.0
+      pj_per_flit_per_hop: 4.0
+    simd_efficiency_by_op_kind:
+      elementwise: 0.85
+      matrix: 0.70
+      default: 0.60
+    min_occupancy: 0.5
+    max_concurrent_threads: 72
+    wave_quantization: 1
+    theoretical_performance:          # estimate: 72 cores x ops x 3.1e9 (the clock is an estimate)
+      peak_ops_per_sec_by_precision:
+        fp64: 3571200000000.0
+        fp32: 7142400000000.0
+        fp16: 14284800000000.0
+        bf16: 14284800000000.0
+        int8: 28569600000000.0
+  interconnects: []
+
+performance:
+  fp32_tflops: 7.1424                 # estimate: the CPU block's peak at the estimated clock
+  bf16_tflops: 14.2848                # estimate
+  int8_tops: 28.5696                  # estimate
+
+market:
+  launch_date: '2023-05-29'
+  target_market: datacenter
+  product_family: NVIDIA Grace
+  model_tier: datacenter
+  is_available: true
+
+confidence: theoretical
+notes: >
+  One Grace CPU, as in Grace C1; the Grace CPU Superchip is two of them over NVLink-C2C, and
+  GH200 pairs one with a Hopper GPU. Stated in NVIDIA's Grace Performance Tuning Guide: 72
+  Neoverse V2 cores with 4x 128-bit SVE2 each, 64 KB L1I and L1D and 1 MB L2 per core, 114 MB
+  L3, LPDDR5X options of 120, 240 and 480 GB at up to 512 GB/s (120 and 240 GB) or 384 GB/s
+  (480 GB), up to 4x PCIe Gen5 x16. NVIDIA's product page: 140 W to 250 W configurable for the
+  CPU and its memory. The clock, bus width, controller count and fabric shape are estimates.
+datasheet_url: https://docs.nvidia.com/grace-perf-tuning-guide/index.html
+product_url: https://www.nvidia.com/en-us/data-center/grace-cpu-superchip/
+last_updated: '2026-12-19'
