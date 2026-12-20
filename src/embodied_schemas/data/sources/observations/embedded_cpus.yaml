@@ -123,3 +123,23 @@
    value: 864, unit: kib, as_of: "2026-01", basis: datasheet, source_id: st_stm32h743_datasheet, quote: "Up to 864 Kbytes of user SRAM"}
 - {subject: stmicro_stm32h743, category: cpu, quantity: sram_capacity, variant: backup_sram,
    value: 4, unit: kib, as_of: "2026-01", basis: datasheet, source_id: st_stm32h743_datasheet, quote: "4 Kbytes of SRAM in Backup domain"}
+
+# --- STMicroelectronics STM32H5F5 (the Arduino Ventuno Q's MCU, eaw #79) ---------
+- {subject: stmicro_stm32h5f5, category: cpu, quantity: cpu_cores, value: 1, unit: count,
+   as_of: "2026-02", basis: datasheet, source_id: st_stm32h5fxxx_datasheet,
+   quote: "Arm® Cortex®-M33 CPU with TrustZone®, FPU, frequency up to 250 MHz, MPU,1023 CoreMark®"}
+- {subject: stmicro_stm32h5f5, category: cpu, quantity: frequency, variant: cpu_max,
+   value: 250, unit: mhz, as_of: "2026-02", basis: datasheet, source_id: st_stm32h5fxxx_datasheet,
+   quote: "frequency up to 250 MHz"}
+- {subject: stmicro_stm32h5f5, category: cpu, quantity: cache_capacity, variant: icache,
+   value: 16, unit: kib, as_of: "2026-02", basis: datasheet, source_id: st_stm32h5fxxx_datasheet,
+   quote: "16-Kbyte instruction cache for 0-wait-state execution from flash and external memories"}
+- {subject: stmicro_stm32h5f5, category: cpu, quantity: cache_capacity, variant: dcache,
+   value: 8, unit: kib, as_of: "2026-02", basis: datasheet, source_id: st_stm32h5fxxx_datasheet,
+   quote: "8-Kbyte data cache for external memories"}
+- {subject: stmicro_stm32h5f5, category: cpu, quantity: sram_capacity, variant: user_sram,
+   value: 1536, unit: kib, as_of: "2026-02", basis: datasheet, source_id: st_stm32h5fxxx_datasheet,
+   quote: "1536 Kbytes of contiguous SRAM (384-Kbyte with ECC)"}
+- {subject: stmicro_stm32h5f5, category: cpu, quantity: sram_capacity, variant: backup_sram,
+   value: 4, unit: kib, as_of: "2026-02", basis: datasheet, source_id: st_stm32h5fxxx_datasheet,
+   quote: "4 Kbytes of backup SRAM available in the lowest power modes"}

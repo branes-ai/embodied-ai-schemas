@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Session log** `docs/sessions/2026-12-19-instruction-energy-board-glue.md`, for 2026-12-19. It covers the issue triage, #188, #191 (instruction energy, part of #29) and #192 (board glue, #189), the decisions behind them, and what is still open.
 - **Session log** `docs/sessions/2026-12-18-kpu-package-swapc2.md`, for 2026-12-16 to 12-18. It covers the KPU package work (#177, #181 to #184), the observation links (#178, #179), the rename docs (#185) and graphs#417, along with the sourcing decisions and what is still open.
 
-## [0.70.4] - 2026-12-20
+## [0.70.5] - 2026-12-20
 
 ### Added
 
@@ -30,6 +30,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **Peaks:** the 8 Gen 3 sums each core type at its stated maximum; the X Elite uses its max multithread clock.
   - **Not carried:** the legacy entries' TDPs, which no Qualcomm source states; the process node, since the briefs name no foundry; and the die clocks, since the briefs state maxima but no base clock (the maxima are in the source DB).
 - **Source DB:** two Qualcomm product briefs, in the new `observations/mobile_socs.yaml`. `tests/test_compute_product_snapdragon_cpus.py` holds the chips to them.
+
+## [0.70.4] - 2026-12-20
+
+### Added
+
+- **STMicroelectronics STM32H5F5 as a `ComputeProduct` chip** (`stmicro_stm32h5f5`), the Arduino Ventuno Q's microcontroller, from ST's datasheet DS14972 Rev 1. embodied-ai-workloads runs its workloads on it (embodied-ai-workloads #79).
+  - **Stated:** one Cortex-M33 with a single-precision FPU at up to 250 MHz, the ART Accelerator's 16 KB instruction and 8 KB data caches (the entry's L1 is the data cache, as for the other CPUs), and 1536 KB of contiguous SRAM plus 4 KB of backup SRAM.
+  - **No FP64 ALU:** the FPU is single precision, so f64 is software and the entry has no fp64 rate.
+  - **Estimated:** one f32 FMA per clock (0.5 GFLOP/s at 250 MHz), the int8 rate and the on-die fabric.
+  - **The Ventuno Q contains it,** as `role: microcontroller` after the IQ-8275. The board's aggregate int8 peak gains the MCU's estimated 1 GOPS.
 
 ## [0.70.3] - 2026-12-20
 

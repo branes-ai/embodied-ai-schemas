@@ -46,6 +46,8 @@ dies: []
 contains:
 - id: qualcomm_iq8275
   role: compute
+- id: stmicro_stm32h5f5
+  role: microcontroller
 
 performance:                            # headline, as the contained SoC
   int8_tops: 40.0
@@ -412,8 +414,9 @@ notes: 'Arduino Ventuno Q: Qualcomm Dragonwing IQ-8275 (40 TOPS per CNX, matchin
   Pi-compatible header.
 
 
-  The STM32H5 is not in the catalog, so it is not listed in contains. No power envelope: Arduino and
-  Qualcomm publish none (#134).
+  The STM32H5F5 is listed in contains as the microcontroller (the board''s part number is not
+  published; Arduino names the STM32H5F5 line). No power envelope: Arduino and Qualcomm publish none
+  (#134).
 
 
   Not catalogued: mass and price (sources conflict, see header). Size, PCB outline, parts list and
