@@ -93,21 +93,6 @@ dies:
     min_occupancy: 0.3
     max_concurrent_kernels: 128         # estimate
     wave_quantization: 4
-    theoretical_performance:            # stated: the product page (dense = half the sparse figure)
-      peak_ops_per_sec_by_precision:
-        fp64: 67000000000000.0          # stated: FP64 Tensor Core (34 TFLOPS on the CUDA cores)
-        fp32: 67000000000000.0          # stated
-        tf32: 494500000000000.0         # derived: 989 sparse / 2
-        fp16: 989500000000000.0         # derived: 1,979 sparse / 2
-        bf16: 989500000000000.0         # derived: 1,979 sparse / 2
-        fp8: 1979000000000000.0         # derived: 3,958 sparse / 2
-        int8: 1979000000000000.0        # derived: 3,958 sparse / 2
-      sparse_peak_ops_per_sec_by_precision:   # stated: '* With sparsity'
-        tf32: 989000000000000.0
-        fp16: 1979000000000000.0
-        bf16: 1979000000000000.0
-        fp8: 3958000000000000.0
-        int8: 3958000000000000.0
     theoretical_performance:            # stated: the H200 page (dense = half the sparse figure)
       peak_ops_per_sec_by_precision:
         fp64: 67000000000000.0          # stated: FP64 Tensor Core (34 TFLOPS on the CUDA cores)
