@@ -115,11 +115,12 @@ class L2Layout(str, Enum):
     Intel E-core (4 E-cores share 2 MB) / Apple M-series E-cluster
     style. SHARED_GLOBAL means the cluster's "L2" is actually a
     chip-wide structure (uncommon but possible on some embedded
-    SoCs)."""
+    SoCs). NONE is a core with no L2 at all (microcontrollers)."""
 
     PRIVATE_PER_CORE = "private_per_core"
     SHARED_PER_CLUSTER = "shared_per_cluster"
     SHARED_GLOBAL = "shared_global"
+    NONE = "none"  # no L2 (microcontrollers: Cortex-M7 has L1 and TCM only)
 
 
 class CPUNoCTopology(str, Enum):
@@ -372,6 +373,12 @@ class CoreClusterSpec(BaseModel):
                     f"got per_core={self.l2_kib_per_core}, "
                     f"shared={self.l2_kib_shared}"
                 )
+        elif self.l2_layout == L2Layout.NONE:
+            if self.l2_kib_per_core > 0 or self.l2_kib_shared > 0:
+                raise ValueError(
+                    "l2_layout=NONE must have both l2_kib_per_core and l2_kib_shared == 0; "
+                    f"got per_core={self.l2_kib_per_core}, shared={self.l2_kib_shared}"
+                )
         return self
 
 
@@ -380,10 +387,21 @@ class CoreClusterSpec(BaseModel):
 # ---------------------------------------------------------------------------
 
 
+#: CPUMemorySubsystem's off-chip memory fields, set together or not at all.
+_EXTERNAL_MEMORY_FIELDS = (
+    "memory_type",
+    "memory_size_gb",
+    "memory_bus_bits",
+    "memory_bandwidth_gbps",
+    "memory_controllers",
+)
+
+
 class CPUMemorySubsystem(BaseModel):
     """CPU memory hierarchy at the chip-shared level. Per-cluster L1
     and L2 live on ``CoreClusterSpec``; this type carries only the
-    chip-wide L3 LLC + DRAM.
+    chip-wide L3 LLC + DRAM, or, on a microcontroller with no external
+    memory, its on-chip SRAM.
 
     Real cache coherence is the CPU defining feature vs GPU/KPU
     (which model coherence as 'none' for SIMT). The protocol field is
@@ -392,12 +410,23 @@ class CPUMemorySubsystem(BaseModel):
     forces a schema bump for every variant.
     """
 
-    # Off-chip (main) memory
-    memory_type: MemoryType = Field(..., description="Main-memory technology")
-    memory_size_gb: float = Field(..., gt=0)
-    memory_bus_bits: int = Field(..., gt=0)
-    memory_bandwidth_gbps: float = Field(..., gt=0)
-    memory_controllers: int = Field(..., gt=0)
+    # Off-chip (main) memory. All five are set together, or none is: a
+    # microcontroller (STM32H7) runs from on-chip SRAM and has no external
+    # memory, so it leaves them unset and states ``on_chip_sram_kib``.
+    memory_type: MemoryType | None = Field(
+        default=None, description="Main-memory technology; None when there is no external memory"
+    )
+    memory_size_gb: float | None = Field(default=None, gt=0)
+    memory_bus_bits: int | None = Field(default=None, gt=0)
+    memory_bandwidth_gbps: float | None = Field(default=None, gt=0)
+    memory_controllers: int | None = Field(default=None, gt=0)
+
+    # On-chip main memory (an MCU's SRAM and TCM; not a cache)
+    on_chip_sram_kib: int | None = Field(
+        default=None,
+        gt=0,
+        description="On-chip SRAM the cores run from, TCM included (MCUs); not a cache",
+    )
 
     # Chip-wide L3 (the LLC on most CPUs)
     l3_present: bool = Field(True, description="False on rare cache-light CPUs")
@@ -428,6 +457,28 @@ class CPUMemorySubsystem(BaseModel):
     write_energy_pj_per_byte: float | None = Field(default=None, ge=0)
 
     model_config = {"extra": "forbid"}
+
+    @model_serializer(mode="wrap")
+    def _omit_unset_memory(self, handler: SerializerFunctionWrapHandler):
+        return omit_if_default(self, handler, (*_EXTERNAL_MEMORY_FIELDS, "on_chip_sram_kib"))
+
+    @property
+    def has_external_memory(self) -> bool:
+        """True when the chip has off-chip main memory (the five fields are set)."""
+        return self.memory_type is not None
+
+    @model_validator(mode="after")
+    def _validate_main_memory(self) -> "CPUMemorySubsystem":
+        """The external-memory fields are all set or all unset, and a chip with
+        no external memory states its on-chip SRAM."""
+        unset = [f for f in _EXTERNAL_MEMORY_FIELDS if getattr(self, f) is None]
+        if unset and len(unset) < len(_EXTERNAL_MEMORY_FIELDS):
+            raise ValueError(
+                "external memory fields are set together or not at all; unset: " + ", ".join(unset)
+            )
+        if unset and self.on_chip_sram_kib is None:
+            raise ValueError("a CPU with no external memory must state on_chip_sram_kib")
+        return self
 
     @model_validator(mode="after")
     def _validate_l3_consistency(self) -> "CPUMemorySubsystem":

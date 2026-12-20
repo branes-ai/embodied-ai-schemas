@@ -1,6 +1,8 @@
 # Embedded CPUs (RFC 0001 S3): cores, base clocks and TDPs from Intel ARK. The
 # catalog's chip YAMLs (compute_products/intel/) are held to these figures by
-# tests/test_compute_product_v14_elma_conversions.py.
+# tests/test_compute_product_v14_elma_conversions.py. The NXP i.MX entries (#4)
+# are held to theirs by tests/test_compute_product_nxp_imx.py, and the
+# STM32H743 (#4) by tests/test_compute_product_stm32h743.py.
 #
 # ARK gives the Xeon W-11865MRE no plain TDP or base frequency, only the
 # configurable TDP-up and TDP-down points.
@@ -46,3 +48,78 @@
 - {subject: intel_core_i7_1185gre, category: cpu, quantity: power, variant: ctdp_down,
    value: 12, unit: w, as_of: "2020-07", basis: datasheet, source_id: intel_ark_core_i7_1185gre,
    quote: "Configurable TDP-down 12 W"}
+
+# --- NXP i.MX 93 (#4) -----------------------------------------------------------
+- {subject: nxp_imx93, category: cpu, quantity: cpu_cores, value: 2, unit: count,
+   as_of: "2026-07-23", basis: datasheet, source_id: nxp_imx93_datasheet,
+   quote: "Two Cortex®-A55 processors operating up to 1.7 GHz"}
+- {subject: nxp_imx93, category: cpu, quantity: frequency, variant: cpu_max, value: 1700,
+   unit: mhz, as_of: "2026-07-23", basis: datasheet, source_id: nxp_imx93_datasheet,
+   quote: "Two Cortex®-A55 processors operating up to 1.7 GHz"}
+- {subject: nxp_imx93, category: cpu, quantity: memory_bus_width, value: 16, unit: bits,
+   as_of: "2026-07-23", basis: datasheet, source_id: nxp_imx93_datasheet,
+   quote: "Bus Width 16-bit"}
+- {subject: nxp_imx93, category: cpu, quantity: cache_capacity, variant: l1d_per_core,
+   value: 32, unit: kib, as_of: "2026-07-23", basis: datasheet,
+   source_id: nxp_imx93_datasheet, quote: "32 KB L1 Data Cache"}
+- {subject: nxp_imx93, category: cpu, quantity: cache_capacity, variant: l2_per_core,
+   value: 64, unit: kib, as_of: "2026-07-23", basis: datasheet,
+   source_id: nxp_imx93_datasheet, quote: "64 KB per-core L2 cache"}
+- {subject: nxp_imx93, category: cpu, quantity: cache_capacity, variant: l3, value: 256,
+   unit: kib, as_of: "2026-07-23", basis: datasheet, source_id: nxp_imx93_datasheet,
+   quote: "256 KB cluster L3 cache"}
+- {subject: nxp_imx93, category: cpu, quantity: memory_controllers, value: 1, unit: count,
+   as_of: "2026-07-23", basis: datasheet, source_id: nxp_imx93_datasheet,
+   quote: "Number of Controllers 1"}
+- {subject: nxp_imx93, category: cpu, quantity: memory_data_rate, variant: max, value: 3733,
+   unit: mt_per_s, as_of: "2026-07-23", basis: datasheet, source_id: nxp_imx93_datasheet,
+   quote: "Overdrive mode 3733 MT/s",
+   notes: "Table 34; 3200 MT/s on the 9 x 9 mm package."}
+- {subject: nxp_imx93, category: cpu, quantity: memory_capacity, variant: max, value: 2,
+   unit: gb, as_of: "2026-07-23", basis: datasheet, source_id: nxp_imx93_datasheet,
+   quote: "Supports up to 2 Gbyte DDR memory space"}
+- {subject: nxp_imx93, category: cpu, quantity: mac_units, variant: npu, value: 256,
+   unit: count, as_of: "2026-07-23", basis: datasheet, source_id: nxp_imx93_datasheet,
+   quote: "Neural Network performance (256 MACs operating up to 1.0 GHz and 2 OPS/MAC)"}
+- {subject: nxp_imx93, category: cpu, quantity: frequency, variant: npu_max, value: 1000,
+   unit: mhz, as_of: "2026-07-23", basis: datasheet, source_id: nxp_imx93_datasheet,
+   quote: "Neural Network performance (256 MACs operating up to 1.0 GHz and 2 OPS/MAC)"}
+
+# --- NXP i.MX 8M Plus (#4) ------------------------------------------------------
+- {subject: nxp_imx8m_plus, category: cpu, quantity: cpu_cores, value: 4, unit: count,
+   as_of: "2021", basis: datasheet, source_id: nxp_imx8mplus_fact_sheet,
+   quote: "2 x or 4 x Cortex-A53 @ 1.8 GHz"}
+- {subject: nxp_imx8m_plus, category: cpu, quantity: frequency, variant: cpu_max, value: 1800,
+   unit: mhz, as_of: "2021", basis: datasheet, source_id: nxp_imx8mplus_fact_sheet,
+   quote: "2 x or 4 x Cortex-A53 @ 1.8 GHz"}
+- {subject: nxp_imx8m_plus, category: cpu, quantity: ai_throughput, variant: npu_int8,
+   value: 2.3, unit: tops, as_of: "2021", basis: datasheet,
+   source_id: nxp_imx8mplus_fact_sheet, quote: "Neural Processing Unit: 2.3 TOPS"}
+- {subject: nxp_imx8m_plus, category: cpu, quantity: memory_bus_width, value: 32, unit: bits,
+   as_of: "2026-12-19", basis: datasheet, source_id: nxp_imx8mplus_product_page,
+   quote: "32-bit DDR4 and LPDDR4 up to 4.0GT/s"}
+- {subject: nxp_imx8m_plus, category: cpu, quantity: memory_data_rate, variant: max,
+   value: 4000, unit: mt_per_s, as_of: "2026-12-19", basis: datasheet,
+   source_id: nxp_imx8mplus_product_page, quote: "32-bit DDR4 and LPDDR4 up to 4.0GT/s",
+   notes: "4.0 GT/s is 4000 MT/s."}
+- {subject: nxp_imx8m_plus, category: cpu, quantity: cache_capacity, variant: l1d_per_core,
+   value: 32, unit: kib, as_of: "2021", basis: datasheet,
+   source_id: nxp_imx8mplus_fact_sheet, quote: "32 KB D-cache"}
+- {subject: nxp_imx8m_plus, category: cpu, quantity: cache_capacity, variant: l2, value: 512,
+   unit: kib, as_of: "2021", basis: datasheet, source_id: nxp_imx8mplus_fact_sheet,
+   quote: "512 KB L2 Cache (ECC)"}
+
+# --- STMicroelectronics STM32H743 (#4) ------------------------------------------
+- {subject: stmicro_stm32h743, category: cpu, quantity: cpu_cores, value: 1, unit: count,
+   as_of: "2026-01", basis: datasheet, source_id: st_stm32h743_datasheet, quote: "32-bit Arm® Cortex®-M7 core with double-precision FPU"}
+- {subject: stmicro_stm32h743, category: cpu, quantity: frequency, variant: cpu_max,
+   value: 480, unit: mhz, as_of: "2026-01", basis: datasheet, source_id: st_stm32h743_datasheet, quote: "frequency up to 480 MHz"}
+- {subject: stmicro_stm32h743, category: cpu, quantity: cache_capacity, variant: l1d_per_core,
+   value: 16, unit: kib, as_of: "2026-01", basis: datasheet, source_id: st_stm32h743_datasheet, quote: "L1 cache: 16 Kbytes of data and 16 Kbytes of instruction cache"}
+- {subject: stmicro_stm32h743, category: cpu, quantity: sram_capacity, variant: tcm,
+   value: 192, unit: kib, as_of: "2026-01", basis: datasheet, source_id: st_stm32h743_datasheet,
+   quote: "192 Kbytes of TCM RAM (inc. 64 Kbytes of ITCM RAM + 128 Kbytes of DTCM RAM for time critical routines)"}
+- {subject: stmicro_stm32h743, category: cpu, quantity: sram_capacity, variant: user_sram,
+   value: 864, unit: kib, as_of: "2026-01", basis: datasheet, source_id: st_stm32h743_datasheet, quote: "Up to 864 Kbytes of user SRAM"}
+- {subject: stmicro_stm32h743, category: cpu, quantity: sram_capacity, variant: backup_sram,
+   value: 4, unit: kib, as_of: "2026-01", basis: datasheet, source_id: st_stm32h743_datasheet, quote: "4 Kbytes of SRAM in Backup domain"}

@@ -1,0 +1,105 @@
+# NXP i.MX 8M Plus: quad Cortex-A53 applications processor with a 2.3 TOPS NPU.
+#
+# CPU block only (D1, decided 2026-12-13): the GPU, NPU, HiFi 4 DSP and
+# Cortex-M7 are not modeled; the NPU's 2.3 TOPS is the stated headline.
+# Migrated from data/cpus/nxp/imx8m_plus.yaml (#4), from NXP's fact sheet and
+# product page rather than the legacy figures: the legacy entry gave 1 MB of
+# L2 (the fact sheet states 512 KB). The datasheet (IMX8MPCEC) needs an NXP
+# login and was not used.
+
+id: nxp_imx8m_plus
+name: NXP i.MX 8M Plus
+vendor: nxp
+kind: chip
+packaging:
+  kind: monolithic
+  num_dies: 1
+
+lifecycle: production
+
+dies:
+- die_id: imx8m_plus_die
+  die_role: compute
+  # process_node_id unset: '14 nm FinFET' is sold by more than one foundry,
+  # and NXP does not name its foundry.
+  blocks:
+  - kind: cpu
+    total_effective_cores: 4            # stated: '4 x Cortex-A53 1.8 GHz'
+    simd_width_lanes: 4                 # NEON 128-bit = 4 FP32 lanes
+    multi_precision_alu:
+    - fp64
+    - fp32
+    - int8
+    core_clusters:
+    - cluster_kind: homogeneous
+      num_cores: 4
+      smt_threads: 1
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: neon
+        circuit_class: balanced_logic
+        ops_per_core_per_clock:
+          fp64: 2                       # estimate: 64-bit NEON datapath = 1 lane x FMA 2
+          fp32: 4                       # estimate: 64-bit NEON datapath = 2 lanes x FMA 2
+          int8: 8                       # estimate: 64-bit MLA, no dot product (Armv8.0)
+        energy_per_flop_fp32_pj: 4.0    # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.5
+      l1_kib_per_core: 32               # stated: '32 KB D-cache'
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 512                # stated: '512 KB L2 Cache (ECC)'
+    memory:
+      memory_type: lpddr4               # stated: '32-bit DDR4 and LPDDR4 up to 4.0GT/s'
+      memory_size_gb: 8.0               # estimate: NXP states no maximum; 8 GB is the largest fitted by the partner modules on NXP's product page
+      memory_bus_bits: 32               # stated: '32-bit DDR4 and LPDDR4'
+      memory_bandwidth_gbps: 16.0       # derived: 32 bit x 4000 MT/s (stated 'up to 4.0GT/s')
+      memory_controllers: 1             # estimate
+      l3_present: false
+      coherence_protocol: snoopy_moesi  # estimate
+    noc:
+      topology: ring                    # estimate: a 4-core cluster; no fabric is published
+      bisection_bandwidth_gbps: 32.0    # estimate
+      unit_count: 4
+      flit_size_bytes: 16
+      hop_latency_ns: 2.0
+      pj_per_flit_per_hop: 2.0
+    simd_efficiency_by_op_kind:
+      elementwise: 0.80
+      matrix: 0.60
+      default: 0.50
+    min_occupancy: 0.5
+    max_concurrent_threads: 4
+    wave_quantization: 1
+    theoretical_performance:            # estimate: the CPU block alone, at 1.8 GHz
+      peak_ops_per_sec_by_precision:
+        fp64: 14400000000.0             # 4 cores x 2 x 1.8e9
+        fp32: 28800000000.0             # 4 cores x 4 x 1.8e9
+        int8: 57600000000.0             # 4 cores x 8 x 1.8e9 (the 2.3 TOPS is the NPU's)
+  interconnects: []
+
+performance:
+  fp32_tflops: 0.0288                   # estimate: the CPU block (4 cores x 4 x 1.8e9)
+  bf16_tflops: 0.0                      # no BF16 arithmetic (Armv8.0-A)
+  int8_tops: 2.3                        # stated: 'Neural Processing Unit 2.3 TOPS'
+
+market:
+  target_market: embedded
+  product_family: i.MX 8M
+  model_tier: entry
+  is_available: true
+
+confidence: theoretical
+notes: >
+  CPU block only (D1, decided 2026-12-13): the GC7000UL GPU, the 2.3 TOPS NPU,
+  the HiFi 4 DSP and the 800 MHz Cortex-M7 are not modeled. Stated in NXP's
+  fact sheet (IMX8MPLUSFS Rev 5): four Cortex-A53 at up to 1.8 GHz (industrial
+  parts up to 1.6 GHz), 32 KB L1D per core, 512 KB L2 with ECC, 14 nm FinFET,
+  a 15 x 15 mm 0.5 mm-pitch package. NXP's product page: '32-bit DDR4 and
+  LPDDR4 up to 4.0GT/s'. The memory size and per-core NEON throughput are
+  estimates. NXP's datasheet needs a login and was not used.
+datasheet_url: https://www.nxp.com/docs/en/fact-sheet/IMX8MPLUSFS.pdf
+product_url: https://www.nxp.com/products/i.MX8MPLUS
+last_updated: '2026-12-19'

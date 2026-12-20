@@ -1,0 +1,100 @@
+# STMicroelectronics STM32H743: Cortex-M7 microcontroller at 480 MHz.
+#
+# The first catalog CPU with no external memory: it runs from on-chip SRAM
+# and TCM (on_chip_sram_kib), and its Cortex-M7 core has no L2
+# (l2_layout: none). Migrated from data/cpus/stmicro/stm32h7_480mhz.yaml (#4),
+# which was named "STM32H7 Dual-Core" (the H745/H747 pair a Cortex-M7 with a
+# Cortex-M4); this entry is the single-core H743, from ST's datasheet.
+
+id: stmicro_stm32h743
+name: STMicroelectronics STM32H743
+vendor: stmicro
+kind: chip
+packaging:
+  kind: monolithic
+  num_dies: 1
+
+lifecycle: production
+
+dies:
+- die_id: stm32h743_die
+  die_role: compute
+  # process_node_id unset: the datasheet does not state the process.
+  blocks:
+  - kind: cpu
+    total_effective_cores: 1            # stated: '32-bit Arm Cortex-M7 core'
+    simd_width_lanes: 1                 # scalar FPU; the DSP extension's SIMD is 32-bit integer
+    multi_precision_alu:
+    - fp64
+    - fp32
+    - int8
+    core_clusters:
+    - cluster_kind: homogeneous
+      num_cores: 1
+      smt_threads: 1
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: scalar_arm
+        circuit_class: balanced_logic
+        ops_per_core_per_clock:
+          fp64: 1                       # estimate: double-precision FPU, an FMA every other clock
+          fp32: 2                       # estimate: one single-precision FMA per clock
+          int8: 4                       # estimate: SMLAD, two 16-bit MACs per clock (no 8-bit MAC)
+        energy_per_flop_fp32_pj: 4.0    # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.5
+      l1_kib_per_core: 16               # stated: 'L1 cache: 16 Kbytes of data and 16 Kbytes of instruction cache'
+      l2_layout: none                   # the Cortex-M7 has no L2
+      l2_kib_per_core: 0
+      l2_kib_shared: 0
+    memory:
+      # No external memory: the FMC can drive SDRAM, but the chip needs none.
+      on_chip_sram_kib: 1060            # derived: 192 KB TCM + 864 KB user SRAM + 4 KB backup SRAM (ST: 'Up to 1 Mbyte of RAM')
+      l3_present: false
+      coherence_protocol: none          # one core
+    noc:
+      topology: ring                    # estimate: one core on an AXI bus matrix; no NoC is published
+      bisection_bandwidth_gbps: 1.0     # estimate
+      unit_count: 1
+      flit_size_bytes: 8
+      hop_latency_ns: 2.0
+      pj_per_flit_per_hop: 2.0
+    simd_efficiency_by_op_kind:
+      elementwise: 0.80
+      matrix: 0.60
+      default: 0.50
+    min_occupancy: 0.5
+    max_concurrent_threads: 1
+    wave_quantization: 1
+    theoretical_performance:            # estimate: at the stated 480 MHz
+      peak_ops_per_sec_by_precision:
+        fp64: 480000000.0               # 1 core x 1 x 480e6
+        fp32: 960000000.0               # 1 core x 2 x 480e6
+        int8: 1920000000.0              # 1 core x 4 x 480e6
+  interconnects: []
+
+performance:                            # estimate: the Cortex-M7 at 480 MHz
+  fp32_tflops: 0.00096
+  bf16_tflops: 0.0
+  int8_tops: 0.00192
+
+market:
+  target_market: embedded
+  product_family: STM32H7
+  model_tier: entry
+  is_available: true
+
+confidence: theoretical
+notes: >
+  Stated in ST's datasheet DS12110 Rev 11: one Cortex-M7 with a
+  double-precision FPU at up to 480 MHz (1027 DMIPS), 16 KB L1 data and 16 KB
+  L1 instruction cache, up to 2 MB of flash, and up to 1 MB of RAM: 192 KB of
+  TCM (64 KB ITCM + 128 KB DTCM), up to 864 KB of user SRAM and 4 KB of backup
+  SRAM. The flexible memory controller can drive external SRAM, PSRAM, SDRAM
+  and NOR/NAND flash on a 32-bit bus at up to 100 MHz, but none is required,
+  so no external memory is modeled. The per-clock throughput and the on-die
+  fabric are estimates. The datasheet does not state the process node.
+datasheet_url: https://www.st.com/resource/en/datasheet/stm32h743zi.pdf
+last_updated: '2026-12-19'
