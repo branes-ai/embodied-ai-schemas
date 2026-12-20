@@ -3,8 +3,7 @@
 # Migrated from data/cpus/ampere/altra_max_m128_30.yaml (#4), from Ampere's Altra Family
 # product brief rather than the legacy figures (data/sources/observations/server_cpus.yaml).
 # The legacy entry gave a 250 W TDP and a 2.8 GHz base; the brief states one sustained
-# frequency (3.0 GHz) and a 183 W usage power, and no TDP. The 16 MB system-level cache is not
-# in the brief and is an estimate.
+# frequency (3.0 GHz) and a 183 W usage power, and no TDP.
 #
 # Ops per clock count an FMA as 2 ops (owner's decision, 2026-12-19).
 
@@ -65,7 +64,7 @@ dies:
       memory_bandwidth_gbps: 204.8    # derived: 512 bit x 3200 MT/s
       memory_controllers: 8           # stated: 8 channels
       l3_present: true
-      l3_total_kib: 16384             # estimate: 16 MB system-level cache, not in the brief
+      l3_total_kib: 16384             # stated: 'Ampere Altra Max 96 Cores | 128 Cores 16 MB' (system level cache)
       coherence_protocol: directory_mesi   # stated: 'directory-based snoop filters'
     noc:
       topology: mesh_2d               # stated: 'Coherent Mesh Interconnect'
@@ -108,8 +107,8 @@ notes: >
   Stated in Ampere's Altra Family product brief: 128 single-threaded cores at a sustained
   3.0 GHz with a 183 W usage power, 64 KB L1I and 64 KB L1D and 1 MB L2 per core, two 128-bit
   vector units with FP16 and INT8, eight 72-bit DDR4-3200 channels with ECC and up to 4 TB,
-  128 PCIe Gen4 lanes, a coherent mesh with 32 home nodes, TSMC 7 nm, a 4926-pin FCLGA package.
-  The brief gives no TDP and no system-level cache size; the 16 MB SLC, the mesh shape and the
-  energies are estimates.
+  a 16 MB system-level cache, 128 PCIe Gen4 lanes, a coherent mesh with 32 home nodes, TSMC
+  7 nm, a 4926-pin FCLGA package. The brief gives no TDP; the mesh shape and the energies are
+  estimates.
 datasheet_url: https://amperecomputing.com/briefs/ampere-altra-family-product-brief
 last_updated: '2026-12-19'

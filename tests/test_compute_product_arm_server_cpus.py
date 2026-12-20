@@ -114,6 +114,12 @@ def test_altra_memory_capacity(products, db):
     assert _cpu(products, ALTRA).memory.memory_size_gb == _obs(db, ALTRA, "memory_capacity", "max")
 
 
+@pytest.mark.parametrize("chip", [ALTRA, GRACE])
+def test_stated_l3_matches_the_source_db(products, db, chip):
+    """Ampere and NVIDIA state the chip-wide cache; AWS does not (Graviton's L3 is an estimate)."""
+    assert _cpu(products, chip).memory.l3_total_kib == _obs(db, chip, "cache_capacity", "l3")
+
+
 def test_grace_l3_and_memory_option(products, db):
     """Grace is modeled with the 240 GB option, the largest at 512 GB/s."""
     memory = _cpu(products, GRACE).memory

@@ -22,6 +22,10 @@
 - {subject: ampere_altra_max_m128_30, category: cpu, quantity: cache_capacity,
    variant: l2_per_core, value: 1024, unit: kib, as_of: "2026-12", basis: datasheet,
    source_id: ampere_altra_family_brief, quote: "L2: 1 MB per Core"}
+- {subject: ampere_altra_max_m128_30, category: cpu, quantity: cache_capacity, variant: l3,
+   value: 16384, unit: kib, as_of: "2026-12", basis: datasheet,
+   source_id: ampere_altra_family_brief, quote: "Ampere Altra Max 96 Cores | 128 Cores 16 MB",
+   notes: "Features Specific to Core Count table: the System Level Cache column; 16 x 1024 KiB"}
 - {subject: ampere_altra_max_m128_30, category: cpu, quantity: memory_controllers, value: 8,
    unit: count, as_of: "2026-12", basis: datasheet, source_id: ampere_altra_family_brief,
    quote: "8 Channels 72-bit DDR4-3200 with ECC"}
