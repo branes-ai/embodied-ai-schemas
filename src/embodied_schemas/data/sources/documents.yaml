@@ -511,6 +511,30 @@
   notes: >-
     The NVIDIA Grace CPU Superchip table, whose first column is one Grace CPU (Grace C1): cores,
     caches, LPDDR5X sizes and the bandwidth of each size.
+- id: intel_ark_core_i3_14100
+  title: Intel Core i3 processor 14100 product specifications
+  publisher: Intel Corporation
+  kind: product_page
+  url: https://www.intel.com/content/www/us/en/products/sku/236774/intel-core-i3-processor-14100-12m-cache-up-to-4-70-ghz/specifications.html
+  accessed: "2026-12-19"
+- id: intel_ark_core_i5_14600k
+  title: Intel Core i5 processor 14600K product specifications
+  publisher: Intel Corporation
+  kind: product_page
+  url: https://www.intel.com/content/www/us/en/products/sku/236799/intel-core-i5-processor-14600k-24m-cache-up-to-5-30-ghz/specifications.html
+  accessed: "2026-12-19"
+- id: intel_ark_core_i7_14700k
+  title: Intel Core i7 processor 14700K product specifications
+  publisher: Intel Corporation
+  kind: product_page
+  url: https://www.intel.com/content/www/us/en/products/sku/236783/intel-core-i7-processor-14700k-33m-cache-up-to-5-60-ghz/specifications.html
+  accessed: "2026-12-19"
+- id: intel_ark_core_i9_14900k
+  title: Intel Core i9 processor 14900K product specifications
+  publisher: Intel Corporation
+  kind: product_page
+  url: https://www.intel.com/content/www/us/en/products/sku/236773/intel-core-i9-processor-14900k-36m-cache-up-to-6-00-ghz/specifications.html
+  accessed: "2026-12-19"
 - id: intel_ark_core_i7_1185gre
   title: Intel Core i7-1185GRE Processor (12M Cache, up to 4.40 GHz), product specifications
   publisher: Intel Corporation

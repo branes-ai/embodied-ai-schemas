@@ -12,6 +12,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Session log** `docs/sessions/2026-12-19-instruction-energy-board-glue.md`, for 2026-12-19. It covers the issue triage, #188, #191 (instruction energy, part of #29) and #192 (board glue, #189), the decisions behind them, and what is still open.
 - **Session log** `docs/sessions/2026-12-18-kpu-package-swapc2.md`, for 2026-12-16 to 12-18. It covers the KPU package work (#177, #181 to #184), the observation links (#178, #179), the rename docs (#185) and graphs#417, along with the sourcing decisions and what is still open.
 
+## [0.70.2] - 2026-12-19
+
+### Added
+
+- **Intel Raptor Lake desktop CPUs as `ComputeProduct` chips** (#4, the third batch of the legacy CPU migration), from Intel ARK: `intel_core_i3_14100`, `intel_core_i5_14600k`, `intel_core_i7_14700k` and `intel_core_i9_14900k`. Each carries a CPU block only (D1); the UHD Graphics 770 is not modeled. The legacy entries stay for now.
+  - **Stated:** the P- and E-core counts, threads, base and max-turbo clocks per core type, the Smart Cache (L3) and total L2, base and maximum turbo power, DDR5 rate, 2 channels, bandwidth and 192 GB, Intel 7 and FCLGA1700.
+  - **Estimated:** the per-core rates (FMA = 2 ops: a P-core 32 FP32 ops per clock, an E-core 16), the L1 sizes, and the split of the total L2 between P-cores and the 4 MB E-core clusters.
+  - **Peak:** each core type at its stated max turbo, summed, so it is a ceiling (ARK states no all-core clock).
+  - **Legacy entries:** the i3, i5 and i7 legacy entries linked to other SKUs' ARK pages (236778 is the i5-14600KF, 236775 the i3-14100T, 236774 the i3-14100).
+- **Source DB:** four ARK documents and `observations/desktop_cpus.yaml`; `tests/test_compute_product_raptor_lake.py` holds the chips to them.
+
 ## [0.70.1] - 2026-12-19
 
 ### Added
