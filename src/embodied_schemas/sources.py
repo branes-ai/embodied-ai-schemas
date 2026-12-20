@@ -86,6 +86,8 @@ QUANTITY_UNITS: dict[str, str] = {
     "frequency": "mhz",
     "ai_throughput": "tops",
     "fp32_throughput": "tflops",
+    "fp64_throughput": "tflops",
+    "tensor_throughput": "tflops",  # Tensor Core floating-point rates (TF32, BF16, FP16, FP8)
     "input_voltage": "v",
     "temperature": "c",
     "current": "a",
@@ -153,6 +155,8 @@ QUANTITY_BOUNDS: dict[str, tuple[str, float]] = {
     "frequency": ("gt", 0.0),
     "ai_throughput": ("gt", 0.0),
     "fp32_throughput": ("gt", 0.0),
+    "fp64_throughput": ("gt", 0.0),
+    "tensor_throughput": ("gt", 0.0),
 }
 
 _DATE_RE = re.compile(r"^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$")
