@@ -110,11 +110,23 @@ def test_xeon_on_intel_3(products):
     assert products[XEON].dies[0].process_node_id == "intel_3"
 
 
+# FP32 ops per core per clock with an FMA counted as 2 ops: a Lion Cove P-core is 2 x 256-bit
+# FMA (2 x 8 lanes x 2 = 32); a Skymont E-core 4 x 128-bit (4 x 4 x 2 = 32); a Crestmont E-core
+# 2 x 128-bit (2 x 4 x 2 = 16).
+FP32_RATE = {
+    U9: {CoreClusterKind.PERFORMANCE: 32, CoreClusterKind.EFFICIENT: 32},
+    U7: {CoreClusterKind.PERFORMANCE: 32, CoreClusterKind.EFFICIENT: 32},
+    XEON: {CoreClusterKind.HOMOGENEOUS: 16},
+}
+
+
 @pytest.mark.parametrize("chip", CHIPS)
 def test_fma_counts_as_two_ops(products, chip):
+    """The absolute FP32 rate pins the FMA rule: the ratios alone would also hold at half rate."""
     for cluster in _cpu(products, chip).core_clusters:
         (fabric,) = cluster.compute_fabrics
         rates = fabric.ops_per_core_per_clock
+        assert rates["fp32"] == FP32_RATE[chip][cluster.cluster_kind]
         assert rates["fp64"] == rates["fp32"] // 2
         assert rates["int8"] == rates["fp32"] * 4
 
