@@ -468,6 +468,49 @@
   url: https://www.st.com/resource/en/datasheet/stm32h743zi.pdf
   accessed: "2026-12-19"
   notes: Features list, page 1 (core, caches, memories, external memory controller).
+- id: ampere_altra_family_brief
+  title: Ampere Altra Family Product Brief
+  publisher: Ampere Computing
+  kind: datasheet
+  url: https://amperecomputing.com/briefs/ampere-altra-family-product-brief
+  accessed: "2026-12-19"
+  notes: >-
+    Common features (caches, vector units, memory, PCIe, process, package) and the product table
+    (cores, sustained frequency, usage power per SKU).
+- id: aws_graviton_getting_started
+  title: AWS Graviton Technical Guide (aws-graviton-getting-started README)
+  publisher: Amazon Web Services
+  kind: datasheet
+  url: https://github.com/aws/aws-graviton-getting-started/blob/main/README.md
+  accessed: "2026-12-19"
+  notes: >-
+    The processor table: one column per generation (Graviton2, Graviton3(E), Graviton4,
+    Graviton5), with features, SIMD units, cores, L1 and L2 per core, and DRAM channels.
+- id: aws_graviton_monitoring_tools
+  title: Monitoring Tools on Graviton (aws-graviton-getting-started)
+  publisher: Amazon Web Services
+  kind: datasheet
+  url: https://github.com/aws/aws-graviton-getting-started/blob/main/Monitoring_Tools_on_Graviton.md
+  accessed: "2026-12-19"
+  notes: >-
+    The example output of describe-instance-types for c7g.4xlarge gives the Graviton3 sustained
+    clock.
+- id: aws_ec2_m8g_page
+  title: Amazon EC2 M8g Instances
+  publisher: Amazon Web Services
+  kind: product_page
+  url: https://aws.amazon.com/ec2/instance-types/m8g/
+  accessed: "2026-12-19"
+  notes: Graviton4's memory type and data rate.
+- id: nvidia_grace_perf_tuning_guide
+  title: NVIDIA Grace Performance Tuning Guide
+  publisher: NVIDIA
+  kind: datasheet
+  url: https://docs.nvidia.com/grace-perf-tuning-guide/index.html
+  accessed: "2026-12-19"
+  notes: >-
+    The NVIDIA Grace CPU Superchip table, whose first column is one Grace CPU (Grace C1): cores,
+    caches, LPDDR5X sizes and the bandwidth of each size.
 - id: intel_ark_core_i7_1185gre
   title: Intel Core i7-1185GRE Processor (12M Cache, up to 4.40 GHz), product specifications
   publisher: Intel Corporation

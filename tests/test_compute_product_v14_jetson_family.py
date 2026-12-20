@@ -46,7 +46,9 @@ def test_orin_agx_64gb_floorsweep_and_memory(products):
 def test_no_family_left_unprefixed(products):
     for p in products.values():
         if p.vendor == "nvidia":
-            assert p.market.product_family.startswith("NVIDIA Jetson "), p.id
+            assert p.market.product_family.startswith("NVIDIA "), p.id
+            if "jetson" in p.id:
+                assert p.market.product_family.startswith("NVIDIA Jetson "), p.id
 
 
 # ---------------------------------------------------------------------------

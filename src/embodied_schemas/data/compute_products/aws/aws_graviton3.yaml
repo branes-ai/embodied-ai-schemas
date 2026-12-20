@@ -1,0 +1,119 @@
+# AWS Graviton3: 64 Neoverse V1 cores at a sustained 2.6 GHz.
+#
+# Migrated from data/cpus/aws/graviton3.yaml (#4), from AWS's Graviton technical guide
+# (data/sources/observations/server_cpus.yaml). AWS publishes cores, L1 and L2 per core, the
+# SIMD units and the DRAM channel count; the clock comes from the guide's describe-instance-types
+# example for c7g.4xlarge. AWS publishes no L3 size, DDR5 data rate, memory capacity, process
+# node, die count or TDP: those are estimates or left unset. The chiplet package is modeled as
+# one die.
+#
+# Ops per clock count an FMA as 2 ops (owner's decision, 2026-12-19).
+
+id: aws_graviton3
+name: AWS Graviton3
+vendor: aws
+kind: chip
+packaging:
+  kind: monolithic                    # estimate: AWS publishes no die count
+  num_dies: 1
+
+lifecycle: production
+
+dies:
+- die_id: graviton3_die
+  die_role: compute
+  # process_node_id unset: AWS does not name the node.
+  clocks:
+    base_clock_mhz: 2600.0            # stated: '"SustainedClockSpeedInGhz": 2.6' (c7g.4xlarge)
+    boost_clock_mhz: 2600.0
+  blocks:
+  - kind: cpu
+    total_effective_cores: 64         # stated: 'Cores |64 |64 |96 ...' (Graviton3(E) column)
+    simd_width_lanes: 8               # SVE 256-bit = 8 FP32 lanes
+    multi_precision_alu:
+    - fp64
+    - fp32
+    - fp16
+    - bf16
+    - int8
+    core_clusters:
+    - cluster_kind: homogeneous
+      num_cores: 64
+      smt_threads: 1
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: sve
+        circuit_class: hp_logic
+        ops_per_core_per_clock:       # stated: '4x Neon 128bit vectors / 2x SVE 256bit'; 'sve, rng, bf16, int8'
+          fp64: 16                    # 2 x 256-bit = 8 FP64 lanes x FMA 2
+          fp32: 32                    # 16 FP32 lanes x FMA 2
+          fp16: 64                    # 32 FP16 lanes x FMA 2
+          bf16: 64                    # estimate: BFDOT, 2 BF16 MACs per FP32 lane
+          int8: 128                   # SDOT: 4 INT8 MACs per 32-bit lane x 16 lanes x 2
+        energy_per_flop_fp32_pj: 0.9  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          fp16: 0.55
+          bf16: 0.55
+          int8: 0.30
+      l1_kib_per_core: 64             # stated: '64kB inst / 64kB data'
+      l2_layout: private_per_core
+      l2_kib_per_core: 1024           # stated: '1MB'
+      l2_kib_shared: 0
+    memory:
+      memory_type: ddr5               # stated: '8x DDR5'
+      memory_size_gb: 512.0           # estimate: AWS states no maximum per socket
+      memory_bus_bits: 512            # derived: 8 channels x 64 bits
+      memory_bandwidth_gbps: 307.2    # estimate: 512 bit x 4800 MT/s; AWS states no data rate
+      memory_controllers: 8           # stated: '8x DDR5'
+      l3_present: true
+      l3_total_kib: 32768             # estimate: AWS states no L3 size
+      coherence_protocol: directory_mesi   # estimate
+    noc:
+      topology: mesh_2d               # estimate
+      bisection_bandwidth_gbps: 1500.0     # estimate
+      unit_count: 64                  # estimate: one mesh stop per core
+      mesh_rows: 8
+      mesh_cols: 8
+      flit_size_bytes: 32
+      hop_latency_ns: 2.0
+      pj_per_flit_per_hop: 4.0
+    simd_efficiency_by_op_kind:
+      elementwise: 0.85
+      matrix: 0.70
+      default: 0.60
+    min_occupancy: 0.5
+    max_concurrent_threads: 64
+    wave_quantization: 1
+    theoretical_performance:          # derived: 64 cores x ops x 2.6e9
+      peak_ops_per_sec_by_precision:
+        fp64: 2662400000000.0
+        fp32: 5324800000000.0
+        fp16: 10649600000000.0
+        bf16: 10649600000000.0
+        int8: 21299200000000.0
+  interconnects: []
+
+performance:
+  fp32_tflops: 5.3248                 # derived: the CPU block's peak
+  bf16_tflops: 10.6496                # estimate: the BF16 rate is an estimate
+  int8_tops: 21.2992                  # derived: the CPU block's peak
+
+market:
+  launch_date: '2021-11-30'
+  target_market: datacenter
+  product_family: Graviton
+  model_tier: datacenter
+  is_available: true
+
+confidence: theoretical
+notes: >
+  Cloud-only (EC2 C7g, M7g, R7g). Stated in AWS's Graviton technical guide: Neoverse V1 cores,
+  64 per socket, 64 KB L1I and L1D and 1 MB L2 per core, '4x Neon 128bit vectors / 2x SVE
+  256bit', BF16 and INT8, eight DDR5 channels. The 2.6 GHz sustained clock is from the guide's
+  describe-instance-types output for c7g.4xlarge. AWS states no L3 size, DDR5 data rate, memory
+  capacity, process node, die count or power; the 32 MB L3, DDR5-4800 and 512 GB are estimates.
+datasheet_url: https://github.com/aws/aws-graviton-getting-started/blob/main/README.md
+product_url: https://aws.amazon.com/ec2/graviton/
+last_updated: '2026-12-19'

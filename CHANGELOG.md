@@ -12,6 +12,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Session log** `docs/sessions/2026-12-19-instruction-energy-board-glue.md`, for 2026-12-19. It covers the issue triage, #188, #191 (instruction energy, part of #29) and #192 (board glue, #189), the decisions behind them, and what is still open.
 - **Session log** `docs/sessions/2026-12-18-kpu-package-swapc2.md`, for 2026-12-16 to 12-18. It covers the KPU package work (#177, #181 to #184), the observation links (#178, #179), the rename docs (#185) and graphs#417, along with the sourcing decisions and what is still open.
 
+## [0.70.1] - 2026-12-19
+
+### Added
+
+- **Arm server CPUs as `ComputeProduct` chips** (#4, the second batch of the legacy CPU migration), from vendor documents rather than the legacy figures. The legacy entries stay for now.
+  - **`ampere_altra_max_m128_30`**, from Ampere's Altra Family product brief. Stated: 128 Neoverse N1 cores at a sustained 3.0 GHz with a 183 W usage power; 64 KB L1D and 1 MB L2 per core; eight DDR4-3200 channels up to 4 TB; TSMC 7 nm. Estimated: the 16 MB system-level cache. The brief gives no TDP; the legacy entry gave 250 W.
+  - **`aws_graviton3`**, from AWS's Graviton technical guide. Stated: 64 Neoverse V1 cores, 2x 256-bit SVE, 1 MB L2 per core, eight DDR5 channels, and the 2.6 GHz sustained clock (from the guide's describe-instance-types example). Estimated: the L3, the DDR5 data rate and the memory capacity.
+  - **`aws_graviton4`**, from the same guide and the EC2 M8g page. Stated: 96 Neoverse V2 cores per socket, 2 MB L2 per core, twelve DDR5-5600 channels. Estimated: the clock (2.8 GHz), the L3 (36 MB; the legacy entry gave 64 MB) and the capacity, so the peak is an estimate too.
+  - **`nvidia_grace_cpu`**, from NVIDIA's Grace Performance Tuning Guide: one Grace (as in Grace C1). Stated: 72 Neoverse V2 cores with 4x 128-bit SVE2, 1 MB L2 per core, 114 MB L3 (the legacy entry gave 117 MB), LPDDR5X at up to 512 GB/s for the 240 GB option modeled. Estimated: the clock (3.1 GHz), so the peak is an estimate too.
+- **Source DB:** five documents and `observations/server_cpus.yaml`; `tests/test_compute_product_arm_server_cpus.py` holds the chips to them.
+
+### Changed
+
+- **`ops_per_core_per_clock` counts an FMA as 2 ops** (owner's decision, 2026-12-19). The docstring had counted it as 1 op, as the EPYC, AmpereOne, Xeon and i7-12700K entries still do; #196 tracks doubling them. graphs uses the value directly as the peak, so those entries' peaks are half the vendor-quoted figures until then.
+
 ## [0.70.0] - 2026-12-19
 
 ### Changed

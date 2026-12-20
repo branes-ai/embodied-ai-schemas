@@ -137,8 +137,8 @@ def test_catalog_has_15_total_products(all_products):
     expected_subset = {
         "kpu": 20,
         "gpu": 10,
-        "cpu": 17,
-    }  # + Jetson TX2 (S3): 10 GPU; AM67A (#189); i.MX 93 / 8M Plus, STM32H743 (#4)
+        "cpu": 21,
+    }  # + Jetson TX2 (S3), AM67A (#189), 7 legacy CPUs (#4)
     for kind, count in expected_subset.items():
         assert (
             counts_by_kind.get(kind, 0) == count
@@ -151,7 +151,7 @@ def test_kpu_and_gpu_skus_unaffected_by_cpu_addition(all_products):
     stillwater = [s for s, cp in all_products.items() if cp.vendor == "stillwater"]
     nvidia = [s for s, cp in all_products.items() if cp.vendor == "nvidia"]
     assert len(stillwater) == 20
-    assert len(nvidia) == 10  # 9 Orin / Thor SKUs (S3e) + the Jetson TX2 (S3)
+    assert len(nvidia) == 11  # 9 Orin / Thor SKUs (S3e), the Jetson TX2 (S3), Grace (#4)
 
 
 # ---------------------------------------------------------------------------

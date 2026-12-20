@@ -1,0 +1,115 @@
+# Ampere Altra Max M128-30: 128 Neoverse N1 cores at a sustained 3.0 GHz.
+#
+# Migrated from data/cpus/ampere/altra_max_m128_30.yaml (#4), from Ampere's Altra Family
+# product brief rather than the legacy figures (data/sources/observations/server_cpus.yaml).
+# The legacy entry gave a 250 W TDP and a 2.8 GHz base; the brief states one sustained
+# frequency (3.0 GHz) and a 183 W usage power, and no TDP. The 16 MB system-level cache is not
+# in the brief and is an estimate.
+#
+# Ops per clock count an FMA as 2 ops (owner's decision, 2026-12-19).
+
+id: ampere_altra_max_m128_30
+name: Ampere Altra Max M128-30
+vendor: ampere
+kind: chip
+packaging:
+  kind: monolithic
+  num_dies: 1
+  package_type: fclga4926             # stated: 'Socket Compatible Packages: 4926-Pin FCLGA'
+
+lifecycle: production
+
+dies:
+- die_id: altra_max_die
+  die_role: compute
+  process_node_id: tsmc_n7            # stated: 'Process: TSMC 7 nm FinFET'
+  clocks:
+    base_clock_mhz: 3000.0            # stated: sustained 3.0 GHz (one frequency, no boost)
+    boost_clock_mhz: 3000.0
+  blocks:
+  - kind: cpu
+    total_effective_cores: 128        # stated: 'M128-30 128 3.0 183'
+    simd_width_lanes: 4               # NEON 128-bit = 4 FP32 lanes
+    multi_precision_alu:
+    - fp64
+    - fp32
+    - fp16
+    - int8
+    core_clusters:
+    - cluster_kind: homogeneous
+      num_cores: 128
+      smt_threads: 1                  # stated: 'Single Threaded Cores'
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: neon
+        circuit_class: hp_logic
+        ops_per_core_per_clock:       # stated units: '2x128b Vector Units, FP16, Int16, Int8'
+          fp64: 8                     # 2 pipes x 2 lanes x FMA 2
+          fp32: 16                    # 2 pipes x 4 lanes x FMA 2
+          fp16: 32                    # 2 pipes x 8 lanes x FMA 2
+          int8: 64                    # 2 pipes x 16 lanes x SDOT 2 (Armv8.2 dot product)
+        energy_per_flop_fp32_pj: 1.2  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          fp16: 0.55
+          int8: 0.30
+      l1_kib_per_core: 64             # stated: 'L1: 64K Instruction and 64K Data per Core'
+      l2_layout: private_per_core
+      l2_kib_per_core: 1024           # stated: 'L2: 1 MB per Core'
+      l2_kib_shared: 0
+    memory:
+      memory_type: ddr4               # stated: '8 Channels 72-bit DDR4-3200 with ECC'
+      memory_size_gb: 4096.0          # stated: 'Up to 16 DIMMs (2DPC) and 4 TB total memory'
+      memory_bus_bits: 512            # derived: 8 channels x 64 data bits (72 with ECC)
+      memory_bandwidth_gbps: 204.8    # derived: 512 bit x 3200 MT/s
+      memory_controllers: 8           # stated: 8 channels
+      l3_present: true
+      l3_total_kib: 16384             # estimate: 16 MB system-level cache, not in the brief
+      coherence_protocol: directory_mesi   # stated: 'directory-based snoop filters'
+    noc:
+      topology: mesh_2d               # stated: 'Coherent Mesh Interconnect'
+      bisection_bandwidth_gbps: 1000.0     # estimate
+      unit_count: 32                  # stated: '32 distributed home nodes'
+      mesh_rows: 4                    # estimate
+      mesh_cols: 8                    # estimate
+      flit_size_bytes: 32
+      hop_latency_ns: 2.0
+      pj_per_flit_per_hop: 5.0
+    simd_efficiency_by_op_kind:
+      elementwise: 0.85
+      matrix: 0.65
+      default: 0.60
+    min_occupancy: 0.5
+    max_concurrent_threads: 128
+    wave_quantization: 1
+    theoretical_performance:          # derived: 128 cores x ops x 3.0e9
+      peak_ops_per_sec_by_precision:
+        fp64: 3072000000000.0
+        fp32: 6144000000000.0
+        fp16: 12288000000000.0
+        int8: 24576000000000.0
+  interconnects: []
+
+performance:
+  fp32_tflops: 6.144                  # derived: the CPU block's peak
+  bf16_tflops: 0.0                    # no BF16 arithmetic (Armv8.2)
+  int8_tops: 24.576                   # derived: the CPU block's peak
+
+market:
+  launch_date: '2021-09-15'
+  target_market: datacenter
+  product_family: Altra
+  model_tier: datacenter
+  is_available: true
+
+confidence: theoretical
+notes: >
+  Stated in Ampere's Altra Family product brief: 128 single-threaded cores at a sustained
+  3.0 GHz with a 183 W usage power, 64 KB L1I and 64 KB L1D and 1 MB L2 per core, two 128-bit
+  vector units with FP16 and INT8, eight 72-bit DDR4-3200 channels with ECC and up to 4 TB,
+  128 PCIe Gen4 lanes, a coherent mesh with 32 home nodes, TSMC 7 nm, a 4926-pin FCLGA package.
+  The brief gives no TDP and no system-level cache size; the 16 MB SLC, the mesh shape and the
+  energies are estimates.
+datasheet_url: https://amperecomputing.com/briefs/ampere-altra-family-product-brief
+last_updated: '2026-12-19'
