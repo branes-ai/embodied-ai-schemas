@@ -92,6 +92,7 @@ def test_catalog_now_includes_two_gpu_skus(all_products):
     nvidia_skus = sorted(s for s, cp in all_products.items() if cp.vendor == "nvidia")
     assert nvidia_skus == [  # S3e: all NVIDIA Jetson Orin / Thor SKUs
         "nvidia_a100_sxm4_80gb",  # #4
+        "nvidia_b200_sxm_180gb",  # #4
         "nvidia_grace_cpu",  # #4, a CPU-only chip
         "nvidia_h100_pcie_80gb",  # #4
         "nvidia_h100_sxm5_80gb",  # #4

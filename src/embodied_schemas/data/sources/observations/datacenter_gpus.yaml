@@ -2,7 +2,8 @@
 # PCIe 80GB (tests/test_compute_product_h100.py), A100 SXM4 80GB and H200 SXM 141GB
 # (tests/test_compute_product_a100_h200.py), V100 SXM2 32GB, T4 and L40
 # (tests/test_compute_product_v100_t4_l40.py), and the GeForce RTX 4090 and 4080
-# (tests/test_compute_product_rtx_4090_4080.py). The YAMLs are in compute_products/nvidia/.
+# (tests/test_compute_product_rtx_4090_4080.py), and the B200
+# (tests/test_compute_product_b200.py). The YAMLs are in compute_products/nvidia/.
 #
 # Product-page quotes are rows of the Product Specifications table (columns H100 SXM | H100 NVL);
 # the SXM column is the one recorded. Hopper In-Depth quotes are rows of its Table 3 (columns
@@ -658,3 +659,58 @@
    as_of: "2026-12", basis: datasheet, source_id: nvidia_rtx_4080_family_page,
    quote: "| Idle Power (W) (5) | 15 | 13 |",
    notes: "the RTX 4080 column"}
+
+# --- NVIDIA B200 -------------------------------------------------------------
+# Blackwell datasheet rows: 'Individual Blackwell GPU Specifications', columns GB200 NVL72 |
+# GB200 NVL4 | HGX B200 (the last figure is the B200's). HGX page rows: columns HGX B300 | HGX B200,
+# totals for eight GPUs. The B100 is not migrated: NVIDIA publishes no B100 specification.
+- {subject: nvidia_b200_sxm_180gb, category: gpu, quantity: tensor_throughput, variant: fp4_sparse, value: 18000, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_blackwell_datasheet,
+   quote: "FP4 Tensor Core2 20 PFLOPS 20 PFLOPS 18 PFLOPS",
+   notes: "18 PFLOPS; footnote 2: 'Specifications in sparse. Dense is one-half of the sparse spec shown.'"}
+- {subject: nvidia_b200_sxm_180gb, category: gpu, quantity: tensor_throughput, variant: fp8_sparse, value: 9000, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_blackwell_datasheet,
+   quote: "FP8/FP6 Tensor Core2 10 PFLOPS 10 PFLOPS 9 PFLOPS",
+   notes: "9 PFLOPS; footnote 2: 'Specifications in sparse. Dense is one-half of the sparse spec shown.'"}
+- {subject: nvidia_b200_sxm_180gb, category: gpu, quantity: ai_throughput, variant: int8_sparse, value: 9000, unit: tops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_blackwell_datasheet,
+   quote: "INT8 Tensor Core2 10 POPS 10 POPS 9 POPS",
+   notes: "9 POPS; footnote 2: 'Specifications in sparse. Dense is one-half of the sparse spec shown.'"}
+- {subject: nvidia_b200_sxm_180gb, category: gpu, quantity: tensor_throughput, variant: fp16_sparse, value: 4500, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_blackwell_datasheet,
+   quote: "FP16/BF16 Tensor Core2 5 PFLOPS 5 PFLOPS 4.5 PFLOPS",
+   notes: "4.5 PFLOPS, FP16 and BF16; footnote 2: 'Specifications in sparse. Dense is one-half of the sparse spec shown.'"}
+- {subject: nvidia_b200_sxm_180gb, category: gpu, quantity: tensor_throughput, variant: tf32_sparse, value: 2200, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_blackwell_datasheet,
+   quote: "TF32 Tensor Core2 2.5 PFLOPS 2.5 PFLOPS 2.2 PFLOPS",
+   notes: "2.2 PFLOPS; footnote 2: 'Specifications in sparse. Dense is one-half of the sparse spec shown.'"}
+- {subject: nvidia_b200_sxm_180gb, category: gpu, quantity: fp32_throughput, variant: peak, value: 75, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_blackwell_datasheet,
+   quote: "FP32 80 TFLOPS 80 TFLOPS 75 TFLOPS"}
+- {subject: nvidia_b200_sxm_180gb, category: gpu, quantity: fp64_throughput, variant: peak, value: 37, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_blackwell_datasheet,
+   quote: "FP64/FP64 Tensor Core 40 TFLOPS 40 TFLOPS 37 TFLOPS"}
+- {subject: nvidia_b200_sxm_180gb, category: gpu, quantity: memory_capacity, value: 180, unit: gb,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_blackwell_datasheet,
+   quote: "180 GB HBM3E | 7.7 TB/s",
+   notes: "the GPU Memory | Bandwidth row"}
+- {subject: nvidia_b200_sxm_180gb, category: gpu, quantity: memory_bandwidth, value: 7700, unit: gb_per_s,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_blackwell_datasheet,
+   quote: "180 GB HBM3E | 7.7 TB/s",
+   notes: "7.7 TB/s; the GPU Memory | Bandwidth row"}
+- {subject: nvidia_b200_sxm_180gb, category: gpu, quantity: power, variant: max, value: 1000, unit: w,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_blackwell_datasheet,
+   quote: "Configurable up to 1,000 W",
+   notes: "the Max Thermal Design Power (TDP) row"}
+- {subject: nvidia_b200_sxm_180gb, category: gpu, quantity: tensor_throughput, variant: tf32_sparse_hgx8, value: 18000, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_hgx_page,
+   quote: "| TF32 Tensor Core<sup>2</sup> | 18 PFLOPS | 18 PFLOPS |",
+   notes: "18 PFLOPS for eight GPUs (the HGX B200 column): 2.25 PFLOPS each; the datasheet rounds to 2.2"}
+- {subject: nvidia_b200_sxm_180gb, category: gpu, quantity: fp32_throughput, variant: peak_hgx8, value: 600, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_hgx_page,
+   quote: "| FP32 | 600 TFLOPS | 600 TFLOPS |",
+   notes: "the HGX B200 column, eight GPUs"}
+- {subject: nvidia_b200_sxm_180gb, category: gpu, quantity: fp64_throughput, variant: peak_hgx8, value: 296, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_hgx_page,
+   quote: "| FP64/FP64 Tensor Core | 10 TFLOPS | 296 TFLOPS |",
+   notes: "the HGX B200 column, eight GPUs"}

@@ -1,0 +1,162 @@
+# NVIDIA B200: two reticle-limited Blackwell dies as one GPU, with 180 GB of HBM3E, on an HGX SXM
+# module.
+#
+# Migrated from data/gpus/nvidia/b200_sxm5_192gb_hbm3e.yaml (#4), from NVIDIA's Blackwell
+# datasheet (the HGX B200 column of 'Individual Blackwell GPU Specifications': peaks, memory, TDP,
+# PCIe) and the HGX page (totals for eight GPUs) (data/sources/observations/datacenter_gpus.yaml);
+# tests/test_compute_product_b200.py holds it to them. NVIDIA's Blackwell architecture page:
+# 'NVIDIA Blackwell-architecture GPUs pack 208 billion transistors and are manufactured using a
+# custom-built TSMC 4NP process. All NVIDIA Blackwell products feature two reticle-limited dies
+# connected by a 10 terabytes per second (TB/s) chip-to-chip interconnect in a unified single GPU.'
+#
+# NVIDIA publishes no SM count, clock, die size or cache sizes for the B200. The structure is
+# estimated (the owner's decision, 2026-12-21): 148 SMs of 128 CUDA cores and 4 Tensor Cores at
+# 1980 MHz, chosen so the per-unit rates multiply back to the stated peaks. Dense peaks are half
+# the stated sparse figures (the datasheet's footnote 2). The two dies are one virtual die, as for
+# the two-tile Xeon 8592+. FP6 runs at the FP8 rate and is not a catalog format.
+#
+# The legacy entry's 192 GB, GB202 die, 162 SMs, clocks and 72 MB L2 had no source (GB202 is a
+# GeForce die); NVIDIA states 180 GB. The B100 is not migrated: NVIDIA publishes no B100
+# specification.
+
+id: nvidia_b200_sxm_180gb
+name: NVIDIA B200
+vendor: nvidia
+kind: module
+packaging:
+  kind: board                           # SXM module; the schema has no SXM form factor
+  num_dies: 2                           # stated: 'two reticle-limited dies'
+lifecycle: production
+
+dies:
+- die_id: blackwell_virtual_die
+  die_role: compute
+  # process_node_id unset: 'TSMC 4NP' is not a catalog node. die_size_mm2 unset: not stated.
+  transistors_billion: 208.0            # stated: both dies
+  blocks:
+  - kind: gpu
+    num_sms: 148                        # estimate: NVIDIA states no SM count
+    cuda_cores_per_sm: 128              # estimate
+    tensor_cores_per_sm: 4              # estimate
+    threads_per_sm: 2048                # estimate
+    warps_per_sm: 64                    # estimate
+    warp_size: 32
+    multi_precision_alu:
+    - fp64
+    - fp32
+    - tf32
+    - fp16
+    - bf16
+    - fp8
+    - int8
+    - fp4
+    compute_fabrics:
+    - fabric_kind: cuda_core
+      circuit_class: hp_logic
+      units_per_sm: 128
+      ops_per_unit_per_clock:           # derived: the stated peaks / (148 x 128 x 1980 MHz)
+        fp64: 1                         # 37.5 vs the stated 37 TFLOPS (1.4% over)
+        fp32: 2
+      energy_per_flop_fp32_pj: 1.5      # estimate
+      energy_scaling:
+        fp64: 2.0
+        fp32: 1.0
+    - fabric_kind: tensor_core
+      circuit_class: hp_logic
+      units_per_sm: 4
+      ops_per_unit_per_clock:           # derived: dense peaks / (592 x 1980 MHz)
+        tf32: 960
+        fp16: 1920
+        bf16: 1920
+        fp8: 3840
+        int8: 3840
+        fp4: 7680
+      energy_per_flop_fp32_pj: 0.3      # estimate
+      energy_scaling:
+        tf32: 1.0
+        fp16: 0.5
+        bf16: 0.5
+        fp8: 0.25
+        int8: 0.25
+        fp4: 0.125
+    memory:
+      memory_type: hbm3e                # stated
+      memory_size_gb: 180.0             # stated
+      memory_bus_bits: 8192             # estimate: eight 1024-bit stacks
+      memory_bandwidth_gbps: 7700.0     # stated: '7.7 TB/s'
+      memory_controllers: 16            # estimate
+      l1_kib_per_sm: 256                # estimate: the H100's
+      l1_kind: unified
+      l2_total_kib: 102400              # estimate: twice the H100's 50 MB; NVIDIA states none
+      l3_present: false
+      coherence_protocol: none
+    noc:
+      topology: crossbar                # estimate
+      bisection_bandwidth_gbps: 10000.0 # stated die-to-die: '10 terabytes per second'
+      unit_count: 148
+      flit_size_bytes: 32
+      hop_latency_ns: 2.0
+      pj_per_flit_per_hop: 8.0
+      routing_distance_factor: 1.0
+    min_occupancy: 0.3
+    max_concurrent_kernels: 128         # estimate
+    wave_quantization: 4
+    theoretical_performance:            # stated (dense = half the stated sparse)
+      peak_ops_per_sec_by_precision:
+        fp64: 37000000000000.0
+        fp32: 75000000000000.0
+        tf32: 1100000000000000.0
+        fp16: 2250000000000000.0
+        bf16: 2250000000000000.0
+        fp8: 4500000000000000.0
+        int8: 4500000000000000.0
+        fp4: 9000000000000000.0
+      sparse_peak_ops_per_sec_by_precision:
+        tf32: 2200000000000000.0
+        fp16: 4500000000000000.0
+        bf16: 4500000000000000.0
+        fp8: 9000000000000000.0
+        int8: 9000000000000000.0
+        fp4: 18000000000000000.0
+  interconnects: []
+
+performance:
+  fp32_tflops: 75.0                     # stated
+  bf16_tflops: 2250.0                   # stated: Tensor, dense
+  int8_tops: 4500.0                     # stated: Tensor, dense
+
+power:
+  tdp_watts: 1000.0                     # stated: 'Configurable up to 1,000 W'
+  max_power_watts: 1000.0               # stated
+  min_power_watts: 200.0                # estimate: NVIDIA states no minimum
+  default_thermal_profile: 1000W
+  thermal_profiles:
+  - name: 1000W
+    tdp_watts: 1000.0
+    clock_mhz: 1980.0                   # estimate (see the header)
+    cooling_solution_id: datacenter_air # stated: HGX B200 '8-way ... air-cooled'
+
+interfaces:
+  pcie_gen: 5                           # stated: 'PCIe Gen5: 128 GB/s'
+
+memory:
+  memory_gb: 180.0
+  memory_type: HBM3E
+
+market:
+  target_market: datacenter
+  product_family: NVIDIA B200
+  model_tier: datacenter
+  is_available: true
+
+confidence: theoretical
+notes: >
+  Stated in NVIDIA's Blackwell datasheet (HGX B200 column): FP4 18, FP8 / FP6 9, FP16 / BF16 4.5
+  and TF32 2.2 PFLOPS and INT8 9 POPS with sparsity (dense is half), FP32 75 and FP64 37 TFLOPS,
+  180 GB HBM3E at 7.7 TB/s, up to 1,000 W, NVLink 5 at 1.8 TB/s and PCIe Gen5. NVIDIA's Blackwell
+  page: 208 billion transistors on TSMC 4NP, two reticle-limited dies joined at 10 TB/s. The SM
+  structure, the 1980 MHz clock, memory bus and controllers, L1 and L2, threads, fabric, energies
+  and the 200 W minimum are estimates; NVIDIA publishes none of them.
+datasheet_url: https://dam-cdn.nvd.orangelogic.com/AssetLink/y441155802qub41q118b2852i557jem5.pdf
+product_url: https://www.nvidia.com/en-us/data-center/hgx/
+last_updated: '2026-12-21'
