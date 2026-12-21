@@ -568,8 +568,8 @@ def test_v3_does_not_break_existing_catalog():
 
     assert kpu_count == 20
     assert (
-        gpu_count == 20
-    )  # 9 Orin / Thor (S3e), Jetson TX2 (S3), 10 GPUs (#4)
+        gpu_count == 21
+    )  # 9 Orin / Thor (S3e), Jetson TX2 (S3), 11 GPUs (#4)
     # cpu_count was 0 at the v3 schema PR (#22) baseline; v3 data PR
     # added intel_core_i7_12700k as the first CPU SKU. Sprint #62
     # adds: PR 1 -> EPYC 9654 (2), PR 2 -> EPYC 9754 (3),

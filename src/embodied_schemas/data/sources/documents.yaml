@@ -640,6 +640,20 @@
   url: https://www.nvidia.com/en-us/data-center/hgx/
   accessed: "2026-12-21"
   notes: Read as NVIDIA's Markdown rendition (hgx.md). The HGX B300 | HGX B200 table gives totals for eight GPUs.
+- id: intel_ark_arc_a770
+  title: Intel Arc A770 Graphics (16GB) (ARK specifications)
+  publisher: Intel
+  kind: product_page
+  url: https://www.intel.com/content/www/us/en/products/sku/229151/intel-arc-a770-graphics-16gb/specifications.html
+  accessed: "2026-12-21"
+  notes: Read as the page's HTML with tags stripped.
+- id: intel_xe_hpg_whitepaper
+  title: Introduction to the Xe-HPG Architecture (white paper)
+  publisher: Intel
+  kind: datasheet
+  url: https://cdrdv2-public.intel.com/758302/introduction-to-the-xe-hpg-architecture-white-paper.pdf
+  accessed: "2026-12-21"
+  notes: The ACM-G10 'maximum shipping configuration' (32 Xe-cores, the Arc A770) and Table 1, EU/XVE throughput rates.
 - id: aws_ec2_m8g_page
   title: Amazon EC2 M8g Instances
   publisher: Amazon Web Services
