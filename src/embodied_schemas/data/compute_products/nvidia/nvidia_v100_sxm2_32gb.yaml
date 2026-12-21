@@ -1,0 +1,124 @@
+# NVIDIA V100 SXM2 32GB: GV100 with 80 SMs and 32 GB of HBM2.
+#
+# Migrated from data/gpus/nvidia/v100_sxm2_32gb_hbm2.yaml (#4), from NVIDIA's V100 datasheet and
+# its Volta architecture whitepaper (data/sources/observations/datacenter_gpus.yaml);
+# tests/test_compute_product_v100_t4_l40.py holds it to them. The datasheet states the peaks,
+# memory and power; the whitepaper's Table 1 the SM structure, the 1530 MHz boost the peaks are
+# based on, the caches, die and 12 nm FFN (the catalog's TSMC N12 covers 12FFN). Table 1's V100 is
+# the 16 GB SXM2; the datasheet states the same peaks for the 32 GB part.
+#
+# No base clock is stated, so the die clocks are unset; the 300W profile runs at the stated boost.
+# The Tensor rate is derived from the stated peak. V100 Tensor Cores have no INT8 mode.
+
+id: nvidia_v100_sxm2_32gb
+name: NVIDIA V100 SXM2 32GB
+vendor: nvidia
+kind: module
+packaging:
+  kind: board                           # SXM2 module; the schema has no SXM form factor
+  num_dies: 1
+lifecycle: mature
+
+dies:
+- die_id: gv100
+  die_role: compute
+  process_node_id: tsmc_n12             # stated: 'Manufacturing Process ... 12 nm FFN'
+  die_size_mm2: 815.0                   # stated
+  transistors_billion: 21.1             # stated: 'Transistors ... 21.1 billion'
+  blocks:
+  - kind: gpu
+    num_sms: 80                        # derived: the stated CUDA cores / 64 per SM
+    cuda_cores_per_sm: 64               # stated
+    tensor_cores_per_sm: 8              # stated
+    threads_per_sm: 2048                # estimate
+    warps_per_sm: 64                    # estimate
+    warp_size: 32
+    multi_precision_alu:
+    - fp64
+    - fp32
+    - fp16
+    compute_fabrics:
+    - fabric_kind: cuda_core
+      circuit_class: hp_logic
+      units_per_sm: 64
+      ops_per_unit_per_clock:           # FMA = 2 ops; 32 FP64 cores / SM (stated); FP16 at 2 x FP32 (estimate)
+        fp64: 1
+        fp32: 2
+        fp16: 4
+      energy_per_flop_fp32_pj: 2.5      # estimate
+      energy_scaling:
+        fp64: 2.0
+        fp32: 1.0
+        fp16: 0.5
+    - fabric_kind: tensor_core
+      circuit_class: hp_logic
+      units_per_sm: 8
+      ops_per_unit_per_clock:           # derived: 125 TFLOPS / (640 x 1530 MHz)
+        fp16: 128
+      energy_per_flop_fp32_pj: 1.2      # estimate
+      energy_scaling:
+        fp16: 0.5
+    memory:
+      memory_type: hbm2                 # stated
+      memory_size_gb: 32.0              # stated: the 32 GB SKU
+      memory_bus_bits: 4096             # stated: 'Eight 512-bit memory controllers (4096 bits total)'
+      memory_bandwidth_gbps: 900.0      # stated
+      memory_controllers: 8             # stated
+      l1_kib_per_sm: 128                # stated: 'The combined capacity is 128 KB/SM'
+      l1_kind: unified
+      l2_total_kib: 6144                # stated: 'L2 Cache Size ... 6144 KB'
+      l3_present: false
+      coherence_protocol: none
+    noc:
+      topology: crossbar                # estimate
+      bisection_bandwidth_gbps: 2048.0  # estimate
+      unit_count: 80
+      flit_size_bytes: 32
+      hop_latency_ns: 2.0
+      pj_per_flit_per_hop: 8.0
+      routing_distance_factor: 1.0
+    min_occupancy: 0.3
+    max_concurrent_kernels: 128         # estimate
+    wave_quantization: 4
+    theoretical_performance:            # stated: the datasheet's SXM2 column (FP16 is the Tensor rate)
+      peak_ops_per_sec_by_precision:
+        fp64: 7800000000000.0
+        fp32: 15700000000000.0
+        fp16: 125000000000000.0
+  interconnects: []
+
+performance:
+  fp32_tflops: 15.7                     # stated
+  bf16_tflops: 0.0                      # Volta has no BF16
+  int8_tops: 0.0                        # no INT8 Tensor mode (Volta)
+
+power:
+  tdp_watts: 300.0                      # stated: 'Max Power Consumption ... 300 W'
+  max_power_watts: 300.0                # stated
+  min_power_watts: 150.0                # estimate: NVIDIA states no minimum
+  default_thermal_profile: 300W
+  thermal_profiles:
+  - name: 300W
+    tdp_watts: 300.0
+    clock_mhz: 1530.0                   # stated: the boost clock the peaks are based on
+    cooling_solution_id: datacenter_air
+
+memory:
+  memory_gb: 32.0
+  memory_type: HBM2
+
+market:
+  target_market: datacenter
+  product_family: NVIDIA V100
+  model_tier: datacenter
+  is_available: false
+
+confidence: theoretical
+notes: >
+  Stated in NVIDIA's V100 datasheet (SXM2 column): FP64 7.8, FP32 15.7 and Tensor 125 TFLOPS,
+  32 GB HBM2 at 900 GB/s, NVLink 300 GB/s, 300 W. Stated in the Volta whitepaper: 80 SMs (5,120
+  FP32 cores, 640 Tensor Cores), 1530 MHz boost (the peaks' clock), 6 MB L2, 128 KB L1 / shared per
+  SM, eight 512-bit memory controllers, 815 mm2, 21.1 billion transistors, 12 nm FFN. The Tensor
+  rate is derived from the peak; threads, fabric, energies and the 150 W minimum are estimates.
+datasheet_url: https://images.nvidia.com/content/technologies/volta/pdf/volta-v100-datasheet-update-us-1165301-r5.pdf
+last_updated: '2026-12-20'

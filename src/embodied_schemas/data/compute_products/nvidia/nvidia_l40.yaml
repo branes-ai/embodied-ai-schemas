@@ -1,0 +1,149 @@
+# NVIDIA L40: AD102 with 142 SMs and 48 GB of GDDR6, on a 300 W dual-slot PCIe card.
+#
+# Migrated from data/gpus/nvidia/l40_pcie_48gb_gddr6.yaml (#4), from NVIDIA's L40 product brief
+# and the Ada architecture whitepaper (data/sources/observations/datacenter_gpus.yaml);
+# tests/test_compute_product_v100_t4_l40.py holds it to them. The whitepaper's Table 4 states the
+# structure, L2 and peaks (dense | with sparsity); the brief the clocks, board power, memory and
+# weight. AD102's die size and transistors are the whitepaper's AD102 (RTX 4090) column.
+#
+# The per-unit rates are derived from the stated dense peaks at the 2490 MHz boost. 'TSMC 4N' is
+# not a catalog node, so the node is unset.
+
+id: nvidia_l40
+name: NVIDIA L40
+vendor: nvidia
+kind: board
+packaging:
+  kind: board
+  num_dies: 1
+  form_factor: pcie                     # stated: 'Full-height, full-length (FHFL) 10.5", dual-slot'
+lifecycle: production
+
+dies:
+- die_id: ad102
+  die_role: compute
+  # process_node_id unset: 'TSMC's 4N manufacturing process' is not a catalog node.
+  die_size_mm2: 608.5                   # stated: AD102
+  transistors_billion: 76.3             # stated: AD102
+  clocks:
+    base_clock_mhz: 735.0               # stated
+    boost_clock_mhz: 2490.0             # stated
+  blocks:
+  - kind: gpu
+    num_sms: 142                        # derived: the stated CUDA cores / 128 per SM
+    cuda_cores_per_sm: 128               # stated
+    tensor_cores_per_sm: 4              # stated
+    threads_per_sm: 1536                # estimate
+    warps_per_sm: 48                    # estimate
+    warp_size: 32
+    multi_precision_alu:
+    - fp32
+    - tf32
+    - fp16
+    - bf16
+    - fp8
+    - int8
+    compute_fabrics:
+    - fabric_kind: cuda_core
+      circuit_class: hp_logic
+      units_per_sm: 128
+      ops_per_unit_per_clock:           # derived: 90.5 TFLOPS / (18,176 x 2490 MHz)
+        fp32: 2
+      energy_per_flop_fp32_pj: 1.0      # estimate
+      energy_scaling:
+        fp32: 1.0
+    - fabric_kind: tensor_core
+      circuit_class: hp_logic
+      units_per_sm: 4
+      ops_per_unit_per_clock:           # derived: the stated dense peaks / (568 x 2490 MHz)
+        tf32: 64
+        fp16: 128
+        bf16: 128
+        fp8: 256
+        int8: 256
+      energy_per_flop_fp32_pj: 0.5      # estimate
+      energy_scaling:
+        tf32: 1.0
+        fp16: 0.5
+        bf16: 0.5
+        fp8: 0.25
+        int8: 0.25
+    memory:
+      memory_type: gddr6                # stated
+      memory_size_gb: 48.0              # stated
+      memory_bus_bits: 384              # stated
+      memory_bandwidth_gbps: 864.0      # stated
+      memory_controllers: 12            # estimate: 12 x 32-bit; NVIDIA states the width only
+      l1_kib_per_sm: 128                # stated: 'The Ada SM contains 128 KB of Level 1 cache.'
+      l1_kind: unified
+      l2_total_kib: 98304               # stated: 'L2 Cache Size ... 98304 KB'
+      l3_present: false
+      coherence_protocol: none
+    noc:
+      topology: crossbar                # estimate
+      bisection_bandwidth_gbps: 4096.0  # estimate
+      unit_count: 142
+      flit_size_bytes: 32
+      hop_latency_ns: 2.0
+      pj_per_flit_per_hop: 8.0
+      routing_distance_factor: 1.0
+    min_occupancy: 0.3
+    max_concurrent_kernels: 128         # estimate
+    wave_quantization: 4
+    theoretical_performance:            # stated: Table 4 (dense, then 'using the new Sparsity Feature')
+      peak_ops_per_sec_by_precision:
+        fp32: 90500000000000.0
+        tf32: 90500000000000.0
+        fp16: 181000000000000.0
+        bf16: 181000000000000.0
+        fp8: 362000000000000.0
+        int8: 362000000000000.0
+      sparse_peak_ops_per_sec_by_precision:
+        tf32: 181000000000000.0
+        fp16: 362000000000000.0
+        bf16: 362000000000000.0
+        fp8: 724000000000000.0
+        int8: 724000000000000.0
+  interconnects: []
+
+performance:
+  fp32_tflops: 90.5                     # stated
+  bf16_tflops: 181.0                    # stated: dense
+  int8_tops: 362.0                      # stated: dense
+
+power:
+  tdp_watts: 300.0                      # stated: '300 W default'
+  max_power_watts: 300.0                # stated: '300 W maximum'
+  min_power_watts: 100.0                # stated: '100 W minimum'
+  default_thermal_profile: 300W
+  thermal_profiles:
+  - name: 300W
+    tdp_watts: 300.0
+    clock_mhz: 2490.0                   # stated boost; whether 300 W sustains it is not stated
+    cooling_solution_id: datacenter_air # stated: 'Thermal solution Passive' (chassis airflow)
+
+interfaces:
+  pcie_gen: 4                           # stated: 'PCI Express Gen4 x16'
+
+memory:
+  memory_gb: 48.0
+  memory_type: GDDR6
+
+market:
+  target_market: datacenter
+  product_family: NVIDIA L40
+  model_tier: datacenter
+  is_available: true
+
+confidence: theoretical
+notes: >
+  Stated by NVIDIA: 142 SMs (18,176 CUDA cores, 568 Tensor Cores), base 735 and boost 2,490 MHz,
+  FP32 90.5 TFLOPS, TF32 90.5 / 181, BF16 and FP16 181 / 362, FP8 362 / 724 TFLOPS and INT8
+  362 / 724 TOPS (dense / with sparsity), 96 MB L2, 128 KB L1 per SM, 48 GB GDDR6 on 384 bits at
+  864 GB/s, 300 W default and maximum and 100 W minimum board power, passive dual-slot PCIe Gen4,
+  1,051 g (not carried into a mass field); AD102 is 608.5 mm2 with 76.3 billion transistors on
+  TSMC 4N. The per-unit rates are derived from the peaks; the memory controllers, threads, fabric
+  and energies are estimates.
+datasheet_url: https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/datasheets/L-40/product-brief-L40.pdf
+product_url: https://www.nvidia.com/en-us/data-center/l40/
+last_updated: '2026-12-20'

@@ -143,7 +143,7 @@ def test_catalog_has_15_total_products(all_products):
     # S3 also added the Xeon W-11865MRE and Core i7-1185GRE: 13 CPU.
     expected_subset = {
         "kpu": 20,
-        "gpu": 14,  # + 4 data-center GPUs (#4)
+        "gpu": 17,  # + 7 data-center GPUs (#4)
         "cpu": 31,
     }  # + Jetson TX2 (S3), AM67A (#189), 16 legacy CPUs (#4), STM32H5F5 (eaw #79)
     for kind, count in expected_subset.items():
@@ -158,7 +158,7 @@ def test_kpu_and_gpu_skus_unaffected_by_cpu_addition(all_products):
     stillwater = [s for s, cp in all_products.items() if cp.vendor == "stillwater"]
     nvidia = [s for s, cp in all_products.items() if cp.vendor == "nvidia"]
     assert len(stillwater) == 20
-    assert len(nvidia) == 15  # 9 Orin / Thor SKUs (S3e), the Jetson TX2 (S3), Grace (#4), 4 DC GPUs
+    assert len(nvidia) == 18  # 9 Orin / Thor SKUs (S3e), the Jetson TX2 (S3), Grace (#4), 7 DC GPUs
 
 
 # ---------------------------------------------------------------------------

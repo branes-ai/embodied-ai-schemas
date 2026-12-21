@@ -563,6 +563,55 @@
   url: https://www.nvidia.com/en-us/data-center/h200/
   accessed: "2026-12-20"
   notes: Read as NVIDIA's Markdown rendition (h200.md). The H200 SXM column; the table is marked 'Preliminary specifications'.
+- id: nvidia_v100_datasheet
+  title: NVIDIA V100 Tensor Core GPU datasheet (1165301-r5)
+  publisher: NVIDIA
+  kind: datasheet
+  url: https://images.nvidia.com/content/technologies/volta/pdf/volta-v100-datasheet-update-us-1165301-r5.pdf
+  accessed: "2026-12-20"
+  notes: Specifications table, columns V100 PCIe | V100 SXM2 | V100S PCIe; some cells span two columns.
+- id: nvidia_volta_whitepaper
+  title: NVIDIA Tesla V100 GPU Architecture (WP-08608-001_v1.1)
+  publisher: NVIDIA
+  kind: datasheet
+  url: https://images.nvidia.com/content/volta-architecture/pdf/volta-architecture-whitepaper.pdf
+  accessed: "2026-12-20"
+  notes: Table 1 (columns Tesla K40 | M40 | P100 | V100) and the GV100 description.
+- id: nvidia_t4_datasheet
+  title: NVIDIA T4 Tensor Core GPU datasheet (951643)
+  publisher: NVIDIA
+  kind: datasheet
+  url: https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/tesla-t4/t4-tensor-core-datasheet-951643.pdf
+  accessed: "2026-12-20"
+  notes: Specifications table.
+- id: nvidia_t4_product_brief
+  title: NVIDIA T4 70W Low Profile PCIe GPU Accelerator Product Brief (PB-09256-001_v05)
+  publisher: NVIDIA
+  kind: datasheet
+  url: https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/tesla-t4/t4-tensor-core-product-brief.pdf
+  accessed: "2026-12-20"
+  notes: Board power, GPU clocks, weight and memory specifications.
+- id: nvidia_turing_whitepaper
+  title: NVIDIA Turing GPU Architecture (WP-09183-001_v01)
+  publisher: NVIDIA
+  kind: datasheet
+  url: https://images.nvidia.com/aem-dam/en-zz/Solutions/design-visualization/technologies/turing-architecture/NVIDIA-Turing-Architecture-Whitepaper.pdf
+  accessed: "2026-12-20"
+  notes: Table 5 (columns Tesla P4 | Tesla T4), Table 4 (TU104) and the Turing SM description.
+- id: nvidia_l40_product_brief
+  title: NVIDIA L40 Product Brief (PB-11131-001_v03)
+  publisher: NVIDIA
+  kind: datasheet
+  url: https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/datasheets/L-40/product-brief-L40.pdf
+  accessed: "2026-12-20"
+  notes: Board power, GPU clocks, weight and memory specifications.
+- id: nvidia_ada_whitepaper
+  title: NVIDIA Ada GPU Architecture (v2.1)
+  publisher: NVIDIA
+  kind: datasheet
+  url: https://images.nvidia.com/aem-dam/Solutions/Data-Center/l4/nvidia-ada-gpu-architecture-whitepaper-v2.1.pdf
+  accessed: "2026-12-20"
+  notes: Table 4 (columns NVIDIA A40 | NVIDIA L40), the AD102 table (columns RTX 2080 Ti | RTX 3090 Ti | RTX 4090) and the Ada SM description.
 - id: aws_ec2_m8g_page
   title: Amazon EC2 M8g Instances
   publisher: Amazon Web Services
