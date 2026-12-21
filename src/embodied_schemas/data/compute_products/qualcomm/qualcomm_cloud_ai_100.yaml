@@ -1,0 +1,99 @@
+# Qualcomm Cloud AI 100: the datacenter inference SoC, 16 AI cores and 144 MB of on-die SRAM over
+# 4 x 64-bit LPDDR4X.
+#
+# Migrated, with its card qualcomm_cloud_ai_100_pro, from
+# data/gpus/qualcomm/cloud_ai_100_pcie_32gb_lpddr4x.yaml (#4), from the Cloud AI SDK's architecture
+# page (the SoC and AI Core sections) and the product brief
+# (data/sources/observations/datacenter_accelerators.yaml);
+# tests/test_compute_product_cloud_ai_100.py holds it to them.
+#
+# The NPU block's 'dataflow units' are the AI cores. The fabric is the tensor unit: 8192 INT8 and
+# 4096 FP16 MACs per core per clock, so 16384 and 8192 ops (FMA = 2). The vector unit (512 / 256
+# MACs per clock) and the scalar VLIW processor are not modeled as fabrics; the peaks Qualcomm
+# states are the tensor unit's. The SoC's '400+ Int8 TOPs and 200+ FP16 TOPs' both multiply out at
+# 1526 MHz (16 x 16384 x 1.526e9 = 400.0e12), an estimate: Qualcomm states no clock.
+#
+# Estimates, which Qualcomm does not publish: the dataflow kind, the energies, the NoC's topology,
+# flit size, hop latency and energy (Qualcomm states three NoCs and their 186 GB/s), and the SRAM
+# bandwidth (the 186 GB/s is carried there too). The brief states '7nm' and no foundry, so the
+# process node is unset. The legacy entry's die size, transistors, clocks, 512-bit bus and x16
+# PCIe had no source or contradict Qualcomm's.
+
+id: qualcomm_cloud_ai_100
+name: Qualcomm Cloud AI 100
+vendor: qualcomm
+kind: chip
+packaging:
+  kind: monolithic
+  num_dies: 1
+
+lifecycle: production
+
+dies:
+- die_id: cloud_ai_100_die
+  die_role: compute
+  blocks:
+  - kind: npu
+    num_dataflow_units: 16              # stated: '16 seventh-generation AI cores'
+    lanes_per_unit: 1
+    multi_precision_alu:
+    - int8
+    - fp16
+    compute_fabrics:
+    - dataflow_kind: systolic           # estimate: Qualcomm states 'two 2D MAC arrays'
+      circuit_class: balanced_logic
+      ops_per_unit_per_clock:
+        int8: 16384                     # stated: 8192 MACs per clock
+        fp16: 8192                      # stated: 4096 MACs per clock
+      energy_per_op_int8_pj: 0.15       # estimate: under the Pro card's 75 W / 375 TOPS = 0.2
+      energy_scaling:
+        fp16: 2.0                       # estimate: an FP16 op at twice an INT8 op's energy
+    memory:
+      on_chip_bandwidth_gbps: 186.0     # stated for the NoCs; the SRAM's own is not published
+      sram_kib_per_unit: 9216           # stated: '9MB Each AI Core' (8 MB VTCM + 1 MB L2)
+      shared_sram_kib: 0                # 144 MB is the 16 cores' 9 MB
+      shared_sram_layout: partitioned
+      has_external_dram: true
+      external_dram_type: lpddr4x       # stated
+      external_dram_size_gb: 32.0       # stated: 'up to 32 GB'
+      external_dram_bandwidth_gbps: 136.0  # stated in the SoC section (the SKU table gives 137)
+      dram_attachment: chip_attached
+      sram_access_energy_pj_per_byte: 1.5  # estimate (7 nm; Hailo-8 on N16 carries 2.0)
+      coherence_protocol: none
+    noc:
+      topology: crossbar                # estimate: Qualcomm states three NoCs, not their shape
+      bisection_bandwidth_gbps: 186.0   # stated: '186 GB/s of data bandwidth'
+      unit_count: 16
+      flit_size_bytes: 32               # estimate
+      hop_latency_ns: 2.0               # estimate
+      pj_per_flit_per_hop: 1.0          # estimate
+      confidence: theoretical
+    min_occupancy: 0.8
+    max_concurrent_models: 1
+    wave_quantization: 1
+  interconnects: []
+
+performance:                            # the SoC section's lower bounds, all 16 cores
+  int8_tops: 400.0                      # stated: '400+ Int8 TOPs'
+  bf16_tflops: 0.0                      # not supported: the brief lists INT8, INT16, FP16, FP32
+  fp32_tflops: 0.0                      # not published: FP32 is a vector / scalar precision
+  peak_ops_per_sec_by_precision:
+    int8: 4.0e14
+    fp16: 2.0e14                        # stated: '200+ FP16 TOPs'
+
+market:
+  target_market: datacenter
+  product_family: Qualcomm Cloud AI 100
+  model_tier: datacenter
+  is_available: true
+
+confidence: theoretical
+notes: >
+  Stated by Qualcomm (Cloud AI SDK architecture page): 16 AI cores, 400+ INT8 TOPS and 200+ FP16,
+  the tensor unit's 8192 / 4096 and the vector unit's 512 / 256 INT8 / FP16 MACs per core per clock,
+  8 MB VTCM and 1 MB L2 per core, 4 x 64-bit LPDDR4X at 136 GB/s and up to 32 GB, PCIe Gen4 x8,
+  three NoCs at 186 GB/s. The brief: 9 MB per core, 144 MB in all, 7 nm, and INT8, INT16, FP16 and
+  FP32. The 1526 MHz clock, energies, dataflow kind and NoC shape are estimates. FP32 has no
+  published rate, so its headline is 0.0.
+datasheet_url: https://qualcomm.github.io/cloud-ai-sdk-pages/latest/Getting-Started/Architecture/
+last_updated: '2026-12-21'

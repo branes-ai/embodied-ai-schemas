@@ -485,7 +485,7 @@ def test_v5_does_not_break_existing_catalog():
     assert (
         counts["cpu"] == 31
     )  # + 4 S3 chips, AM67A (#189), 16 legacy migrations (#4), STM32H5F5 (eaw #79)
-    assert counts["npu"] == 4  # + Hailo-8L (S3, 0.45.0)
+    assert counts["npu"] == 5  # + Hailo-8L (S3, 0.45.0), Cloud AI 100 (#4)
     # cgra_count was 0 at the v5 schema PR baseline; the Plasticine v2
     # data PR bumped it to 1 (first stanford/ vendor SKU; first
     # ENGINEERING_SAMPLE lifecycle SKU). DPU additions (#36+) don't

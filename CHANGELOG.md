@@ -12,6 +12,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Session log** `docs/sessions/2026-12-19-instruction-energy-board-glue.md`, for 2026-12-19. It covers the issue triage, #188, #191 (instruction energy, part of #29) and #192 (board glue, #189), the decisions behind them, and what is still open.
 - **Session log** `docs/sessions/2026-12-18-kpu-package-swapc2.md`, for 2026-12-16 to 12-18. It covers the KPU package work (#177, #181 to #184), the observation links (#178, #179), the rename docs (#185) and graphs#417, along with the sourcing decisions and what is still open.
 
+## [0.70.12] - 2026-12-21
+
+### Added
+
+- **Qualcomm Cloud AI 100 as a `ComputeProduct` chip, and the AI 100 Pro card that contains it** (#4, the seventh batch of the legacy GPU migration): `qualcomm_cloud_ai_100`, one NPU block, and `qualcomm_cloud_ai_100_pro`, a PCIe board. This follows the Hailo precedent: the legacy entry is a datacenter NPU, not a GPU.
+  - **Stated, from the Cloud AI SDK architecture page:**
+    - The AI 100 Pro column of its SKU table: 16 AI cores, 32 GB at 137 GB/s, 144 MB of on-chip SRAM, FP16 125 TFLOPS, INT8 375 TOPS, PCIe Gen4 x8, 75 W TDP, and PCIe HHHL.
+    - The SoC section: 400+ INT8 and 200+ FP16 TOPS, 4 x 64-bit LPDDR4X at 136 GB/s, and three NoCs at 186 GB/s.
+    - The AI Core section: per core per clock, the tensor unit's 8192 INT8 and 4096 FP16 MACs and the vector unit's 512 and 256; 8 MB of VTCM and 1 MB of L2 per core.
+  - **Stated, from the product brief:** 9 MB of SRAM per AI core, 7 nm, and INT8, INT16, FP16 and FP32.
+  - **Rates:** the NPU fabric is the tensor unit (FMA = 2 ops). The SoC's stated peaks both multiply out at 1526 MHz. The Pro's 375 TOPS INT8 multiplies out at 1430 MHz, its profile's clock.
+  - **FP16 disagreement:** the Pro's 125 TFLOPS FP16 is the FP16 rate at 954 MHz, not at 1430 MHz (187.5). Both stated peaks are carried, and a test records the relation.
+  - **Estimated:** both clocks (Qualcomm states none), the dataflow kind, the energies, the NoC's shape, flit size and per-hop figures, the 20 W minimum and the cooling. The process node is unset: the brief states "7nm" and no foundry. FP32 has no published rate, so its headline is 0.0.
+  - **Corrected from the legacy entry:** its x16 PCIe, 512-bit bus, 273 GB/s, 400 / 200 peaks, 1000 / 1400 MHz clocks, die size and transistors had no source or contradict Qualcomm's.
+  - **Not migrated:** the AI 100 Standard (14 cores, 16 GB) and the Ultra (four SoCs); the legacy entry is the 32 GB card.
+- **Source DB:** the SDK architecture page and the product brief, and 21 observations in a new `observations/datacenter_accelerators.yaml`. Two new quantities: `pcie_lanes` and `fabric_bandwidth` (NoC data bandwidth). `tests/test_compute_product_cloud_ai_100.py` holds both products to them.
+
 ## [0.70.11] - 2026-12-21
 
 ### Added
