@@ -322,7 +322,7 @@
    as_of: "2026-12", basis: datasheet, source_id: nvidia_turing_whitepaper,
    quote: "Peak FP32 TFLOPS 5.5 8.1",
    notes: "Table 5: 'Peak TFLOPS and TOPS rates are based on GPU Boost Clock'"}
-- {subject: nvidia_t4, category: gpu, quantity: fp32_throughput, variant: fp16_cuda_core, value: 16.2, unit: tflops,
+- {subject: nvidia_t4, category: gpu, quantity: fp16_throughput, variant: cuda_core, value: 16.2, unit: tflops,
    as_of: "2026-12", basis: datasheet, source_id: nvidia_turing_whitepaper,
    quote: "Peak FP16 TFLOPS NA 16.2",
    notes: "non-Tensor FP16"}
@@ -362,6 +362,9 @@
 - {subject: nvidia_t4, category: gpu, quantity: power, variant: default, value: 70, unit: w,
    as_of: "2026-12", basis: datasheet, source_id: nvidia_t4_product_brief,
    quote: "Total board power 70 W (default)"}
+- {subject: nvidia_t4, category: gpu, quantity: power, variant: max, value: 70, unit: w,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_t4_product_brief,
+   quote: "T4 has 16 GB GDDR6 memory and a 70 W maximum power limit."}
 - {subject: nvidia_t4, category: gpu, quantity: mass, value: 301, unit: g,
    as_of: "2026-12", basis: datasheet, source_id: nvidia_t4_product_brief,
    quote: "Weight Board 301 Grams"}
@@ -448,6 +451,9 @@
 - {subject: nvidia_l40, category: gpu, quantity: power, variant: default, value: 300, unit: w,
    as_of: "2026-12", basis: datasheet, source_id: nvidia_l40_product_brief,
    quote: "Total board power 300 W default"}
+- {subject: nvidia_l40, category: gpu, quantity: power, variant: max, value: 300, unit: w,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_l40_product_brief,
+   quote: "300 W maximum", notes: "Total board power"}
 - {subject: nvidia_l40, category: gpu, quantity: power, variant: min, value: 100, unit: w,
    as_of: "2026-12", basis: datasheet, source_id: nvidia_l40_product_brief,
    quote: "100 W minimum",

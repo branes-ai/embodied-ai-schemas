@@ -25,7 +25,7 @@ STATED_PEAKS = {
     ],
     T4: [
         ("cuda_core", "fp32", "fp32_throughput", "peak"),
-        ("cuda_core", "fp16", "fp32_throughput", "fp16_cuda_core"),
+        ("cuda_core", "fp16", "fp16_throughput", "cuda_core"),
         ("tensor_core", "fp16", "tensor_throughput", "fp16"),
         ("tensor_core", "int8", "ai_throughput", "int8"),
     ],
@@ -130,9 +130,19 @@ def test_clocks(products, db):
 
 def test_power(products, db):
     assert products[V100].power.max_power_watts == _obs(db, V100, "power", "max")
-    assert products[T4].power.tdp_watts == _obs(db, T4, "power", "default")
-    assert products[L40].power.tdp_watts == _obs(db, L40, "power", "default")
+    for gpu in (T4, L40):
+        assert products[gpu].power.tdp_watts == _obs(db, gpu, "power", "default")
+        assert products[gpu].power.max_power_watts == _obs(db, gpu, "power", "max")
     assert products[L40].power.min_power_watts == _obs(db, L40, "power", "min")
+
+
+def test_t4_fp16_figures_are_filed_by_precision(db):
+    # The non-Tensor FP16 rate is not an FP32 figure: one FP32 throughput per variant.
+    (fp32,) = [
+        o for o in db.observations.values() if o.subject == T4 and o.quantity == "fp32_throughput"
+    ]
+    assert fp32.value == 8.1
+    assert _obs(db, T4, "fp16_throughput", "cuda_core") == 16.2
 
 
 @pytest.mark.parametrize("gpu, kind, precision, quantity, variant", CASES)

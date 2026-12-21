@@ -87,6 +87,7 @@ QUANTITY_UNITS: dict[str, str] = {
     "ai_throughput": "tops",
     "fp32_throughput": "tflops",
     "fp64_throughput": "tflops",
+    "fp16_throughput": "tflops",  # non-Tensor (CUDA core / vector) FP16 rates
     "tensor_throughput": "tflops",  # Tensor Core floating-point rates (TF32, BF16, FP16, FP8)
     "input_voltage": "v",
     "temperature": "c",
@@ -156,6 +157,7 @@ QUANTITY_BOUNDS: dict[str, tuple[str, float]] = {
     "ai_throughput": ("gt", 0.0),
     "fp32_throughput": ("gt", 0.0),
     "fp64_throughput": ("gt", 0.0),
+    "fp16_throughput": ("gt", 0.0),
     "tensor_throughput": ("gt", 0.0),
 }
 
