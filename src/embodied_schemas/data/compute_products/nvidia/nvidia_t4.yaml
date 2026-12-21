@@ -1,0 +1,133 @@
+# NVIDIA T4: TU104 with 40 SMs and 16 GB of GDDR6, on a 70 W low-profile PCIe card.
+#
+# Migrated from data/gpus/nvidia/t4_pcie_16gb_gddr6.yaml (#4), from NVIDIA's T4 datasheet and
+# product brief and the Turing architecture whitepaper (data/sources/observations/
+# datacenter_gpus.yaml); tests/test_compute_product_v100_t4_l40.py holds it to them. The whitepaper's
+# Table 5 states the structure and peaks ('based on GPU Boost Clock'), die and 12 nm FFN (the
+# catalog's TSMC N12 covers 12FFN); the brief the clocks, board power, memory bus and weight.
+#
+# The per-unit rates are derived from the stated peaks at the 1590 MHz boost. The whitepaper says
+# the 585 MHz base is 'designed for a 70W TDP' and is the lowest clock typically seen; the 70W
+# profile takes the boost, as the peaks do.
+
+id: nvidia_t4
+name: NVIDIA T4
+vendor: nvidia
+kind: board
+packaging:
+  kind: board
+  num_dies: 1
+  form_factor: pcie                     # stated: 'Low-Profile PCIe'
+lifecycle: mature
+
+dies:
+- die_id: tu104
+  die_role: compute
+  process_node_id: tsmc_n12             # stated: 'Manufacturing Process 16 nm 12 nm FFN'
+  die_size_mm2: 545.0                   # stated
+  transistors_billion: 13.6             # stated: 'Transistor Count 7.2 Billion 13.6 Billion'
+  clocks:
+    base_clock_mhz: 585.0               # stated
+    boost_clock_mhz: 1590.0             # stated: 'Maximum Boost 1590 MHz'
+  blocks:
+  - kind: gpu
+    num_sms: 40                        # derived: the stated CUDA cores / 64 per SM
+    cuda_cores_per_sm: 64               # stated
+    tensor_cores_per_sm: 8              # stated
+    threads_per_sm: 1024                # estimate
+    warps_per_sm: 32                    # estimate
+    warp_size: 32
+    multi_precision_alu:
+    - fp32
+    - fp16
+    - int8
+    compute_fabrics:
+    - fabric_kind: cuda_core
+      circuit_class: hp_logic
+      units_per_sm: 64
+      ops_per_unit_per_clock:           # derived: 8.1 and 16.2 TFLOPS / (2,560 x 1590 MHz)
+        fp32: 2
+        fp16: 4
+      energy_per_flop_fp32_pj: 2.0      # estimate
+      energy_scaling:
+        fp32: 1.0
+        fp16: 0.5
+    - fabric_kind: tensor_core
+      circuit_class: hp_logic
+      units_per_sm: 8
+      ops_per_unit_per_clock:           # derived: 65 TFLOPS and 130 TOPS / (320 x 1590 MHz)
+        fp16: 128
+        int8: 256
+      energy_per_flop_fp32_pj: 1.0      # estimate
+      energy_scaling:
+        fp16: 0.5
+        int8: 0.25
+    memory:
+      memory_type: gddr6                # stated
+      memory_size_gb: 16.0              # stated
+      memory_bus_bits: 256              # stated
+      memory_bandwidth_gbps: 320.0      # stated: 'Up to 320 GBytes/s'
+      memory_controllers: 8             # estimate: 8 x 32-bit; NVIDIA states the width only
+      l1_kib_per_sm: 96                 # stated: the Turing SM's '96 KB of L1/shared memory'
+      l1_kind: unified
+      l2_total_kib: 4096                # estimate: TU104's 4096 KB (Table 4); the T4 table states none
+      l3_present: false
+      coherence_protocol: none
+    noc:
+      topology: crossbar                # estimate
+      bisection_bandwidth_gbps: 1024.0  # estimate
+      unit_count: 40
+      flit_size_bytes: 32
+      hop_latency_ns: 2.0
+      pj_per_flit_per_hop: 8.0
+      routing_distance_factor: 1.0
+    min_occupancy: 0.3
+    max_concurrent_kernels: 128         # estimate
+    wave_quantization: 4
+    theoretical_performance:            # stated: Table 5 / the datasheet (FP16 and INT8 are the Tensor rates)
+      peak_ops_per_sec_by_precision:
+        fp32: 8100000000000.0
+        fp16: 65000000000000.0
+        int8: 130000000000000.0
+  interconnects: []
+
+performance:
+  fp32_tflops: 8.1                      # stated
+  bf16_tflops: 0.0                      # Turing has no BF16
+  int8_tops: 130.0                      # stated
+
+power:
+  tdp_watts: 70.0                       # stated: 'Total board power 70 W (default)'
+  max_power_watts: 70.0                 # stated: 'a 70 W maximum power limit'
+  min_power_watts: 60.0                 # estimate: NVIDIA states no minimum
+  default_thermal_profile: 70W
+  thermal_profiles:
+  - name: 70W
+    tdp_watts: 70.0
+    clock_mhz: 1590.0                   # stated boost (see the header)
+    cooling_solution_id: datacenter_air # stated: 'Thermal cooling solution Passive' (chassis airflow)
+
+interfaces:
+  pcie_gen: 3                           # stated: 'PCI Express 3.0 x16'
+
+memory:
+  memory_gb: 16.0
+  memory_type: GDDR6
+
+market:
+  target_market: datacenter
+  product_family: NVIDIA T4
+  model_tier: datacenter
+  is_available: true
+
+confidence: theoretical
+notes: >
+  Stated by NVIDIA: 40 SMs (2,560 CUDA cores, 320 Tensor Cores), base 585 and boost 1590 MHz,
+  FP32 8.1, FP16 16.2, FP16 Tensor 65 TFLOPS and INT8 130 TOPS (at the boost clock), 16 GB GDDR6
+  on 256 bits at up to 320 GB/s, 70 W board power, passive, low-profile PCIe Gen3, 301 g (not
+  carried into a mass field), 545 mm2, 13.6 billion transistors, 12 nm FFN. The per-unit rates
+  are derived from the peaks; the L2, the memory controllers, threads, fabric, energies and the
+  60 W minimum are estimates.
+datasheet_url: https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/tesla-t4/t4-tensor-core-datasheet-951643.pdf
+product_url: https://www.nvidia.com/en-us/data-center/tesla-t4/
+last_updated: '2026-12-20'

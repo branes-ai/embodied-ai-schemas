@@ -12,6 +12,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Session log** `docs/sessions/2026-12-19-instruction-energy-board-glue.md`, for 2026-12-19. It covers the issue triage, #188, #191 (instruction energy, part of #29) and #192 (board glue, #189), the decisions behind them, and what is still open.
 - **Session log** `docs/sessions/2026-12-18-kpu-package-swapc2.md`, for 2026-12-16 to 12-18. It covers the KPU package work (#177, #181 to #184), the observation links (#178, #179), the rename docs (#185) and graphs#417, along with the sourcing decisions and what is still open.
 
+## [0.70.8] - 2026-12-20
+
+### Added
+
+- **NVIDIA V100 SXM2 32GB, T4 and L40 as `ComputeProduct`s** (#4, the third batch of the legacy GPU migration): the `nvidia_v100_sxm2_32gb` module and the `nvidia_t4` and `nvidia_l40` PCIe boards, each one GPU block carrying a `theoretical_performance`.
+  - **V100, stated:**
+    - From NVIDIA's V100 datasheet (SXM2 column): FP64 7.8, FP32 15.7 and Tensor 125 TFLOPS; 32 GB HBM2 at 900 GB/s; 300 W.
+    - From the Volta whitepaper's Table 1: 80 SMs of 64 FP32 cores and 8 Tensor Cores, the 1530 MHz boost its peaks are based on, 6 MB L2, 128 KB L1 / shared per SM, eight 512-bit memory controllers, 815 mm2 and 12 nm FFN.
+  - **T4, stated** (the Turing whitepaper's Table 5, NVIDIA's T4 datasheet and product brief): 40 SMs of 64 CUDA cores and 8 Tensor Cores, base 585 and boost 1590 MHz, FP32 8.1, FP16 16.2 and FP16 Tensor 65 TFLOPS, INT8 130 TOPS, 16 GB GDDR6 on 256 bits at 320 GB/s, 70 W, PCIe Gen3, 545 mm2 and 12 nm FFN.
+  - **L40, stated** (the Ada whitepaper's Table 4 and NVIDIA's L40 product brief): 142 SMs of 128 CUDA cores and 4 Tensor Cores, base 735 and boost 2490 MHz, FP32 90.5 TFLOPS, Tensor TF32 / FP16 / BF16 / FP8 / INT8 dense and with sparsity, 96 MB L2, 48 GB GDDR6 on 384 bits at 864 GB/s, 300 W default and maximum and 100 W minimum, PCIe Gen4; AD102 is 608.5 mm2 on TSMC 4N.
+  - **Derived:** every per-unit rate, as the stated peak divided by units × the boost clock (each whitepaper bases its peaks on it). A test multiplies the rates back out and gets the stated peaks.
+  - **Nodes:** the V100 and T4 are on the catalog's TSMC N12, which covers 12FFN. N12 has no sourced defect density, so neither gets a SWaP-C² die cost. TSMC 4N is not a catalog node, so the L40's node is unset.
+  - **Clocks:** the V100's die clocks are unset, since no base clock is stated; its profile runs at the stated boost.
+- **Source DB:** seven NVIDIA documents (datasheets, product briefs and the three architecture whitepapers) and 57 observations, added to `observations/datacenter_gpus.yaml`. `tests/test_compute_product_v100_t4_l40.py` holds the three products to them.
+
 ## [0.70.7] - 2026-12-20
 
 ### Added

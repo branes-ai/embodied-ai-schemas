@@ -1,6 +1,7 @@
 # Data-center GPUs migrated from the legacy GPU catalog (#4): NVIDIA H100 SXM5 80GB and H100
 # PCIe 80GB (tests/test_compute_product_h100.py), A100 SXM4 80GB and H200 SXM 141GB
-# (tests/test_compute_product_a100_h200.py). The YAMLs are in compute_products/nvidia/.
+# (tests/test_compute_product_a100_h200.py), V100 SXM2 32GB, T4 and L40
+# (tests/test_compute_product_v100_t4_l40.py). The YAMLs are in compute_products/nvidia/.
 #
 # Product-page quotes are rows of the Product Specifications table (columns H100 SXM | H100 NVL);
 # the SXM column is the one recorded. Hopper In-Depth quotes are rows of its Table 3 (columns
@@ -255,3 +256,202 @@
 - {subject: nvidia_h200_sxm_141gb, category: gpu, quantity: power, variant: max_tdp, value: 700,
    unit: w, as_of: "2026-12", basis: datasheet, source_id: nvidia_h200_product_page,
    quote: "| Max Thermal Design Power (TDP) | Up to 700W (configurable) | Up to 600W (configurable) |"}
+
+# --- NVIDIA V100 SXM2 32GB ----------------------------------------------------
+# Datasheet rows: columns V100 PCIe | V100 SXM2 | V100S PCIe. Whitepaper Table 1 rows: columns
+# Tesla K40 | M40 | P100 | V100 (its V100 is the 16 GB SXM2; the datasheet states the same peaks).
+- {subject: nvidia_v100_sxm2_32gb, category: gpu, quantity: fp64_throughput, variant: cuda_core, value: 7.8, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_v100_datasheet,
+   quote: "Performance 7 TFLOPS 7.8 TFLOPS 8.2 TFLOPS",
+   notes: "Double-Precision row; the SXM2 column"}
+- {subject: nvidia_v100_sxm2_32gb, category: gpu, quantity: fp32_throughput, variant: peak, value: 15.7, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_v100_datasheet,
+   quote: "Performance 14 TFLOPS 15.7 TFLOPS 16.4 TFLOPS",
+   notes: "Single-Precision row; the SXM2 column"}
+- {subject: nvidia_v100_sxm2_32gb, category: gpu, quantity: tensor_throughput, variant: fp16, value: 125, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_v100_datasheet,
+   quote: "Tensor Performance 112 TFLOPS 125 TFLOPS 130 TFLOPS",
+   notes: "the SXM2 column"}
+- {subject: nvidia_v100_sxm2_32gb, category: gpu, quantity: memory_capacity, value: 32, unit: gb,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_v100_datasheet,
+   quote: "GPU Memory 32 GB /16 GB HBM2 32 GB HBM2",
+   notes: "the first cell spans V100 PCIe and SXM2; the 32 GB SKU"}
+- {subject: nvidia_v100_sxm2_32gb, category: gpu, quantity: memory_bandwidth, value: 900, unit: gb_per_s,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_v100_datasheet,
+   quote: "Memory Bandwidth 900 GB/sec 1134 GB/sec",
+   notes: "the first cell spans V100 PCIe and SXM2"}
+- {subject: nvidia_v100_sxm2_32gb, category: gpu, quantity: power, variant: max, value: 300, unit: w,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_v100_datasheet,
+   quote: "Comsumption 250 W 300 W 250 W",
+   notes: "Max Power Consumption row (the datasheet's spelling); the SXM2 column"}
+- {subject: nvidia_v100_sxm2_32gb, category: gpu, quantity: cuda_cores, value: 5120, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_volta_whitepaper,
+   quote: "FP32 Cores / GPU 2880 3072 3584 5120",
+   notes: "Table 1: the V100 column"}
+- {subject: nvidia_v100_sxm2_32gb, category: gpu, quantity: tensor_cores, value: 640, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_volta_whitepaper,
+   quote: "Tensor Cores / GPU NA NA NA 640",
+   notes: "Table 1: the V100 column"}
+- {subject: nvidia_v100_sxm2_32gb, category: gpu, quantity: cuda_cores_per_sm, value: 64, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_volta_whitepaper,
+   quote: "FP32 Cores / SM 192 128 64 64"}
+- {subject: nvidia_v100_sxm2_32gb, category: gpu, quantity: tensor_cores_per_sm, value: 8, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_volta_whitepaper,
+   quote: "Tensor Cores / SM NA NA NA 8"}
+- {subject: nvidia_v100_sxm2_32gb, category: gpu, quantity: frequency, variant: boost, value: 1530, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_volta_whitepaper,
+   quote: "GPU Boost Clock 810/875 MHz 1114 MHz 1480 MHz 1530 MHz",
+   notes: "Table 1: '1 Peak TFLOPS rates are based on GPU Boost Clock'"}
+- {subject: nvidia_v100_sxm2_32gb, category: gpu, quantity: cache_capacity, variant: l2, value: 6144, unit: kib,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_volta_whitepaper,
+   quote: "L2 Cache Size 1536 KB 3072 KB 4096 KB 6144 KB"}
+- {subject: nvidia_v100_sxm2_32gb, category: gpu, quantity: cache_capacity, variant: l1_per_sm, value: 128, unit: kib,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_volta_whitepaper,
+   quote: "The combined capacity is 128 KB/SM",
+   notes: "combined L1 data cache and shared memory"}
+- {subject: nvidia_v100_sxm2_32gb, category: gpu, quantity: memory_controllers, value: 8, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_volta_whitepaper,
+   quote: "Eight 512-bit memory controllers (4096 bits total)"}
+- {subject: nvidia_v100_sxm2_32gb, category: gpu, quantity: area, variant: die, value: 815, unit: mm2,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_volta_whitepaper,
+   quote: "GPU Die Size 551 mm² 601 mm² 610 mm² 815 mm²"}
+
+# --- NVIDIA T4 ----------------------------------------------------------------
+# Turing whitepaper Table 5 rows: columns Tesla P4 | Tesla T4.
+- {subject: nvidia_t4, category: gpu, quantity: fp32_throughput, variant: peak, value: 8.1, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_turing_whitepaper,
+   quote: "Peak FP32 TFLOPS 5.5 8.1",
+   notes: "Table 5: 'Peak TFLOPS and TOPS rates are based on GPU Boost Clock'"}
+- {subject: nvidia_t4, category: gpu, quantity: fp32_throughput, variant: fp16_cuda_core, value: 16.2, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_turing_whitepaper,
+   quote: "Peak FP16 TFLOPS NA 16.2",
+   notes: "non-Tensor FP16"}
+- {subject: nvidia_t4, category: gpu, quantity: tensor_throughput, variant: fp16, value: 65, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_t4_datasheet,
+   quote: "(FP16/FP32) 65 TFLOPS", notes: "the Mixed-Precision row"}
+- {subject: nvidia_t4, category: gpu, quantity: ai_throughput, variant: int8, value: 130, unit: tops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_t4_datasheet,
+   quote: "INT8 130 TOPS"}
+- {subject: nvidia_t4, category: gpu, quantity: cuda_cores, value: 2560, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_t4_datasheet,
+   quote: "NVIDIA CUDA® Cores 2,560"}
+- {subject: nvidia_t4, category: gpu, quantity: tensor_cores, value: 320, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_turing_whitepaper,
+   quote: "Tensor Cores/GPU NA 320"}
+- {subject: nvidia_t4, category: gpu, quantity: cuda_cores_per_sm, value: 64, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_turing_whitepaper,
+   quote: "CUDA Cores/SM 128 64"}
+- {subject: nvidia_t4, category: gpu, quantity: tensor_cores_per_sm, value: 8, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_turing_whitepaper,
+   quote: "Tensor Cores/SM NA 8"}
+- {subject: nvidia_t4, category: gpu, quantity: frequency, variant: base, value: 585, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_t4_product_brief,
+   quote: "Base 585 MHz"}
+- {subject: nvidia_t4, category: gpu, quantity: frequency, variant: boost, value: 1590, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_t4_product_brief,
+   quote: "Maximum Boost 1590 MHz"}
+- {subject: nvidia_t4, category: gpu, quantity: memory_capacity, value: 16, unit: gb,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_t4_datasheet,
+   quote: "GPU Memory 16 GB GDDR6"}
+- {subject: nvidia_t4, category: gpu, quantity: memory_bus_width, value: 256, unit: bits,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_t4_product_brief,
+   quote: "Memory bus width 256 bits"}
+- {subject: nvidia_t4, category: gpu, quantity: memory_bandwidth, value: 320, unit: gb_per_s,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_t4_product_brief,
+   quote: "Peak Memory bandwidth Up to 320 GBytes/s"}
+- {subject: nvidia_t4, category: gpu, quantity: power, variant: default, value: 70, unit: w,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_t4_product_brief,
+   quote: "Total board power 70 W (default)"}
+- {subject: nvidia_t4, category: gpu, quantity: mass, value: 301, unit: g,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_t4_product_brief,
+   quote: "Weight Board 301 Grams"}
+- {subject: nvidia_t4, category: gpu, quantity: cache_capacity, variant: l1_per_sm, value: 96, unit: kib,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_turing_whitepaper,
+   quote: "four texture units, and 96 KB of L1/shared memory",
+   notes: "the Turing SM (TU102 description; TU104 shares the SM)"}
+- {subject: nvidia_t4, category: gpu, quantity: area, variant: die, value: 545, unit: mm2,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_turing_whitepaper,
+   quote: "Die Size 314 545",
+   notes: "Table 5: the Tesla T4 column"}
+
+# --- NVIDIA L40 ---------------------------------------------------------------
+# Ada whitepaper Table 4 rows: columns NVIDIA A40 | NVIDIA L40; 'dense | sparse' cells, '1.
+# Effective TOPS / TFLOPS using the new Sparsity Feature'.
+- {subject: nvidia_l40, category: gpu, quantity: fp32_throughput, variant: peak, value: 90.5, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "FP32 Performance 37.4 TFLOPS 90.5 TFLOPS"}
+- {subject: nvidia_l40, category: gpu, quantity: tensor_throughput, variant: tf32, value: 90.5, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "Tensor Float 32 (TF32) Performance 74.8 | 149.6 TFLOPS 90.5 | 181 TFLOPS1"}
+- {subject: nvidia_l40, category: gpu, quantity: tensor_throughput, variant: tf32_sparse, value: 181, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "Tensor Float 32 (TF32) Performance 74.8 | 149.6 TFLOPS 90.5 | 181 TFLOPS1"}
+- {subject: nvidia_l40, category: gpu, quantity: tensor_throughput, variant: fp16, value: 181, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "FP16 Tensor Core Performance 149.7 | 299.4 TFLOPS 181 | 362 TFLOPS1"}
+- {subject: nvidia_l40, category: gpu, quantity: tensor_throughput, variant: fp16_sparse, value: 362, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "FP16 Tensor Core Performance 149.7 | 299.4 TFLOPS 181 | 362 TFLOPS1"}
+- {subject: nvidia_l40, category: gpu, quantity: tensor_throughput, variant: bf16, value: 181, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "149.7 | 299.4 TFLOPS 181 | 362 TFLOPS1",
+   notes: "the BFLOAT16 Tensor Core Performance row"}
+- {subject: nvidia_l40, category: gpu, quantity: tensor_throughput, variant: fp8, value: 362, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "FP8 Tensor Core Performance NA 362 | 724 TFLOPS1"}
+- {subject: nvidia_l40, category: gpu, quantity: tensor_throughput, variant: fp8_sparse, value: 724, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "FP8 Tensor Core Performance NA 362 | 724 TFLOPS1"}
+- {subject: nvidia_l40, category: gpu, quantity: ai_throughput, variant: int8, value: 362, unit: tops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "INT8 Tensor Core Performance 299.3 | 598.6 TOPS 362 | 724 TOPS1"}
+- {subject: nvidia_l40, category: gpu, quantity: ai_throughput, variant: int8_sparse, value: 724, unit: tops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "INT8 Tensor Core Performance 299.3 | 598.6 TOPS 362 | 724 TOPS1"}
+- {subject: nvidia_l40, category: gpu, quantity: cuda_cores, value: 18176, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "CUDA Cores / GPU 10752 18176"}
+- {subject: nvidia_l40, category: gpu, quantity: tensor_cores, value: 568, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "Tensor Cores/GPU 336 568"}
+- {subject: nvidia_l40, category: gpu, quantity: cuda_cores_per_sm, value: 128, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "CUDA Cores / SM 128 128"}
+- {subject: nvidia_l40, category: gpu, quantity: tensor_cores_per_sm, value: 4, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "Tensor Cores / SM 4 (3rd Gen) 4 (4th Gen)"}
+- {subject: nvidia_l40, category: gpu, quantity: cache_capacity, variant: l2, value: 98304, unit: kib,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "L2 Cache Size 6144 KB 98304 KB"}
+- {subject: nvidia_l40, category: gpu, quantity: cache_capacity, variant: l1_per_sm, value: 128, unit: kib,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "The Ada SM contains 128 KB of Level 1 cache."}
+- {subject: nvidia_l40, category: gpu, quantity: area, variant: die, value: 608.5, unit: mm2,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "Die Size 754 mm2 628.4 mm2 608.5 mm2",
+   notes: "the AD102 table's RTX 4090 column; Table 4 names the L40's GPU AD102"}
+- {subject: nvidia_l40, category: gpu, quantity: frequency, variant: base, value: 735, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_l40_product_brief,
+   quote: "GPU clocks Base: 735 MHz"}
+- {subject: nvidia_l40, category: gpu, quantity: frequency, variant: boost, value: 2490, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_l40_product_brief,
+   quote: "Boost: 2,490 MHz"}
+- {subject: nvidia_l40, category: gpu, quantity: memory_capacity, value: 48, unit: gb,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_l40_product_brief,
+   quote: "Memory size 48 GB"}
+- {subject: nvidia_l40, category: gpu, quantity: memory_bus_width, value: 384, unit: bits,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_l40_product_brief,
+   quote: "Memory bus width 384 bits"}
+- {subject: nvidia_l40, category: gpu, quantity: memory_bandwidth, value: 864, unit: gb_per_s,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_l40_product_brief,
+   quote: "Peak memory bandwidth 864 GB/s"}
+- {subject: nvidia_l40, category: gpu, quantity: power, variant: default, value: 300, unit: w,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_l40_product_brief,
+   quote: "Total board power 300 W default"}
+- {subject: nvidia_l40, category: gpu, quantity: power, variant: min, value: 100, unit: w,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_l40_product_brief,
+   quote: "100 W minimum",
+   notes: "Total board power"}
+- {subject: nvidia_l40, category: gpu, quantity: mass, value: 1051, unit: g,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_l40_product_brief,
+   quote: "Weight Board: 1,051 grams (excluding bracket, and extenders)"}
