@@ -513,8 +513,8 @@ def test_v6_does_not_break_existing_catalog():
 
     assert counts["kpu"] == 20
     assert (
-        counts["gpu"] == 19
-    )  # 9 Orin / Thor (S3e), Jetson TX2 (S3), 9 GPUs (#4)
+        counts["gpu"] == 20
+    )  # 9 Orin / Thor (S3e), Jetson TX2 (S3), 10 GPUs (#4)
     assert (
         counts["cpu"] == 31
     )  # + 4 S3 chips, AM67A (#189), 16 legacy migrations (#4), STM32H5F5 (eaw #79)

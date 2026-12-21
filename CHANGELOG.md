@@ -12,6 +12,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Session log** `docs/sessions/2026-12-19-instruction-energy-board-glue.md`, for 2026-12-19. It covers the issue triage, #188, #191 (instruction energy, part of #29) and #192 (board glue, #189), the decisions behind them, and what is still open.
 - **Session log** `docs/sessions/2026-12-18-kpu-package-swapc2.md`, for 2026-12-16 to 12-18. It covers the KPU package work (#177, #181 to #184), the observation links (#178, #179), the rename docs (#185) and graphs#417, along with the sourcing decisions and what is still open.
 
+## [0.70.10] - 2026-12-21
+
+### Added
+
+- **NVIDIA B200 as a `ComputeProduct` module** (#4, the fifth batch of the legacy GPU migration): `nvidia_b200_sxm_180gb`, one GPU block carrying a `theoretical_performance`.
+  - **Stated, from NVIDIA's Blackwell datasheet** (HGX B200 column):
+    - Tensor peaks with sparsity: FP4 18, FP8 / FP6 9, FP16 / BF16 4.5 and TF32 2.2 PFLOPS, and INT8 9 POPS. Dense peaks are half these, per the datasheet's footnote.
+    - FP32 75 and FP64 37 TFLOPS.
+    - 180 GB HBM3E at 7.7 TB/s, up to 1,000 W, and PCIe Gen5.
+  - **Stated elsewhere:** the HGX page's totals for eight GPUs, and the Blackwell architecture page's 208 billion transistors on TSMC 4NP, as two reticle-limited dies joined at 10 TB/s.
+  - **Estimated** (the owner's decision: NVIDIA publishes no SM count, clock, die size or cache size):
+    - 148 SMs of 128 CUDA cores and 4 Tensor Cores, at 1980 MHz, chosen so the per-unit rates multiply back to the stated peaks. FP64 comes out at 37.5 against the stated 37 TFLOPS. TF32 matches the HGX page's 18 PFLOPS ÷ 8; the datasheet rounds that to 2.2.
+    - The memory bus and controllers, L1 and L2, energies, and the 200 W minimum.
+  - **Corrected from the legacy entry:** its 192 GB, GB202 die (a GeForce die), 162 SMs, clocks and 72 MB L2 had no source. NVIDIA states 180 GB.
+  - **Packaging:** the two dies are one virtual die (`num_dies: 2`), as for the two-tile Xeon 8592+.
+- **Not migrated: the B100.** NVIDIA's current documents publish no B100 specification; only the Fabric Manager guide confirms HGX B100 systems exist. The legacy entry stays until a source turns up.
+- **Source DB:** NVIDIA's Blackwell datasheet and HGX page and 13 observations, added to `observations/datacenter_gpus.yaml`. `tests/test_compute_product_b200.py` holds the module to them.
+
 ## [0.70.9] - 2026-12-20
 
 ### Added

@@ -90,7 +90,7 @@ def test_other_vendors_unaffected_by_hailo10h_addition(all_products):
     nvidia = [s for s, cp in all_products.items() if cp.vendor == "nvidia"]
     intel = [s for s, cp in all_products.items() if cp.vendor == "intel"]
     assert len(stillwater) == 20
-    assert len(nvidia) == 20  # 9 Orin / Thor (S3e), Jetson TX2 (S3), Grace (#4), 9 GPUs
+    assert len(nvidia) == 21  # 9 Orin / Thor (S3e), Jetson TX2 (S3), Grace (#4), 10 GPUs
     assert len(intel) == 13  # 12700k, 3 Xeons (#68), 2 S3 chips, 7 ARK CPUs (#4)
 
 

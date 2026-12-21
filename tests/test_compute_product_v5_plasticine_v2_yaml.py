@@ -96,7 +96,7 @@ def test_other_vendors_unaffected_by_plasticine_addition(all_products):
     hailo = [s for s, cp in all_products.items() if cp.vendor == "hailo" and cp.dies]
     google = [s for s, cp in all_products.items() if cp.vendor == "google"]
     assert len(stillwater) == 20
-    assert len(nvidia) == 20  # 9 Orin / Thor (S3e), Jetson TX2 (S3), Grace (#4), 9 GPUs
+    assert len(nvidia) == 21  # 9 Orin / Thor (S3e), Jetson TX2 (S3), Grace (#4), 10 GPUs
     assert len(intel) == 13  # 12700k, 3 Xeons (#68), 2 S3 chips, 7 ARK CPUs (#4)
     assert len(hailo) == 3  # Hailo-8, Hailo-10H, Hailo-8L (S3, 0.45.0)
     assert len(google) >= 1

@@ -626,6 +626,20 @@
   url: https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4080-family/
   accessed: "2026-12-20"
   notes: Read as NVIDIA's Markdown rendition (rtx-4080-family.md). Columns GeForce RTX 4080 SUPER | GeForce RTX 4080.
+- id: nvidia_blackwell_datasheet
+  title: NVIDIA Blackwell Datasheet
+  publisher: NVIDIA
+  kind: datasheet
+  url: https://dam-cdn.nvd.orangelogic.com/AssetLink/y441155802qub41q118b2852i557jem5.pdf
+  accessed: "2026-12-21"
+  notes: Technical Specifications table, columns GB200 NVL72 | GB200 NVL4 | HGX B200; 'Individual Blackwell GPU Specifications' rows. '2. Specifications in sparse. Dense is one-half of the sparse spec shown.'
+- id: nvidia_hgx_page
+  title: NVIDIA HGX Platform (product page, specifications tables)
+  publisher: NVIDIA
+  kind: product_page
+  url: https://www.nvidia.com/en-us/data-center/hgx/
+  accessed: "2026-12-21"
+  notes: Read as NVIDIA's Markdown rendition (hgx.md). The HGX B300 | HGX B200 table gives totals for eight GPUs.
 - id: aws_ec2_m8g_page
   title: Amazon EC2 M8g Instances
   publisher: Amazon Web Services
