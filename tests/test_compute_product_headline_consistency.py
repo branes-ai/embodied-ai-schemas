@@ -5,10 +5,11 @@ drops a zero headline). A product whose rates declare BF16 must therefore carry 
 headline (#209: the Arc A770 recorded 0.0 for 'not stated').
 
 The rates are found wherever a block keeps them: a GPU block's ``compute_fabrics`` and a CPU
-block's ``core_clusters[*].compute_fabrics`` (``ops_per_unit_per_clock`` and
-``ops_per_core_per_clock``), and the other block kinds' own rate tables.
+block's ``core_clusters[*].compute_fabrics`` and a KPU's tiles (``ops_per_unit_per_clock``,
+``ops_per_core_per_clock``, ``ops_per_tile_per_clock``), and the other block kinds' own tables.
 """
 
+import re
 from collections.abc import Iterator
 
 import pytest
@@ -17,15 +18,18 @@ from pydantic import BaseModel
 from embodied_schemas.loaders import load_compute_products
 
 PRODUCTS = load_compute_products()
-RATE_FIELDS = ("ops_per_unit_per_clock", "ops_per_core_per_clock")
+# Every block kind names its rate table ops_per_<unit>_per_clock: a GPU / NPU / TPU / DSP / DPU /
+# CGRA fabric's ops_per_unit_per_clock, a CPU fabric's ops_per_core_per_clock, a KPU tile's
+# ops_per_tile_per_clock.
+RATE_FIELD = re.compile(r"ops_per_[a-z]+_per_clock")
 
 
-def _rate_tables(obj: object) -> Iterator[dict[str, int]]:
+def _rate_tables(obj: object) -> Iterator[dict[str, float]]:
     """Every rate table under ``obj``, at any depth."""
     if isinstance(obj, BaseModel):
         for name in type(obj).model_fields:
             value = getattr(obj, name)
-            if name in RATE_FIELDS and isinstance(value, dict):
+            if RATE_FIELD.fullmatch(name) and isinstance(value, dict):
                 yield value
             else:
                 yield from _rate_tables(value)
@@ -53,7 +57,7 @@ def test_a_declared_bf16_rate_has_a_bf16_headline(product_id):
     assert not _bf16_headline_contradicts_rates(PRODUCTS[product_id])
 
 
-def test_gpu_and_cpu_rates_are_both_found():
+def test_gpu_cpu_and_kpu_rates_are_all_found():
     kinds = {
         block.kind
         for product in PRODUCTS.values()
@@ -61,13 +65,13 @@ def test_gpu_and_cpu_rates_are_both_found():
         for block in die.blocks
         if _declares(block, "bf16")
     }
-    assert {"gpu", "cpu"} <= kinds
+    assert {"gpu", "cpu", "kpu"} <= kinds
 
 
-@pytest.mark.parametrize("kind", ["gpu", "cpu"])
+@pytest.mark.parametrize("kind", ["gpu", "cpu", "kpu"])
 def test_a_zero_bf16_headline_is_caught(kind):
-    """The guard fails a BF16 product of either kind once its headline is zeroed; a CPU's rate
-    sits under core_clusters, not block.compute_fabrics."""
+    """The guard fails a BF16 product of each kind once its headline is zeroed; a CPU's rate
+    sits under core_clusters and a KPU's under its tiles, not block.compute_fabrics."""
     product = next(
         PRODUCTS[p]
         for p in BF16_PRODUCTS

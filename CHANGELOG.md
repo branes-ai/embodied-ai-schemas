@@ -22,7 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - Peaks: FP32 17.2 TFLOPS; FP16 137.6 and INT8 275.2 TOPS on the XMX engines.
     - Table 1's per-XVE rates (the per-unit rates here).
     - 192 KB L1 per Xe-core and 16 MB L2.
-  - **Derived:** the BF16 peak and headline (137.6 TFLOPS). Table 1 states XMX BF16 at the FP16 rate. A new catalog-wide test, `tests/test_compute_product_headline_consistency.py`, fails any product whose rates (GPU fabrics, CPU cluster fabrics, any block's rate table) declare BF16 under a zero BF16 headline, since 0.0 reads as "no BF16".
+  - **Derived:** the BF16 peak and headline (137.6 TFLOPS). Table 1 states XMX BF16 at the FP16 rate. A new catalog-wide test, `tests/test_compute_product_headline_consistency.py`, fails any product whose rates (GPU fabrics, CPU cluster fabrics, KPU tiles: every `ops_per_*_per_clock` table) declare BF16 under a zero BF16 headline, since 0.0 reads as "no BF16".
   - **INT8 disagreement:** ARK's 262 TOPS does not reconcile with the white paper's 275.2 TOPS at 2.1 GHz; it is that figure scaled to 2000 MHz. The white paper's peaks are carried, and a test records the relation.
   - **Field mapping:** the GPU block's fields are vendor-neutral. An "SM" is an Xe-core, `cuda_cores_per_sm` counts its 128 FP32 lanes, and `tensor_cores_per_sm` its 16 XMX engines.
   - **Estimated:** the memory controllers, threads, fabric, energies, and the 100 W minimum. Die clocks and die size are unset; Intel states neither.
