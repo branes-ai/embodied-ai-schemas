@@ -549,6 +549,20 @@
   url: https://developer.nvidia.com/blog/nvidia-h100-system-sets-records-for-hpc-and-generative-ai-financial-risk-calculations/
   accessed: "2026-12-20"
   notes: The H100 PCIe card's theoretical peaks (FP32, FP64, FP64 matrix, BF16).
+- id: nvidia_a100_product_page
+  title: NVIDIA A100 Tensor Core GPU (product page, Specifications table)
+  publisher: NVIDIA
+  kind: product_page
+  url: https://www.nvidia.com/en-us/data-center/a100/
+  accessed: "2026-12-20"
+  notes: Read as NVIDIA's Markdown rendition (a100.md). Columns A100 80GB PCIe | A100 80GB SXM; the peak rows are one merged cell (dense | sparse).
+- id: nvidia_h200_product_page
+  title: NVIDIA H200 GPU (product page, Technical Specifications table)
+  publisher: NVIDIA
+  kind: product_page
+  url: https://www.nvidia.com/en-us/data-center/h200/
+  accessed: "2026-12-20"
+  notes: Read as NVIDIA's Markdown rendition (h200.md). The H200 SXM column; the table is marked 'Preliminary specifications'.
 - id: aws_ec2_m8g_page
   title: Amazon EC2 M8g Instances
   publisher: Amazon Web Services

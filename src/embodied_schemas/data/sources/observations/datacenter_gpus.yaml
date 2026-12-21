@@ -1,6 +1,6 @@
 # Data-center GPUs migrated from the legacy GPU catalog (#4): NVIDIA H100 SXM5 80GB and H100
-# PCIe 80GB. The YAMLs (compute_products/nvidia/) are held to these figures by
-# tests/test_compute_product_h100.py.
+# PCIe 80GB (tests/test_compute_product_h100.py), A100 SXM4 80GB and H200 SXM 141GB
+# (tests/test_compute_product_a100_h200.py). The YAMLs are in compute_products/nvidia/.
 #
 # Product-page quotes are rows of the Product Specifications table (columns H100 SXM | H100 NVL);
 # the SXM column is the one recorded. Hopper In-Depth quotes are rows of its Table 3 (columns
@@ -126,3 +126,132 @@
 - {subject: nvidia_gh100, category: gpu, quantity: area, variant: die, value: 814, unit: mm2,
    as_of: "2026-12", basis: datasheet, source_id: nvidia_hopper_in_depth_blog,
    quote: "GPU Die Size 826 mm2 814 mm2 814 mm2"}
+
+# --- NVIDIA A100 SXM4 80GB ----------------------------------------------------
+# Product-page rows: columns A100 80GB PCIe | A100 80GB SXM; each peak row is one merged cell
+# giving the dense rate, then the sparse rate ('* With sparsity'), for both parts.
+- {subject: nvidia_a100_sxm4_80gb, category: gpu, quantity: fp64_throughput, variant: cuda_core,
+   value: 9.7, unit: tflops, as_of: "2026-12", basis: datasheet,
+   source_id: nvidia_a100_product_page, quote: "| FP64 | 9.7 TFLOPS | | | |"}
+- {subject: nvidia_a100_sxm4_80gb, category: gpu, quantity: fp64_throughput,
+   variant: tensor_core, value: 19.5, unit: tflops, as_of: "2026-12", basis: datasheet,
+   source_id: nvidia_a100_product_page, quote: "| FP64 Tensor Core | 19.5 TFLOPS | | | |"}
+- {subject: nvidia_a100_sxm4_80gb, category: gpu, quantity: fp32_throughput, variant: peak,
+   value: 19.5, unit: tflops, as_of: "2026-12", basis: datasheet,
+   source_id: nvidia_a100_product_page, quote: "| FP32 | 19.5 TFLOPS | | | |"}
+- {subject: nvidia_a100_sxm4_80gb, category: gpu, quantity: tensor_throughput, variant: tf32,
+   value: 156, unit: tflops, as_of: "2026-12", basis: datasheet,
+   source_id: nvidia_a100_product_page,
+   quote: "| Tensor Float 32 (TF32) | 156 TFLOPS | 312 TFLOPS\\* | | | |"}
+- {subject: nvidia_a100_sxm4_80gb, category: gpu, quantity: tensor_throughput,
+   variant: tf32_sparse, value: 312, unit: tflops, as_of: "2026-12", basis: datasheet,
+   source_id: nvidia_a100_product_page,
+   quote: "| Tensor Float 32 (TF32) | 156 TFLOPS | 312 TFLOPS\\* | | | |"}
+- {subject: nvidia_a100_sxm4_80gb, category: gpu, quantity: tensor_throughput, variant: bf16,
+   value: 312, unit: tflops, as_of: "2026-12", basis: datasheet,
+   source_id: nvidia_a100_product_page,
+   quote: "| BFLOAT16 Tensor Core | 312 TFLOPS | 624 TFLOPS\\* | | | |"}
+- {subject: nvidia_a100_sxm4_80gb, category: gpu, quantity: tensor_throughput,
+   variant: bf16_sparse, value: 624, unit: tflops, as_of: "2026-12", basis: datasheet,
+   source_id: nvidia_a100_product_page,
+   quote: "| BFLOAT16 Tensor Core | 312 TFLOPS | 624 TFLOPS\\* | | | |"}
+- {subject: nvidia_a100_sxm4_80gb, category: gpu, quantity: tensor_throughput, variant: fp16,
+   value: 312, unit: tflops, as_of: "2026-12", basis: datasheet,
+   source_id: nvidia_a100_product_page,
+   quote: "| FP16 Tensor Core | 312 TFLOPS | 624 TFLOPS\\* | | | |"}
+- {subject: nvidia_a100_sxm4_80gb, category: gpu, quantity: tensor_throughput,
+   variant: fp16_sparse, value: 624, unit: tflops, as_of: "2026-12", basis: datasheet,
+   source_id: nvidia_a100_product_page,
+   quote: "| FP16 Tensor Core | 312 TFLOPS | 624 TFLOPS\\* | | | |"}
+- {subject: nvidia_a100_sxm4_80gb, category: gpu, quantity: ai_throughput, variant: int8,
+   value: 624, unit: tops, as_of: "2026-12", basis: datasheet, source_id: nvidia_a100_product_page,
+   quote: "| INT8 Tensor Core | 624 TOPS | 1248 TOPS\\* | | | |"}
+- {subject: nvidia_a100_sxm4_80gb, category: gpu, quantity: ai_throughput, variant: int8_sparse,
+   value: 1248, unit: tops, as_of: "2026-12", basis: datasheet,
+   source_id: nvidia_a100_product_page,
+   quote: "| INT8 Tensor Core | 624 TOPS | 1248 TOPS\\* | | | |"}
+- {subject: nvidia_a100_sxm4_80gb, category: gpu, quantity: memory_capacity, value: 80, unit: gb,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_a100_product_page,
+   quote: "| GPU Memory | 80GB HBM2e | 80GB HBM2e |"}
+- {subject: nvidia_a100_sxm4_80gb, category: gpu, quantity: memory_bandwidth, value: 2039,
+   unit: gb_per_s, as_of: "2026-12", basis: datasheet, source_id: nvidia_a100_product_page,
+   quote: "| GPU Memory Bandwidth | 1,935 GB/s | 2,039 GB/s |", notes: "the SXM column"}
+- {subject: nvidia_a100_sxm4_80gb, category: gpu, quantity: power, variant: max_tdp, value: 400,
+   unit: w, as_of: "2026-12", basis: datasheet, source_id: nvidia_a100_product_page,
+   quote: "| Max Thermal Design Power (TDP) | 300W | 400W \\*\\*\\* |",
+   notes: "the SXM column; '*** 400W TDP for standard configuration'"}
+- {subject: nvidia_a100_sxm4_80gb, category: gpu, quantity: power, variant: cts_max, value: 500,
+   unit: w, as_of: "2026-12", basis: datasheet, source_id: nvidia_a100_product_page,
+   quote: "HGX A100-80GB custom thermal solution (CTS) SKU can support TDPs up to 500W"}
+
+# The A100 SXM4's structure, from the Ampere In-Depth blog's Table 3 (columns P100 | V100 |
+# A100). Its A100 is the 40 GB SXM4; the 80 GB part states the same peaks on the product page.
+# The GA100 die area and transistors are in ic_packages.yaml (nvidia_ga100_package).
+- {subject: nvidia_a100_sxm4, category: gpu, quantity: cuda_cores, value: 6912, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_2020_ampere_in_depth,
+   quote: "FP32 Cores / GPU 3584 5120 6912", notes: "Table 3: the A100 column"}
+- {subject: nvidia_a100_sxm4, category: gpu, quantity: tensor_cores, value: 432, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_2020_ampere_in_depth,
+   quote: "Tensor Cores / GPU NA 640 432", notes: "Table 3: the A100 column"}
+- {subject: nvidia_a100_sxm4, category: gpu, quantity: cuda_cores_per_sm, value: 64, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_2020_ampere_in_depth,
+   quote: "FP32 Cores / SM 64 64 64"}
+- {subject: nvidia_a100_sxm4, category: gpu, quantity: tensor_cores_per_sm, value: 4,
+   unit: count, as_of: "2026-12", basis: datasheet, source_id: nvidia_2020_ampere_in_depth,
+   quote: "Tensor Cores / SM NA 8 4"}
+- {subject: nvidia_a100_sxm4, category: gpu, quantity: frequency, variant: boost, value: 1410,
+   unit: mhz, as_of: "2026-12", basis: datasheet, source_id: nvidia_2020_ampere_in_depth,
+   quote: "GPU Boost Clock 1480 MHz 1530 MHz 1410 MHz",
+   notes: "Table 3 footnote: 'Peak rates are based on the GPU boost clock.'"}
+- {subject: nvidia_a100_sxm4, category: gpu, quantity: cache_capacity, variant: l2, value: 40960,
+   unit: kib, as_of: "2026-12", basis: datasheet, source_id: nvidia_2020_ampere_in_depth,
+   quote: "L2 Cache Size 4096 KB 6144 KB 40960 KB"}
+- {subject: nvidia_a100_sxm4, category: gpu, quantity: cache_capacity, variant: l1_per_sm,
+   value: 192, unit: kib, as_of: "2026-12", basis: datasheet,
+   source_id: nvidia_2020_ampere_in_depth,
+   quote: "192 KB of combined shared memory and L1 data cache, 1.5x larger than V100 SM."}
+- {subject: nvidia_a100_sxm4, category: gpu, quantity: memory_controllers, value: 10,
+   unit: count, as_of: "2026-12", basis: datasheet, source_id: nvidia_2020_ampere_in_depth,
+   quote: "5 HBM2 stacks, 10 512-bit memory controllers"}
+
+# --- NVIDIA H200 SXM 141GB ----------------------------------------------------
+# Rows of the H200 page's table (columns H200 SXM | H200 NVL); the SXM column is recorded. The
+# table is marked '1 Preliminary specifications. May be subject to change.  2 With sparsity.'
+- {subject: nvidia_h200_sxm_141gb, category: gpu, quantity: fp64_throughput, variant: cuda_core,
+   value: 34, unit: tflops, as_of: "2026-12", basis: datasheet,
+   source_id: nvidia_h200_product_page, quote: "| FP64 | 34 TFLOPS | 30 TFLOPS |"}
+- {subject: nvidia_h200_sxm_141gb, category: gpu, quantity: fp64_throughput,
+   variant: tensor_core, value: 67, unit: tflops, as_of: "2026-12", basis: datasheet,
+   source_id: nvidia_h200_product_page, quote: "| FP64 Tensor Core | 67 TFLOPS | 60 TFLOPS |"}
+- {subject: nvidia_h200_sxm_141gb, category: gpu, quantity: fp32_throughput, variant: peak,
+   value: 67, unit: tflops, as_of: "2026-12", basis: datasheet,
+   source_id: nvidia_h200_product_page, quote: "| FP32 | 67 TFLOPS | 60 TFLOPS |"}
+- {subject: nvidia_h200_sxm_141gb, category: gpu, quantity: tensor_throughput,
+   variant: tf32_sparse, value: 989, unit: tflops, as_of: "2026-12", basis: datasheet,
+   source_id: nvidia_h200_product_page, quote: "| TF32 Tensor Core² | 989 TFLOPS | 835 TFLOPS |"}
+- {subject: nvidia_h200_sxm_141gb, category: gpu, quantity: tensor_throughput,
+   variant: bf16_sparse, value: 1979, unit: tflops, as_of: "2026-12", basis: datasheet,
+   source_id: nvidia_h200_product_page,
+   quote: "| BFLOAT16 Tensor Core² | 1,979 TFLOPS | 1,671 TFLOPS |"}
+- {subject: nvidia_h200_sxm_141gb, category: gpu, quantity: tensor_throughput,
+   variant: fp16_sparse, value: 1979, unit: tflops, as_of: "2026-12", basis: datasheet,
+   source_id: nvidia_h200_product_page,
+   quote: "| FP16 Tensor Core² | 1,979 TFLOPS | 1,671 TFLOPS |"}
+- {subject: nvidia_h200_sxm_141gb, category: gpu, quantity: tensor_throughput,
+   variant: fp8_sparse, value: 3958, unit: tflops, as_of: "2026-12", basis: datasheet,
+   source_id: nvidia_h200_product_page,
+   quote: "| FP8 Tensor Core² | 3,958 TFLOPS | 3,341 TFLOPS |"}
+- {subject: nvidia_h200_sxm_141gb, category: gpu, quantity: ai_throughput, variant: int8_sparse,
+   value: 3958, unit: tops, as_of: "2026-12", basis: datasheet,
+   source_id: nvidia_h200_product_page,
+   quote: "| INT8 Tensor Core² | 3,958 TFLOPS | 3,341 TFLOPS |",
+   notes: "the page writes TFLOPS for INT8; recorded as TOPS"}
+- {subject: nvidia_h200_sxm_141gb, category: gpu, quantity: memory_capacity, value: 141,
+   unit: gb, as_of: "2026-12", basis: datasheet, source_id: nvidia_h200_product_page,
+   quote: "| GPU Memory | 141GB | 141GB |"}
+- {subject: nvidia_h200_sxm_141gb, category: gpu, quantity: memory_bandwidth, value: 4800,
+   unit: gb_per_s, as_of: "2026-12", basis: datasheet, source_id: nvidia_h200_product_page,
+   quote: "| GPU Memory Bandwidth | 4.8TB/s | 4.8TB/s |"}
+- {subject: nvidia_h200_sxm_141gb, category: gpu, quantity: power, variant: max_tdp, value: 700,
+   unit: w, as_of: "2026-12", basis: datasheet, source_id: nvidia_h200_product_page,
+   quote: "| Max Thermal Design Power (TDP) | Up to 700W (configurable) | Up to 600W (configurable) |"}

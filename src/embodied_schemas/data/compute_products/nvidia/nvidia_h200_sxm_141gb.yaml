@@ -1,0 +1,152 @@
+# NVIDIA H200 SXM 141GB: GH100 with 141 GB of HBM3e.
+#
+# Migrated from data/gpus/nvidia/h200_sxm5_141gb_hbm3e.yaml (#4), from NVIDIA's H200 page
+# (data/sources/observations/datacenter_gpus.yaml); tests/test_compute_product_a100_h200.py holds
+# it to it. The page marks its table 'Preliminary specifications. May be subject to change.'
+#
+# The page states the peaks (the H100 SXM's, the Tensor rates with sparsity), 141 GB at 4.8 TB/s
+# and up to 700 W. It states no SM count, clock, die or bus width: the GH100 structure is the
+# H100 SXM5's (an estimate), and the die clocks are unset. The 700W profile's 1980 MHz is derived
+# from the stated 67 TFLOPS FP32, as for the H100 SXM5.
+
+id: nvidia_h200_sxm_141gb
+name: NVIDIA H200 SXM 141GB
+vendor: nvidia
+kind: module
+packaging:
+  kind: board                           # SXM module; the schema has no SXM form factor
+  num_dies: 1
+lifecycle: production
+
+dies:
+- die_id: gh100
+  die_role: compute
+  # process node, die size and transistors: not stated on the H200 page
+  blocks:
+  - kind: gpu
+    num_sms: 132                       # estimate: the H100 SXM5's; the H200 page states no SM count
+    cuda_cores_per_sm: 128              # estimate: GH100's (Hopper In-Depth Table 3)
+    tensor_cores_per_sm: 4              # estimate: GH100's
+    threads_per_sm: 2048                # estimate
+    warps_per_sm: 64                    # estimate
+    warp_size: 32
+    multi_precision_alu:
+    - fp64
+    - fp32
+    - tf32
+    - fp16
+    - bf16
+    - fp8
+    - int8
+    compute_fabrics:
+    - fabric_kind: cuda_core
+      circuit_class: hp_logic
+      units_per_sm: 128
+      ops_per_unit_per_clock:           # FMA = 2 ops; FP64 at half rate (64 FP64 cores / SM)
+        fp64: 1
+        fp32: 2
+        fp16: 4                         # estimate: 2 x FP32
+        bf16: 4                         # estimate: 2 x FP32
+      energy_per_flop_fp32_pj: 1.2      # estimate
+      energy_scaling:
+        fp64: 2.0
+        fp32: 1.0
+        fp16: 0.5
+        bf16: 0.5
+    - fabric_kind: tensor_core
+      circuit_class: hp_logic
+      units_per_sm: 4
+      ops_per_unit_per_clock:           # estimate: dense ops per Tensor Core per clock
+        fp64: 64
+        tf32: 512
+        fp16: 1024
+        bf16: 1024
+        fp8: 2048
+        int8: 2048
+      energy_per_flop_fp32_pj: 0.6      # estimate
+      energy_scaling:
+        fp64: 4.0
+        tf32: 1.0
+        fp16: 0.5
+        bf16: 0.5
+        fp8: 0.25
+        int8: 0.25
+    memory:
+      memory_type: hbm3e                # stated: 'HBM3e' (the page's overview)
+      memory_size_gb: 141.0             # stated: 'GPU Memory | 141GB'
+      memory_bus_bits: 6144             # estimate: 12 x 512-bit controllers; the page states no width
+      memory_bandwidth_gbps: 4800.0     # stated: '4.8TB/s'
+      memory_controllers: 12            # estimate: GH100's full 12 (Hopper In-Depth); the page states none
+      l1_kib_per_sm: 256                # estimate: GH100's
+      l1_kind: unified
+      l2_total_kib: 51200               # estimate: GH100's 50 MB
+      l3_present: false
+      coherence_protocol: none
+    noc:
+      topology: crossbar                # estimate: GH100's partitioned crossbar
+      bisection_bandwidth_gbps: 8192.0  # estimate
+      unit_count: 132
+      flit_size_bytes: 32
+      hop_latency_ns: 2.0
+      pj_per_flit_per_hop: 8.0
+      routing_distance_factor: 1.0
+    min_occupancy: 0.3
+    max_concurrent_kernels: 128         # estimate
+    wave_quantization: 4
+    theoretical_performance:            # stated: the H200 page (dense = half the sparse figure)
+      peak_ops_per_sec_by_precision:
+        fp64: 67000000000000.0          # stated: FP64 Tensor Core (34 TFLOPS on the CUDA cores)
+        fp32: 67000000000000.0          # stated
+        tf32: 494500000000000.0         # derived: 989 sparse / 2
+        fp16: 989500000000000.0         # derived: 1,979 sparse / 2
+        bf16: 989500000000000.0         # derived: 1,979 sparse / 2
+        fp8: 1979000000000000.0         # derived: 3,958 sparse / 2
+        int8: 1979000000000000.0        # derived: 3,958 sparse / 2
+      sparse_peak_ops_per_sec_by_precision:   # stated: '2 With sparsity'
+        tf32: 989000000000000.0
+        fp16: 1979000000000000.0
+        bf16: 1979000000000000.0
+        fp8: 3958000000000000.0
+        int8: 3958000000000000.0
+  interconnects: []
+
+performance:
+  fp32_tflops: 67.0                     # stated
+  bf16_tflops: 989.5                    # derived: dense, half the stated sparse 1,979
+  int8_tops: 1979.0                     # derived: dense, half the stated sparse 3,958
+
+power:
+  tdp_watts: 700.0                      # stated: 'Up to 700W (configurable)'
+  max_power_watts: 700.0                # stated
+  min_power_watts: 200.0                # estimate: as for the H100 SXM5
+  default_thermal_profile: 700W
+  thermal_profiles:
+  - name: 700W
+    tdp_watts: 700.0
+    clock_mhz: 1980.0                   # derived: 67e12 / (16896 x 2), rounded (the cores are an estimate)
+    cooling_solution_id: datacenter_air
+
+interfaces:
+  pcie_gen: 5                           # stated: 'PCIe Gen5: 128GB/s'
+
+memory:
+  memory_gb: 141.0
+  memory_type: HBM3e
+
+market:
+  target_market: datacenter
+  product_family: NVIDIA H200
+  model_tier: datacenter
+  is_available: true
+
+confidence: theoretical
+notes: >
+  Stated on NVIDIA's H200 page (SXM column, marked preliminary): FP64 34 and FP64 Tensor 67
+  TFLOPS, FP32 67 TFLOPS, TF32 / BF16 / FP16 / FP8 Tensor 989 / 1,979 / 1,979 / 3,958 TFLOPS and
+  INT8 3,958 with sparsity, 141 GB HBM3e at 4.8 TB/s, up to 700 W, NVLink 900 GB/s and PCIe Gen5.
+  The page states no SM count, clock, die or memory bus: the GH100 structure (132 SMs, 50 MB L2),
+  the 12-controller 6,144-bit bus, the per-unit rates, threads, fabric, energies and the 200 W
+  minimum are estimates; the 1980 MHz profile clock is derived from the FP32 peak.
+datasheet_url: https://www.nvidia.com/en-us/data-center/h200/   # the Technical Specifications table
+product_url: https://www.nvidia.com/en-us/data-center/h200/
+last_updated: '2026-12-20'

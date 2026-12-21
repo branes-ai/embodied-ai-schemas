@@ -12,6 +12,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Session log** `docs/sessions/2026-12-19-instruction-energy-board-glue.md`, for 2026-12-19. It covers the issue triage, #188, #191 (instruction energy, part of #29) and #192 (board glue, #189), the decisions behind them, and what is still open.
 - **Session log** `docs/sessions/2026-12-18-kpu-package-swapc2.md`, for 2026-12-16 to 12-18. It covers the KPU package work (#177, #181 to #184), the observation links (#178, #179), the rename docs (#185) and graphs#417, along with the sourcing decisions and what is still open.
 
+## [0.70.7] - 2026-12-20
+
+### Added
+
+- **NVIDIA A100 SXM4 80GB and H200 SXM 141GB as `ComputeProduct` modules** (#4, the second batch of the legacy GPU migration): `nvidia_a100_sxm4_80gb` and `nvidia_h200_sxm_141gb`, each one GPU block carrying a `theoretical_performance`.
+  - **A100, stated:**
+    - From NVIDIA's A100 page: FP64 9.7 and FP64 Tensor 19.5 TFLOPS; FP32 19.5 TFLOPS; TF32 156, BF16 / FP16 312 TFLOPS and INT8 624 TOPS dense, twice that with sparsity; 80 GB HBM2e at 2,039 GB/s; 400 W standard, up to 500 W in the HGX CTS SKU.
+    - From the Ampere In-Depth blog's Table 3: 108 SMs of 64 FP32 cores and 4 Tensor Cores, 1410 MHz boost (the clock its peaks are based on), 40 MB L2, 192 KB L1 / shared per SM, 10 512-bit memory controllers, TSMC N7. The GA100 die (826 mm2, 54.2 billion transistors) was already in the source DB.
+  - **A100, derived:** every per-unit rate, as the stated peak divided by units × 1410 MHz. A test multiplies the rates back out and gets the stated peaks.
+  - **H200, stated** (NVIDIA's H200 page, marked preliminary): the H100 SXM's peaks, with the Tensor rates with sparsity; 141 GB HBM3e at 4.8 TB/s; up to 700 W.
+  - **H200, estimated:** the page states no SM count, clock, die or bus width, so the GH100 structure is the H100 SXM5's. Dense Tensor peaks are half the sparse figures.
+  - **Clocks:** both die clocks are unset, since no base clock is stated. The A100 profile runs at the stated boost; the H200's 1980 MHz is derived from its FP32 peak.
+  - **SWaP-C² die cost:** the A100 is on a catalog node (TSMC N7) and states its die size, so `scripts/swapc2_estimators.py products` gave it an estimated `swapc2.cost`. That is a $302.82 die and a $404.20 chip, from the N7 wafer-price and defect-density records.
+- **Source DB:** two NVIDIA product pages and 34 observations, added to `observations/datacenter_gpus.yaml`. `tests/test_compute_product_a100_h200.py` holds the two modules to them.
+
 ## [0.70.6] - 2026-12-20
 
 ### Added
