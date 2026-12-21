@@ -1,7 +1,8 @@
 # Data-center GPUs migrated from the legacy GPU catalog (#4): NVIDIA H100 SXM5 80GB and H100
 # PCIe 80GB (tests/test_compute_product_h100.py), A100 SXM4 80GB and H200 SXM 141GB
 # (tests/test_compute_product_a100_h200.py), V100 SXM2 32GB, T4 and L40
-# (tests/test_compute_product_v100_t4_l40.py). The YAMLs are in compute_products/nvidia/.
+# (tests/test_compute_product_v100_t4_l40.py), and the GeForce RTX 4090 and 4080
+# (tests/test_compute_product_rtx_4090_4080.py). The YAMLs are in compute_products/nvidia/.
 #
 # Product-page quotes are rows of the Product Specifications table (columns H100 SXM | H100 NVL);
 # the SXM column is the one recorded. Hopper In-Depth quotes are rows of its Table 3 (columns
@@ -461,3 +462,199 @@
 - {subject: nvidia_l40, category: gpu, quantity: mass, value: 1051, unit: g,
    as_of: "2026-12", basis: datasheet, source_id: nvidia_l40_product_brief,
    quote: "Weight Board: 1,051 grams (excluding bracket, and extenders)"}
+
+# --- NVIDIA GeForce RTX 4090 -------------------------------------------------
+# Ada whitepaper Appendix A, Table 2 rows: columns RTX 2080 Ti | RTX 3090 Ti | RTX 4090; '1. Peak
+# rates are based on GPU Boost Clock.' Cells read 'dense/sparse' with footnote marks run on.
+- {subject: nvidia_rtx_4090, category: gpu, quantity: cuda_cores, value: 16384, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "CUDA Cores / GPU 4352 10752 16384"}
+- {subject: nvidia_rtx_4090, category: gpu, quantity: tensor_cores, value: 512, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "Tensor Cores / GPU 544 336 (3rd Gen) 512 (4th Gen)"}
+- {subject: nvidia_rtx_4090, category: gpu, quantity: cuda_cores_per_sm, value: 128, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "CUDA Cores / SM 64 128 128"}
+- {subject: nvidia_rtx_4090, category: gpu, quantity: tensor_cores_per_sm, value: 4, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "Tensor Cores / SM 8 (2nd Gen) 4 (3rd Gen) 4 (4th Gen)"}
+- {subject: nvidia_rtx_4090, category: gpu, quantity: frequency, variant: boost, value: 2520, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "GPU Boost Clock (MHz) 1635 1860 2520"}
+- {subject: nvidia_rtx_4090, category: gpu, quantity: fp32_throughput, variant: peak, value: 82.6, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "Peak FP32 TFLOPS (non- Tensor)1 14.2 40 82.6"}
+- {subject: nvidia_rtx_4090, category: gpu, quantity: fp16_throughput, variant: cuda_core, value: 82.6, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "Peak FP16 TFLOPS (non- Tensor)1 28.5 40 82.6"}
+- {subject: nvidia_rtx_4090, category: gpu, quantity: tensor_throughput, variant: fp16, value: 165.2, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "Peak FP16 Tensor TFLOPS with FP32 Accumulate1 56.9 80/1602 165.2/330.42",
+   notes: "the trailing digit(s) of each figure are footnote marks: '2. Effective TOPS / TFLOPS using the new Sparsity Feature'"}
+- {subject: nvidia_rtx_4090, category: gpu, quantity: tensor_throughput, variant: fp16_sparse, value: 330.4, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "Peak FP16 Tensor TFLOPS with FP32 Accumulate1 56.9 80/1602 165.2/330.42",
+   notes: "the trailing digit(s) of each figure are footnote marks: '2. Effective TOPS / TFLOPS using the new Sparsity Feature'"}
+- {subject: nvidia_rtx_4090, category: gpu, quantity: tensor_throughput, variant: bf16, value: 165.2, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "Peak BF16 Tensor TFLOPS with FP32 Accumulate1 N/A 80/1602 165.2/330.42",
+   notes: "the trailing digit(s) of each figure are footnote marks: '2. Effective TOPS / TFLOPS using the new Sparsity Feature'"}
+- {subject: nvidia_rtx_4090, category: gpu, quantity: tensor_throughput, variant: bf16_sparse, value: 330.4, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "Peak BF16 Tensor TFLOPS with FP32 Accumulate1 N/A 80/1602 165.2/330.42",
+   notes: "the trailing digit(s) of each figure are footnote marks: '2. Effective TOPS / TFLOPS using the new Sparsity Feature'"}
+- {subject: nvidia_rtx_4090, category: gpu, quantity: tensor_throughput, variant: tf32, value: 82.6, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "Peak TF32 Tensor TFLOPS1 N/A 40/802 82.6/165.22",
+   notes: "the trailing digit(s) of each figure are footnote marks: '2. Effective TOPS / TFLOPS using the new Sparsity Feature'"}
+- {subject: nvidia_rtx_4090, category: gpu, quantity: tensor_throughput, variant: tf32_sparse, value: 165.2, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "Peak TF32 Tensor TFLOPS1 N/A 40/802 82.6/165.22",
+   notes: "the trailing digit(s) of each figure are footnote marks: '2. Effective TOPS / TFLOPS using the new Sparsity Feature'"}
+- {subject: nvidia_rtx_4090, category: gpu, quantity: tensor_throughput, variant: fp8, value: 330.3, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "with FP32 Accumulate1 N/A N/A 330.3/660.62,4",
+   notes: "the Peak FP8 Tensor TFLOPS with FP32 Accumulate row; the trailing digit(s) of each figure are footnote marks: '2. Effective TOPS / TFLOPS using the new Sparsity Feature'"}
+- {subject: nvidia_rtx_4090, category: gpu, quantity: tensor_throughput, variant: fp8_sparse, value: 660.6, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "with FP32 Accumulate1 N/A N/A 330.3/660.62,4",
+   notes: "the Peak FP8 Tensor TFLOPS with FP32 Accumulate row; the trailing digit(s) of each figure are footnote marks: '2. Effective TOPS / TFLOPS using the new Sparsity Feature'"}
+- {subject: nvidia_rtx_4090, category: gpu, quantity: ai_throughput, variant: int8, value: 660.6, unit: tops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "Peak INT8 Tensor TOPS1 227.7 320/6402 660.6/1321.22",
+   notes: "the trailing digit(s) of each figure are footnote marks: '2. Effective TOPS / TFLOPS using the new Sparsity Feature'"}
+- {subject: nvidia_rtx_4090, category: gpu, quantity: ai_throughput, variant: int8_sparse, value: 1321.2, unit: tops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "Peak INT8 Tensor TOPS1 227.7 320/6402 660.6/1321.22",
+   notes: "the trailing digit(s) of each figure are footnote marks: '2. Effective TOPS / TFLOPS using the new Sparsity Feature'"}
+- {subject: nvidia_rtx_4090, category: gpu, quantity: memory_bus_width, value: 384, unit: bits,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "Memory Interface 352-bit 384-bit 384-bit"}
+- {subject: nvidia_rtx_4090, category: gpu, quantity: memory_bandwidth, value: 1008, unit: gb_per_s,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "Memory Bandwidth 616 GB/sec 1008 GB/sec 1008 GB/sec"}
+- {subject: nvidia_rtx_4090, category: gpu, quantity: cache_capacity, variant: l2, value: 73728, unit: kib,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "L2 Cache Size 5632 KB 6144 KB 73728 KB"}
+- {subject: nvidia_rtx_4090, category: gpu, quantity: cache_capacity, variant: l1_total, value: 16384, unit: kib,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "Memory 6528 KB 10752 KB 16384 KB",
+   notes: "the L1 Data Cache/Shared Memory row"}
+- {subject: nvidia_rtx_4090, category: gpu, quantity: power, variant: tgp, value: 450, unit: w,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "TGP (Total Graphics Power) 260 W 450 W 450 W"}
+- {subject: nvidia_rtx_4090, category: gpu, quantity: area, variant: die, value: 608.5, unit: mm2,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "Die Size 754 mm2 628.4 mm2 608.5 mm2"}
+- {subject: nvidia_rtx_4090, category: gpu, quantity: frequency, variant: base, value: 2230, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_rtx_4090_page,
+   quote: "|  | Base Clock (GHz) | 2.23 |",
+   notes: "2.23 GHz"}
+- {subject: nvidia_rtx_4090, category: gpu, quantity: memory_capacity, value: 24, unit: gb,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_rtx_4090_page,
+   quote: "| Memory Specs: | Standard Memory Config | 24 GB GDDR6X |"}
+- {subject: nvidia_rtx_4090, category: gpu, quantity: power, variant: idle, value: 19, unit: w,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_rtx_4090_page,
+   quote: "|  | Idle Power (W) (5) | 19 |",
+   notes: "'5 - Idle power measured with GPU running at idle at the Windows desktop for 10 minutes'"}
+
+# --- NVIDIA GeForce RTX 4080 -------------------------------------------------
+# Ada whitepaper Appendix B, Table 3 rows: columns RTX 2080 Super | RTX 3080 Ti | RTX 4080 16 GB;
+# '1. Peak rates are based on GPU Boost Clock.' Cells read 'dense/sparse' with footnote marks run on.
+- {subject: nvidia_rtx_4080, category: gpu, quantity: cuda_cores, value: 9728, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "CUDA Cores / GPU 3072 10240 9728"}
+- {subject: nvidia_rtx_4080, category: gpu, quantity: tensor_cores, value: 304, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "Tensor Cores / GPU 384 320 (3rd Gen) 304 (4th Gen)"}
+- {subject: nvidia_rtx_4080, category: gpu, quantity: cuda_cores_per_sm, value: 128, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "CUDA Cores / SM 64 128 128"}
+- {subject: nvidia_rtx_4080, category: gpu, quantity: tensor_cores_per_sm, value: 4, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "Tensor Cores / SM 8 (2nd Gen) 4 (3rd Gen) 4 (4th Gen)"}
+- {subject: nvidia_rtx_4080, category: gpu, quantity: frequency, variant: boost, value: 2505, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "GPU Boost Clock (MHz) 1815 1665 2505"}
+- {subject: nvidia_rtx_4080, category: gpu, quantity: fp32_throughput, variant: peak, value: 48.7, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "Peak FP32 TFLOPS (non-Tensor)1 11.2 34.1 48.7"}
+- {subject: nvidia_rtx_4080, category: gpu, quantity: fp16_throughput, variant: cuda_core, value: 48.7, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "Peak FP16 TFLOPS (non-Tensor)1 22.3 34.1 48.7"}
+- {subject: nvidia_rtx_4080, category: gpu, quantity: tensor_throughput, variant: fp16, value: 97.5, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "Peak FP16 Tensor TFLOPS with FP32 Accumulate1 44.6 68.2/136.42 97.5/1952",
+   notes: "the trailing digit(s) of each figure are footnote marks: '2. Effective TOPS / TFLOPS using the new Sparsity Feature'"}
+- {subject: nvidia_rtx_4080, category: gpu, quantity: tensor_throughput, variant: fp16_sparse, value: 195, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "Peak FP16 Tensor TFLOPS with FP32 Accumulate1 44.6 68.2/136.42 97.5/1952",
+   notes: "the trailing digit(s) of each figure are footnote marks: '2. Effective TOPS / TFLOPS using the new Sparsity Feature'"}
+- {subject: nvidia_rtx_4080, category: gpu, quantity: tensor_throughput, variant: bf16, value: 97.5, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "TFLOPS with FP32 Accumulate1 N/A 68.2/136.42 97.5/1952",
+   notes: "the Peak BF16 Tensor TFLOPS with FP32 Accumulate row; the trailing digit(s) of each figure are footnote marks: '2. Effective TOPS / TFLOPS using the new Sparsity Feature'"}
+- {subject: nvidia_rtx_4080, category: gpu, quantity: tensor_throughput, variant: bf16_sparse, value: 195, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "TFLOPS with FP32 Accumulate1 N/A 68.2/136.42 97.5/1952",
+   notes: "the Peak BF16 Tensor TFLOPS with FP32 Accumulate row; the trailing digit(s) of each figure are footnote marks: '2. Effective TOPS / TFLOPS using the new Sparsity Feature'"}
+- {subject: nvidia_rtx_4080, category: gpu, quantity: tensor_throughput, variant: tf32, value: 48.7, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "Peak TF32 Tensor TFLOPS1 N/A 34.1/68.22 48.7/97.42",
+   notes: "the trailing digit(s) of each figure are footnote marks: '2. Effective TOPS / TFLOPS using the new Sparsity Feature'"}
+- {subject: nvidia_rtx_4080, category: gpu, quantity: tensor_throughput, variant: tf32_sparse, value: 97.4, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "Peak TF32 Tensor TFLOPS1 N/A 34.1/68.22 48.7/97.42",
+   notes: "the trailing digit(s) of each figure are footnote marks: '2. Effective TOPS / TFLOPS using the new Sparsity Feature'"}
+- {subject: nvidia_rtx_4080, category: gpu, quantity: tensor_throughput, variant: fp8, value: 194.9, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "with FP32 Accumulate1 N/A N/A 194.9/389.82,4",
+   notes: "the Peak FP8 Tensor TFLOPS with FP32 Accumulate row; the trailing digit(s) of each figure are footnote marks: '2. Effective TOPS / TFLOPS using the new Sparsity Feature'"}
+- {subject: nvidia_rtx_4080, category: gpu, quantity: tensor_throughput, variant: fp8_sparse, value: 389.8, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "with FP32 Accumulate1 N/A N/A 194.9/389.82,4",
+   notes: "the Peak FP8 Tensor TFLOPS with FP32 Accumulate row; the trailing digit(s) of each figure are footnote marks: '2. Effective TOPS / TFLOPS using the new Sparsity Feature'"}
+- {subject: nvidia_rtx_4080, category: gpu, quantity: ai_throughput, variant: int8, value: 389.9, unit: tops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "Peak INT8 Tensor TOPS1 178.4 272.8/545.62 389.9/779.822",
+   notes: "the trailing digit(s) of each figure are footnote marks: '2. Effective TOPS / TFLOPS using the new Sparsity Feature'"}
+- {subject: nvidia_rtx_4080, category: gpu, quantity: ai_throughput, variant: int8_sparse, value: 779.8, unit: tops,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "Peak INT8 Tensor TOPS1 178.4 272.8/545.62 389.9/779.822",
+   notes: "the trailing digit(s) of each figure are footnote marks: '2. Effective TOPS / TFLOPS using the new Sparsity Feature'; '779.822' reads 779.8 and the marks 2, 2"}
+- {subject: nvidia_rtx_4080, category: gpu, quantity: memory_capacity, value: 16, unit: gb,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "Size and Type 8 GB GDDR6 12 GB GDDR6X 16 GB GDDR6X",
+   notes: "the Frame Buffer Memory Size and Type row"}
+- {subject: nvidia_rtx_4080, category: gpu, quantity: memory_bus_width, value: 256, unit: bits,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "Memory Interface 256-bit 384-bit 256-bit"}
+- {subject: nvidia_rtx_4080, category: gpu, quantity: memory_bandwidth, value: 716.8, unit: gb_per_s,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "Memory Bandwidth 496 GB/sec 912 GB/sec 716.8 GB/sec"}
+- {subject: nvidia_rtx_4080, category: gpu, quantity: memory_controllers, value: 8, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "eight 32-bit memory controllers (256-bit total)",
+   notes: "the full AD103; the RTX 4080's interface is the full 256 bits"}
+- {subject: nvidia_rtx_4080, category: gpu, quantity: cache_capacity, variant: l2, value: 65536, unit: kib,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "L2 Cache Size 4096 KB 6144 KB 65536 KB"}
+- {subject: nvidia_rtx_4080, category: gpu, quantity: cache_capacity, variant: l1_total, value: 9728, unit: kib,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "Memory 4608 KB 10240 KB 9728 KB",
+   notes: "the L1 Data Cache/Shared Memory row"}
+- {subject: nvidia_rtx_4080, category: gpu, quantity: power, variant: tgp, value: 320, unit: w,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "Power) 250 W 350 W 320 W",
+   notes: "the TGP (Total Graphics Power) row"}
+- {subject: nvidia_rtx_4080, category: gpu, quantity: area, variant: die, value: 378.6, unit: mm2,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_ada_whitepaper,
+   quote: "Die Size 545 mm2 628.4 mm2 378.6 mm2"}
+- {subject: nvidia_rtx_4080, category: gpu, quantity: frequency, variant: base, value: 2210, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_rtx_4080_family_page,
+   quote: "| Base Clock (GHz) | 2.29 | 2.21 |",
+   notes: "2.21 GHz; the RTX 4080 column"}
+- {subject: nvidia_rtx_4080, category: gpu, quantity: power, variant: idle, value: 13, unit: w,
+   as_of: "2026-12", basis: datasheet, source_id: nvidia_rtx_4080_family_page,
+   quote: "| Idle Power (W) (5) | 15 | 13 |",
+   notes: "the RTX 4080 column"}

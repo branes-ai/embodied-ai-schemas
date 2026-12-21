@@ -12,6 +12,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Session log** `docs/sessions/2026-12-19-instruction-energy-board-glue.md`, for 2026-12-19. It covers the issue triage, #188, #191 (instruction energy, part of #29) and #192 (board glue, #189), the decisions behind them, and what is still open.
 - **Session log** `docs/sessions/2026-12-18-kpu-package-swapc2.md`, for 2026-12-16 to 12-18. It covers the KPU package work (#177, #181 to #184), the observation links (#178, #179), the rename docs (#185) and graphs#417, along with the sourcing decisions and what is still open.
 
+## [0.70.9] - 2026-12-20
+
+### Added
+
+- **NVIDIA GeForce RTX 4090 and RTX 4080 as `ComputeProduct` boards** (#4, the fourth batch of the legacy GPU migration): `nvidia_rtx_4090` and `nvidia_rtx_4080`, each one GPU block carrying a `theoretical_performance`.
+  - **Stated, from the Ada whitepaper** (Appendix A, Table 2 for the 4090; Appendix B, Table 3 for the 4080):
+    - SM structure and the boost clock its peaks are based on: 4090 128 SMs at 2520 MHz, 4080 76 SMs at 2505 MHz.
+    - Non-Tensor FP32 and FP16 peaks.
+    - Tensor TF32, FP16, BF16, FP8 and INT8 peaks, dense and with sparsity.
+    - GDDR6X memory, L1 and L2, TGP, die size and transistors.
+    - AD103's eight 32-bit memory controllers.
+  - **Stated, from NVIDIA's product pages:** base clocks (2.23 and 2.21 GHz), the 4090's 24 GB, and idle power (19 W and 13 W, in `idle_power_watts`).
+  - **Tensor rates:** the ones carried are those with FP32 accumulate. The whitepaper states FP16 and FP8 at twice those with FP16 accumulate; those rates are not carried.
+  - **Derived:** every per-unit rate, as the stated peak divided by units × the boost clock. A test multiplies the rates back out and gets the stated peaks.
+  - **Estimated:**
+    - The 150 W minimum power; NVIDIA states none.
+    - The 4090's 12 memory controllers (the full AD102's).
+    - Threads, fabric and energies.
+  - **Corrected from the legacy entry:** its 600 W maximum and 300 W minimum for the 4090 had no source. The maximum is now NVIDIA's stated 450 W TGP.
+  - **Node:** TSMC 4N is not a catalog node, so the node is unset.
+- **Source DB:** NVIDIA's RTX 4090 and RTX 4080 Family product pages and 53 observations, added to `observations/datacenter_gpus.yaml`. `tests/test_compute_product_rtx_4090_4080.py` holds the two boards to them.
+
 ## [0.70.8] - 2026-12-20
 
 ### Added

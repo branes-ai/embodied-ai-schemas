@@ -1,0 +1,155 @@
+# NVIDIA GeForce RTX 4090: AD102 with 128 SMs and 24 GB of GDDR6X, on a PCIe Gen4 card.
+#
+# Migrated from data/gpus/nvidia/rtx_4090_pcie_24gb_gddr6x.yaml (#4), from the Ada architecture
+# whitepaper (Appendix A, Table 2: structure, the 2520 MHz boost its peaks are based on, peaks,
+# memory, caches, TGP, die) and NVIDIA's RTX 4090 product page (the 2.23 GHz base clock, 24 GB,
+# idle power) (data/sources/observations/datacenter_gpus.yaml);
+# tests/test_compute_product_rtx_4090_4080.py holds it to them.
+#
+# The per-unit rates are derived from the stated peaks at the boost clock. The whitepaper states the
+# FP16 and FP8 Tensor rates with FP32 accumulate at half those with FP16 accumulate (BF16 and TF32
+# have FP32-accumulate rows only); the rates and peaks here are the FP32-accumulate ones.
+# The legacy entry's 600 W maximum and 300 W minimum had no source; NVIDIA states the 450 W TGP.
+
+id: nvidia_rtx_4090
+name: NVIDIA GeForce RTX 4090
+vendor: nvidia
+kind: board
+packaging:
+  kind: board
+  num_dies: 1
+  form_factor: pcie                     # stated: 'PCI Express Interface ... Gen 4'
+lifecycle: production
+
+dies:
+- die_id: ad102
+  die_role: compute
+  # process_node_id unset: 'TSMC 4N NVIDIA Custom Process' is not a catalog node.
+  die_size_mm2: 608.5                   # stated
+  transistors_billion: 76.3             # stated
+  clocks:
+    base_clock_mhz: 2230.0               # stated: the product page's 2.23 GHz
+    boost_clock_mhz: 2520.0              # stated: the whitepaper's boost (MHz)
+  blocks:
+  - kind: gpu
+    num_sms: 128                       # derived: the stated CUDA cores / 128 per SM
+    cuda_cores_per_sm: 128              # stated
+    tensor_cores_per_sm: 4              # stated
+    threads_per_sm: 1536                # estimate
+    warps_per_sm: 48                    # estimate
+    warp_size: 32
+    multi_precision_alu:
+    - fp32
+    - tf32
+    - fp16
+    - bf16
+    - fp8
+    - int8
+    compute_fabrics:
+    - fabric_kind: cuda_core
+      circuit_class: hp_logic
+      units_per_sm: 128
+      ops_per_unit_per_clock:           # derived: non-Tensor peaks / (16,384 x 2520 MHz)
+        fp32: 2
+        fp16: 2
+        bf16: 2
+      energy_per_flop_fp32_pj: 1.0      # estimate
+      energy_scaling:
+        fp32: 1.0
+        fp16: 1.0
+        bf16: 1.0
+    - fabric_kind: tensor_core
+      circuit_class: hp_logic
+      units_per_sm: 4
+      ops_per_unit_per_clock:           # derived: dense peaks / (512 x 2520 MHz)
+        tf32: 64
+        fp16: 128
+        bf16: 128
+        fp8: 256
+        int8: 512
+      energy_per_flop_fp32_pj: 0.5      # estimate
+      energy_scaling:
+        tf32: 1.0
+        fp16: 0.5
+        bf16: 0.5
+        fp8: 0.25
+        int8: 0.25
+    memory:
+      memory_type: gddr6x               # stated
+      memory_size_gb: 24.0              # stated
+      memory_bus_bits: 384              # stated
+      memory_bandwidth_gbps: 1008.0     # stated
+      memory_controllers: 12            # estimate: the full AD102's 12 x 32-bit
+      l1_kib_per_sm: 128                # stated: 'The Ada SM contains 128 KB of Level 1 cache.'
+      l1_kind: unified
+      l2_total_kib: 73728               # stated
+      l3_present: false
+      coherence_protocol: none
+    noc:
+      topology: crossbar                # estimate
+      bisection_bandwidth_gbps: 4096.0  # estimate
+      unit_count: 128
+      flit_size_bytes: 32
+      hop_latency_ns: 2.0
+      pj_per_flit_per_hop: 8.0
+      routing_distance_factor: 1.0
+    min_occupancy: 0.3
+    max_concurrent_kernels: 128         # estimate
+    wave_quantization: 4
+    theoretical_performance:            # stated: the whitepaper; sparse = with sparsity
+      peak_ops_per_sec_by_precision:
+        fp32: 82600000000000.0
+        tf32: 82600000000000.0
+        fp16: 165200000000000.0
+        bf16: 165200000000000.0
+        fp8: 330300000000000.0
+        int8: 660600000000000.0
+      sparse_peak_ops_per_sec_by_precision:
+        tf32: 165200000000000.0
+        fp16: 330400000000000.0
+        bf16: 330400000000000.0
+        fp8: 660600000000000.0
+        int8: 1321200000000000.0
+  interconnects: []
+
+performance:
+  fp32_tflops: 82.6                     # stated
+  bf16_tflops: 165.2                    # stated: Tensor, dense
+  int8_tops: 660.6                      # stated: Tensor, dense
+
+power:
+  tdp_watts: 450.0                      # stated: 'TGP (Total Graphics Power)'
+  max_power_watts: 450.0                # stated TGP; NVIDIA states no higher limit
+  min_power_watts: 150.0                # estimate: NVIDIA states no minimum power limit
+  idle_power_watts: 19.0                # stated: 'Idle Power (W)'
+  default_thermal_profile: 450W
+  thermal_profiles:
+  - name: 450W
+    tdp_watts: 450.0
+    clock_mhz: 2520.0                   # stated boost (the peaks' clock)
+    cooling_solution_id: active_fan     # Founders Edition: fan-cooled
+
+interfaces:
+  pcie_gen: 4                           # stated
+
+memory:
+  memory_gb: 24.0
+  memory_type: GDDR6X
+
+market:
+  target_market: desktop
+  product_family: NVIDIA GeForce RTX 40
+  model_tier: enthusiast
+  is_available: true
+
+confidence: theoretical
+notes: >
+  Stated by NVIDIA: 128 SMs (16,384 CUDA cores, 512 Tensor Cores), base 2.23 GHz and boost 2520 MHz,
+  FP32 82.6 TFLOPS; Tensor TF32 82.6 / 165.2, FP16 and BF16 165.2 / 330.4 and FP8 330.3 / 660.6
+  TFLOPS and INT8 660.6 / 1321.2 TOPS (dense / with sparsity; FP32 accumulate), 72 MB L2, 128 KB L1
+  per SM, 24 GB GDDR6X on 384 bits at 1008 GB/s, 450 W TGP and 19 W idle, PCIe Gen4; AD102 is
+  608.5 mm2 with 76.3 billion transistors on TSMC 4N. The per-unit rates are derived from the peaks;
+  the memory controllers (the full AD102's 12), threads, fabric, energies and the 150 W minimum are
+  estimates.
+product_url: https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4090/
+last_updated: '2026-12-20'

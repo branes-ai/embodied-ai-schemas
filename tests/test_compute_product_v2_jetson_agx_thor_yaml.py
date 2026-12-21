@@ -107,6 +107,8 @@ def test_catalog_now_includes_two_gpu_skus(all_products):
         "nvidia_jetson_t4000",
         "nvidia_jetson_tx2_8gb",  # RFC 0001 S3, hand-written
         "nvidia_l40",  # #4
+        "nvidia_rtx_4080",  # #4
+        "nvidia_rtx_4090",  # #4
         "nvidia_t4",  # #4
         "nvidia_v100_sxm2_32gb",  # #4
     ]
