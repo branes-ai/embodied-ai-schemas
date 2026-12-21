@@ -93,12 +93,13 @@ dies:
       peak_ops_per_sec_by_precision:
         fp32: 17200000000000.0
         fp16: 137600000000000.0
+        bf16: 137600000000000.0         # derived: Table 1's XMX BF16 rate equals FP16's
         int8: 275200000000000.0
   interconnects: []
 
 performance:
   fp32_tflops: 17.2                     # stated
-  bf16_tflops: 0.0                      # not stated (Table 1 gives the XMX BF16 rate only)
+  bf16_tflops: 137.6                    # derived: Table 1's XMX BF16 rate (= FP16) x 512 x 2.1 GHz
   int8_tops: 275.2                      # stated: the white paper
 
 power:

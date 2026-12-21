@@ -106,9 +106,18 @@ def test_ark_int8_is_the_white_paper_figure_at_2000_mhz(db):
     assert ark == pytest.approx(white_paper * 2000 / 2100, rel=0.001)
 
 
+def test_bf16_peak_is_the_fp16_peak(products):
+    """Table 1 states XMX BF16 at the FP16 rate (128 ops per XVE per clock)."""
+    xmx = _fabric(products, "tensor_core").ops_per_unit_per_clock
+    assert xmx["bf16"] == xmx["fp16"]
+    peak = _block(products).theoretical_performance.peak_ops_per_sec_by_precision
+    assert peak["bf16"] == peak["fp16"]
+
+
 def test_headline_matches_the_block_peak(products):
     peak = _block(products).theoretical_performance.peak_ops_per_sec_by_precision
     perf = products[A770].performance
     assert perf.fp32_tflops == pytest.approx(peak["fp32"] / TF)
+    assert perf.bf16_tflops == pytest.approx(peak["bf16"] / TF)
     assert perf.int8_tops == pytest.approx(peak["int8"] / TF)
     assert products[A770].performance_by_aggregation.max == peak
