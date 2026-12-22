@@ -21,7 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `memory_type` is optional (`None`), and `memory_size_gb`, `memory_bus_bits` and `memory_bandwidth_gbps` default to 0 (`ge=0`);
   - a new validator ties them together: with 0 controllers, `memory_type` is absent and the three figures are 0; with one or more, `memory_type` is required and the three are positive, as before.
   - Every KPU in the catalog has DRAM, so none changes. A reader that assumed `memory_type` is always set, or the figures always positive, should handle a KPU without DRAM. The CPU, GPU and I/O blocks keep `memory_controllers > 0`.
-  - Tests: `tests/test_kpu_no_dram.py`.
+  - **The package estimator** (`scripts/swapc2_estimators.py`) leaves out a product with no DRAM bus (`package_eligible`): its pin budget and package size are sized from the bus, so such a product would fail the run (CodeRabbit on #215).
+  - Tests: `tests/test_kpu_no_dram.py`; `test_a_kpu_with_no_dram_is_not_package_estimated`.
 
 ## [0.72.1] - 2026-12-22
 
