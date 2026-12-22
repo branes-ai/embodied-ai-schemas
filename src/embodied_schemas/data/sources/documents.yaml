@@ -1092,3 +1092,17 @@
   url: https://docs.beagleboard.org/boards/beaglebone/ai-64/01-introduction.html
   accessed: "2026-12-19"
   notes: Table 32, "BeagleBone AI-64 Features and Specification".
+- id: qualcomm_cloud_ai_sdk_architecture
+  title: Architecture (Qualcomm Cloud AI SDK documentation)
+  publisher: Qualcomm
+  kind: datasheet
+  url: https://qualcomm.github.io/cloud-ai-sdk-pages/latest/Getting-Started/Architecture/
+  accessed: "2026-12-21"
+  notes: Read as the page's HTML with tags stripped. The SKU table (columns AI 100 Standard | AI 100 Pro | AI 100 Ultra | AI 080 Ultra), then the SoC and AI Core sections.
+- id: qualcomm_cloud_ai_100_brief
+  title: Qualcomm Cloud AI 100 (product brief)
+  publisher: Qualcomm
+  kind: datasheet
+  url: https://www.qualcomm.com/content/dam/qcomm-martech/dm-assets/documents/prod_brief_qcom_cloud_ai_100.pdf
+  accessed: "2026-12-21"
+  notes: One page, from before the Standard / Pro names ("Sampling Now - Commercial launch 1H 21").

@@ -1,0 +1,92 @@
+# Datacenter AI accelerators (not GPUs): the Qualcomm Cloud AI 100 SoC and its AI 100 Pro card
+# (tests/test_compute_product_cloud_ai_100.py). The YAMLs are in compute_products/qualcomm/.
+#
+# SDK architecture quotes from its SKU table are rows with tags stripped (columns AI 100 Standard |
+# AI 100 Pro | AI 100 Ultra | AI 080 Ultra); the Pro column, the second, is the one recorded. The
+# MAC rates are per AI core per clock. Sizes in MB are recorded in KiB as MiB (144 MB = 147456).
+
+# --- Qualcomm Cloud AI 100 Pro (the card) -------------------------------------------------------
+- {subject: qualcomm_cloud_ai_100_pro, category: accelerator, quantity: compute_units, value: 16, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: qualcomm_cloud_ai_sdk_architecture,
+   quote: "AI cores per card 14 16 64 32",
+   notes: "AI cores"}
+- {subject: qualcomm_cloud_ai_100_pro, category: accelerator, quantity: memory_capacity, value: 32, unit: gb,
+   as_of: "2026-12", basis: datasheet, source_id: qualcomm_cloud_ai_sdk_architecture,
+   quote: "DDR Capacity 16 GB 32 GB 128 GB 128 GB"}
+- {subject: qualcomm_cloud_ai_100_pro, category: accelerator, quantity: memory_bandwidth, value: 137, unit: gb_per_s,
+   as_of: "2026-12", basis: datasheet, source_id: qualcomm_cloud_ai_sdk_architecture,
+   quote: "DDR BW 137 GB/s 137 GB/s 548 GB/s 548 GB/s"}
+- {subject: qualcomm_cloud_ai_100_pro, category: accelerator, quantity: sram_capacity, value: 147456, unit: kib,
+   as_of: "2026-12", basis: datasheet, source_id: qualcomm_cloud_ai_sdk_architecture,
+   quote: "On-chip SRAM 126 MB 144 MB 576 MB 576 MB",
+   notes: "144 MB"}
+- {subject: qualcomm_cloud_ai_100_pro, category: accelerator, quantity: tensor_throughput, variant: fp16, value: 125, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: qualcomm_cloud_ai_sdk_architecture,
+   quote: "FP16 110 TFLOPs 125 TFLOPs 290 TFLOPs 222 TFLOPs",
+   notes: "at a lower clock than the INT8 figure: 16 cores x 8192 FP16 ops at the INT8 figure's clock give 187.5"}
+- {subject: qualcomm_cloud_ai_100_pro, category: accelerator, quantity: ai_throughput, variant: int8, value: 375, unit: tops,
+   as_of: "2026-12", basis: datasheet, source_id: qualcomm_cloud_ai_sdk_architecture,
+   quote: "Int8 325 TOPs 375 TOPs 870 TOPs 618 TOPs"}
+- {subject: qualcomm_cloud_ai_100_pro, category: accelerator, quantity: power, variant: tdp, value: 75, unit: w,
+   as_of: "2026-12", basis: datasheet, source_id: qualcomm_cloud_ai_sdk_architecture,
+   quote: "TDP 75 W 75 W 150 W 150 W"}
+- {subject: qualcomm_cloud_ai_100_pro, category: accelerator, quantity: pcie_lanes, value: 8, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: qualcomm_cloud_ai_sdk_architecture,
+   quote: "The Cloud AI 100 Standard and Pro SKUs have one AI 100 SoC on the card interfacing to the host using a PCIe Gen4 x 8 interface.",
+   notes: "PCIe Gen4 x8"}
+
+# --- Qualcomm Cloud AI 100 (the SoC) ------------------------------------------------------------
+# The SoC section's peaks are lower bounds ('400+', '200+'), for all 16 cores; they are the
+# product brief's 400 TOPS for its PCIe card, before the Pro's 375.
+- {subject: qualcomm_cloud_ai_100, category: accelerator, quantity: compute_units, value: 16, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: qualcomm_cloud_ai_sdk_architecture,
+   quote: "The SOC is composed of 16 seventh-generation AI cores",
+   notes: "AI cores"}
+- {subject: qualcomm_cloud_ai_100, category: accelerator, quantity: ai_throughput, variant: int8, value: 400, unit: tops,
+   as_of: "2026-12", basis: datasheet, source_id: qualcomm_cloud_ai_sdk_architecture,
+   quote: "delivering 400+ Int8 TOPs and 200+ FP16 TOPs of compute performance",
+   notes: "a lower bound ('400+')"}
+- {subject: qualcomm_cloud_ai_100, category: accelerator, quantity: tensor_throughput, variant: fp16, value: 200, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: qualcomm_cloud_ai_sdk_architecture,
+   quote: "delivering 400+ Int8 TOPs and 200+ FP16 TOPs of compute performance",
+   notes: "a lower bound ('200+')"}
+- {subject: qualcomm_cloud_ai_100, category: accelerator, quantity: mac_units, variant: tensor_int8, value: 8192, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: qualcomm_cloud_ai_sdk_architecture,
+   quote: "providing throughput of 8192/4096 MAC operations per clock for 8/16b integer/floating point operations respectively",
+   notes: "the tensor unit's INT8 MACs per core per clock"}
+- {subject: qualcomm_cloud_ai_100, category: accelerator, quantity: mac_units, variant: tensor_fp16, value: 4096, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: qualcomm_cloud_ai_sdk_architecture,
+   quote: "providing throughput of 8192/4096 MAC operations per clock for 8/16b integer/floating point operations respectively",
+   notes: "the tensor unit's FP16 MACs per core per clock"}
+- {subject: qualcomm_cloud_ai_100, category: accelerator, quantity: mac_units, variant: vector_int8, value: 512, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: qualcomm_cloud_ai_sdk_architecture,
+   quote: "providing throughput of 512/256 MAC operations per clock for 8/16b integer/floating point operations respectively",
+   notes: "the vector unit's INT8 MACs per core per clock"}
+- {subject: qualcomm_cloud_ai_100, category: accelerator, quantity: mac_units, variant: vector_fp16, value: 256, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: qualcomm_cloud_ai_sdk_architecture,
+   quote: "providing throughput of 512/256 MAC operations per clock for 8/16b integer/floating point operations respectively",
+   notes: "the vector unit's FP16 MACs per core per clock"}
+- {subject: qualcomm_cloud_ai_100, category: accelerator, quantity: sram_capacity, variant: vtcm, value: 8192, unit: kib,
+   as_of: "2026-12", basis: datasheet, source_id: qualcomm_cloud_ai_sdk_architecture,
+   quote: "An 8 MB Vector Tightly Coupled Memory (VTCM)",
+   notes: "per AI core"}
+- {subject: qualcomm_cloud_ai_100, category: accelerator, quantity: cache_capacity, variant: l2, value: 1024, unit: kib,
+   as_of: "2026-12", basis: datasheet, source_id: qualcomm_cloud_ai_sdk_architecture,
+   quote: "The 1 MB L2 cache in the core",
+   notes: "per AI core"}
+- {subject: qualcomm_cloud_ai_100, category: accelerator, quantity: sram_capacity, variant: per_core, value: 9216, unit: kib,
+   as_of: "2026-12", basis: datasheet, source_id: qualcomm_cloud_ai_100_brief,
+   quote: "144MB (9MB Each AI Core)",
+   notes: "On Die SRAM: the 8 MB VTCM and 1 MB L2"}
+- {subject: qualcomm_cloud_ai_100, category: accelerator, quantity: memory_bus_width, value: 256, unit: bits,
+   as_of: "2026-12", basis: datasheet, source_id: qualcomm_cloud_ai_sdk_architecture,
+   quote: "comprising of 4 channels of 64b width(4 x 64b)",
+   notes: "LPDDR4X"}
+- {subject: qualcomm_cloud_ai_100, category: accelerator, quantity: memory_bandwidth, value: 136, unit: gb_per_s,
+   as_of: "2026-12", basis: datasheet, source_id: qualcomm_cloud_ai_sdk_architecture,
+   quote: "providing 136 GB/s of memory bandwidth and up to 32 GB of memory capacity",
+   notes: "the SoC section; its SKU table gives 137"}
+- {subject: qualcomm_cloud_ai_100, category: accelerator, quantity: fabric_bandwidth, value: 186, unit: gb_per_s,
+   as_of: "2026-12", basis: datasheet, source_id: qualcomm_cloud_ai_sdk_architecture,
+   quote: "The AI cores and all internal subsystems are connected by three advanced NoCs that deliver 186 GB/s of data bandwidth",
+   notes: "the three NoCs"}

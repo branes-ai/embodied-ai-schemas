@@ -1,0 +1,75 @@
+# Qualcomm Cloud AI 100 Pro: one Cloud AI 100 SoC (qualcomm_cloud_ai_100) with 32 GB of LPDDR4X on
+# a 75 W PCIe HHHL card.
+#
+# Migrated from data/gpus/qualcomm/cloud_ai_100_pcie_32gb_lpddr4x.yaml (#4), the 32 GB card: the
+# Cloud AI SDK architecture page's SKU table, its AI 100 Pro column
+# (data/sources/observations/datacenter_accelerators.yaml); tests/test_compute_product_cloud_ai_100.py
+# holds it to them.
+#
+# The card's INT8 and FP16 peaks are at different clocks. 375 TOPS INT8 is the 16 cores' tensor
+# rate (16384 ops per clock) at 1430 MHz, the clock of the profile below (an estimate: Qualcomm
+# states none). At the modeled FP16 rate (8192) the stated 125 TFLOPS FP16 does not reconcile at
+# 1430 MHz (187.5); it would need 954 MHz, an inferred clock, not a stated one. Both stated
+# peaks are carried.
+#
+# The legacy entry's x16 PCIe, 273 GB/s, 400 / 200 peaks, 1000 / 1400 MHz clocks, 10 W idle,
+# 180 mm length and $2500 had no source or contradict Qualcomm's (x8, 137 GB/s, 375 / 125).
+
+id: qualcomm_cloud_ai_100_pro
+name: Qualcomm Cloud AI 100 Pro
+vendor: qualcomm
+kind: board
+packaging:
+  kind: board
+  form_factor: pcie                     # stated: 'PCIe HHHL'
+lifecycle: production
+
+dies: []
+contains:
+- id: qualcomm_cloud_ai_100
+  role: compute
+
+performance:
+  int8_tops: 375.0                      # stated
+  bf16_tflops: 0.0                      # not supported: the brief lists INT8, INT16, FP16, FP32
+  fp32_tflops: 0.0                      # not published: FP32 is a vector / scalar precision
+  peak_ops_per_sec_by_precision:
+    int8: 3.75e14
+    fp16: 1.25e14                       # stated: 'FP16 ... 125 TFLOPs', at a lower clock
+
+power:
+  tdp_watts: 75.0                       # stated
+  max_power_watts: 75.0                 # stated TDP; Qualcomm states no higher limit
+  min_power_watts: 20.0                 # estimate: Qualcomm states no minimum
+  default_thermal_profile: 75W
+  thermal_profiles:
+  - name: 75W
+    tdp_watts: 75.0
+    clock_mhz: 1430.0                   # estimate: the INT8 peak's clock
+    cooling_solution_id: datacenter_air # estimate: a passive HHHL card in chassis airflow
+
+interfaces:
+  pcie_lanes: 8                         # stated: 'PCIe Gen4 x 8'
+  pcie_gen: 4                           # stated
+
+memory:
+  memory_gb: 32.0                       # stated: 'DDR Capacity ... 32 GB'
+  memory_type: LPDDR4X                  # stated in the SoC section
+
+market:
+  target_market: datacenter
+  product_family: Qualcomm Cloud AI 100
+  model_tier: datacenter
+  is_available: true
+
+confidence: theoretical
+notes: >
+  Stated by Qualcomm (Cloud AI SDK architecture page, the AI 100 Pro column): one SoC, 16 AI cores,
+  32 GB at 137 GB/s, 144 MB of on-chip SRAM, 125 TFLOPS FP16, 375 TOPS INT8, PCIe Gen4 x8, 75 W
+  TDP, PCIe HHHL. At the modeled rates the INT8 and FP16 peaks imply different clocks (1430 and an
+  inferred 954 MHz); the profile's 1430 MHz, the 20 W minimum and the cooling are estimates. The AI
+  100 Standard (14 cores, 16 GB) is the same SoC and is not migrated: the legacy entry is the 32 GB
+  card.
+datasheet_url: https://qualcomm.github.io/cloud-ai-sdk-pages/latest/Getting-Started/Architecture/
+product_url: https://www.qualcomm.com/products/technology/processors/cloud-artificial-intelligence/cloud-ai-100
+last_updated: '2026-12-21'

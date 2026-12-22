@@ -109,6 +109,8 @@ QUANTITY_UNITS: dict[str, str] = {
     "memory_data_rate": "mt_per_s",
     "memory_controllers": "count",
     "sram_capacity": "kib",
+    "pcie_lanes": "count",
+    "fabric_bandwidth": "gb_per_s",  # on-die interconnect (NoC) data bandwidth
 }
 
 
@@ -147,6 +149,8 @@ QUANTITY_BOUNDS: dict[str, tuple[str, float]] = {
     "memory_data_rate": ("gt", 0.0),
     "memory_controllers": ("gt", 0.0),
     "sram_capacity": ("gt", 0.0),
+    "pcie_lanes": ("gt", 0.0),
+    "fabric_bandwidth": ("gt", 0.0),
     "memory_capacity": ("gt", 0.0),
     "memory_bandwidth": ("gt", 0.0),
     "memory_bus_width": ("gt", 0.0),

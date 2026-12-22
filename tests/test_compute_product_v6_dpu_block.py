@@ -518,7 +518,7 @@ def test_v6_does_not_break_existing_catalog():
     assert (
         counts["cpu"] == 31
     )  # + 4 S3 chips, AM67A (#189), 16 legacy migrations (#4), STM32H5F5 (eaw #79)
-    assert counts["npu"] == 4  # + Hailo-8L (S3, 0.45.0)
+    assert counts["npu"] == 5  # + Hailo-8L (S3, 0.45.0), Cloud AI 100 (#4)
     assert counts["cgra"] == 1
     # dpu_count was 0 at the v6 schema PR baseline; the Vitis AI B4096
     # data PR bumped it to 1 (first xilinx/ vendor SKU; first
