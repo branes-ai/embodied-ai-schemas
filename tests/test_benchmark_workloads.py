@@ -303,3 +303,75 @@ def test_utilization_rejects_an_overflowing_quotient(window_s, busy_s):
             busy_s=busy_s,
             utilization=0.0,
         )
+
+
+def _gpu_timestamps(**over):
+    fields = dict(
+        server=Server.GPU,
+        server_units=1,
+        busy_s=6.0,
+        utilization=0.6,
+        source=UtilizationSource.GPU_TIMESTAMPS,
+        busy_by_kernel={"sblockgemm": 4.5, "srownorm": 1.0, "sepilogue": 0.5},
+    )
+    fields.update(over)
+    return _utilization(**fields)
+
+
+def test_gpu_timestamps_split_the_busy_time_by_kernel_and_round_trip():
+    """A GPU run's own timestamps give its busy time, kernel by kernel (0.71.0)."""
+    result = _workload_result()
+    result.utilization = _gpu_timestamps()
+    data = json.loads(result.model_dump_json())
+    assert data["utilization"]["source"] == "gpu_timestamps"
+    assert data["utilization"]["busy_by_kernel"]["sblockgemm"] == 4.5
+    again = BenchmarkResult.model_validate(data)
+    assert again.utilization == result.utilization
+
+
+def test_gpu_timestamps_busy_time_is_its_kernels_sum():
+    # The timestamps time only the kernels, so the parts are the whole.
+    with pytest.raises(ValidationError, match="sums to 5.5, not busy_s 6.0"):
+        _gpu_timestamps(busy_by_kernel={"sblockgemm": 4.5, "srownorm": 1.0})
+    _gpu_timestamps(busy_by_kernel={"sblockgemm": 4.5, "srownorm": 1.0, "sepilogue": 0.5 + 1e-7})
+
+
+def test_a_split_from_another_source_may_cover_part_of_the_busy_time():
+    # The driver's counters see more than the workload's kernels: the split is a part.
+    u = _utilization(
+        server=Server.GPU,
+        server_units=1,
+        busy_s=9.5,
+        utilization=0.95,
+        source=UtilizationSource.KGSL_GPUBUSY,
+        busy_by_kernel={"sgemm": 7.0},
+    )
+    assert u.busy_by_kernel == {"sgemm": 7.0}
+    with pytest.raises(ValidationError, match="more than busy_s"):
+        _utilization(
+            server=Server.GPU,
+            server_units=1,
+            busy_s=9.5,
+            utilization=0.95,
+            source=UtilizationSource.KGSL_GPUBUSY,
+            busy_by_kernel={"sgemm": 7.0, "srownorm": 3.0},
+        )
+
+
+@pytest.mark.parametrize(
+    "split, message",
+    [
+        ({"sgemm": -1.0, "srownorm": 7.0}, "is negative"),
+        ({"": 6.0}, "needs a name"),
+        ({"sgemm": float("nan")}, "finite"),
+        ({"sgemm": float("inf")}, "finite"),
+        ({"sgemm": 1e308, "srownorm": 1e308}, "past the float range"),
+    ],
+)
+def test_busy_by_kernel_rejects_impossible_parts(split, message):
+    with pytest.raises(ValidationError, match=message):
+        _gpu_timestamps(busy_by_kernel=split)
+
+
+def test_a_utilization_without_a_split_still_validates():
+    assert _utilization().busy_by_kernel is None

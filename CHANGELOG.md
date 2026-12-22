@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Session log** `docs/sessions/2026-12-19-instruction-energy-board-glue.md`, for 2026-12-19. It covers the issue triage, #188, #191 (instruction energy, part of #29) and #192 (board glue, #189), the decisions behind them, and what is still open.
 - **Session log** `docs/sessions/2026-12-18-kpu-package-swapc2.md`, for 2026-12-16 to 12-18. It covers the KPU package work (#177, #181 to #184), the observation links (#178, #179), the rename docs (#185) and graphs#417, along with the sourcing decisions and what is still open.
 
-## [0.70.13] - 2026-12-21
+## [0.71.1] - 2026-12-21
 
 ### Added
 
@@ -23,6 +23,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **Estimated:** the AVX-512 subsets (BF16, FP16, VNNI), the AMX rate, the L1 and L2 sizes, the memory bandwidth (derived from the bus; ARK states none), the fabric, the energies and the 30 W minimum. The die is modeled as one: ARK states no tile count.
   - **Corrected from the legacy entry:** its 56 cores, 112 threads, 105 MB, 350 W, 420 W and 4.7 GHz contradict ARK, and its ARK link is a different SKU page (232780, "105M Cache").
 - **Source DB:** the w9-3595X's ARK page and 13 observations in `observations/desktop_cpus.yaml`. A new quantity, `cpu_threads`. `tests/test_compute_product_intel_xeon_w9_3595x.py` holds the chip to them.
+
+## [0.71.0] - 2026-12-21
+
+### Added
+
+- **A GPU's busy time from its own timestamps, split by kernel** (for branes-ai/embodied-ai-workloads#7, the transformer stage on the GPUs):
+  - `UtilizationSource.GPU_TIMESTAMPS` (`gpu_timestamps`): the GPU's timestamps before and after each of the workload's own dispatches, summed, as MTL5's Vulkan profile records them. `busy_s` is the time the GPU spent in those dispatches.
+  - `UtilizationMetrics.busy_by_kernel`, optional: the busy time split by the kernel that ran (a shader, or a library routine such as `sgemm`), in unit-seconds over the window. The parts must be named, non-negative and finite. They sum to at most `busy_s` (to a relative 1e-6). For `gpu_timestamps`, which times only these kernels, they sum to `busy_s` itself.
+  - `tests/test_benchmark_workloads.py` covers the round trip, the sum rules for both kinds of source, and the rejected parts.
 
 ## [0.70.12] - 2026-12-21
 
