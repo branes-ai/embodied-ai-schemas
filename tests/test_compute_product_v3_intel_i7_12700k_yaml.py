@@ -120,6 +120,7 @@ def test_catalog_now_includes_one_cpu_sku(all_products):
         "intel_xeon_6980p",
         "intel_xeon_platinum_8490h",
         "intel_xeon_platinum_8592plus",
+        "intel_xeon_w9_3595x",  # #4, Sapphire Rapids workstation
         "intel_xeon_w_11865mre",  # RFC 0001 S3 (ADLINK VPX3-TL)
     ]
 
@@ -145,8 +146,8 @@ def test_catalog_has_15_total_products(all_products):
     expected_subset = {
         "kpu": 20,
         "gpu": 21,  # + 8 data-center, 2 GeForce and the Arc A770 (#4)
-        "cpu": 31,
-    }  # + Jetson TX2 (S3), AM67A (#189), 16 legacy CPUs (#4), STM32H5F5 (eaw #79)
+        "cpu": 32,
+    }  # + Jetson TX2 (S3), AM67A (#189), 17 legacy CPUs (#4), STM32H5F5 (eaw #79)
     for kind, count in expected_subset.items():
         assert (
             counts_by_kind.get(kind, 0) == count

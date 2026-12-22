@@ -24,6 +24,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **Mapping and loop closure:** `workload: posegraph` at `{poses: 5000}`, one Gauss-Newton step, at 1 Hz.
 - **`PipelineResult.cpu_fallback`**, for a device placement. It lists the stages kept on the CPU because their workload has no device run on the machine. The pose graph is one: it runs on the CPU only. Without the list, a device placement still puts every stage on a device. The list must name stages of the result that are on the CPU, and it is refused for any other placement.
   - **Tests:** `tests/test_pipelines.py` checks the six measured stages, the detection rate within its range, and the new budgets. A definition with a planned stage still refuses a result for it, and the `cpu_fallback` rules are covered.
+## [0.71.1] - 2026-12-21
+
+### Added
+
+- **Intel Xeon w9-3595X as a `ComputeProduct` chip** (#4, the sixth batch of the legacy CPU migration): `intel_xeon_w9_3595x`, 60 Sapphire Rapids P-cores on Intel 7, from Intel ARK. It carries a CPU block only, with two fabrics: AVX-512 and AMX.
+  - **Stated, from ARK:** 60 P-cores and 120 threads, base 2 GHz, max turbo 4.8 GHz, 112.5 MB of cache, 385 W base and 462 W maximum turbo power, 8 DDR5-4800 channels up to 4 TB, 112 PCIe 5.0 lanes, FCLGA4677, AVX-512 with 2 FMA units, and AMX.
+  - **Rates:** FMA = 2 ops, so AVX-512 FP32 is 2 units x 16 lanes x 2 = 64 ops per core per clock. AMX carries BF16 (1024) and INT8 (2048) only.
+  - **Stated, from Intel's AMX solution brief:** the Sapphire Rapids core's 2,048 INT8 and 1,024 BF16 AMX operations per cycle, and its AVX-512 rates, 256 INT8 (VNNI) and 64 FP32. The brief's 64 FP32 is the 2 x 16 x 2 above, so it counts an FMA as 2 as well, and its AMX figures are not doubled again. The 8490H record, a 4th Gen part, carries AMX at twice these rates, and the 8592+ and 6980P records use the same figures. The brief covers only the 4th Gen, so those three are left to #196.
+  - **Peak:** 60 cores x the faster fabric's rate x 4.8 GHz: 18.4 TFLOPS FP32, 295 TFLOPS BF16 and 590 TOPS INT8. ARK states no all-core turbo, so this is an upper bound.
+  - **Estimated:** the AVX-512 BF16 and FP16 rates, the L1 and L2 sizes, the memory bandwidth (derived from the bus; ARK states none), the fabric, the energies and the 30 W minimum. The die is modeled as one: ARK states no tile count.
+  - **Corrected from the legacy entry:** its 56 cores, 112 threads, 105 MB, 350 W, 420 W and 4.7 GHz contradict ARK, and its ARK link is a different SKU page (232780, "105M Cache").
+- **Source DB:** the w9-3595X's ARK page and the AMX solution brief, with 17 observations in `observations/desktop_cpus.yaml`. Two new quantities: `cpu_threads` and `ops_per_clock` (per core, an FMA counted as 2). `tests/test_compute_product_intel_xeon_w9_3595x.py` holds the chip to them.
 
 ## [0.71.0] - 2026-12-21
 
