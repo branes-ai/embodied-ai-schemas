@@ -9,6 +9,7 @@ block's ``core_clusters[*].compute_fabrics`` and a KPU's tiles (``ops_per_unit_p
 ``ops_per_core_per_clock``, ``ops_per_tile_per_clock``), and the other block kinds' own tables.
 """
 
+import inspect
 import re
 from collections.abc import Iterator
 
@@ -33,6 +34,10 @@ def _rate_tables(obj: object) -> Iterator[dict[str, float]]:
                 yield value
             else:
                 yield from _rate_tables(value)
+        # A derived rate table is a property, not a field (a systolic tile's).
+        for name, attr in inspect.getmembers(type(obj), lambda a: isinstance(a, property)):
+            if RATE_FIELD.fullmatch(name):
+                yield getattr(obj, name)
     elif isinstance(obj, (list, tuple)):
         for item in obj:
             yield from _rate_tables(item)
@@ -82,3 +87,23 @@ def test_a_zero_bf16_headline_is_caught(kind):
         update={"performance": product.performance.model_copy(update={"bf16_tflops": 0.0})}
     )
     assert _bf16_headline_contradicts_rates(zeroed)
+
+
+def test_a_systolic_tile_rate_is_found():
+    """A systolic tile's ops_per_tile_per_clock is a derived property, not a field. A KPU whose only
+    BF16 rate is a systolic tile's is caught once its headline is zeroed."""
+    product = PRODUCTS["kpu_t768_16x8_hbm3x16_7nm_tsmc_hpc"]
+    (die,) = product.dies
+    kpu = next(b for b in die.blocks if b.kind == "kpu")
+    systolic = [t for t in kpu.tiles if type(t).__name__ == "SystolicTile"]
+    assert systolic and "ops_per_tile_per_clock" not in type(systolic[0]).model_fields
+    only_systolic = product.model_copy(
+        update={
+            "dies": [
+                die.model_copy(update={"blocks": [kpu.model_copy(update={"tiles": systolic})]})
+            ],
+            "performance": product.performance.model_copy(update={"bf16_tflops": 0.0}),
+        }
+    )
+    assert _declares(only_systolic.dies, "bf16")
+    assert _bf16_headline_contradicts_rates(only_systolic)
