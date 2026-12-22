@@ -1,0 +1,139 @@
+# Intel Arc A770 (16GB): ACM-G10 with 32 Xe-cores and 16 GB of GDDR6, on a PCIe Gen4 card.
+#
+# Migrated from data/gpus/intel/arc_a770_pcie_16gb_gddr6.yaml (#4), from Intel's ARK page (engines,
+# clock, INT8 TOPS, TBP, memory, node, PCIe) and the Xe-HPG architecture white paper (the 'maximum
+# shipping configuration', which is the A770: 32 Xe-cores at up to 2.1 GHz, its peaks, Table 1's
+# per-XVE rates, L1 and L2) (data/sources/observations/datacenter_gpus.yaml);
+# tests/test_compute_product_arc_a770.py holds it to them.
+#
+# The GPU block's fields are vendor-neutral: an 'SM' is an Xe-core; 'cuda_cores_per_sm' counts its
+# 128 FP32 lanes (16 XVEs of 8, Table 1's 16 FP32 FLOPs per XVE per clock); 'tensor_cores_per_sm'
+# counts its 16 XMX engines. The per-unit rates are Table 1's, so the white paper's peaks multiply
+# out at 2100 MHz. ARK's 262 TOPS INT8 does not reconcile with the white paper's 275.2 at 2.1 GHz
+# (it is 275.2 x 2000 / 2100); the peaks carried are the white paper's.
+#
+# Intel states no base or boost clock pair, so the die clocks are unset. The legacy entry's die
+# size (406 mm2), transistors, 2400 MHz boost, 250 W maximum and 175 W minimum had no source.
+
+id: intel_arc_a770_16gb
+name: Intel Arc A770 (16GB)
+vendor: intel
+kind: board
+packaging:
+  kind: board
+  num_dies: 1
+  form_factor: pcie                     # stated: 'Up to PCI Express 4.0 x16'
+lifecycle: production
+
+dies:
+- die_id: acm_g10
+  die_role: compute
+  process_node_id: tsmc_n6              # stated: 'Lithography Type TSMC N6'
+  blocks:
+  - kind: gpu
+    num_sms: 32                         # stated: 32 Xe-cores
+    cuda_cores_per_sm: 128              # stated: 16 XVEs x 8 FP32 lanes
+    tensor_cores_per_sm: 16             # stated: 16 XMX engines per Xe-core
+    threads_per_sm: 2048                # estimate
+    warps_per_sm: 128                   # estimate: 8 threads per XVE
+    warp_size: 16                       # estimate: SIMD16
+    multi_precision_alu:
+    - fp32
+    - fp16
+    - bf16
+    - int8
+    compute_fabrics:
+    - fabric_kind: cuda_core
+      circuit_class: hp_logic
+      units_per_sm: 128                 # FP32 lanes
+      ops_per_unit_per_clock:           # stated: Table 1 per XVE / 8 lanes
+        fp32: 2                         # 16 FP32 FLOPs per clock (MAD)
+        fp16: 4                         # 32 FP16 FLOPs per clock (MAD)
+        int8: 8                         # 64 INT8 ops per clock (DP4A)
+      energy_per_flop_fp32_pj: 2.0      # estimate
+      energy_scaling:
+        fp32: 1.0
+        fp16: 0.5
+        int8: 0.25
+    - fabric_kind: tensor_core
+      circuit_class: hp_logic
+      units_per_sm: 16                  # XMX engines
+      ops_per_unit_per_clock:           # stated: Table 1 (DPAS)
+        fp16: 128
+        bf16: 128
+        int8: 256
+      energy_per_flop_fp32_pj: 0.8      # estimate
+      energy_scaling:
+        fp16: 0.5
+        bf16: 0.5
+        int8: 0.25
+    memory:
+      memory_type: gddr6                # stated
+      memory_size_gb: 16.0              # stated
+      memory_bus_bits: 256              # stated
+      memory_bandwidth_gbps: 560.0      # stated
+      memory_controllers: 8             # estimate: 8 x 32-bit
+      l1_kib_per_sm: 192                # stated: 'up to 192 KB of L1 cache' per Xe-core
+      l1_kind: unified
+      l2_total_kib: 16384               # stated: '16 MB of L2$'
+      l3_present: false
+      coherence_protocol: none
+    noc:
+      topology: crossbar                # estimate
+      bisection_bandwidth_gbps: 2048.0  # estimate
+      unit_count: 32
+      flit_size_bytes: 32
+      hop_latency_ns: 2.0
+      pj_per_flit_per_hop: 8.0
+      routing_distance_factor: 1.0
+    min_occupancy: 0.3
+    max_concurrent_kernels: 64          # estimate
+    wave_quantization: 4
+    theoretical_performance:            # stated: the white paper (FP16 and INT8 using XMX)
+      peak_ops_per_sec_by_precision:
+        fp32: 17200000000000.0
+        fp16: 137600000000000.0
+        bf16: 137600000000000.0         # derived: Table 1's XMX BF16 rate equals FP16's
+        int8: 275200000000000.0
+  interconnects: []
+
+performance:
+  fp32_tflops: 17.2                     # stated
+  bf16_tflops: 137.6                    # derived: Table 1's XMX BF16 rate (= FP16) x 512 x 2.1 GHz
+  int8_tops: 275.2                      # stated: the white paper
+
+power:
+  tdp_watts: 225.0                      # stated: 'TBP 225 W'
+  max_power_watts: 225.0                # stated TBP; Intel states no higher limit
+  min_power_watts: 100.0                # estimate: Intel states no minimum
+  default_thermal_profile: 225W
+  thermal_profiles:
+  - name: 225W
+    tdp_watts: 225.0
+    clock_mhz: 2100.0                   # stated: 'up to 2.1 GHz', the peaks' clock
+    cooling_solution_id: active_fan
+
+interfaces:
+  pcie_gen: 4                           # stated
+
+memory:
+  memory_gb: 16.0
+  memory_type: GDDR6
+
+market:
+  target_market: desktop
+  product_family: Intel Arc A-Series
+  model_tier: high
+  is_available: true
+
+confidence: theoretical
+notes: >
+  Stated by Intel (ARK): 32 Xe-cores, 512 vector engines, 512 XMX engines, 2100 MHz graphics clock,
+  262 TOPS INT8, 225 W TBP, 16 GB GDDR6 on 256 bits at 560 GB/s, TSMC N6, PCIe 4.0 x16. Stated in
+  the Xe-HPG white paper for the 32-Xe-core configuration at up to 2.1 GHz: FP32 17.2 TFLOPS, XMX
+  FP16 137.6 and INT8 275.2 TOPS, the per-XVE rates (Table 1), 192 KB L1 per Xe-core and 16 MB L2.
+  ARK's 262 and the white paper's 275.2 TOPS do not reconcile; the white paper's are carried. The
+  memory controllers, threads, fabric, energies and the 100 W minimum are estimates.
+datasheet_url: https://cdrdv2-public.intel.com/758302/introduction-to-the-xe-hpg-architecture-white-paper.pdf
+product_url: https://www.intel.com/content/www/us/en/products/sku/229151/intel-arc-a770-graphics-16gb/specifications.html
+last_updated: '2026-12-21'

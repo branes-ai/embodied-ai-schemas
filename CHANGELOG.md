@@ -12,6 +12,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Session log** `docs/sessions/2026-12-19-instruction-energy-board-glue.md`, for 2026-12-19. It covers the issue triage, #188, #191 (instruction energy, part of #29) and #192 (board glue, #189), the decisions behind them, and what is still open.
 - **Session log** `docs/sessions/2026-12-18-kpu-package-swapc2.md`, for 2026-12-16 to 12-18. It covers the KPU package work (#177, #181 to #184), the observation links (#178, #179), the rename docs (#185) and graphs#417, along with the sourcing decisions and what is still open.
 
+## [0.70.11] - 2026-12-21
+
+### Added
+
+- **Intel Arc A770 (16GB) as a `ComputeProduct` board** (#4, the sixth batch of the legacy GPU migration): `intel_arc_a770_16gb`, one GPU block carrying a `theoretical_performance`, on TSMC N6.
+  - **Stated, from Intel's ARK page:** 32 Xe-cores, 512 vector engines and 512 XMX engines, a 2100 MHz graphics clock, INT8 262 TOPS, 225 W TBP, 16 GB GDDR6 on 256 bits at 560 GB/s, TSMC N6, and PCIe 4.0 x16.
+  - **Stated, from the Xe-HPG architecture white paper**, for its 32-Xe-core configuration at up to 2.1 GHz:
+    - Peaks: FP32 17.2 TFLOPS; FP16 137.6 and INT8 275.2 TOPS on the XMX engines.
+    - Table 1's per-XVE rates (the per-unit rates here).
+    - 192 KB L1 per Xe-core and 16 MB L2.
+  - **Derived:** the BF16 peak and headline (137.6 TFLOPS). Table 1 states XMX BF16 at the FP16 rate. A new catalog-wide test, `tests/test_compute_product_headline_consistency.py`, fails any product whose rates (GPU fabrics, CPU cluster fabrics, KPU tiles: every `ops_per_*_per_clock` table, fields and derived properties) declare BF16 under a zero BF16 headline, since 0.0 reads as "no BF16".
+  - **INT8 disagreement:** ARK's 262 TOPS does not reconcile with the white paper's 275.2 TOPS at 2.1 GHz; it is that figure scaled to 2000 MHz. The white paper's peaks are carried, and a test records the relation.
+  - **Field mapping:** the GPU block's fields are vendor-neutral. An "SM" is an Xe-core, `cuda_cores_per_sm` counts its 128 FP32 lanes, and `tensor_cores_per_sm` its 16 XMX engines.
+  - **Estimated:** the memory controllers, threads, fabric, energies, and the 100 W minimum. Die clocks and die size are unset; Intel states neither.
+  - **Corrected from the legacy entry:** its die size, transistors, 2400 MHz boost, 250 W maximum and 175 W minimum had no source.
+- **Source DB:** Intel's ARK page and the Xe-HPG white paper, and 15 observations, added to `observations/datacenter_gpus.yaml`. Two new count quantities, `compute_units` (SM-equivalents) and `vector_engines`. `tests/test_compute_product_arc_a770.py` holds the board to them.
+
 ## [0.70.10] - 2026-12-21
 
 ### Added

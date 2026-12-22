@@ -3,7 +3,8 @@
 # (tests/test_compute_product_a100_h200.py), V100 SXM2 32GB, T4 and L40
 # (tests/test_compute_product_v100_t4_l40.py), and the GeForce RTX 4090 and 4080
 # (tests/test_compute_product_rtx_4090_4080.py), and the B200
-# (tests/test_compute_product_b200.py). The YAMLs are in compute_products/nvidia/.
+# (tests/test_compute_product_b200.py), and Intel's Arc A770
+# (tests/test_compute_product_arc_a770.py). The YAMLs are in compute_products/{nvidia,intel}/.
 #
 # Product-page quotes are rows of the Product Specifications table (columns H100 SXM | H100 NVL);
 # the SXM column is the one recorded. Hopper In-Depth quotes are rows of its Table 3 (columns
@@ -714,3 +715,61 @@
    as_of: "2026-12", basis: datasheet, source_id: nvidia_hgx_page,
    quote: "| FP64/FP64 Tensor Core | 10 TFLOPS | 296 TFLOPS |",
    notes: "the HGX B200 column, eight GPUs"}
+
+# --- Intel Arc A770 (16GB) ---------------------------------------------------
+# The Xe-HPG white paper's peaks are its 'maximum shipping configuration' (32 Xe-cores at up to
+# 2.1 GHz): the A770. ARK states 262 TOPS INT8, which does not reconcile with the white paper's
+# 275.2 at 2.1 GHz (it is 275.2 x 2000 / 2100); both are recorded.
+- {subject: intel_arc_a770_16gb, category: gpu, quantity: compute_units, value: 32, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_xe_hpg_whitepaper,
+   quote: "While Xe-HPG will ship with a maximum of 32 Xe-cores",
+   notes: "Xe-cores"}
+- {subject: intel_arc_a770_16gb, category: gpu, quantity: vector_engines, value: 512, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_arc_a770,
+   quote: "Vector Engines 512",
+   notes: "Xe Vector Engines"}
+- {subject: intel_arc_a770_16gb, category: gpu, quantity: tensor_cores, value: 512, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_arc_a770,
+   quote: "Matrix Extensions (Intel® XMX) Engines 512",
+   notes: "Intel Xe Matrix Extensions (XMX) engines"}
+- {subject: intel_arc_a770_16gb, category: gpu, quantity: frequency, variant: boost, value: 2100, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_xe_hpg_whitepaper,
+   quote: "These improvements allow Xe-HPG to run up to 2.1 GHz in its most performant configuration.",
+   notes: "2.1 GHz"}
+- {subject: intel_arc_a770_16gb, category: gpu, quantity: frequency, variant: graphics, value: 2100, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_arc_a770,
+   quote: "Graphics Clock 2100 MHz"}
+- {subject: intel_arc_a770_16gb, category: gpu, quantity: fp32_throughput, variant: peak, value: 17.2, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: intel_xe_hpg_whitepaper,
+   quote: "Up to 17.2 TFLOPs of peak single precision (FP32) performance."}
+- {subject: intel_arc_a770_16gb, category: gpu, quantity: tensor_throughput, variant: fp16, value: 137.6, unit: tflops,
+   as_of: "2026-12", basis: datasheet, source_id: intel_xe_hpg_whitepaper,
+   quote: "Up to 137.6 TOPs of peak half precision (FP16) performance using XMX."}
+- {subject: intel_arc_a770_16gb, category: gpu, quantity: ai_throughput, variant: int8, value: 275.2, unit: tops,
+   as_of: "2026-12", basis: datasheet, source_id: intel_xe_hpg_whitepaper,
+   quote: "Up to 275.2 TOPs of peak 8bit integer (INT8) performance using XMX."}
+- {subject: intel_arc_a770_16gb, category: gpu, quantity: ai_throughput, variant: int8_ark, value: 262, unit: tops,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_arc_a770,
+   quote: "GPU Peak TOPS (Int8) 262",
+   notes: "does not reconcile with the white paper's 275.2 at 2.1 GHz"}
+- {subject: intel_arc_a770_16gb, category: gpu, quantity: power, variant: tbp, value: 225, unit: w,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_arc_a770,
+   quote: "TBP 225 W",
+   notes: "total board power"}
+- {subject: intel_arc_a770_16gb, category: gpu, quantity: memory_capacity, value: 16, unit: gb,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_arc_a770,
+   quote: "Memory Size 16 GB"}
+- {subject: intel_arc_a770_16gb, category: gpu, quantity: memory_bus_width, value: 256, unit: bits,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_arc_a770,
+   quote: "Graphics Memory Interface 256 bit"}
+- {subject: intel_arc_a770_16gb, category: gpu, quantity: memory_bandwidth, value: 560, unit: gb_per_s,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_arc_a770,
+   quote: "Graphics Memory Bandwidth 560 GB/s"}
+- {subject: intel_arc_a770_16gb, category: gpu, quantity: cache_capacity, variant: l2, value: 16384, unit: kib,
+   as_of: "2026-12", basis: datasheet, source_id: intel_xe_hpg_whitepaper,
+   quote: "containing 16 XVEs for a total of 512 XVEs, and 16 MB of L2$",
+   notes: "16 MB"}
+- {subject: intel_arc_a770_16gb, category: gpu, quantity: cache_capacity, variant: l1_per_xe_core, value: 192, unit: kib,
+   as_of: "2026-12", basis: datasheet, source_id: intel_xe_hpg_whitepaper,
+   quote: "featuring up to 192 KB of L1 cache or up to 128 KB of SLM",
+   notes: "per Xe-core"}

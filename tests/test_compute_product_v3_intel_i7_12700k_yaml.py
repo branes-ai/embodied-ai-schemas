@@ -107,6 +107,7 @@ def test_catalog_now_includes_one_cpu_sku(all_products):
     carries 2 SKUs."""
     intel_skus = sorted(s for s, cp in all_products.items() if cp.vendor == "intel")
     assert intel_skus == [
+        "intel_arc_a770_16gb",  # #4, a GPU board
         "intel_core_i3_14100",  # #4, Raptor Lake
         "intel_core_i5_14600k",  # #4
         "intel_core_i7_1185gre",  # RFC 0001 S3 (Trident Raptor)
@@ -143,7 +144,7 @@ def test_catalog_has_15_total_products(all_products):
     # S3 also added the Xeon W-11865MRE and Core i7-1185GRE: 13 CPU.
     expected_subset = {
         "kpu": 20,
-        "gpu": 20,  # + 8 data-center and 2 GeForce GPUs (#4)
+        "gpu": 21,  # + 8 data-center, 2 GeForce and the Arc A770 (#4)
         "cpu": 31,
     }  # + Jetson TX2 (S3), AM67A (#189), 16 legacy CPUs (#4), STM32H5F5 (eaw #79)
     for kind, count in expected_subset.items():

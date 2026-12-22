@@ -74,6 +74,8 @@ QUANTITY_UNITS: dict[str, str] = {
     "airflow": "cfm",
     "cuda_cores": "count",
     "tensor_cores": "count",
+    "compute_units": "count",  # SM-equivalents: Intel Xe-cores, AMD CUs
+    "vector_engines": "count",  # Intel XVEs
     "cpu_cores": "count",
     "memory_capacity": "gb",
     "memory_bandwidth": "gb_per_s",
@@ -158,6 +160,8 @@ QUANTITY_BOUNDS: dict[str, tuple[str, float]] = {
     "fp32_throughput": ("gt", 0.0),
     "fp64_throughput": ("gt", 0.0),
     "fp16_throughput": ("gt", 0.0),
+    "compute_units": ("gt", 0.0),
+    "vector_engines": ("gt", 0.0),
     "tensor_throughput": ("gt", 0.0),
 }
 
