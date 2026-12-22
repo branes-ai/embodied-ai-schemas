@@ -14,10 +14,10 @@
 # 1526 MHz (16 x 16384 x 1.526e9 = 400.0e12), an estimate: Qualcomm states no clock.
 #
 # Estimates, which Qualcomm does not publish: the dataflow kind, the energies, the NoC's topology,
-# flit size, hop latency and energy (Qualcomm states three NoCs and their 186 GB/s), and the SRAM
-# bandwidth (the 186 GB/s is carried there too). The brief states '7nm' and no foundry, so the
-# process node is unset. The legacy entry's die size, transistors, clocks, 512-bit bus and x16
-# PCIe had no source or contradict Qualcomm's.
+# flit size, hop latency and energy, and its bisection and the SRAM bandwidth. Qualcomm states three
+# NoCs and their 186 GB/s of data bandwidth, not a bisection figure; the 186 is carried for both.
+# The brief states '7nm' and no foundry, so the process node is unset. The legacy entry's die size,
+# transistors, clocks, 512-bit bus and x16 PCIe had no source or contradict Qualcomm's.
 
 id: qualcomm_cloud_ai_100
 name: Qualcomm Cloud AI 100
@@ -49,7 +49,7 @@ dies:
       energy_scaling:
         fp16: 2.0                       # estimate: an FP16 op at twice an INT8 op's energy
     memory:
-      on_chip_bandwidth_gbps: 186.0     # stated for the NoCs; the SRAM's own is not published
+      on_chip_bandwidth_gbps: 186.0     # estimate: the NoCs' stated figure; no SRAM figure
       sram_kib_per_unit: 9216           # stated: '9MB Each AI Core' (8 MB VTCM + 1 MB L2)
       shared_sram_kib: 0                # 144 MB is the 16 cores' 9 MB
       shared_sram_layout: partitioned
@@ -62,7 +62,7 @@ dies:
       coherence_protocol: none
     noc:
       topology: crossbar                # estimate: Qualcomm states three NoCs, not their shape
-      bisection_bandwidth_gbps: 186.0   # stated: '186 GB/s of data bandwidth'
+      bisection_bandwidth_gbps: 186.0   # estimate: the NoCs' stated '186 GB/s of data bandwidth'
       unit_count: 16
       flit_size_bytes: 32               # estimate
       hop_latency_ns: 2.0               # estimate

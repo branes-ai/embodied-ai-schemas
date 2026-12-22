@@ -6,8 +6,10 @@
 2. The tensor unit's MACs per core per clock (FMA = 2 ops) x 16 cores give the SoC's 400+ INT8 and
    200+ FP16 TOPS at one clock, 1526 MHz (an estimate), and the Pro card's 375 TOPS INT8 at its
    profile's 1430 MHz. The card's 125 TFLOPS FP16 does not reconcile at that clock; a test records
-   that it is the FP16 rate at 954 MHz.
+   that it would need 954 MHz, an inferred clock (Qualcomm states none).
 """
+
+from pathlib import Path
 
 import pytest
 
@@ -87,7 +89,11 @@ def test_dram_and_fabric_match_the_source(products, db):
     block = _block(products)
     assert block.memory.external_dram_size_gb == _obs(db, PRO, "memory_capacity")
     assert block.memory.external_dram_bandwidth_gbps == _obs(db, SOC, "memory_bandwidth")
+    # Qualcomm's 186 GB/s is the NoCs' data bandwidth, not a bisection figure: the NoC's bisection
+    # and the SRAM bandwidth carry it as estimates (test_noc_bandwidths_are_labeled_estimates)
     assert block.noc.bisection_bandwidth_gbps == _obs(db, SOC, "fabric_bandwidth")
+    assert block.memory.on_chip_bandwidth_gbps == _obs(db, SOC, "fabric_bandwidth")
+    assert block.noc.confidence.value == "theoretical"
     pro = products[PRO]
     assert pro.memory.memory_gb == _obs(db, PRO, "memory_capacity")
     # 4 x 64-bit LPDDR4X; the SoC section's 136 GB/s and the SKU table's 137 are one figure rounded
@@ -113,8 +119,9 @@ def test_pro_int8_peak_at_its_profile_clock(products, db):
 
 
 def test_pro_fp16_peak_is_at_a_lower_clock(products, db):
-    """The card's 125 TFLOPS FP16 is not its INT8 clock's FP16 peak (187.5): it is the FP16 rate at
-    954 MHz. Both stated peaks are carried."""
+    """The card's 125 TFLOPS FP16 is not its INT8 clock's FP16 peak (187.5) at the modeled rate: it
+    would need 954 MHz, a clock inferred from that rate, not a stated one. Both peaks are carried.
+    """
     mhz = products[PRO].power.default_profile.clock_mhz
     stated = _obs(db, PRO, "tensor_throughput", "fp16") * T
     assert _peak(products, "fp16", mhz) == pytest.approx(187.5 * T, rel=0.001)
@@ -137,3 +144,16 @@ def test_pro_power_and_host_link(products, db):
     assert pro.power.tdp_watts == pro.power.max_power_watts == _obs(db, PRO, "power", "tdp")
     assert pro.interfaces.pcie_lanes == _obs(db, PRO, "pcie_lanes")
     assert pro.interfaces.pcie_gen == 4
+
+
+def test_noc_bandwidths_are_labeled_estimates():
+    """The 186 GB/s is stated as the NoCs' data bandwidth; the fields that carry it, the NoC's
+    bisection and the SRAM bandwidth, are marked as estimates in the YAML, not as stated."""
+    yaml_path = (
+        Path(__file__).parents[1]
+        / "src/embodied_schemas/data/compute_products/qualcomm/qualcomm_cloud_ai_100.yaml"
+    )
+    lines = yaml_path.read_text().splitlines()
+    for field in ("bisection_bandwidth_gbps:", "on_chip_bandwidth_gbps:"):
+        (line,) = [ln for ln in lines if ln.strip().startswith(field)]
+        assert "# estimate" in line, line

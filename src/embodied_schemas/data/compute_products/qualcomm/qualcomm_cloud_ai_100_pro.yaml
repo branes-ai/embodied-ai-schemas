@@ -8,8 +8,9 @@
 #
 # The card's INT8 and FP16 peaks are at different clocks. 375 TOPS INT8 is the 16 cores' tensor
 # rate (16384 ops per clock) at 1430 MHz, the clock of the profile below (an estimate: Qualcomm
-# states none). 125 TFLOPS FP16 is the FP16 rate (8192) at 954 MHz: at 1430 MHz it would be 187.5.
-# Both stated peaks are carried.
+# states none). At the modeled FP16 rate (8192) the stated 125 TFLOPS FP16 does not reconcile at
+# 1430 MHz (187.5); it would need 954 MHz, an inferred clock, not a stated one. Both stated
+# peaks are carried.
 #
 # The legacy entry's x16 PCIe, 273 GB/s, 400 / 200 peaks, 1000 / 1400 MHz clocks, 10 W idle,
 # 180 mm length and $2500 had no source or contradict Qualcomm's (x8, 137 GB/s, 375 / 125).
@@ -65,9 +66,10 @@ confidence: theoretical
 notes: >
   Stated by Qualcomm (Cloud AI SDK architecture page, the AI 100 Pro column): one SoC, 16 AI cores,
   32 GB at 137 GB/s, 144 MB of on-chip SRAM, 125 TFLOPS FP16, 375 TOPS INT8, PCIe Gen4 x8, 75 W
-  TDP, PCIe HHHL. The INT8 and FP16 peaks imply different clocks (1430 and 954 MHz); the profile's
-  1430 MHz, the 20 W minimum and the cooling are estimates. The AI 100 Standard (14 cores, 16 GB)
-  is the same SoC and is not migrated: the legacy entry is the 32 GB card.
+  TDP, PCIe HHHL. At the modeled rates the INT8 and FP16 peaks imply different clocks (1430 and an
+  inferred 954 MHz); the profile's 1430 MHz, the 20 W minimum and the cooling are estimates. The AI
+  100 Standard (14 cores, 16 GB) is the same SoC and is not migrated: the legacy entry is the 32 GB
+  card.
 datasheet_url: https://qualcomm.github.io/cloud-ai-sdk-pages/latest/Getting-Started/Architecture/
 product_url: https://www.qualcomm.com/products/technology/processors/cloud-artificial-intelligence/cloud-ai-100
 last_updated: '2026-12-21'
