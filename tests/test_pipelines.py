@@ -373,6 +373,47 @@ def test_a_whole_placement_puts_every_stage_there():
         _isr_cpu(placement=PipelinePlacement.DEVICE)
 
 
+def _isr_device(fallback):
+    """The ISR CPU stages on the device, but for the stages in fallback."""
+    stages = [
+        s.model_copy(
+            update={"placement": StagePlacement.CPU if s.key in fallback else StagePlacement.DEVICE}
+        )
+        for s in _isr_cpu().stages
+    ]
+    return stages
+
+
+def test_a_device_placement_keeps_a_cpu_only_stage_on_the_cpu_when_it_says_so():
+    r = _isr_cpu(
+        stages=_isr_device({"track"}),
+        placement=PipelinePlacement.DEVICE,
+        cpu_fallback=["track"],
+    )
+    assert r.cpu_fallback == ["track"]
+    with pytest.raises(ValidationError, match="placement device puts every stage there; track"):
+        _isr_cpu(stages=_isr_device({"track"}), placement=PipelinePlacement.DEVICE)
+
+
+def test_cpu_fallback_names_cpu_stages_of_a_device_placement():
+    with pytest.raises(ValidationError, match="cpu_fallback is for a device placement only"):
+        _isr_cpu(cpu_fallback=["track"])
+    with pytest.raises(ValidationError, match="cpu_fallback names map, not a stage here"):
+        _isr_cpu(
+            stages=_isr_device(set()), placement=PipelinePlacement.DEVICE, cpu_fallback=["map"]
+        )
+    with pytest.raises(ValidationError, match="cpu_fallback stages are on the CPU; track is not"):
+        _isr_cpu(
+            stages=_isr_device(set()), placement=PipelinePlacement.DEVICE, cpu_fallback=["track"]
+        )
+    with pytest.raises(ValidationError, match="duplicate stage keys track"):
+        _isr_cpu(
+            stages=_isr_device({"track"}),
+            placement=PipelinePlacement.DEVICE,
+            cpu_fallback=["track", "track"],
+        )
+
+
 def test_a_stage_is_listed_once():
     with pytest.raises(ValidationError, match="duplicate stage keys vio"):
         _isr_cpu(not_measured=["vio", "detect", "map", "control"])

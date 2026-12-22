@@ -22,7 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - Its note says what the stage stands for. SmolVLM's vision tower is SigLIP-based, a vision-language encoder rather than a detector, so the stage measures the cost of a detection-class backbone, with no detection head.
     - embodied-ai-workloads shows the synthetic ViT-S/16-size encoder beside it as a baseline, and ViT-B/16 size as a scaling experiment.
   - **Mapping and loop closure:** `workload: posegraph` at `{poses: 5000}`, one Gauss-Newton step, at 1 Hz.
-  - **Tests:** `tests/test_pipelines.py` checks the six measured stages, the detection rate within its range, and the new budgets. A definition with a planned stage still refuses a result for it.
+- **`PipelineResult.cpu_fallback`**, for a device placement. It lists the stages kept on the CPU because their workload has no device run on the machine. The pose graph is one: it runs on the CPU only. Without the list, a device placement still puts every stage on a device. The list must name stages of the result that are on the CPU, and it is refused for any other placement.
+  - **Tests:** `tests/test_pipelines.py` checks the six measured stages, the detection rate within its range, and the new budgets. A definition with a planned stage still refuses a result for it, and the `cpu_fallback` rules are covered.
 
 ## [0.71.0] - 2026-12-21
 
