@@ -121,6 +121,10 @@ class UtilizationSource(str, Enum):
     """macOS powermetrics: the GPU's active residency, sampled, device-wide."""
     COUNTERS = "counters"
     """The device's own busy counters, read by the workload."""
+    GPU_TIMESTAMPS = "gpu_timestamps"
+    """The GPU's timestamps before and after each of the workload's own dispatches, summed
+    (MTL5's Vulkan profile, for one): busy_s is the time the GPU spent in them, and
+    `busy_by_kernel` splits it by kernel."""
     ESTIMATE = "estimate"
     """A model's estimate, not a measurement."""
 
@@ -291,6 +295,13 @@ class UtilizationMetrics(BaseModel):
         "but stored as read",
     )
     source: UtilizationSource = Field(..., description="Where the busy time was read from")
+    busy_by_kernel: dict[str, float] | None = Field(
+        default=None,
+        description="The busy time split by the kernel that ran (a shader, or a library "
+        "routine such as sgemm), in unit-seconds over the window. The parts sum to at most "
+        "busy_s, and to busy_s itself (to a relative 1e-6) for gpu_timestamps, which times "
+        "only these kernels",
+    )
 
     # Every measurement is finite: an infinite busy time would make the quotient
     # infinite too, and pass the check below against any utilization.
@@ -322,6 +333,25 @@ class UtilizationMetrics(BaseModel):
                 "utilization %r is not busy_s / (window_s * server_units) = %r"
                 % (self.utilization, quotient)
             )
+        if self.busy_by_kernel is not None:
+            for kernel, busy in self.busy_by_kernel.items():
+                if not kernel:
+                    raise ValueError("busy_by_kernel: a kernel needs a name")
+                if busy < 0:
+                    raise ValueError("busy_by_kernel[%r] is negative: %r" % (kernel, busy))
+            total = math.fsum(self.busy_by_kernel.values())
+            if total > self.busy_s * (1 + 1e-6):
+                raise ValueError(
+                    "busy_by_kernel sums to %r, more than busy_s %r" % (total, self.busy_s)
+                )
+            if (
+                self.source is UtilizationSource.GPU_TIMESTAMPS
+                and abs(total - self.busy_s) > 1e-6 * self.busy_s
+            ):
+                raise ValueError(
+                    "gpu_timestamps times only its kernels: busy_by_kernel sums to %r, not busy_s %r"
+                    % (total, self.busy_s)
+                )
         return self
 
 
