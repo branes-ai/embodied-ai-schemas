@@ -12,6 +12,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Session log** `docs/sessions/2026-12-19-instruction-energy-board-glue.md`, for 2026-12-19. It covers the issue triage, #188, #191 (instruction energy, part of #29) and #192 (board glue, #189), the decisions behind them, and what is still open.
 - **Session log** `docs/sessions/2026-12-18-kpu-package-swapc2.md`, for 2026-12-16 to 12-18. It covers the KPU package work (#177, #181 to #184), the observation links (#178, #179), the rename docs (#185) and graphs#417, along with the sourcing decisions and what is still open.
 
+## [0.70.13] - 2026-12-21
+
+### Added
+
+- **Intel Xeon w9-3595X as a `ComputeProduct` chip** (#4, the sixth batch of the legacy CPU migration): `intel_xeon_w9_3595x`, 60 Sapphire Rapids P-cores on Intel 7, from Intel ARK. It carries a CPU block only, with two fabrics: AVX-512 and AMX.
+  - **Stated, from ARK:** 60 P-cores and 120 threads, base 2 GHz, max turbo 4.8 GHz, 112.5 MB of cache, 385 W base and 462 W maximum turbo power, 8 DDR5-4800 channels up to 4 TB, 112 PCIe 5.0 lanes, FCLGA4677, AVX-512 with 2 FMA units, and AMX.
+  - **Rates:** FMA = 2 ops, so AVX-512 FP32 is 2 units x 16 lanes x 2 = 64 ops per core per clock. AMX carries BF16 (2048) and INT8 (4096) only.
+  - **Peak:** 60 cores x the faster fabric's rate x 4.8 GHz: 18.4 TFLOPS FP32, 590 TFLOPS BF16 and 1180 TOPS INT8. ARK states no all-core turbo, so this is an upper bound.
+  - **Estimated:** the AVX-512 subsets (BF16, FP16, VNNI), the AMX rate, the L1 and L2 sizes, the memory bandwidth (derived from the bus; ARK states none), the fabric, the energies and the 30 W minimum. The die is modeled as one: ARK states no tile count.
+  - **Corrected from the legacy entry:** its 56 cores, 112 threads, 105 MB, 350 W, 420 W and 4.7 GHz contradict ARK, and its ARK link is a different SKU page (232780, "105M Cache").
+- **Source DB:** the w9-3595X's ARK page and 13 observations in `observations/desktop_cpus.yaml`. A new quantity, `cpu_threads`. `tests/test_compute_product_intel_xeon_w9_3595x.py` holds the chip to them.
+
 ## [0.70.12] - 2026-12-21
 
 ### Added

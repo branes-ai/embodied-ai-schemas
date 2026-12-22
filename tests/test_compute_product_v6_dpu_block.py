@@ -516,8 +516,8 @@ def test_v6_does_not_break_existing_catalog():
         counts["gpu"] == 21
     )  # 9 Orin / Thor (S3e), Jetson TX2 (S3), 11 GPUs (#4)
     assert (
-        counts["cpu"] == 31
-    )  # + 4 S3 chips, AM67A (#189), 16 legacy migrations (#4), STM32H5F5 (eaw #79)
+        counts["cpu"] == 32
+    )  # + 4 S3 chips, AM67A (#189), 17 legacy migrations (#4), STM32H5F5 (eaw #79)
     assert counts["npu"] == 5  # + Hailo-8L (S3, 0.45.0), Cloud AI 100 (#4)
     assert counts["cgra"] == 1
     # dpu_count was 0 at the v6 schema PR baseline; the Vitis AI B4096

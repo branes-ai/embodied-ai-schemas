@@ -1,0 +1,146 @@
+# Intel Xeon w9-3595X: 60 Sapphire Rapids P-cores, from Intel ARK.
+#
+# Migrated from data/cpus/intel/xeon_w9_3595x_lga4677.yaml (#4), from Intel ARK
+# (data/sources/observations/desktop_cpus.yaml). The legacy entry's 56 cores, 105 MB, 350 W
+# and 4.7 GHz contradict ARK (60, 112.5 MB, 385 W, 4.8 GHz) and are not carried.
+#
+# ARK states the cores, threads, clocks, L3, power, memory, PCIe lanes, the ISA extensions
+# (AVX-512, AMX) and "# of AVX-512 FMA Units 2". It states no L1 or L2, no all-core turbo, no
+# AVX-512 subsets (BF16, FP16, VNNI) and no AMX rate: those are estimates, from the same
+# Sapphire Rapids core as intel_xeon_platinum_8490h. The peak takes all 60 cores at the max
+# turbo, ARK's only turbo figure, so it is an upper bound.
+#
+# Ops per clock count an FMA as 2 ops (owner's decision, 2026-12-19).
+
+id: intel_xeon_w9_3595x
+name: Intel Xeon w9-3595X
+vendor: intel
+kind: chip
+packaging:
+  kind: monolithic                    # estimate: modeled as one die; ARK states no tile count
+  num_dies: 1
+  package_type: fclga4677             # stated: 'Sockets Supported FCLGA4677'
+
+lifecycle: production
+
+dies:
+- die_id: xeon_w9_3595x_die
+  die_role: compute
+  process_node_id: intel_7            # stated: 'Lithography Intel 7'
+  clocks:
+    base_clock_mhz: 2000.0            # stated: 'Processor Base Frequency 2 GHz'
+    boost_clock_mhz: 4800.0           # stated: 'Max Turbo Frequency 4.8 GHz'
+  blocks:
+  - kind: cpu
+    total_effective_cores: 60         # stated: 60 P-cores, no E-cores
+    simd_width_lanes: 16              # AVX-512 = 16 FP32 lanes
+    multi_precision_alu:
+    - fp64
+    - fp32
+    - fp16
+    - bf16
+    - int8
+    core_clusters:
+    - cluster_kind: homogeneous       # stated: '# of Performance-cores 60', no E-cores
+      num_cores: 60
+      smt_threads: 2                  # stated: 'Total Threads 120'
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx512_bf16    # stated: AVX-512 (the BF16, FP16, VNNI subsets are estimates)
+        circuit_class: hp_logic
+        ops_per_core_per_clock:       # stated: 2 AVX-512 FMA units; FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 32                    # 2 units x 8 lanes x 2
+          fp32: 64                    # 2 units x 16 lanes x 2
+          fp16: 128                   # estimate: AVX512-FP16, 2 units x 32 lanes x 2
+          bf16: 128                   # estimate: VDPBF16PS, 2 BF16 pairs per FP32 lane
+          int8: 256                   # estimate: VNNI, 4 MACs per FP32 lane
+        energy_per_flop_fp32_pj: 1.5  # estimate: as intel_xeon_platinum_8490h
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          fp16: 0.55
+          bf16: 0.55
+          int8: 0.30
+      - isa_extension: amx_bf16       # stated: AMX
+        circuit_class: hp_logic
+        ops_per_core_per_clock:       # estimate: 1024 BF16 and 2048 INT8 MACs per core, FMA = 2 ops
+          bf16: 2048
+          int8: 4096
+        energy_per_flop_fp32_pj: 0.75 # estimate: as intel_xeon_platinum_8490h
+        energy_scaling:
+          bf16: 1.0
+          int8: 0.30
+      l1_kib_per_core: 48             # estimate: ARK states no L1
+      l2_layout: private_per_core
+      l2_kib_per_core: 2048           # estimate: ARK states no L2
+      l2_kib_shared: 0
+    memory:
+      memory_type: ddr5               # stated: 'Memory Types DDR5-4800(MT/s)'
+      memory_size_gb: 4096.0          # stated: 'Max Memory Size (dependent on memory type) 4 TB'
+      memory_bus_bits: 512            # derived: 8 channels x 64 bits
+      memory_bandwidth_gbps: 307.2    # derived: 512 bit x 4800 MT/s (ARK states no bandwidth)
+      memory_controllers: 8           # stated: 'Max # of Memory Channels 8'
+      l3_present: true
+      l3_total_kib: 115200            # stated: 'Cache 112.5 MB'
+      coherence_protocol: snoopy_mesi # estimate
+    noc:
+      topology: mesh_2d               # estimate: as intel_xeon_platinum_8490h
+      bisection_bandwidth_gbps: 2400.0 # estimate
+      unit_count: 60                  # estimate: one mesh stop per core
+      mesh_rows: 6
+      mesh_cols: 10
+      flit_size_bytes: 32
+      hop_latency_ns: 3.0
+      pj_per_flit_per_hop: 8.0
+    simd_efficiency_by_op_kind:
+      elementwise: 0.85
+      matrix: 0.85
+      default: 0.65
+    min_occupancy: 0.5
+    max_concurrent_threads: 120       # stated: 'Total Threads 120'
+    wave_quantization: 1
+    theoretical_performance:          # derived: 60 x the faster fabric's ops x 4.8e9
+      peak_ops_per_sec_by_precision:
+        fp64: 9216000000000.0
+        fp32: 18432000000000.0
+        fp16: 36864000000000.0
+        bf16: 589824000000000.0
+        int8: 1179648000000000.0
+  interconnects: []
+
+interfaces:
+  pcie_lanes: 112                     # stated: 'Max # of PCI Express Lanes 112'
+  pcie_gen: 5                         # stated: 'PCI Express Revision 5.0'
+
+performance:
+  fp32_tflops: 18.432                 # derived: the CPU block's peak (AVX-512)
+  bf16_tflops: 589.824                # derived: the CPU block's peak (AMX)
+  int8_tops: 1179.648                 # derived: the CPU block's peak (AMX)
+
+power:
+  tdp_watts: 385.0                    # stated: 'Processor Base Power 385 W'
+  max_power_watts: 462.0              # stated: 'Maximum Turbo Power 462 W'
+  min_power_watts: 30.0               # estimate: ARK states no minimum
+  default_thermal_profile: 385W-base
+  thermal_profiles:
+  - name: 385W-base
+    tdp_watts: 385.0
+    clock_mhz: 2000.0                 # stated: base frequency
+    cooling_solution_id: datacenter_air
+
+market:
+  target_market: desktop              # ARK: 'Vertical Segment Workstation'
+  product_family: Xeon W
+  model_tier: enthusiast
+  is_available: true
+
+confidence: theoretical
+notes: >
+  Stated on Intel ARK: 60 P-cores, 120 threads, base 2 GHz, max turbo 4.8 GHz, 112.5 MB cache,
+  385 W base and 462 W maximum turbo power, launched Q3'24; Intel 7 (Sapphire Rapids), 8
+  DDR5-4800 channels up to 4 TB, 112 PCIe 5.0 lanes, 1S, FCLGA4677; AVX-512 with 2 FMA units,
+  and AMX. The AVX-512 subsets, the AMX rate, the L1 and L2 sizes, the memory bandwidth (ARK
+  states none), the fabric, the energies and the minimum power are estimates. The peak is at the
+  4.8 GHz max turbo on all 60 cores, an upper bound: ARK states no all-core turbo.
+datasheet_url: https://www.intel.com/content/www/us/en/products/sku/240482/intel-xeon-w93595x-processor-112-5m-cache-2-00-ghz/specifications.html
+last_updated: '2026-12-21'

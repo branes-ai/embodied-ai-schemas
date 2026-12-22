@@ -77,6 +77,7 @@ QUANTITY_UNITS: dict[str, str] = {
     "compute_units": "count",  # SM-equivalents: Intel Xe-cores, AMD CUs
     "vector_engines": "count",  # Intel XVEs
     "cpu_cores": "count",
+    "cpu_threads": "count",
     "memory_capacity": "gb",
     "memory_bandwidth": "gb_per_s",
     "memory_bus_width": "bits",
@@ -150,6 +151,7 @@ QUANTITY_BOUNDS: dict[str, tuple[str, float]] = {
     "memory_controllers": ("gt", 0.0),
     "sram_capacity": ("gt", 0.0),
     "pcie_lanes": ("gt", 0.0),
+    "cpu_threads": ("gt", 0.0),
     "fabric_bandwidth": ("gt", 0.0),
     "memory_capacity": ("gt", 0.0),
     "memory_bandwidth": ("gt", 0.0),

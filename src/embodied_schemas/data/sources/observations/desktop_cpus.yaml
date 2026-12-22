@@ -1,7 +1,8 @@
 # Intel CPUs migrated from the legacy CPU catalog (#4), from Intel ARK: Core i3-14100, i5-14600K,
 # i7-14700K and i9-14900K (Raptor Lake), held by tests/test_compute_product_raptor_lake.py; and
 # Core Ultra 9 285K, Core Ultra 7 268V and Xeon 6766E, held by
-# tests/test_compute_product_intel_ultra_xeon6.py. Each quote joins ARK's row label and value.
+# tests/test_compute_product_intel_ultra_xeon6.py; and Xeon w9-3595X (Sapphire Rapids), held by
+# tests/test_compute_product_intel_xeon_w9_3595x.py. Each quote joins ARK's row label and value.
 
 - {subject: intel_core_i3_14100, category: cpu, quantity: cpu_cores, value: 4, unit: count,
    as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i3_14100,
@@ -303,3 +304,42 @@
 - {subject: intel_xeon_6766e, category: cpu, quantity: memory_controllers, value: 8, unit: count,
    as_of: "2026-12", basis: datasheet, source_id: intel_ark_xeon_6766e,
    quote: "Max # of Memory Channels 8"}
+- {subject: intel_xeon_w9_3595x, category: cpu, quantity: cpu_cores, value: 60, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_xeon_w9_3595x,
+   quote: "Total Cores 60"}
+- {subject: intel_xeon_w9_3595x, category: cpu, quantity: cpu_cores, variant: performance, value: 60, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_xeon_w9_3595x,
+   quote: "# of Performance-cores 60"}
+- {subject: intel_xeon_w9_3595x, category: cpu, quantity: cpu_threads, value: 120, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_xeon_w9_3595x,
+   quote: "Total Threads 120"}
+- {subject: intel_xeon_w9_3595x, category: cpu, quantity: frequency, variant: base, value: 2000, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_xeon_w9_3595x,
+   quote: "Processor Base Frequency 2 GHz"}
+- {subject: intel_xeon_w9_3595x, category: cpu, quantity: frequency, variant: max_turbo, value: 4800, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_xeon_w9_3595x,
+   quote: "Max Turbo Frequency 4.8 GHz"}
+- {subject: intel_xeon_w9_3595x, category: cpu, quantity: cache_capacity, variant: l3, value: 115200, unit: kib,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_xeon_w9_3595x,
+   quote: "Cache 112.5 MB Intel® Smart Cache"}
+- {subject: intel_xeon_w9_3595x, category: cpu, quantity: power, variant: base, value: 385, unit: w,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_xeon_w9_3595x,
+   quote: "Processor Base Power 385 W"}
+- {subject: intel_xeon_w9_3595x, category: cpu, quantity: power, variant: max_turbo, value: 462, unit: w,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_xeon_w9_3595x,
+   quote: "Maximum Turbo Power 462 W"}
+- {subject: intel_xeon_w9_3595x, category: cpu, quantity: memory_capacity, variant: max, value: 4096, unit: gb,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_xeon_w9_3595x,
+   quote: "Max Memory Size (dependent on memory type) 4 TB"}
+- {subject: intel_xeon_w9_3595x, category: cpu, quantity: memory_data_rate, variant: max, value: 4800, unit: mt_per_s,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_xeon_w9_3595x,
+   quote: "Maximum Memory Speed 4800 MT/s"}
+- {subject: intel_xeon_w9_3595x, category: cpu, quantity: memory_controllers, value: 8, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_xeon_w9_3595x,
+   quote: "Max # of Memory Channels 8"}
+- {subject: intel_xeon_w9_3595x, category: cpu, quantity: pcie_lanes, value: 112, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_xeon_w9_3595x,
+   quote: "Max # of PCI Express Lanes 112"}
+- {subject: intel_xeon_w9_3595x, category: cpu, quantity: mac_units, variant: avx512_fma, value: 2, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_xeon_w9_3595x,
+   quote: "# of AVX-512 FMA Units 2"}
