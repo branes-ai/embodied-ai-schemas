@@ -95,21 +95,25 @@ def test_the_isr_measured_stages_match_embodied_ai_workloads(isr):
         "imu": (200, "eskf", {"landmarks": 32}),
         "vio": (20, "msckf", {"features": 100, "window": 10}),
         "track": (20, "mtt", {"targets": 32}),
+        "detect": (30, "encoder", {"model": "smolvlm-256m-mmproj"}),
+        "map": (1, "posegraph", {"poses": 5000}),
         "control": (100, "mpc", {"horizon": 20}),
     }
 
 
-def test_the_isr_planned_stages_have_rates_and_no_workload(isr):
-    planned = {s.key: s for s in isr.stages if s.coverage == StageCoverage.PLANNED}
-    assert set(planned) == {"detect", "map"}
-    assert planned["detect"].rate_hz is None and planned["detect"].rate_range_hz == (10, 30)
-    assert planned["map"].rate_hz == 1
-    assert all(s.workload is None for s in planned.values())
+def test_the_isr_stages_are_all_measured(isr):
+    """Detection and mapping are measured since embodied-ai-workloads#98."""
+    assert [s.key for s in isr.stages if s.coverage != StageCoverage.MEASURED] == []
+
+
+def test_detection_is_measured_at_its_target_within_its_range(isr):
+    detect = isr.stage("detect")
+    assert detect.rate_hz == 30 and detect.rate_range_hz == (10, 30)
 
 
 def test_a_stage_deadline_is_its_period(isr):
     assert isr.stage("imu").deadline_ms == pytest.approx(5.0)
-    assert isr.stage("detect").deadline_ms is None
+    assert isr.stage("detect").deadline_ms == pytest.approx(1000 / 30)
     with pytest.raises(KeyError):
         isr.stage("lidar")
 
@@ -132,7 +136,8 @@ def test_the_isr_stages_share_the_machine(isr):
 def test_a_stage_budget_is_its_share_of_the_period(isr):
     assert isr.stage("imu").budget_ms == pytest.approx(0.25)  # 5% of 5 ms
     assert isr.stage("control").budget_ms == pytest.approx(1.0)  # 10% of 10 ms
-    assert isr.stage("detect").budget_ms is None  # a rate range has no single period
+    assert isr.stage("detect").budget_ms == pytest.approx(10.0)  # 30% of 33.3 ms
+    assert isr.stage("map").budget_ms == pytest.approx(50.0)  # 5% of 1000 ms
     assert PipelineStage(key="x", name="X", rate_hz=10, coverage="planned").budget_ms is None
 
 
@@ -395,7 +400,7 @@ def test_check_against_names_each_disagreement(isr):
         _stage("imu", 100, "eskf", {"landmarks": 32}, 0.05, 0.08),  # wrong rate
         _stage("vio", 20, "msckf", {"features": 50, "window": 10}, 1.0, 1.5),  # wrong size
         _stage("track", 20, "jpdaf", {"targets": 32}, 0.3, 0.4),  # wrong workload
-        _stage("map", 1, "posegraph", {"poses": 100}, 5.0, 6.0),  # planned stage
+        _stage("map", 1, "posegraph", {"poses": 100}, 5.0, 6.0),  # wrong size
         _stage("lidar", 10, "icp", {}, 5.0, 6.0),  # unknown stage
     ]
     r = _isr_cpu(stages=stages, not_measured=["sonar"], pipeline_id="scout")
@@ -405,7 +410,7 @@ def test_check_against_names_each_disagreement(isr):
         "'imu' at 100.0 Hz, defined at 200.0 Hz",
         "'vio' at parameters",
         "'track' measured by 'jpdaf', not 'mtt'",
-        "'map' is planned in the definition",
+        "'map' at parameters",
         "'lidar' is not in pipeline",
         "not_measured stage 'sonar'",
         "stages detect, control are neither",
@@ -413,6 +418,33 @@ def test_check_against_names_each_disagreement(isr):
     assert len(errors) == len(want)
     for e, w in zip(errors, want):
         assert w in e
+
+
+def test_check_against_refuses_a_stage_the_definition_has_not_measured(isr):
+    """Every ISR stage is measured now, so a definition with a planned stage stands in."""
+    planned = isr.model_copy(
+        update={
+            "stages": [
+                (
+                    s
+                    if s.key != "map"
+                    else s.model_copy(
+                        update={
+                            "coverage": StageCoverage.PLANNED,
+                            "workload": None,
+                            "parameters": None,
+                        }
+                    )
+                )
+                for s in isr.stages
+            ]
+        }
+    )
+    r = _isr_cpu(
+        stages=[_stage("map", 1, "posegraph", {"poses": 5000}, 5.0, 6.0)],
+        not_measured=["imu", "vio", "detect", "track", "control"],
+    )
+    assert r.check_against(planned) == ["stage 'map' is planned in the definition"]
 
 
 # Serialization
