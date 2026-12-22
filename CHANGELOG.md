@@ -12,6 +12,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Session log** `docs/sessions/2026-12-19-instruction-energy-board-glue.md`, for 2026-12-19. It covers the issue triage, #188, #191 (instruction energy, part of #29) and #192 (board glue, #189), the decisions behind them, and what is still open.
 - **Session log** `docs/sessions/2026-12-18-kpu-package-swapc2.md`, for 2026-12-16 to 12-18. It covers the KPU package work (#177, #181 to #184), the observation links (#178, #179), the rename docs (#185) and graphs#417, along with the sourcing decisions and what is still open.
 
+## [0.73.0] - 2026-12-22
+
+### Changed
+
+- **A KPU may have no DRAM: `memory_controllers: 0`** (for branes-ai/embodied-ai-soc-generator#206, a test chip with no pins, PHY or memory-controller IP for DRAM, whose host fills its L3). `KPUMemorySubsystem`:
+  - `memory_controllers` is `ge=0` (was `gt=0`), and still required;
+  - `memory_type` is optional (`None`), and `memory_size_gb`, `memory_bus_bits` and `memory_bandwidth_gbps` default to 0 (`ge=0`);
+  - a new validator ties them together: with 0 controllers, `memory_type` is absent and the three figures are 0; with one or more, `memory_type` is required and the three are positive, as before.
+  - Every KPU in the catalog has DRAM, so none changes. A reader that assumed `memory_type` is always set, or the figures always positive, should handle a KPU without DRAM. The CPU, GPU and I/O blocks keep `memory_controllers > 0`.
+  - Tests: `tests/test_kpu_no_dram.py`.
+
 ## [0.72.0] - 2026-12-22
 
 ### Changed

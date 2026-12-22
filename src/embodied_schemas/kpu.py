@@ -604,13 +604,29 @@ class KPUNoCSpec(BaseModel):
 
 
 class KPUMemorySubsystem(BaseModel):
-    """KPU memory hierarchy: per-PE L1, per-tile L2, distributed L3, off-chip DRAM."""
+    """KPU memory hierarchy: per-PE L1, per-tile L2, distributed L3, off-chip DRAM.
 
-    memory_type: MemoryType = Field(..., description="DRAM technology")
-    memory_size_gb: float = Field(..., gt=0, description="Off-chip DRAM capacity")
-    memory_bus_bits: int = Field(..., gt=0, description="DRAM bus width in bits")
-    memory_bandwidth_gbps: float = Field(..., gt=0, description="Peak DRAM bandwidth")
-    memory_controllers: int = Field(..., gt=0, description="Number of memory controllers")
+    A KPU may have no DRAM: ``memory_controllers: 0``, for a die with no pins, PHY or
+    memory-controller IP for one (a test chip whose host fills its L3). Then it has no DRAM
+    type, size, bus or bandwidth: ``memory_type`` is absent and the other three are 0. With
+    one controller or more, all four are required, and the three figures are positive.
+    """
+
+    memory_type: MemoryType | None = Field(
+        None, description="DRAM technology; absent for a KPU with no memory controller"
+    )
+    memory_size_gb: float = Field(
+        0, ge=0, description="Off-chip DRAM capacity; 0 with no memory controller"
+    )
+    memory_bus_bits: int = Field(
+        0, ge=0, description="DRAM bus width in bits; 0 with no memory controller"
+    )
+    memory_bandwidth_gbps: float = Field(
+        0, ge=0, description="Peak DRAM bandwidth; 0 with no memory controller"
+    )
+    memory_controllers: int = Field(
+        ..., ge=0, description="Number of memory controllers; 0 for a KPU with no DRAM"
+    )
     # The KPU hierarchy is a streaming pipeline, not a cache hierarchy.
     # Each level has a distinct job, and the level a figure belongs to
     # decides what it is multiplied by -- which is how l1 came to be
@@ -647,6 +663,36 @@ class KPUMemorySubsystem(BaseModel):
     )
 
     model_config = {"extra": "forbid"}
+
+    @model_validator(mode="after")
+    def _check_dram(self) -> "KPUMemorySubsystem":
+        dram = {
+            "memory_size_gb": self.memory_size_gb,
+            "memory_bus_bits": self.memory_bus_bits,
+            "memory_bandwidth_gbps": self.memory_bandwidth_gbps,
+        }
+        if self.memory_controllers == 0:
+            if self.memory_type is not None:
+                raise ValueError(
+                    f"memory_type {self.memory_type.value!r} with no memory controller: "
+                    "a KPU with memory_controllers 0 has no DRAM"
+                )
+            nonzero = sorted(k for k, v in dram.items() if v != 0)
+            if nonzero:
+                raise ValueError(
+                    f"{', '.join(nonzero)} with no memory controller: a KPU with "
+                    "memory_controllers 0 has no DRAM, so they are 0"
+                )
+            return self
+        if self.memory_type is None:
+            raise ValueError(f"{self.memory_controllers} memory controllers and no memory_type")
+        zero = sorted(k for k, v in dram.items() if v <= 0)
+        if zero:
+            raise ValueError(
+                f"{', '.join(zero)} must be positive with {self.memory_controllers} "
+                "memory controllers"
+            )
+        return self
 
 
 # ---------------------------------------------------------------------------
