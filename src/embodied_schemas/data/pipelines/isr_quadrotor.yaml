@@ -36,11 +36,20 @@ stages:
     size: MSCKF, a window of 10 poses (75 states), 100 features
   - key: detect
     name: Detection
+    rate_hz: 30
     rate_range_hz: [10, 30]
     share: 0.3
-    coverage: planned
-    size: synapse's ViT encoder block
-    note: embodied-ai-workloads phase 2 (#5), on the GPUs in phase 4 (#7)
+    coverage: measured
+    workload: encoder
+    parameters: {model: smolvlm-256m-mmproj}
+    size: SmolVLM-256M's image encoder, 12 blocks of d_model 768 over 1024 patches, f32
+    note: >-
+      Measured at the 30 Hz target; detection runs at 10-30 Hz, and embodied-ai-workloads
+      shows the stage across that range too. SmolVLM's vision tower is SigLIP-based: a
+      vision-language encoder, not a detection model, so the stage is the cost of a
+      detection-class backbone, without a detection head. The synthetic ViT-S/16-size
+      encoder (d_model 384, seq 197) is shown beside it as the baseline, and ViT-B/16 size
+      (d_model 768) as the scaling experiment (embodied-ai-workloads#98).
   - key: track
     name: Multi-target tracking
     rate_hz: 20
@@ -53,9 +62,10 @@ stages:
     name: Mapping and loop closure
     rate_hz: 1
     share: 0.05
-    coverage: planned
-    size: a pose-graph Gauss-Newton step
-    note: embodied-ai-workloads phase 5 (#8)
+    coverage: measured
+    workload: posegraph
+    parameters: {poses: 5000}
+    size: a pose-graph Gauss-Newton step, 5000 poses
   - key: control
     name: Control
     rate_hz: 100
@@ -66,4 +76,5 @@ stages:
     size: MPC step, 12 states and 4 inputs, horizon 20, condensed QP or Riccati recursion
 references:
   - https://github.com/branes-ai/embodied-ai-workloads/issues/47
-last_updated: "2026-12-18"
+  - https://github.com/branes-ai/embodied-ai-workloads/issues/98
+last_updated: "2026-12-22"

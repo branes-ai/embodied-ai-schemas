@@ -12,6 +12,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Session log** `docs/sessions/2026-12-19-instruction-energy-board-glue.md`, for 2026-12-19. It covers the issue triage, #188, #191 (instruction energy, part of #29) and #192 (board glue, #189), the decisions behind them, and what is still open.
 - **Session log** `docs/sessions/2026-12-18-kpu-package-swapc2.md`, for 2026-12-16 to 12-18. It covers the KPU package work (#177, #181 to #184), the observation links (#178, #179), the rename docs (#185) and graphs#417, along with the sourcing decisions and what is still open.
 
+## [0.72.0] - 2026-12-22
+
+### Changed
+
+- **The ISR pipeline's detection and mapping stages are measured** (`isr_quadrotor`, for branes-ai/embodied-ai-workloads#98), so all six stages are now measured:
+  - **Detection:** `workload: encoder` at `{model: smolvlm-256m-mmproj}`, SmolVLM-256M's image encoder (12 blocks of d_model 768 over 1024 patches, f32).
+    - It is measured at a 30 Hz target (`rate_hz: 30`), and keeps its `rate_range_hz` of 10-30 Hz. So the stage now has a deadline (33.3 ms) and a budget (30%, 10 ms).
+    - Its note says what the stage stands for. SmolVLM's vision tower is SigLIP-based, a vision-language encoder rather than a detector, so the stage measures the cost of a detection-class backbone, with no detection head.
+    - embodied-ai-workloads shows the synthetic ViT-S/16-size encoder beside it as a baseline, and ViT-B/16 size as a scaling experiment.
+  - **Mapping and loop closure:** `workload: posegraph` at `{poses: 5000}`, one Gauss-Newton step, at 1 Hz.
+- **`PipelineResult.cpu_fallback`**, for a device placement. It lists the stages kept on the CPU because their workload has no device run on the machine. The pose graph is one: it runs on the CPU only. Without the list, a device placement still puts every stage on a device. The list must name stages of the result that are on the CPU, and it is refused for any other placement.
+  - **Tests:** `tests/test_pipelines.py` checks the six measured stages, the detection rate within its range, and the new budgets. A definition with a planned stage still refuses a result for it, and the `cpu_fallback` rules are covered.
 ## [0.71.1] - 2026-12-21
 
 ### Added

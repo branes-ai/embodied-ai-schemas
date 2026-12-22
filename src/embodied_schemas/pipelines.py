@@ -57,7 +57,7 @@ class PipelinePlacement(str, Enum):
     """How a pipeline result places its stages."""
 
     CPU = "cpu"  # every stage on the CPU
-    DEVICE = "device"  # every stage on a device backend
+    DEVICE = "device"  # every stage on a device backend, but those in cpu_fallback
     BEST_PER_STAGE = "best_per_stage"  # each stage where it does best, by picked_by
     MIXED = "mixed"  # any other assignment, as a concurrent run was configured
 
@@ -339,6 +339,12 @@ class PipelineResult(BaseModel):
         description="The keys of the pipeline's stages with no result here, which add "
         "nothing to the totals",
     )
+    cpu_fallback: list[str] = Field(
+        default_factory=list,
+        description="For a device placement: the keys of the stages on the CPU because "
+        "their workload has no device run on the machine (a CPU-only workload), so the "
+        "placement still covers every stage. Empty for any other placement",
+    )
     measured_power: PowerMetrics | None = Field(
         default=None, description="The whole pipeline's power, read during a concurrent run"
     )
@@ -368,13 +374,32 @@ class PipelineResult(BaseModel):
                 raise ValueError("picked_by is for composed results only")
             if self.placement == PipelinePlacement.BEST_PER_STAGE:
                 raise ValueError("a concurrent run's placement is cpu, device or mixed")
+        if self.cpu_fallback and self.placement != PipelinePlacement.DEVICE:
+            raise ValueError("cpu_fallback is for a device placement only")
+        _unique_keys(self.cpu_fallback, f"pipeline result {self.id!r} cpu_fallback")
+        unknown = [k for k in self.cpu_fallback if k not in keys]
+        if unknown:
+            raise ValueError(f"cpu_fallback names {', '.join(unknown)}, not a stage here")
         for whole in (StagePlacement.CPU, StagePlacement.DEVICE):
             if self.placement.value == whole.value:
-                off = [s.key for s in self.stages if s.placement != whole]
+                off = [
+                    s.key
+                    for s in self.stages
+                    if s.placement != whole and s.key not in self.cpu_fallback
+                ]
                 if off:
                     raise ValueError(
                         f"placement {whole.value} puts every stage there; {', '.join(off)} "
                         "is elsewhere"
+                    )
+                astray = [
+                    s.key
+                    for s in self.stages
+                    if s.key in self.cpu_fallback and s.placement != StagePlacement.CPU
+                ]
+                if astray:
+                    raise ValueError(
+                        f"cpu_fallback stages are on the CPU; {', '.join(astray)} is not"
                     )
         return self
 
