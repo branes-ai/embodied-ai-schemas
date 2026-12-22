@@ -1,6 +1,7 @@
-# Phone and laptop SoCs migrated from the legacy CPU catalog (#4): Qualcomm Snapdragon 8 Gen 3
-# and Snapdragon X Elite X1E-84-100. The chip YAMLs (compute_products/qualcomm/) are held to
-# these figures by tests/test_compute_product_snapdragon_cpus.py.
+# Phone and laptop SoCs migrated from the legacy CPU catalog (#4): Qualcomm Snapdragon 8 Gen 3,
+# Snapdragon X Elite X1E-84-100, Apple M4 Pro and M4 Max. The chip YAMLs (compute_products/qualcomm/,
+# compute_products/apple/) are held to these figures by tests/test_compute_product_snapdragon_cpus.py
+# and tests/test_compute_product_apple_m4.py.
 #
 # The X Elite row quotes are one row of the product brief's SKU comparison table; `notes` names
 # the column.
@@ -70,3 +71,41 @@
 - {subject: qualcomm_snapdragon_x_elite_x1e_84_100, category: cpu, quantity: memory_bus_width,
    variant: per_channel, value: 16, unit: bits, as_of: "2026-12", basis: datasheet,
    source_id: qualcomm_snapdragon_x_elite_brief, quote: "Bit Width: 16-bit"}
+
+# --- Apple M4 Pro and M4 Max ---------------------------------------------------
+# Apple's announcement states the top bins' core counts, memory capacity and bandwidth, and no
+# clock, cache or power. Held by tests/test_compute_product_apple_m4.py.
+- {subject: apple_m4_pro, category: cpu, quantity: cpu_cores, variant: performance,
+   value: 10, unit: count, as_of: "2024-10", basis: datasheet,
+   source_id: apple_newsroom_2024_m4_pro_max,
+   quote: "M4 Pro features an up to 14-core CPU consisting of up to 10 performance cores and four efficiency cores."}
+- {subject: apple_m4_pro, category: cpu, quantity: cpu_cores, variant: efficiency,
+   value: 4, unit: count, as_of: "2024-10", basis: datasheet,
+   source_id: apple_newsroom_2024_m4_pro_max,
+   quote: "M4 Pro features an up to 14-core CPU consisting of up to 10 performance cores and four efficiency cores."}
+- {subject: apple_m4_pro, category: cpu, quantity: memory_capacity, variant: max,
+   value: 64, unit: gb, as_of: "2024-10", basis: datasheet,
+   source_id: apple_newsroom_2024_m4_pro_max,
+   quote: "M4 Pro supports up to 64GB of fast unified memory and 273GB/s of memory bandwidth"}
+- {subject: apple_m4_pro, category: cpu, quantity: memory_bandwidth, variant: max,
+   value: 273, unit: gb_per_s, as_of: "2024-10", basis: datasheet,
+   source_id: apple_newsroom_2024_m4_pro_max,
+   quote: "M4 Pro supports up to 64GB of fast unified memory and 273GB/s of memory bandwidth"}
+- {subject: apple_m4_max, category: cpu, quantity: cpu_cores, variant: performance,
+   value: 12, unit: count, as_of: "2024-10", basis: datasheet,
+   source_id: apple_newsroom_2024_m4_pro_max,
+   quote: "It has an up to 16-core CPU, with up to 12 performance cores and four efficiency cores.",
+   notes: "the sentence after 'M4 Max is the ultimate choice for data scientists'"}
+- {subject: apple_m4_max, category: cpu, quantity: cpu_cores, variant: efficiency,
+   value: 4, unit: count, as_of: "2024-10", basis: datasheet,
+   source_id: apple_newsroom_2024_m4_pro_max,
+   quote: "It has an up to 16-core CPU, with up to 12 performance cores and four efficiency cores.",
+   notes: "the sentence after 'M4 Max is the ultimate choice for data scientists'"}
+- {subject: apple_m4_max, category: cpu, quantity: memory_capacity, variant: max,
+   value: 128, unit: gb, as_of: "2024-10", basis: datasheet,
+   source_id: apple_newsroom_2024_m4_pro_max,
+   quote: "M4 Max supports up to 128GB of fast unified memory and up to 546GB/s of memory bandwidth"}
+- {subject: apple_m4_max, category: cpu, quantity: memory_bandwidth, variant: max,
+   value: 546, unit: gb_per_s, as_of: "2024-10", basis: datasheet,
+   source_id: apple_newsroom_2024_m4_pro_max,
+   quote: "M4 Max supports up to 128GB of fast unified memory and up to 546GB/s of memory bandwidth"}
