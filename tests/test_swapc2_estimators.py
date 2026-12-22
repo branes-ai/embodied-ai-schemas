@@ -619,6 +619,21 @@ class TestPackages:
         with pytest.raises(ValueError, match="whole x16 channels"):
             est.pin_budget(product)
 
+    def test_a_kpu_with_no_dram_is_not_package_estimated(self):
+        """A KPU with no memory controller has no DRAM bus to size its balls from: it is
+        left out of the package estimate rather than failing the run (CodeRabbit on #215)."""
+        product = _PRODUCTS["kpu_t64_32x32_lp5x4_16nm_tsmc_ffp"].model_copy(deep=True)
+        assert est.package_eligible(product)
+        for block in product.dies[0].blocks:
+            mem = getattr(block, "memory", None)
+            if mem is not None and getattr(mem, "memory_bus_bits", None):
+                mem.memory_controllers = 0
+                mem.memory_type = None
+                mem.memory_size_gb = mem.memory_bus_bits = mem.memory_bandwidth_gbps = 0
+        assert not est.package_eligible(product)
+        with pytest.raises(ValueError, match="no block states a memory bus width"):
+            est.pin_budget(product)
+
     def test_a100_ratios(self):
         per_stack, ratio = est._a100_ratios(est.source_db())
         assert per_stack.value == pytest.approx((1600 - 826) / 6, abs=0.01)

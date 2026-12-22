@@ -1169,12 +1169,24 @@ SIZE_PATH = ["swapc2", "size", "dimensions_mm"]
 MASS_PATH = ["swapc2", "weight", "mass_g"]
 
 
+def _has_memory_bus(product: ComputeProduct) -> bool:
+    """Some block of the product's first die states a DRAM bus (``_kpu_memory`` finds one)."""
+    return any(
+        getattr(getattr(block, "memory", None), "memory_bus_bits", None)
+        for block in product.dies[0].blocks
+    )
+
+
 def package_eligible(product: ComputeProduct) -> bool:
+    """A sized package family, one die of a stated size, and a DRAM bus: the pin budget
+    and the package size are sized from it, so a KPU with no DRAM (``memory_controllers:
+    0``) is not estimated."""
     return (
         product.packaging is not None
         and product.packaging.package_type in PACKAGE_FAMILIES
         and len(product.dies) == 1
         and product.dies[0].die_size_mm2 is not None
+        and _has_memory_bus(product)
     )
 
 
