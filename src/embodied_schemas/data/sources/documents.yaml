@@ -712,6 +712,18 @@
   kind: product_page
   url: https://www.intel.com/content/www/us/en/products/sku/240365/intel-xeon-6766e-processor-108m-cache-1-90-ghz/specifications.html
   accessed: "2026-12-19"
+- id: intel_ark_xeon_w9_3595x
+  title: Intel Xeon w9-3595X processor product specifications
+  publisher: Intel Corporation
+  kind: product_page
+  url: https://www.intel.com/content/www/us/en/products/sku/240482/intel-xeon-w93595x-processor-112-5m-cache-2-00-ghz/specifications.html
+  accessed: "2026-12-21"
+- id: intel_amx_solution_brief
+  title: Accelerate Artificial Intelligence (AI) Workloads with Intel Advanced Matrix Extensions (Intel AMX), solution brief
+  publisher: Intel Corporation
+  kind: datasheet
+  url: https://www.intel.com/content/dam/www/central-libraries/us/en/documents/2022-12/accelerate-ai-with-amx-sb.pdf
+  accessed: "2026-12-22"
 - id: intel_ark_core_i7_1185gre
   title: Intel Core i7-1185GRE Processor (12M Cache, up to 4.40 GHz), product specifications
   publisher: Intel Corporation
