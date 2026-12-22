@@ -3,7 +3,8 @@
 1. The stated figures equal their Intel ARK observations
    (``data/sources/observations/desktop_cpus.yaml``).
 2. Ops per clock count an FMA as 2 ops (owner's decision, 2026-12-19); the AVX-512 rate follows
-   from ARK's 2 FMA units.
+   from ARK's 2 FMA units. The AMX and AVX-512 rates equal Intel's AMX solution brief, which
+   counts the same way (its 64 FP32 ops per cycle are 2 units x 16 lanes x 2).
 3. The peak is 60 cores x the faster fabric's rate x the max turbo, ARK's only turbo figure.
 """
 
@@ -37,11 +38,14 @@ def cpu(chip):
     return chip.dies[0].blocks[0]
 
 
-def _obs(db, quantity: str, variant: str | None = None) -> float:
+CORE = "intel_sapphire_rapids_core"  # the AMX brief's per-core rates
+
+
+def _obs(db, quantity: str, variant: str | None = None, subject: str = W9) -> float:
     (obs,) = [
         o
         for o in db.observations.values()
-        if o.subject == W9 and o.quantity == quantity and o.variant == variant
+        if o.subject == subject and o.quantity == quantity and o.variant == variant
     ]
     return obs.value
 
@@ -94,16 +98,19 @@ def test_avx512_rate_follows_from_ark_fma_units(cpu, db):
     """FP32 = units x 16 lanes x 2 ops: 64, not the legacy catalog's FMA-as-1 figure of 32."""
     rates = _fabric(cpu, CPUISAExtension.AVX512_BF16)
     assert rates["fp32"] == _obs(db, "mac_units", "avx512_fma") * 16 * 2 == 64
+    assert rates["fp32"] == _obs(db, "ops_per_clock", "avx512_fp32", CORE)
+    assert rates["int8"] == _obs(db, "ops_per_clock", "avx512_vnni_int8", CORE)
     assert rates["fp64"] == rates["fp32"] // 2
     assert rates["fp16"] == rates["bf16"] == rates["fp32"] * 2
-    assert rates["int8"] == rates["fp32"] * 4
 
 
-def test_amx_carries_bf16_and_int8_only(cpu):
-    """Sapphire Rapids AMX has BF16 and INT8 tiles; AMX-FP16 came later, with Granite Rapids."""
+def test_amx_rates_match_intel_amx_brief(cpu, db):
+    """Intel states operations, already counting an FMA as 2: 1024 BF16 and 2048 INT8 per cycle.
+    Doubling them again (2048 / 4096) is the error this pins."""
     rates = _fabric(cpu, CPUISAExtension.AMX_BF16)
-    assert set(rates) == {"bf16", "int8"}
-    assert rates["int8"] == 2 * rates["bf16"] == 4096
+    assert set(rates) == {"bf16", "int8"}  # AMX-FP16 came later, with Granite Rapids
+    assert rates["bf16"] == _obs(db, "ops_per_clock", "amx_bf16", CORE) == 1024
+    assert rates["int8"] == _obs(db, "ops_per_clock", "amx_int8", CORE) == 2048
 
 
 def test_peak_is_the_faster_fabric_at_max_turbo(chip, cpu, db):

@@ -343,3 +343,17 @@
 - {subject: intel_xeon_w9_3595x, category: cpu, quantity: mac_units, variant: avx512_fma, value: 2, unit: count,
    as_of: "2026-12", basis: datasheet, source_id: intel_ark_xeon_w9_3595x,
    quote: "# of AVX-512 FMA Units 2"}
+# The Sapphire Rapids core's per-core, per-cycle rates (4th Gen Xeon Scalable), from Intel's AMX
+# solution brief: its footnote 7 counts them per cycle per core.
+- {subject: intel_sapphire_rapids_core, category: cpu, quantity: ops_per_clock, variant: amx_int8, value: 2048, unit: count,
+   as_of: "2022-12", basis: datasheet, source_id: intel_amx_solution_brief,
+   quote: "Intel AMX can perform 2,048 INT8 operations per cycle"}
+- {subject: intel_sapphire_rapids_core, category: cpu, quantity: ops_per_clock, variant: avx512_vnni_int8, value: 256, unit: count,
+   as_of: "2022-12", basis: datasheet, source_id: intel_amx_solution_brief,
+   quote: "rather than 256 INT8 operations per cycle"}
+- {subject: intel_sapphire_rapids_core, category: cpu, quantity: ops_per_clock, variant: amx_bf16, value: 1024, unit: count,
+   as_of: "2022-12", basis: datasheet, source_id: intel_amx_solution_brief,
+   quote: "They can also perform 1,024 BF16 operations per cycle"}
+- {subject: intel_sapphire_rapids_core, category: cpu, quantity: ops_per_clock, variant: avx512_fp32, value: 64, unit: count,
+   as_of: "2022-12", basis: datasheet, source_id: intel_amx_solution_brief,
+   quote: "as compared to 64 FP32 operations per cycle"}

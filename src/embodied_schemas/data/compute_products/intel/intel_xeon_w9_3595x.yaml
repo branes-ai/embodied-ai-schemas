@@ -6,9 +6,9 @@
 #
 # ARK states the cores, threads, clocks, L3, power, memory, PCIe lanes, the ISA extensions
 # (AVX-512, AMX) and "# of AVX-512 FMA Units 2". It states no L1 or L2, no all-core turbo, no
-# AVX-512 subsets (BF16, FP16, VNNI) and no AMX rate: those are estimates, from the same
-# Sapphire Rapids core as intel_xeon_platinum_8490h. The peak takes all 60 cores at the max
-# turbo, ARK's only turbo figure, so it is an upper bound.
+# AVX-512 subsets (BF16, FP16, VNNI) and no AMX rate. The AMX rates and the AVX-512 FP32 and VNNI
+# rates are from Intel's AMX solution brief (the Sapphire Rapids core); the rest are estimates.
+# The peak takes all 60 cores at the max turbo, ARK's only turbo figure, so it is an upper bound.
 #
 # Ops per clock count an FMA as 2 ops (owner's decision, 2026-12-19).
 
@@ -48,12 +48,13 @@ dies:
       compute_fabrics:
       - isa_extension: avx512_bf16    # stated: AVX-512 (the BF16, FP16, VNNI subsets are estimates)
         circuit_class: hp_logic
-        ops_per_core_per_clock:       # stated: 2 AVX-512 FMA units; FMA = 2 ops (owner's decision, 2026-12-19)
+        # stated: 2 AVX-512 FMA units; FMA = 2 ops (owner's decision, 2026-12-19)
+        ops_per_core_per_clock:
           fp64: 32                    # 2 units x 8 lanes x 2
           fp32: 64                    # 2 units x 16 lanes x 2
           fp16: 128                   # estimate: AVX512-FP16, 2 units x 32 lanes x 2
           bf16: 128                   # estimate: VDPBF16PS, 2 BF16 pairs per FP32 lane
-          int8: 256                   # estimate: VNNI, 4 MACs per FP32 lane
+          int8: 256                   # stated: AMX brief, 256 INT8 ops per cycle (VNNI)
         energy_per_flop_fp32_pj: 1.5  # estimate: as intel_xeon_platinum_8490h
         energy_scaling:
           fp64: 2.0
@@ -63,9 +64,9 @@ dies:
           int8: 0.30
       - isa_extension: amx_bf16       # stated: AMX
         circuit_class: hp_logic
-        ops_per_core_per_clock:       # estimate: 1024 BF16 and 2048 INT8 MACs per core, FMA = 2 ops
-          bf16: 2048
-          int8: 4096
+        ops_per_core_per_clock:       # stated: Intel's AMX brief, per core per cycle (FMA = 2 ops)
+          bf16: 1024
+          int8: 2048
         energy_per_flop_fp32_pj: 0.75 # estimate: as intel_xeon_platinum_8490h
         energy_scaling:
           bf16: 1.0
@@ -104,8 +105,8 @@ dies:
         fp64: 9216000000000.0
         fp32: 18432000000000.0
         fp16: 36864000000000.0
-        bf16: 589824000000000.0
-        int8: 1179648000000000.0
+        bf16: 294912000000000.0
+        int8: 589824000000000.0
   interconnects: []
 
 interfaces:
@@ -114,8 +115,8 @@ interfaces:
 
 performance:
   fp32_tflops: 18.432                 # derived: the CPU block's peak (AVX-512)
-  bf16_tflops: 589.824                # derived: the CPU block's peak (AMX)
-  int8_tops: 1179.648                 # derived: the CPU block's peak (AMX)
+  bf16_tflops: 294.912                # derived: the CPU block's peak (AMX)
+  int8_tops: 589.824                  # derived: the CPU block's peak (AMX)
 
 power:
   tdp_watts: 385.0                    # stated: 'Processor Base Power 385 W'
@@ -139,8 +140,10 @@ notes: >
   Stated on Intel ARK: 60 P-cores, 120 threads, base 2 GHz, max turbo 4.8 GHz, 112.5 MB cache,
   385 W base and 462 W maximum turbo power, launched Q3'24; Intel 7 (Sapphire Rapids), 8
   DDR5-4800 channels up to 4 TB, 112 PCIe 5.0 lanes, 1S, FCLGA4677; AVX-512 with 2 FMA units,
-  and AMX. The AVX-512 subsets, the AMX rate, the L1 and L2 sizes, the memory bandwidth (ARK
-  states none), the fabric, the energies and the minimum power are estimates. The peak is at the
-  4.8 GHz max turbo on all 60 cores, an upper bound: ARK states no all-core turbo.
+  and AMX. Intel's AMX brief states the core's AMX rates (1024 BF16, 2048 INT8 ops per cycle) and
+  its AVX-512 rates (64 FP32, 256 INT8). The BF16 and FP16 AVX-512 rates, the L1 and L2 sizes,
+  the memory bandwidth (ARK states none), the fabric, the energies and the minimum power are
+  estimates. The peak is at the 4.8 GHz max turbo on all 60 cores, an upper bound: ARK states no
+  all-core turbo.
 datasheet_url: https://www.intel.com/content/www/us/en/products/sku/240482/intel-xeon-w93595x-processor-112-5m-cache-2-00-ghz/specifications.html
-last_updated: '2026-12-21'
+last_updated: '2026-12-22'
