@@ -21,7 +21,7 @@ DRAM = {
 }
 
 
-def test_no_memory_controller_and_no_dram_is_valid():
+def test_no_memory_controller_and_no_dram_is_valid() -> None:
     m = KPUMemorySubsystem(memory_controllers=0, l3_kib_per_tile=64)
     assert m.memory_controllers == 0
     assert m.memory_type is None
@@ -29,13 +29,13 @@ def test_no_memory_controller_and_no_dram_is_valid():
     assert m.l3_kib_per_tile == 64
 
 
-def test_no_dram_round_trips_through_its_dump():
+def test_no_dram_round_trips_through_its_dump() -> None:
     m = KPUMemorySubsystem(memory_controllers=0, l3_kib_per_tile=64, l2_kib_per_tile=16)
     assert KPUMemorySubsystem.model_validate(m.model_dump()) == m
     assert KPUMemorySubsystem.model_validate_json(m.model_dump_json()) == m
 
 
-def test_zero_figures_stated_explicitly_are_valid():
+def test_zero_figures_stated_explicitly_are_valid() -> None:
     m = KPUMemorySubsystem(
         memory_controllers=0,
         memory_size_gb=0,
@@ -46,33 +46,33 @@ def test_zero_figures_stated_explicitly_are_valid():
     assert m.memory_type is None
 
 
-def test_no_memory_controller_with_a_dram_type_is_refused():
+def test_no_memory_controller_with_a_dram_type_is_refused() -> None:
     with pytest.raises(ValidationError, match="memory_type 'lpddr5' with no memory controller"):
         KPUMemorySubsystem(memory_controllers=0, memory_type=MemoryType.LPDDR5, l3_kib_per_tile=64)
 
 
 @pytest.mark.parametrize("field", ["memory_size_gb", "memory_bus_bits", "memory_bandwidth_gbps"])
-def test_no_memory_controller_with_a_dram_figure_is_refused(field):
+def test_no_memory_controller_with_a_dram_figure_is_refused(field: str) -> None:
     with pytest.raises(ValidationError, match=f"{field} with no memory controller"):
         KPUMemorySubsystem(memory_controllers=0, l3_kib_per_tile=64, **{field: 1})
 
 
-def test_a_negative_controller_count_is_refused():
+def test_a_negative_controller_count_is_refused() -> None:
     with pytest.raises(ValidationError, match="greater than or equal to 0"):
         KPUMemorySubsystem(memory_controllers=-1, l3_kib_per_tile=64)
 
 
-def test_memory_controllers_is_still_required():
+def test_memory_controllers_is_still_required() -> None:
     with pytest.raises(ValidationError, match="memory_controllers"):
         KPUMemorySubsystem(l3_kib_per_tile=64, **DRAM)
 
 
-def test_a_controller_with_its_dram_is_valid_as_before():
+def test_a_controller_with_its_dram_is_valid_as_before() -> None:
     m = KPUMemorySubsystem(memory_controllers=2, l3_kib_per_tile=64, **DRAM)
     assert m.memory_type is MemoryType.LPDDR5
 
 
-def test_a_controller_without_a_dram_type_is_refused():
+def test_a_controller_without_a_dram_type_is_refused() -> None:
     d = {k: v for k, v in DRAM.items() if k != "memory_type"}
     with pytest.raises(ValidationError, match="2 memory controllers and no memory_type"):
         KPUMemorySubsystem(memory_controllers=2, l3_kib_per_tile=64, **d)
@@ -80,7 +80,9 @@ def test_a_controller_without_a_dram_type_is_refused():
 
 @pytest.mark.parametrize("field", ["memory_size_gb", "memory_bus_bits", "memory_bandwidth_gbps"])
 @pytest.mark.parametrize("value", [0, None])
-def test_a_controller_with_a_zero_or_missing_dram_figure_is_refused(field, value):
+def test_a_controller_with_a_zero_or_missing_dram_figure_is_refused(
+    field: str, value: int | None
+) -> None:
     d = dict(DRAM)
     if value is None:
         del d[field]
@@ -90,7 +92,7 @@ def test_a_controller_with_a_zero_or_missing_dram_figure_is_refused(field, value
         KPUMemorySubsystem(memory_controllers=1, l3_kib_per_tile=64, **d)
 
 
-def test_the_catalog_still_loads():
+def test_the_catalog_still_loads() -> None:
     # Every KPU in the catalog has DRAM: the relaxed fields must not change one of them.
     from embodied_schemas import load_compute_products
 
