@@ -339,7 +339,11 @@ class UtilizationMetrics(BaseModel):
                     raise ValueError("busy_by_kernel: a kernel needs a name")
                 if busy < 0:
                     raise ValueError("busy_by_kernel[%r] is negative: %r" % (kernel, busy))
-            total = math.fsum(self.busy_by_kernel.values())
+            try:
+                total = math.fsum(self.busy_by_kernel.values())
+            except OverflowError:
+                # Finite parts can still sum past the float range (1e308 twice).
+                raise ValueError("busy_by_kernel's parts sum past the float range") from None
             if total > self.busy_s * (1 + 1e-6):
                 raise ValueError(
                     "busy_by_kernel sums to %r, more than busy_s %r" % (total, self.busy_s)

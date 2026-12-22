@@ -365,6 +365,7 @@ def test_a_split_from_another_source_may_cover_part_of_the_busy_time():
         ({"": 6.0}, "needs a name"),
         ({"sgemm": float("nan")}, "finite"),
         ({"sgemm": float("inf")}, "finite"),
+        ({"sgemm": 1e308, "srownorm": 1e308}, "past the float range"),
     ],
 )
 def test_busy_by_kernel_rejects_impossible_parts(split, message):
