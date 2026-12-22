@@ -1,0 +1,156 @@
+# Apple M4 Pro: 10 performance and 4 efficiency cores (the top bin).
+#
+# Migrated from data/cpus/apple/m4_pro_bga.yaml (#4), from Apple's announcement
+# (data/sources/observations/mobile_socs.yaml). CPU block only (D1): Apple states no GPU or Neural
+# Engine peak for this chip. Apple states the core counts, the unified memory capacity and
+# bandwidth and 'second-generation 3-nanometer technology'; it states no clock, cache, memory type,
+# bus width, foundry or power. Those are estimates, as for Graviton4: the clocks (the legacy
+# entry's 4.5 GHz performance and 2.8 GHz efficiency maxima), so the peak is an estimate too.
+#
+# Ops per clock count an FMA as 2 ops (owner's decision, 2026-12-19).
+
+id: apple_m4_pro
+name: Apple M4 Pro
+vendor: apple
+kind: chip
+packaging:
+  kind: monolithic                    # estimate: modeled as one die
+  num_dies: 1
+
+lifecycle: production
+
+dies:
+- die_id: m4_pro_die
+  die_role: compute
+  # process_node_id unset: Apple states 'second-generation 3-nanometer technology' and names no
+  # foundry; the catalog has no TSMC N3 node yet.
+  # clocks unset: Apple states no clock. The peak below takes the legacy entry's 4.5 GHz
+  # (performance) and 2.8 GHz (efficiency) maxima, both estimates.
+  blocks:
+  - kind: cpu
+    total_effective_cores: 12         # efficiency cores weighed at 0.6
+    simd_width_lanes: 4               # NEON 128-bit = 4 FP32 lanes
+    multi_precision_alu:
+    - fp64
+    - fp32
+    - fp16
+    - int8
+    core_clusters:
+    - cluster_kind: performance       # P cluster 1 of 2 (stated: up to 10 performance cores)
+      num_cores: 5
+      smt_threads: 1
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: neon
+        circuit_class: hp_logic
+        ops_per_core_per_clock:       # estimate: 4 x 128-bit NEON FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 16
+          fp32: 32
+          fp16: 64
+          int8: 128                   # SDOT: 4 pipes x 4 lanes x 4 MACs x 2
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          fp16: 0.55
+          int8: 0.30
+      l1_kib_per_core: 128            # estimate: Apple states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 16384            # estimate: Apple states no L2
+    - cluster_kind: performance       # P cluster 2 of 2 (stated: up to 10 performance cores)
+      num_cores: 5
+      smt_threads: 1
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: neon
+        circuit_class: hp_logic
+        ops_per_core_per_clock:       # estimate: 4 x 128-bit NEON FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 16
+          fp32: 32
+          fp16: 64
+          int8: 128                   # SDOT: 4 pipes x 4 lanes x 4 MACs x 2
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          fp16: 0.55
+          int8: 0.30
+      l1_kib_per_core: 128            # estimate: Apple states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 16384            # estimate: Apple states no L2
+    - cluster_kind: efficient         # stated: four efficiency cores
+      num_cores: 4
+      smt_threads: 1
+      aggregate_weight: 0.6
+      compute_fabrics:
+      - isa_extension: neon
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit NEON FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          fp16: 32
+          int8: 64
+        energy_per_flop_fp32_pj: 0.4  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          fp16: 0.55
+          int8: 0.30
+      l1_kib_per_core: 64             # estimate: Apple states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 4096             # estimate: Apple states no L2
+    memory:
+      memory_type: lpddr5x            # estimate: Apple states 'unified memory' and no type
+      memory_size_gb: 64.0           # stated: 'up to 64GB of fast unified memory'
+      memory_bus_bits: 256            # estimate: 273 GB/s at 8533 MT/s; Apple states no width
+      memory_bandwidth_gbps: 273.0   # stated: '273GB/s of memory bandwidth'
+      memory_controllers: 4           # estimate: 64-bit controllers
+      l3_present: true
+      l3_total_kib: 24576             # estimate: the system-level cache; Apple states none
+      coherence_protocol: snoopy_mesi # estimate
+    noc:
+      topology: ring                  # estimate
+      bisection_bandwidth_gbps: 546.0 # estimate
+      unit_count: 3                   # estimate: one stop per core cluster
+      flit_size_bytes: 32
+      hop_latency_ns: 1.5
+      pj_per_flit_per_hop: 5.0
+    simd_efficiency_by_op_kind:
+      elementwise: 0.85
+      matrix: 0.70
+      default: 0.60
+    min_occupancy: 0.5
+    max_concurrent_threads: 14        # estimate: one thread per core
+    wave_quantization: 1
+    theoretical_performance:          # estimate: 10 x ops x 4.5e9 + 4 x ops x 2.8e9 (the clocks are estimates)
+      peak_ops_per_sec_by_precision:
+        fp64: 809600000000.0
+        fp32: 1619200000000.0
+        fp16: 3238400000000.0
+        int8: 6476800000000.0
+  interconnects: []
+
+performance:
+  fp32_tflops: 1.6192                 # estimate: the CPU block's peak (the GPU is not modeled)
+  bf16_tflops: 0.0                    # no BF16 modeled
+  int8_tops: 6.4768                   # estimate: the CPU block's peak (the Neural Engine is not modeled)
+
+market:
+  launch_date: '2024-10-30'
+  target_market: mobile
+  product_family: Apple M4
+  model_tier: high
+  is_available: true
+
+confidence: theoretical
+notes: >
+  Stated in Apple's announcement (2024-10-30): 'M4 Pro features an up to 14-core CPU consisting of up to 10 performance cores and four efficiency cores.' 'M4 Pro supports up to 64GB of fast unified memory and 273GB/s of memory bandwidth'; second-generation
+  3-nanometer technology. Apple states no clock, cache, memory type, bus width, foundry or power:
+  the 4.5 GHz / 2.8 GHz clocks, the caches, the LPDDR5X-8533 256-bit bus, the per-core rates,
+  the fabric and the energies are estimates, so the peak is too. The legacy entry's 600 MHz base
+  clock, 6400 MT/s memory rate and TDP are unsourced and not carried.
+datasheet_url: https://www.apple.com/newsroom/2024/10/apple-introduces-m4-pro-and-m4-max/
+last_updated: '2026-12-22'

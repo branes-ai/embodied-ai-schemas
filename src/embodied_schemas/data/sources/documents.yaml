@@ -518,6 +518,14 @@
   url: https://docs.qualcomm.com/bundle/publicresource/87-71417-1_REV_F_Snapdragon_X_Elite_Product_Brief.pdf
   accessed: "2026-12-20"
   notes: SKU table (cores, total cache, clocks, GPU TFLOPs, NPU TOPS) and memory specifications.
+- id: apple_newsroom_2024_m4_pro_max
+  title: Apple introduces M4 Pro and M4 Max
+  publisher: Apple Newsroom
+  kind: article
+  published: "2024-10-30"
+  url: https://www.apple.com/newsroom/2024/10/apple-introduces-m4-pro-and-m4-max/
+  accessed: "2026-12-22"
+  notes: CPU core counts, unified memory capacity and bandwidth of M4 Pro and M4 Max; Apple states no clock, cache or power.
 - id: nvidia_h100_product_page
   title: NVIDIA H100 GPU (product page, Product Specifications table)
   publisher: NVIDIA

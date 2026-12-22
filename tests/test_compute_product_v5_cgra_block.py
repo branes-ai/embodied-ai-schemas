@@ -483,8 +483,8 @@ def test_v5_does_not_break_existing_catalog():
         counts["gpu"] == 21
     )  # 9 Orin / Thor (S3e), Jetson TX2 (S3), 11 GPUs (#4)
     assert (
-        counts["cpu"] == 32
-    )  # + 4 S3 chips, AM67A (#189), 17 legacy migrations (#4), STM32H5F5 (eaw #79)
+        counts["cpu"] == 34
+    )  # + 4 S3 chips, AM67A (#189), 19 legacy migrations (#4), STM32H5F5 (eaw #79)
     assert counts["npu"] == 5  # + Hailo-8L (S3, 0.45.0), Cloud AI 100 (#4)
     # cgra_count was 0 at the v5 schema PR baseline; the Plasticine v2
     # data PR bumped it to 1 (first stanford/ vendor SKU; first

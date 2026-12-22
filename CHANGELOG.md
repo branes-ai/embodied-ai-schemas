@@ -23,6 +23,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Every KPU in the catalog has DRAM, so none changes. A reader that assumed `memory_type` is always set, or the figures always positive, should handle a KPU without DRAM. The CPU, GPU and I/O blocks keep `memory_controllers > 0`.
   - Tests: `tests/test_kpu_no_dram.py`.
 
+## [0.72.1] - 2026-12-22
+
+### Added
+
+- **Apple M4 Pro and M4 Max as `ComputeProduct` chips** (#4, the seventh batch of the legacy CPU migration): `apple_m4_pro` and `apple_m4_max`, the top bins, from Apple's announcement of 2024-10-30. Each carries a CPU block only (D1): Apple states no GPU or Neural Engine peak for them.
+  - **Stated:** the M4 Pro's 10 performance and 4 efficiency cores, up to 64 GB of unified memory and 273 GB/s; the M4 Max's 12 performance and 4 efficiency cores, up to 128 GB and 546 GB/s; second-generation 3-nanometer technology.
+  - **Estimated, as for Graviton4:** Apple states no clock, cache, memory type, bus width, foundry or power. The clocks (4.5 GHz performance, 2.8 GHz efficiency, the legacy entries' maxima), the caches, the LPDDR5X-8533 bus (256 and 512 bits, which give the stated bandwidths), the per-core rates (4 and 2 128-bit NEON FMA pipes), the fabric and the energies are estimates.
+  - **Peak:** each cluster at its estimated clock, FMA = 2 ops: 1.62 TFLOPS FP32 and 6.48 TOPS INT8 (M4 Pro), 1.91 and 7.63 (M4 Max). It is an estimate, as the clocks are.
+  - **Not carried from the legacy entries:** the 600 MHz base clock, the 6400 MT/s memory rate and the TDPs, which no Apple source states.
+- **Source DB:** Apple's announcement, with 8 observations in `observations/mobile_socs.yaml`. `tests/test_compute_product_apple_m4.py` holds the chips to them.
+
 ## [0.72.0] - 2026-12-22
 
 ### Changed
@@ -35,6 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **Mapping and loop closure:** `workload: posegraph` at `{poses: 5000}`, one Gauss-Newton step, at 1 Hz.
 - **`PipelineResult.cpu_fallback`**, for a device placement. It lists the stages kept on the CPU because their workload has no device run on the machine. The pose graph is one: it runs on the CPU only. Without the list, a device placement still puts every stage on a device. The list must name stages of the result that are on the CPU, and it is refused for any other placement.
   - **Tests:** `tests/test_pipelines.py` checks the six measured stages, the detection rate within its range, and the new budgets. A definition with a planned stage still refuses a result for it, and the `cpu_fallback` rules are covered.
+
 ## [0.71.1] - 2026-12-21
 
 ### Added
