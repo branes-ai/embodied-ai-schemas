@@ -12,6 +12,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Session log** `docs/sessions/2026-12-19-instruction-energy-board-glue.md`, for 2026-12-19. It covers the issue triage, #188, #191 (instruction energy, part of #29) and #192 (board glue, #189), the decisions behind them, and what is still open.
 - **Session log** `docs/sessions/2026-12-18-kpu-package-swapc2.md`, for 2026-12-16 to 12-18. It covers the KPU package work (#177, #181 to #184), the observation links (#178, #179), the rename docs (#185) and graphs#417, along with the sourcing decisions and what is still open.
 
+## [0.74.1] - 2026-12-23
+
+### Documentation
+
+- **The legacy catalogs are marked deprecated** (#4): a README in each of `data/cpus/`, `data/gpus/`, `data/npus/` and `data/chips/`. Each one points new data to `data/compute_products/` and says why the files stay: `load_cpus()`, `load_gpus()`, `load_npus()` and `load_chips()` still return them unchanged. Each README lists every legacy file in its directory: the `ComputeProduct` it became, or why it was not migrated.
+  - **Not migrated:** the AMD entries (amd.com refuses automated fetches), the Google Tensor G4 and the NVIDIA B100 (owner's decisions), and the Hexagon NPU (Gen 3), whose brief states no peak.
+  - **NVIDIA Orin, Thor and TX2:** listed under the Jetson modules that model that silicon inline.
+- **Tests:** `tests/test_legacy_catalog_readmes.py` checks that every legacy file is listed once, that each named product exists, and that every file not migrated says why. A file added to a legacy directory without a README row fails it.
+
 ## [0.74.0] - 2026-12-23
 
 ### Changed
