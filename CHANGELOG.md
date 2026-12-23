@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **Die sizes and transistor counts take only vendor-stated figures** (#4; owner's decision, 2026-12-23). Of the 30 chip dies that had neither, only one has a figure stated by its vendor: **AWS Graviton4, 73 billion transistors**, from Amazon's own news site ('Glad you asked: 73 billion transistors'). Amazon states it for the whole chip, which is modeled as one die, and states no die area. The other 29 stay unset (`None` = not published). For them only trade press or die-shot measurements exist, which the catalog does not take.
+- **The backfill of unset die sizes and transistor counts takes only vendor-stated figures** (#4; owner's decision, 2026-12-23). The rule covers the 30 chip dies that had neither figure. The die figures already in the catalog, several of them labelled estimates (for example the TPU v3 and EPYC 9754), are unchanged. Of those 30 dies, only one has a figure stated by its vendor: **AWS Graviton4, 73 billion transistors**, from Amazon's own news site ('Glad you asked: 73 billion transistors'). Amazon states it for the whole chip, which is modeled as one die, and states no die area. The other 29 stay unset (`None` = not published). For them only trade press or die-shot measurements exist, which the catalog does not take.
 - **Source DB:** the Amazon article, and a new quantity, `transistors` (billion). `tests/test_compute_product_arm_server_cpus.py` holds Graviton4 to the figure, and holds the Altra Max, Graviton3 and Grace to having no die figures.
 ## [0.74.1] - 2026-12-23
 
