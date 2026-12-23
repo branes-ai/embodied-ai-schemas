@@ -2,7 +2,9 @@
 # i7-14700K and i9-14900K (Raptor Lake), held by tests/test_compute_product_raptor_lake.py; and
 # Core Ultra 9 285K, Core Ultra 7 268V and Xeon 6766E, held by
 # tests/test_compute_product_intel_ultra_xeon6.py; and Xeon w9-3595X (Sapphire Rapids), held by
-# tests/test_compute_product_intel_xeon_w9_3595x.py. Each quote joins ARK's row label and value.
+# tests/test_compute_product_intel_xeon_w9_3595x.py; and Core Ultra 7 155H (Meteor Lake, CPU and
+# NPU), held by tests/test_compute_product_intel_core_ultra_7_155h.py. Each quote joins ARK's row
+# label and value.
 
 - {subject: intel_core_i3_14100, category: cpu, quantity: cpu_cores, value: 4, unit: count,
    as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_i3_14100,
@@ -277,6 +279,71 @@
 - {subject: intel_core_ultra_7_268v, category: cpu, quantity: memory_controllers, value: 2, unit: count,
    as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_268v,
    quote: "Max # of Memory Channels 2"}
+- {subject: intel_core_ultra_7_155h, category: cpu, quantity: cpu_cores, value: 16, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_155h,
+   quote: "Total Cores 16"}
+- {subject: intel_core_ultra_7_155h, category: cpu, quantity: cpu_cores, variant: performance, value: 6, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_155h,
+   quote: "# of Performance-cores 6"}
+- {subject: intel_core_ultra_7_155h, category: cpu, quantity: cpu_cores, variant: efficient, value: 8, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_155h,
+   quote: "# of Efficient-cores 8"}
+- {subject: intel_core_ultra_7_155h, category: cpu, quantity: cpu_cores, variant: low_power_efficient, value: 2, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_155h,
+   quote: "# of Low Power Efficient-cores 2"}
+- {subject: intel_core_ultra_7_155h, category: cpu, quantity: cpu_threads, value: 22, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_155h,
+   quote: "Total Threads 22"}
+- {subject: intel_core_ultra_7_155h, category: cpu, quantity: frequency, variant: max_turbo, value: 4800, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_155h,
+   quote: "Max Turbo Frequency 4.8 GHz"}
+- {subject: intel_core_ultra_7_155h, category: cpu, quantity: frequency, variant: p_max_turbo, value: 4800, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_155h,
+   quote: "Performance-core Max Turbo Frequency 4.8 GHz"}
+- {subject: intel_core_ultra_7_155h, category: cpu, quantity: frequency, variant: e_max_turbo, value: 3800, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_155h,
+   quote: "Efficient-core Max Turbo Frequency 3.8 GHz"}
+- {subject: intel_core_ultra_7_155h, category: cpu, quantity: frequency, variant: lpe_max_turbo, value: 2500, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_155h,
+   quote: "Low Power Efficient-core Max Turbo Frequency 2.5 GHz"}
+- {subject: intel_core_ultra_7_155h, category: cpu, quantity: frequency, variant: p_base, value: 1400, unit: mhz,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_155h,
+   quote: "Performance-core Base Frequency 1.4 GHz"}
+- {subject: intel_core_ultra_7_155h, category: cpu, quantity: cache_capacity, variant: l3, value: 24576, unit: kib,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_155h,
+   quote: "Cache 24 MB Intel® Smart Cache"}
+- {subject: intel_core_ultra_7_155h, category: cpu, quantity: power, variant: base, value: 28, unit: w,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_155h,
+   quote: "Processor Base Power 28 W"}
+- {subject: intel_core_ultra_7_155h, category: cpu, quantity: power, variant: max_turbo, value: 115, unit: w,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_155h,
+   quote: "Maximum Turbo Power 115 W"}
+- {subject: intel_core_ultra_7_155h, category: cpu, quantity: power, variant: min_assured, value: 20, unit: w,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_155h,
+   quote: "Minimum Assured Power 20 W"}
+- {subject: intel_core_ultra_7_155h, category: cpu, quantity: memory_capacity, variant: max, value: 96, unit: gb,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_155h,
+   quote: "Max Memory Size (dependent on memory type) 96 GB"}
+- {subject: intel_core_ultra_7_155h, category: cpu, quantity: memory_data_rate, variant: max, value: 7467, unit: mt_per_s,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_155h,
+   quote: "Memory Types Up to LPDDR5/X 7467 MT/s Up to DDR5 5600 MT/s"}
+- {subject: intel_core_ultra_7_155h, category: cpu, quantity: memory_controllers, value: 2, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_155h,
+   quote: "Max # of Memory Channels 2"}
+- {subject: intel_core_ultra_7_155h, category: cpu, quantity: memory_capacity, variant: lpddr5x, value: 64, unit: gb,
+   as_of: "2026-12", basis: datasheet, source_id: intel_core_ultra_series_1_brief,
+   quote: "Max Memory Capacity 64 GB (LP5) | 96 GB (DDR5)",
+   notes: "page 8, H-series SKU table; one cell shared by the 165H, 155H, 135H and 125H columns"}
+- {subject: intel_core_ultra_7_155h, category: cpu, quantity: compute_units, variant: npu_engines, value: 2, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_core_ultra_series_1_brief,
+   quote: "Neural Compute Engines 2x Gen3",
+   notes: "page 8, H-series SKU table; one cell shared by the four H-series columns"}
+- {subject: intel_core_ultra_7_155h, category: cpu, quantity: pcie_lanes, value: 28, unit: count,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_155h,
+   quote: "Max # of PCI Express Lanes 28"}
+- {subject: intel_core_ultra_7_155h, category: cpu, quantity: ai_throughput, variant: npu_int8, value: 11, unit: tops,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_155h,
+   quote: "NPU Peak TOPS (Int8) 11"}
 - {subject: intel_xeon_6766e, category: cpu, quantity: cpu_cores, value: 144, unit: count,
    as_of: "2026-12", basis: datasheet, source_id: intel_ark_xeon_6766e,
    quote: "Total Cores 144"}

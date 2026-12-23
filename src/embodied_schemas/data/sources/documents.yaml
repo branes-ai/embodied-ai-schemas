@@ -724,6 +724,19 @@
   kind: product_page
   url: https://www.intel.com/content/www/us/en/products/sku/240958/intel-core-ultra-7-processor-268v-12m-cache-up-to-5-00-ghz/specifications.html
   accessed: "2026-12-19"
+- id: intel_ark_core_ultra_7_155h
+  title: Intel Core Ultra 7 155H processor product specifications
+  publisher: Intel Corporation
+  kind: product_page
+  url: https://www.intel.com/content/www/us/en/products/sku/236847/intel-core-ultra-7-processor-155h-24m-cache-up-to-4-80-ghz/specifications.html
+  accessed: "2026-12-22"
+- id: intel_core_ultra_series_1_brief
+  title: Intel Core Ultra Processors (Series 1) Product Brief
+  publisher: Intel Corporation
+  kind: datasheet
+  url: https://cdrdv2-public.intel.com/791670/core-ultra-series-1-product-brief.pdf
+  accessed: "2026-12-23"
+  notes: SKU comparison tables (page 8, H series); memory capacity per memory type and the NPU's Neural Compute Engines.
 - id: intel_ark_xeon_6766e
   title: Intel Xeon 6766E processor product specifications
   publisher: Intel Corporation
