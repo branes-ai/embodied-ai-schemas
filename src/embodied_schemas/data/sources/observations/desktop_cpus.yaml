@@ -1,7 +1,8 @@
 # Intel CPUs migrated from the legacy CPU catalog (#4), from Intel ARK: Core i3-14100, i5-14600K,
 # i7-14700K and i9-14900K (Raptor Lake), held by tests/test_compute_product_raptor_lake.py; and
 # Core Ultra 9 285K, Core Ultra 7 268V and Xeon 6766E, held by
-# tests/test_compute_product_intel_ultra_xeon6.py; and Xeon w9-3595X (Sapphire Rapids), held by
+# tests/test_compute_product_intel_ultra_xeon6.py (the Core Ultra NPUs by
+# tests/test_compute_product_integrated_npus.py); and Xeon w9-3595X (Sapphire Rapids), held by
 # tests/test_compute_product_intel_xeon_w9_3595x.py; and Core Ultra 7 155H (Meteor Lake, CPU and
 # NPU), held by tests/test_compute_product_intel_core_ultra_7_155h.py. Each quote joins ARK's row
 # label and value.
@@ -234,6 +235,9 @@
 - {subject: intel_core_ultra_9_285k, category: cpu, quantity: memory_controllers, value: 2, unit: count,
    as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_9_285k,
    quote: "Max # of Memory Channels 2"}
+- {subject: intel_core_ultra_9_285k, category: cpu, quantity: ai_throughput, variant: npu_int8, value: 13, unit: tops,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_9_285k,
+   quote: "NPU Peak TOPS (Int8) 13"}
 - {subject: intel_core_ultra_7_268v, category: cpu, quantity: cpu_cores, value: 8, unit: count,
    as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_268v,
    quote: "Total Cores 8"}
@@ -279,6 +283,9 @@
 - {subject: intel_core_ultra_7_268v, category: cpu, quantity: memory_controllers, value: 2, unit: count,
    as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_268v,
    quote: "Max # of Memory Channels 2"}
+- {subject: intel_core_ultra_7_268v, category: cpu, quantity: ai_throughput, variant: npu_int8, value: 48, unit: tops,
+   as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_268v,
+   quote: "NPU Peak TOPS (Int8) 48"}
 - {subject: intel_core_ultra_7_155h, category: cpu, quantity: cpu_cores, value: 16, unit: count,
    as_of: "2026-12", basis: datasheet, source_id: intel_ark_core_ultra_7_155h,
    quote: "Total Cores 16"}

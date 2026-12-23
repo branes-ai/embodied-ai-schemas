@@ -1,9 +1,10 @@
 # Qualcomm Snapdragon X Elite X1E-84-100: 12 Oryon cores, from Qualcomm's product brief.
 #
 # Migrated from data/cpus/qualcomm/snapdragon_x_elite_x1e_84_100_bga.yaml (#4), from the
-# Snapdragon X Elite product brief (data/sources/observations/mobile_socs.yaml). CPU block only
-# (D1): the brief states the Adreno GPU's 4.6 TFLOPs and the Hexagon NPU's 45 TOPS, but no
-# structure for either, so neither is modeled. Qualcomm states the cores, the 42 MB total cache,
+# Snapdragon X Elite product brief (data/sources/observations/mobile_socs.yaml). A CPU block and
+# a Hexagon NPU block at the brief's 45 TOPS (owner's decision, 2026-12-23); the brief states no
+# NPU structure or precision, so the NPU's structure is estimated and its 45 TOPS taken as INT8.
+# The Adreno GPU (4.6 TFLOPs) is not modeled. Qualcomm states the cores, the 42 MB total cache,
 # the clocks and the memory; it states no cluster layout, L1, cache split, SIMD units, foundry or
 # power. Those are estimates; the peak takes all 12 cores at the 3.8 GHz multithread clock.
 #
@@ -130,12 +131,49 @@ dies:
         fp32: 1459200000000.0
         fp16: 2918400000000.0
         int8: 5836800000000.0
+  - kind: npu                         # Qualcomm Hexagon NPU (brief: 'Qualcomm® Hexagon™ NPU')
+    num_dataflow_units: 4             # estimate: Qualcomm states no tensor-unit count
+    lanes_per_unit: 1
+    multi_precision_alu:
+    - int8
+    - fp16
+    compute_fabrics:
+    - dataflow_kind: weight_stationary  # estimate: Qualcomm states no dataflow
+      circuit_class: balanced_logic
+      ops_per_unit_per_clock:         # estimate: 4096 INT8 MACs per unit, MAC = 2 ops
+        int8: 8192
+        fp16: 4096                    # estimate: half the INT8 rate
+      energy_per_op_int8_pj: 0.3      # estimate
+      energy_scaling:
+        fp16: 2.0
+    memory:
+      on_chip_bandwidth_gbps: 256.0   # estimate
+      sram_kib_per_unit: 2048         # estimate: Qualcomm states no NPU SRAM
+      shared_sram_kib: 0
+      has_external_dram: true         # the chip's LPDDR5X, shared with the CPU
+      external_dram_type: lpddr5x
+      external_dram_size_gb: 64.0     # the chip's maximum
+      external_dram_bandwidth_gbps: 135.0
+      dram_attachment: chip_attached
+      sram_access_energy_pj_per_byte: 0.3   # estimate
+      coherence_protocol: none
+    noc:
+      topology: crossbar              # estimate
+      bisection_bandwidth_gbps: 256.0 # estimate
+      unit_count: 4
+      flit_size_bytes: 64
+      hop_latency_ns: 1.0
+      pj_per_flit_per_hop: 1.0
+    theoretical_performance:          # stated: 'NPU TOPS 45', taken as INT8 (the brief states no precision); FP16 is an estimate, half of it
+      peak_ops_per_sec_by_precision:
+        int8: 45000000000000.0
+        fp16: 22500000000000.0
   interconnects: []
 
 performance:
   fp32_tflops: 1.4592                 # derived: the CPU block's peak (the GPU is not modeled)
   bf16_tflops: 0.0                    # no BF16 modeled
-  int8_tops: 5.8368                   # derived: the CPU block's peak (the NPU is not modeled)
+  int8_tops: 45.0                     # stated: the NPU block's peak, the brief's 'NPU TOPS 45'
 
 market:
   target_market: mobile
@@ -147,10 +185,10 @@ confidence: theoretical
 notes: >
   Stated in Qualcomm's Snapdragon X Elite product brief (Rev F): 12 Oryon cores, 42 MB total
   cache, 3.8 GHz max multithread and 4.2 GHz dual-core boost, an Adreno GPU of up to 4.6 TFLOPs
-  and a 45 TOPS Hexagon NPU (neither modeled), LPDDR5x-8448 on 8 channels of 16 bits, up to 64 GB
+  and a 45 TOPS Hexagon NPU (the GPU not modeled), LPDDR5x-8448 on 8 channels of 16 bits, up to 64 GB
   and 135 GB/s, 4 nm. Qualcomm states no cluster layout, L1, L2 / L3 split, SIMD units, foundry or
   power: the three 4-core clusters with 12 MB L2 each, the 6 MB L3, the per-core rates, the fabric
-  and the energies are estimates. The legacy entry's 23 W TDP is unsourced and not carried.
+  and the energies are estimates, as are the NPU's INT8 precision, structure and FP16 rate. The legacy entry's 23 W TDP is unsourced and not carried.
 datasheet_url: https://docs.qualcomm.com/bundle/publicresource/87-71417-1_REV_F_Snapdragon_X_Elite_Product_Brief.pdf
 product_url: https://www.qualcomm.com/laptops/products/snapdragon-x-elite
-last_updated: '2026-12-20'
+last_updated: '2026-12-23'
