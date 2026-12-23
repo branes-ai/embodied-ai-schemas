@@ -18,6 +18,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Die sizes and transistor counts take only vendor-stated figures** (#4; owner's decision, 2026-12-23). Of the 30 chip dies that had neither, only one has a figure stated by its vendor: **AWS Graviton4, 73 billion transistors**, from Amazon's own news site ('Glad you asked: 73 billion transistors'). Amazon states it for the whole chip, which is modeled as one die, and states no die area. The other 29 stay unset (`None` = not published). For them only trade press or die-shot measurements exist, which the catalog does not take.
 - **Source DB:** the Amazon article, and a new quantity, `transistors` (billion). `tests/test_compute_product_arm_server_cpus.py` holds Graviton4 to the figure, and holds the Altra Max, Graviton3 and Grace to having no die figures.
+## [0.74.1] - 2026-12-23
+
+### Documentation
+
+- **The legacy catalogs are marked deprecated** (#4): a README in each of `data/cpus/`, `data/gpus/`, `data/npus/` and `data/chips/`. Each one points new data to `data/compute_products/` and says why the files stay: `load_cpus()`, `load_gpus()`, `load_npus()` and `load_chips()` still return them unchanged. Each README lists every legacy file in its directory: the `ComputeProduct` it became, or why it was not migrated.
+  - **Not migrated:** the AMD entries (amd.com refuses automated fetches), the Google Tensor G4 and the NVIDIA B100 (owner's decisions), and the Hexagon NPU (Gen 3), whose brief states no peak.
+  - **NVIDIA Orin, Thor and TX2:** listed under the Jetson modules that model that silicon inline.
+- **Tests:** `tests/test_legacy_catalog_readmes.py` checks that every legacy file is listed once, that each named product exists, and that every file not migrated says why. A file added to a legacy directory without a README row fails it.
 
 ## [0.74.0] - 2026-12-23
 
