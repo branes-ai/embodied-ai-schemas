@@ -12,6 +12,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Session log** `docs/sessions/2026-12-19-instruction-energy-board-glue.md`, for 2026-12-19. It covers the issue triage, #188, #191 (instruction energy, part of #29) and #192 (board glue, #189), the decisions behind them, and what is still open.
 - **Session log** `docs/sessions/2026-12-18-kpu-package-swapc2.md`, for 2026-12-16 to 12-18. It covers the KPU package work (#177, #181 to #184), the observation links (#178, #179), the rename docs (#185) and graphs#417, along with the sourcing decisions and what is still open.
 
+## [0.74.2] - 2026-12-23
+
+### Changed
+
+- **Die sizes and transistor counts take only vendor-stated figures** (#4; owner's decision, 2026-12-23). Of the 30 chip dies that had neither, only one has a figure stated by its vendor: **AWS Graviton4, 73 billion transistors**, from Amazon's own news site ('Glad you asked: 73 billion transistors'). Amazon states it for the whole chip, which is modeled as one die, and states no die area. The other 29 stay unset (`None` = not published). For them only trade press or die-shot measurements exist, which the catalog does not take.
+- **Source DB:** the Amazon article, and a new quantity, `transistors` (billion). `tests/test_compute_product_arm_server_cpus.py` holds Graviton4 to the figure, and holds the Altra Max, Graviton3 and Grace to having no die figures.
+
 ## [0.74.0] - 2026-12-23
 
 ### Changed

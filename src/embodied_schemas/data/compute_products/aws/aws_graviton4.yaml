@@ -23,6 +23,8 @@ dies:
 - die_id: graviton4_die
   die_role: compute
   # process_node_id unset: AWS does not name the node.
+  transistors_billion: 73.0           # stated: 'Glad you asked: 73 billion transistors' (the whole
+                                      # chip, modeled as one die); Amazon states no die area
   clocks:
     base_clock_mhz: 2800.0            # estimate: AWS publishes no Graviton4 clock
     boost_clock_mhz: 2800.0
@@ -116,4 +118,4 @@ notes: >
   clock, 36 MB L3 and 1.5 TB are estimates, so the peak is too.
 datasheet_url: https://github.com/aws/aws-graviton-getting-started/blob/main/README.md
 product_url: https://aws.amazon.com/ec2/instance-types/m8g/
-last_updated: '2026-12-19'
+last_updated: '2026-12-23'

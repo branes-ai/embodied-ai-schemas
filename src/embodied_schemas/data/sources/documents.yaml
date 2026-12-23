@@ -486,6 +486,14 @@
   notes: >-
     Common features (caches, vector units, memory, PCIe, process, package) and the product table
     (cores, sustained frequency, usage power per SKU).
+- id: aboutamazon_2024_graviton4
+  title: AWS cloud computing chip Graviton4 is generally available
+  publisher: Amazon (About Amazon)
+  kind: article
+  published: "2024-07-09"
+  url: https://www.aboutamazon.com/news/aws/graviton4-aws-cloud-computing-chip
+  accessed: "2026-12-23"
+  notes: Amazon's own news site; states Graviton4's transistor count (the whole chip; no die count or area).
 - id: aws_graviton_getting_started
   title: AWS Graviton Technical Guide (aws-graviton-getting-started README)
   publisher: Amazon Web Services

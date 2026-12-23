@@ -6,6 +6,8 @@ Graviton3 and Graviton4, NVIDIA Grace.
 2. Ops per clock count an FMA as 2 ops (owner's decision, 2026-12-19): the FP32 rate is the
    SIMD width in bits / 32 x 2.
 3. The peak is cores x the fabric's ops per clock x the die's clock.
+4. A die size or transistor count is set only where the vendor states it (owner's decision,
+   2026-12-23): Amazon states Graviton4's transistors; no vendor states any of these die areas.
 """
 
 import pytest
@@ -127,3 +129,17 @@ def test_grace_l3_and_memory_option(products, db):
     assert memory.memory_size_gb == 240
     assert memory.memory_bandwidth_gbps == _obs(db, GRACE, "memory_bandwidth", "lpddr5x_240gb")
     assert memory.memory_size_gb < _obs(db, GRACE, "memory_capacity", "max")
+
+
+def test_graviton4_transistors_are_amazons(products, db):
+    (die,) = products[G4].dies
+    assert die.transistors_billion == _obs(db, G4, "transistors")
+    assert die.die_size_mm2 is None  # Amazon states none
+
+
+@pytest.mark.parametrize("chip", [ALTRA, G3, GRACE])
+def test_unstated_die_figures_stay_unset(products, chip):
+    """No vendor states these chips' die area or transistor count."""
+    for die in products[chip].dies:
+        assert die.die_size_mm2 is None
+        assert die.transistors_billion is None

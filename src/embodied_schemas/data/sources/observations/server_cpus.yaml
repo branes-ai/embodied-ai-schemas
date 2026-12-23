@@ -57,6 +57,10 @@
    quote: "8x DDR5", notes: "Graviton3(E) column"}
 
 # --- AWS Graviton4 ------------------------------------------------------------
+- {subject: aws_graviton4, category: cpu, quantity: transistors, value: 73, unit: billion,
+   as_of: "2024-07", basis: datasheet, source_id: aboutamazon_2024_graviton4,
+   quote: "Glad you asked: 73 billion transistors",
+   notes: "the whole chip; Amazon states no die count or die area"}
 - {subject: aws_graviton4, category: cpu, quantity: cpu_cores, value: 96, unit: count,
    as_of: "2026-12", basis: datasheet, source_id: aws_graviton_getting_started,
    quote: "96 per socket (192 for 2-socket 48xlarge)", notes: "Graviton4 column"}
