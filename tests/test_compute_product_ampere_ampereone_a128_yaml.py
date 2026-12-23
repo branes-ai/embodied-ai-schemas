@@ -137,8 +137,8 @@ def test_neon_fabric_same_as_a192(amp_cpu_block):
     cluster = amp_cpu_block.core_clusters[0]
     fab = cluster.compute_fabrics[0]
     assert fab.isa_extension == CPUISAExtension.NEON
-    assert fab.ops_per_core_per_clock["fp32"] == 8
-    assert fab.ops_per_core_per_clock["int8"] == 32
+    assert fab.ops_per_core_per_clock["fp32"] == 16  # FMA = 2 ops (#196)
+    assert fab.ops_per_core_per_clock["int8"] == 64
     assert fab.energy_per_flop_fp32_pj == pytest.approx(0.85)
 
 
@@ -205,10 +205,10 @@ def test_market(amp):
 
 
 def test_performance_rollup(amp):
-    """128 cores * 8 ops * 3.0 GHz = 3.07 TFLOPS FP32."""
-    assert amp.performance.fp32_tflops == pytest.approx(3.07)
-    assert amp.performance.bf16_tflops == pytest.approx(6.14)
-    assert amp.performance.int8_tops == pytest.approx(12.29)
+    """128 cores * 16 ops * 3.0 GHz = 6.14 TFLOPS FP32."""
+    assert amp.performance.fp32_tflops == pytest.approx(6.14)
+    assert amp.performance.bf16_tflops == pytest.approx(12.29)
+    assert amp.performance.int8_tops == pytest.approx(24.58)
 
 
 def test_a128_perf_ratio_to_a192(amp, all_products):

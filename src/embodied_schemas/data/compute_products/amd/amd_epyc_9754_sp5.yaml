@@ -139,12 +139,12 @@ dies:
       - isa_extension: avx512_bf16
         circuit_class: hp_logic
         ops_per_core_per_clock:
-          fp64: 8
-          fp32: 16
-          fp16: 32
-          bf16: 32
-          int8: 64
-          int4: 128
+          fp64: 16
+          fp32: 32
+          fp16: 64
+          bf16: 64
+          int8: 128
+          int4: 256
         # 1.35 pJ/FMA AVX-512 (SIMD-packed, TSMC N5) -- shared with
         # Zen 4. Zen 4c's denser layout doesn't change per-FMA energy
         # at the fabric level; the impact is on the floorplan / clock-
@@ -326,19 +326,21 @@ dies:
 
 # Chip-level performance roll-up at the 360W TDP profile, all-core
 # boost of 2.65 GHz:
-#   FP32: 128 cores * 16 ops/clk * 2.65e9 = 5.43 TFLOPS
-#   INT8: 128 cores * 64 ops/clk * 2.65e9 = 21.71 TOPS
-#   BF16: 128 cores * 32 ops/clk * 2.65e9 = 10.86 TFLOPS
-# Note: Roughly the same chip-level peak as EPYC 9654 (5.45 / 21.82
+#   FP32: 128 cores * 32 ops/clk * 2.65e9 = 10.85 TFLOPS
+#   INT8: 128 cores * 128 ops/clk * 2.65e9 = 43.42 TOPS
+#   BF16: 128 cores * 64 ops/clk * 2.65e9 = 21.71 TFLOPS
+#   INT4: 128 cores * 256 ops/clk * 2.65e9 = 86.84 TOPS
+# (an FMA counted as 2 ops (owner's decision, 2026-12-19; #196).)
+# Note: Roughly the same chip-level peak as EPYC 9654 (10.91 / 43.62
 # TFLOPS / TOPS) -- the extra 33% cores compensate for the ~25%
 # lower all-core clock. Per-core throughput is lower; aggregate is
 # similar; per-thread latency is lower. Bergamo targets thread-count
 # scaling for cloud-native workloads, not per-thread performance.
 performance:
-  fp32_tflops: 5.43
-  bf16_tflops: 10.86
-  int8_tops: 21.71
-  int4_tops: 43.42
+  fp32_tflops: 10.85
+  bf16_tflops: 21.71
+  int8_tops: 43.42
+  int4_tops: 86.84
 
 power:
   tdp_watts: 360.0

@@ -143,18 +143,18 @@ dies:
       aggregate_weight: 1.0
       compute_fabrics:
       # ------------------------------------------------------------------
-      # AVX-512 SIMD fabric (same convention as 8490H/8592+ in 32 FP32
-      # ops/cycle/core form). Intel 3's better transistor characteristics
+      # AVX-512 SIMD fabric (same as 8490H/8592+: 64 FP32 ops/cycle/core,
+      # an FMA counted as 2 ops). Intel 3's better transistor characteristics
       # reduce per-FMA energy ~17% vs Intel 7.
       - isa_extension: avx512_bf16
         circuit_class: hp_logic
         ops_per_core_per_clock:
-          fp64: 16
-          fp32: 32             # 2 pipes * 16 lanes * 1 FMA
-          fp16: 64
-          bf16: 64
-          int8: 128
-          int4: 256
+          fp64: 32
+          fp32: 64             # 2 pipes * 16 lanes * 2 ops (FMA = 2 ops)
+          fp16: 128
+          bf16: 128
+          int8: 256
+          int4: 512
         # AVX-512 @ Intel 3 ~1.25 pJ/FMA (vs Intel 7's 1.5; -17% per
         # process refinement)
         energy_per_flop_fp32_pj: 1.25
@@ -166,7 +166,9 @@ dies:
           int8: 0.30
           int4: 0.18
       # ------------------------------------------------------------------
-      # AMX fabric -- 2 tiles per core (same as SPR/EMR). Granite
+      # AMX fabric -- the SPR/EMR TMUL rate (estimate: the Optimization
+      # Reference Manual's Table 20-2 rate, 'TDP/* 16 52', is not tied to
+      # a generation; Intel states no change for Granite Rapids). Granite
       # Rapids adds **AMX_FP16** support (the AMX engine now executes
       # 16x16 FP16 matrix multiplies natively, alongside the existing
       # BF16 + INT8 modes). The schema's CPUISAExtension.AMX_FP16
@@ -175,10 +177,10 @@ dies:
       - isa_extension: amx_bf16
         circuit_class: hp_logic
         ops_per_core_per_clock:
-          fp16: 2048           # NEW: 2 tiles * 1024 ops/tile (AMX_FP16, GNR addition)
-          bf16: 2048           # 2 tiles * 1024 (AMX_BF16, inherited from SPR/EMR)
-          int8: 4096           # 2 tiles * 2048 (AMX_INT8, inherited)
-          int4: 8192
+          fp16: 1024           # NEW (AMX_FP16, GNR addition): estimate, the BF16 rate
+          bf16: 1024           # 16*16*32 MACs * 2 ops / 16 cycles (AMX_BF16, as SPR/EMR)
+          int8: 2048           # 16*16*64 MACs * 2 ops / 16 cycles (AMX_INT8, as SPR/EMR)
+          int4: 4096           # estimate: AMX has no INT4; treated as 2x INT8
         energy_per_flop_fp32_pj: 0.65   # tighter than SPR/EMR's 0.75 (Intel 3 + tile-level refinement)
         energy_scaling:
           fp16: 1.0
@@ -226,19 +228,20 @@ dies:
 
 # Chip-level performance roll-up at the 500W TDP profile, all-core
 # sustained boost of 3.2 GHz (per graphs factory estimate, conservative):
-#   FP32 (AVX-512): 128 cores * 32 ops/clk * 3.2e9 = 13.11 TFLOPS
-#   FP16 (AMX): 128 cores * 2048 ops/clk * 3.2e9 = 838.9 TFLOPS  (NEW for GNR)
-#   BF16 (AMX): 128 cores * 2048 ops/clk * 3.2e9 = 838.9 TFLOPS
-#   INT8 (AMX): 128 cores * 4096 ops/clk * 3.2e9 = 1677.7 TOPS
+#   FP32 (AVX-512): 128 cores * 64 ops/clk * 3.2e9 = 26.21 TFLOPS
+#   FP16 (AMX): 128 cores * 1024 ops/clk * 3.2e9 = 419.4 TFLOPS  (NEW for GNR)
+#   BF16 (AMX): 128 cores * 1024 ops/clk * 3.2e9 = 419.4 TFLOPS
+#   INT8 (AMX): 128 cores * 2048 ops/clk * 3.2e9 = 838.9 TOPS
+#   INT4: 128 cores * 4096 ops/clk * 3.2e9 = 1677.7 TOPS (estimate, 2x INT8)
 # 2x EMR's chip-level peak across all precisions -- the +2x core
 # count carries forward at the same clock. AMX_FP16 adds a brand-new
 # path that EMR / SPR didn't offer (those AMX engines could not
 # accept FP16 inputs natively).
 performance:
-  fp32_tflops: 13.11
-  bf16_tflops: 838.9
-  int8_tops: 1677.7
-  int4_tops: 3355.4
+  fp32_tflops: 26.21
+  bf16_tflops: 419.4
+  int8_tops: 838.9
+  int4_tops: 1677.7
 
 power:
   tdp_watts: 500.0             # 6980P top bin
@@ -280,8 +283,8 @@ notes: >
 
   Architecture: Redwood Cove server-derivative P-cores. AVX-512 +
   AMX (now with FP16 alongside BF16/INT8 -- the AMX_FP16 mode is
-  Granite Rapids' AMX addition). 2 AMX tiles per core; same 16x16
-  matrix throughput as SPR/EMR but with the additional FP16 input
+  Granite Rapids' AMX addition). The same AMX tile throughput as
+  SPR/EMR (an estimate) but with the additional FP16 input
   type. Schema's CPUISAExtension.AMX_FP16 was declared in v3; this
   YAML is the first SKU to use it.
 

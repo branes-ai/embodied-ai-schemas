@@ -12,6 +12,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Session log** `docs/sessions/2026-12-19-instruction-energy-board-glue.md`, for 2026-12-19. It covers the issue triage, #188, #191 (instruction energy, part of #29) and #192 (board glue, #189), the decisions behind them, and what is still open.
 - **Session log** `docs/sessions/2026-12-18-kpu-package-swapc2.md`, for 2026-12-16 to 12-18. It covers the KPU package work (#177, #181 to #184), the observation links (#178, #179), the rename docs (#185) and graphs#417, along with the sourcing decisions and what is still open.
 
+## [0.74.0] - 2026-12-23
+
+### Changed
+
+- **Every CPU entry now counts an FMA, or a dot-product MAC, as 2 ops** (#196; owner's decision, 2026-12-19). Nine entries still counted it as 1 op, so their peaks were half the vendor-convention figures. graphs multiplies `ops_per_core_per_clock` straight into its peaks, so its peaks for these SKUs change too. Calibration or validation against them should be rechecked.
+  - **Doubled:** every precision of each SIMD fabric on the EPYC 9654, 9754 and 9965, the AmpereOne A128-30 and A192-32X, the Xeon Platinum 8490H and 8592+, the Xeon 6980P (AVX-512) and the Core i7-12700K (P and E cores). Their FP32 headlines double, for example from 5.57 to 11.14 TFLOPS on the 8490H and from 0.72 to 1.43 TFLOPS on the i7-12700K. The energies are unchanged, since `energy_per_flop_fp32_pj` is per FMA.
+  - **AMX halved, from Intel's manual:** the Xeons' AMX fabrics had counted one tile multiply per cycle on each of 2 "tiles". Intel's Optimization Reference Manual (248966-051) states one `TDP*` tile multiply per 16 cycles per core ('TDP/* 16 52', Table 20-2), on tiles of up to 16 × 16 × MAX_TILE_K ('MAX_TILE_K=64 for (u)int8 data, and MAX_TILE_K=32 for bfloat16 data'). That gives 1024 BF16 or 2048 INT8 ops per cycle per core at MAC = 2 ops, half the earlier rates. The BF16 / INT8 headlines halve: 8490H 178.2 / 356.4, 8592+ 209.7 / 419.4, 6980P 419.4 / 838.9. The 6980P's AMX rate and its AMX FP16 rate are estimates (Granite Rapids taken at the manual's rate), and the AMX INT4 rates (2× INT8) are estimates, since AMX has no INT4.
+  - **EPYC 9965 (Zen 5c):** its YAML said Zen 5 has two full-width 512-bit FMA pipes, which would make FP32 64 rather than 32. No AMD document confirming that could be read, so it keeps Zen 4's rate, doubled to 32, and the claim is flagged in the YAML.
+  - **AmpereOne A192-32X:** the claim that its rate "matches Ampere's published '8 FLOPS/cycle FP32' figure" was dropped. No such source is in the catalog.
+  - The KPU host RISC-V fabrics already counted an FMA as 2 ops and are unchanged.
+- **`ops_per_core_per_clock` docstring:** no longer points to #196 for entries still at 1 op, since none remain.
+
+### Added
+
+- **Source DB:** Intel's Optimization Reference Manual, Volume 1, as a document, and its AMX figures in `observations/server_cpus.yaml` (the `TDP*` throughput and the maximum tile dimensions). Two new quantities hold them: `instruction_throughput` (cycles) and `tile_dimension` (count). `tests/test_cpu_fma_two_ops.py` derives the Xeons' AMX rates from these figures. It also holds each entry's SIMD FP32 rate to its FMA pipes × lanes × 2, and each headline to its fastest fabric over all cores.
+
 ## [0.73.3] - 2026-12-23
 
 ### Changed

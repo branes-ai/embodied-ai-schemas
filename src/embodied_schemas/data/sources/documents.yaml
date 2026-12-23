@@ -737,6 +737,13 @@
   url: https://cdrdv2-public.intel.com/791670/core-ultra-series-1-product-brief.pdf
   accessed: "2026-12-23"
   notes: SKU comparison tables (page 8, H series); memory capacity per memory type and the NPU's Neural Compute Engines.
+- id: intel_optimization_reference_manual_vol1
+  title: Intel 64 and IA-32 Architectures Optimization Reference Manual, Volume 1 (248966-051)
+  publisher: Intel Corporation
+  kind: datasheet
+  url: https://cdrdv2-public.intel.com/930021/248966-051-optimization-reference-manual-vol1.pdf
+  accessed: "2026-12-23"
+  notes: Chapter 20 (Intel AMX), Table 20-2 (AMX instruction throughput and latency) and section 20.5.2 (tile dimensions).
 - id: intel_ark_xeon_6766e
   title: Intel Xeon 6766E processor product specifications
   publisher: Intel Corporation

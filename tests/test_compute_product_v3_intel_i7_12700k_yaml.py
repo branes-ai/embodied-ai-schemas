@@ -262,10 +262,11 @@ def test_i7_avx_vnni_fabric_on_both_clusters(i7_cpu_block):
 
     p = next(c for c in i7_cpu_block.core_clusters if c.cluster_kind == CoreClusterKind.PERFORMANCE)
     e = next(c for c in i7_cpu_block.core_clusters if c.cluster_kind == CoreClusterKind.EFFICIENT)
-    assert p.compute_fabrics[0].ops_per_core_per_clock["fp32"] == 16  # 2 FMA pipes
-    assert e.compute_fabrics[0].ops_per_core_per_clock["fp32"] == 8  # 1 FMA pipe
-    assert p.compute_fabrics[0].ops_per_core_per_clock["int8"] == 64  # AVX-VNNI
-    assert e.compute_fabrics[0].ops_per_core_per_clock["int8"] == 32
+    # An FMA counts as 2 ops (owner's decision, 2026-12-19; #196).
+    assert p.compute_fabrics[0].ops_per_core_per_clock["fp32"] == 32  # 2 FMA pipes
+    assert e.compute_fabrics[0].ops_per_core_per_clock["fp32"] == 16  # 1 FMA pipe
+    assert p.compute_fabrics[0].ops_per_core_per_clock["int8"] == 128  # AVX-VNNI
+    assert e.compute_fabrics[0].ops_per_core_per_clock["int8"] == 64
 
 
 def test_i7_memory_subsystem(i7_cpu_block):

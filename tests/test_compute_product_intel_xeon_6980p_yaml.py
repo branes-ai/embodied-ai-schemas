@@ -158,10 +158,10 @@ def test_amx_adds_fp16_path(xeon_cpu_block):
     cluster = xeon_cpu_block.core_clusters[0]
     amx = next(f for f in cluster.compute_fabrics if f.isa_extension == CPUISAExtension.AMX_BF16)
     # NEW: Granite Rapids AMX accepts FP16 inputs natively
-    assert amx.ops_per_core_per_clock["fp16"] == 2048
+    assert amx.ops_per_core_per_clock["fp16"] == 1024
     # The pre-existing BF16 and INT8 paths are unchanged
-    assert amx.ops_per_core_per_clock["bf16"] == 2048
-    assert amx.ops_per_core_per_clock["int8"] == 4096
+    assert amx.ops_per_core_per_clock["bf16"] == 1024
+    assert amx.ops_per_core_per_clock["int8"] == 2048
 
 
 def test_amx_fp16_not_on_prior_xeons(all_products):
@@ -278,10 +278,10 @@ def test_perf_2x_emerald_rapids(xeon, all_products):
 
 
 def test_performance_rollup(xeon):
-    """128 cores * 32 ops/cycle * 3.2 GHz = 13.11 TFLOPS FP32."""
-    assert xeon.performance.fp32_tflops == pytest.approx(13.11)
-    assert xeon.performance.bf16_tflops == pytest.approx(838.9)
-    assert xeon.performance.int8_tops == pytest.approx(1677.7)
+    """128 cores * 64 ops/cycle * 3.2 GHz = 26.21 TFLOPS FP32 (FMA = 2 ops)."""
+    assert xeon.performance.fp32_tflops == pytest.approx(26.21)
+    assert xeon.performance.bf16_tflops == pytest.approx(419.4)
+    assert xeon.performance.int8_tops == pytest.approx(838.9)
 
 
 # ---------------------------------------------------------------------------

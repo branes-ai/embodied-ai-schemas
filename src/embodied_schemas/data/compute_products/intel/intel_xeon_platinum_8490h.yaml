@@ -15,10 +15,11 @@
 #     by Intel EMIB (embedded multi-die interconnect bridge). The
 #     8490H is the top-bin SPR variant; smaller SKUs use the HCC
 #     (single die) variant of the same architecture.
-#   - **AMX** (Advanced Matrix Extensions): 2 tiles per core, each
-#     16x16x32 BF16 or 16x16x64 INT8 = 1024 BF16 ops/tile or 2048
-#     INT8 ops/tile per cycle. Game-changing for AI inference; this
-#     is the first AMX SKU in the catalog.
+#   - **AMX** (Advanced Matrix Extensions): one tile multiply of up to
+#     16x16x32 BF16 or 16x16x64 INT8 per 16 cycles per core (Intel's
+#     Optimization Reference Manual) = 1024 BF16 or 2048 INT8 ops per
+#     cycle per core, a MAC counted as 2 ops. This is the first AMX SKU
+#     in the catalog.
 #   - Homogeneous core layout (60x Golden Cove server P-cores). No
 #     hybrid P+E like the i7's desktop Alder Lake.
 #   - DDR5-4800 8-channel @ 307.2 GB/s peak.
@@ -135,16 +136,17 @@ dies:
       # AVX-512 SIMD fabric. Sapphire Rapids restores AVX-512 to the
       # server line (was fused-off on Alder Lake / Raptor Lake retail).
       # Full-width 512-bit datapath, 2 FMA pipes per core (unlike Zen
-      # 4's 256-bit double-pumped) -- 32 FP32 ops/cycle native.
+      # 4's 256-bit double-pumped) -- 64 FP32 ops/cycle native, an FMA
+      # counted as 2 ops (owner's decision, 2026-12-19).
       - isa_extension: avx512_bf16
         circuit_class: hp_logic
         ops_per_core_per_clock:
-          fp64: 16             # 2 FMA pipes * 8 FP64 lanes * 1 FMA = 16
-          fp32: 32             # 2 pipes * 16 FP32 lanes * 1 FMA = 32
-          fp16: 64             # AVX-512_FP16 native (Sapphire Rapids first)
-          bf16: 64             # AVX-512_BF16 VDPBF16PS
-          int8: 128            # AVX-512_VNNI
-          int4: 256            # packed-INT4 via VPDPBUSD
+          fp64: 32             # 2 FMA pipes * 8 FP64 lanes * 2 ops = 32
+          fp32: 64             # 2 pipes * 16 FP32 lanes * 2 ops = 64
+          fp16: 128            # AVX-512_FP16 native (Sapphire Rapids first)
+          bf16: 128            # AVX-512_BF16 VDPBF16PS
+          int8: 256            # AVX-512_VNNI
+          int4: 512            # packed-INT4 via VPDPBUSD
         # AVX-512 @ Intel 7 ~1.5 pJ/FMA -- slightly higher than TSMC
         # N5 AVX-512 (1.35 pJ) due to Intel 7's larger SRAM bitcell.
         energy_per_flop_fp32_pj: 1.5
@@ -156,23 +158,26 @@ dies:
           int8: 0.30
           int4: 0.18
       # ------------------------------------------------------------------
-      # AMX (Advanced Matrix Extensions). 2 tiles per core, each
-      # 16x16x32 BF16 (= 1024 BF16 MACs/cycle/tile) or 16x16x64 INT8
-      # (= 2048 INT8 MACs/cycle/tile). Massive AI uplift over AVX-512
-      # for matmul-shaped workloads. First AMX SKU in the catalog.
+      # AMX (Advanced Matrix Extensions): one TMUL per core, at 512 BF16
+      # or 1024 INT8 MACs per cycle (rates below). 8x the AVX-512 BF16
+      # rate for matmul-shaped workloads. First AMX SKU in the catalog.
       # Modeled as a separate AMX_BF16 fabric (alongside the AVX-512
       # fabric on the same core; multi-fabric cluster, per the
       # CPUComputeFabric design doc).
       - isa_extension: amx_bf16
         circuit_class: hp_logic
         ops_per_core_per_clock:
-          # 2 AMX tiles per core. Per tile: 16x16x32 BF16 = 1024 ops
-          # (or 16x16x64 INT8 = 2048 ops). 2 tiles per core ->
-          # 2048 BF16 ops or 4096 INT8 ops per cycle per core.
+          # Intel's Optimization Reference Manual (248966-051), Table 20-2:
+          # 'TDP/* 16 52', one tile multiply per 16 cycles per core, on tiles of
+          # up to 16 x 16 x MAX_TILE_K ('MAX_TILE_K=64 for (u)int8 data, and
+          # MAX_TILE_K=32 for bfloat16 data'). INT8: 16*16*64 MACs / 16 cycles
+          # = 1024 MACs = 2048 ops per cycle per core (MAC = 2 ops, owner's
+          # decision, 2026-12-19); BF16: 1024 ops. The earlier 2048 / 4096
+          # counted one such multiply per cycle on each of 2 'tiles'.
           # FP32 / FP64 not supported on AMX tile -- AMX_BF16 + AMX_INT8 only.
-          bf16: 2048           # 2 tiles * 1024 ops/tile/cycle
-          int8: 4096           # 2 tiles * 2048 ops/tile/cycle
-          int4: 8192           # packed-INT4 (treat as 2x INT8)
+          bf16: 1024           # 16*16*32 MACs * 2 ops / 16 cycles
+          int8: 2048           # 16*16*64 MACs * 2 ops / 16 cycles
+          int4: 4096           # estimate: AMX has no INT4; treated as 2x INT8
         # AMX matrix path is ~2x more energy-efficient per op than
         # AVX-512 due to weight-stationary reuse within the tile.
         # Per-FMA energy (FP32 baseline) is reported as zero-or-near
@@ -224,16 +229,17 @@ dies:
 # Chip-level performance roll-up at the 350W TDP profile, all-core
 # sustained boost of 2.9 GHz (lower than the 3.5 GHz single-core
 # boost due to all-core constraints):
-#   FP32 (AVX-512): 60 cores * 32 ops/clk * 2.9e9 = 5.57 TFLOPS
-#   BF16 (AMX): 60 cores * 2048 ops/clk * 2.9e9 = 356.4 TFLOPS
-#   INT8 (AMX): 60 cores * 4096 ops/clk * 2.9e9 = 712.9 TOPS
-# The AMX path is the headline AI capability -- ~22x AVX-512 BF16
+#   FP32 (AVX-512): 60 cores * 64 ops/clk * 2.9e9 = 11.14 TFLOPS
+#   BF16 (AMX): 60 cores * 1024 ops/clk * 2.9e9 = 178.2 TFLOPS
+#   INT8 (AMX): 60 cores * 2048 ops/clk * 2.9e9 = 356.4 TOPS
+#   INT4: 60 cores * 4096 ops/clk * 2.9e9 = 712.7 TOPS (estimate, 2x INT8)
+# The AMX path is the headline AI capability -- 8x AVX-512 BF16
 # throughput at the same clock.
 performance:
-  fp32_tflops: 5.57
-  bf16_tflops: 356.4
-  int8_tops: 712.9
-  int4_tops: 1425.8
+  fp32_tflops: 11.14
+  bf16_tflops: 178.2
+  int8_tops: 356.4
+  int4_tops: 712.7
 
 power:
   tdp_watts: 350.0
@@ -267,12 +273,13 @@ notes: >
   first datacenter Xeon. 60-core Sapphire Rapids on Intel 7, XCC
   (4-tile) chiplet variant joined by Intel EMIB. LGA-4677 socket.
   First SKU in the catalog with **Intel AMX** (Advanced Matrix
-  Extensions): 2 tiles per core, each 16x16 BF16 or INT8 matrix
-  multiply per cycle. The AMX path delivers ~22x AVX-512 BF16
-  throughput on matmul-shaped AI workloads.
+  Extensions): one tile multiply of up to 16x16x32 BF16 or 16x16x64
+  INT8 per 16 cycles per core (Intel's Optimization Reference Manual,
+  Table 20-2). The AMX path delivers 8x AVX-512 BF16 throughput on
+  matmul-shaped AI workloads.
 
   Architecture: Golden Cove server P-cores tuned for datacenter
-  (full AVX-512 datapath + 2 AMX tiles + 2 MB private L2 + larger
+  (full AVX-512 datapath + AMX + 2 MB private L2 + larger
   L3 slice). SMT=2. Sapphire Rapids restores AVX-512 to the server
   line (was fused-off on retail Alder Lake / Raptor Lake).
 

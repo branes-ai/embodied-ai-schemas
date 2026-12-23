@@ -217,9 +217,9 @@ def test_cpu_block_avx512_fabric(epyc_cpu_block):
     assert len(cluster.compute_fabrics) == 1
     fab = cluster.compute_fabrics[0]
     assert fab.isa_extension == CPUISAExtension.AVX512_BF16
-    assert fab.ops_per_core_per_clock["fp32"] == 16
-    assert fab.ops_per_core_per_clock["bf16"] == 32
-    assert fab.ops_per_core_per_clock["int8"] == 64
+    assert fab.ops_per_core_per_clock["fp32"] == 32  # FMA = 2 ops (#196)
+    assert fab.ops_per_core_per_clock["bf16"] == 64
+    assert fab.ops_per_core_per_clock["int8"] == 128
 
 
 def test_cpu_block_memory(epyc_cpu_block):
@@ -326,9 +326,9 @@ def test_market(epyc):
 
 def test_performance_rollup(epyc):
     """Chip-level peak at 3.55 GHz all-core boost."""
-    assert epyc.performance.fp32_tflops == pytest.approx(5.45)
-    assert epyc.performance.bf16_tflops == pytest.approx(10.91)
-    assert epyc.performance.int8_tops == pytest.approx(21.82)
+    assert epyc.performance.fp32_tflops == pytest.approx(10.91)
+    assert epyc.performance.bf16_tflops == pytest.approx(21.81)
+    assert epyc.performance.int8_tops == pytest.approx(43.62)
 
 
 # ---------------------------------------------------------------------------

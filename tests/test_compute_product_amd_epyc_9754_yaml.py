@@ -223,10 +223,10 @@ def test_cpu_block_avx512_fabric_matches_zen4(epyc_cpu_block):
     assert len(cluster.compute_fabrics) == 1
     fab = cluster.compute_fabrics[0]
     assert fab.isa_extension == CPUISAExtension.AVX512_BF16
-    assert fab.ops_per_core_per_clock["fp32"] == 16
-    assert fab.ops_per_core_per_clock["bf16"] == 32
-    assert fab.ops_per_core_per_clock["int8"] == 64
-    assert fab.ops_per_core_per_clock["int4"] == 128
+    assert fab.ops_per_core_per_clock["fp32"] == 32  # FMA = 2 ops (#196)
+    assert fab.ops_per_core_per_clock["bf16"] == 64
+    assert fab.ops_per_core_per_clock["int8"] == 128
+    assert fab.ops_per_core_per_clock["int4"] == 256
     # Same per-FMA energy as Zen 4 (same node, same logic structure)
     assert fab.energy_per_flop_fp32_pj == pytest.approx(1.35)
 
@@ -404,9 +404,9 @@ def test_market(epyc):
 def test_performance_rollup(epyc):
     """Bergamo's chip-level peak is within 1% of Genoa's despite +33%
     cores and -25% clock -- the trade-off cancels at the chip level."""
-    assert epyc.performance.fp32_tflops == pytest.approx(5.43)
-    assert epyc.performance.bf16_tflops == pytest.approx(10.86)
-    assert epyc.performance.int8_tops == pytest.approx(21.71)
+    assert epyc.performance.fp32_tflops == pytest.approx(10.85)
+    assert epyc.performance.bf16_tflops == pytest.approx(21.71)
+    assert epyc.performance.int8_tops == pytest.approx(43.42)
 
 
 # ---------------------------------------------------------------------------

@@ -1,6 +1,7 @@
 # Arm server CPUs migrated from the legacy CPU catalog (#4): Ampere Altra Max M128-30, AWS
 # Graviton3 and Graviton4, NVIDIA Grace. The chip YAMLs (compute_products/{ampere,aws,nvidia}/)
-# are held to these figures by tests/test_compute_product_arm_server_cpus.py.
+# are held to these figures by tests/test_compute_product_arm_server_cpus.py. The Intel AMX
+# figures (last section) hold the Xeon AMX rates, by tests/test_cpu_fma_two_ops.py.
 #
 # The AWS table quotes are single cells of the Graviton guide's processor table; `notes` names
 # the column. The Grace quotes are cells of the Grace CPU Superchip table's 1x Grace CPU column.
@@ -96,3 +97,30 @@
 - {subject: nvidia_grace_cpu, category: cpu, quantity: memory_bandwidth, variant: lpddr5x_480gb,
    value: 384, unit: gb_per_s, as_of: "2026-12", basis: datasheet,
    source_id: nvidia_grace_perf_tuning_guide, quote: "Up to 384 GB/s for 480GB"}
+
+# --- Intel AMX (TMUL), the Xeon 8490H / 8592+ / 6980P matrix fabric (#196) ----
+# Intel's Optimization Reference Manual: one TDP* tile multiply per 16 cycles per core, on tiles
+# of up to 16 rows x 16 columns (C) with K = MAX_TILE_K. The Xeon YAMLs' AMX rates are derived
+# from these by tests/test_cpu_fma_two_ops.py (a MAC counted as 2 ops).
+- {subject: intel_amx, category: cpu, quantity: instruction_throughput, variant: tdp,
+   value: 16, unit: cycles, as_of: "2026-10", basis: datasheet,
+   source_id: intel_optimization_reference_manual_vol1, quote: "TDP/* 16 52",
+   notes: "Table 20-2, Intel AMX Instruction Throughput and Latency: instruction, throughput, latency (cycles)"}
+- {subject: intel_amx, category: cpu, quantity: tile_dimension, variant: c_rows_max,
+   value: 16, unit: count, as_of: "2026-10", basis: datasheet,
+   source_id: intel_optimization_reference_manual_vol1,
+   quote: "C-tiles can have between 1-16 rows and 1–16 columns.", notes: "section 20.5.2"}
+- {subject: intel_amx, category: cpu, quantity: tile_dimension, variant: c_cols_max,
+   value: 16, unit: count, as_of: "2026-10", basis: datasheet,
+   source_id: intel_optimization_reference_manual_vol1,
+   quote: "C-tiles can have between 1-16 rows and 1–16 columns.", notes: "section 20.5.2"}
+- {subject: intel_amx, category: cpu, quantity: tile_dimension, variant: k_max_int8,
+   value: 64, unit: count, as_of: "2026-10", basis: datasheet,
+   source_id: intel_optimization_reference_manual_vol1,
+   quote: "MAX_TILE_K=64 for (u)int8 data, and MAX_TILE_K=32 for bfloat16 data.",
+   notes: "section 20.5.2"}
+- {subject: intel_amx, category: cpu, quantity: tile_dimension, variant: k_max_bf16,
+   value: 32, unit: count, as_of: "2026-10", basis: datasheet,
+   source_id: intel_optimization_reference_manual_vol1,
+   quote: "MAX_TILE_K=64 for (u)int8 data, and MAX_TILE_K=32 for bfloat16 data.",
+   notes: "section 20.5.2"}

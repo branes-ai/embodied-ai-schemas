@@ -118,10 +118,10 @@ def test_cpu_block_neon_fabric(amp_cpu_block):
     assert len(cluster.compute_fabrics) == 1
     fab = cluster.compute_fabrics[0]
     assert fab.isa_extension == CPUISAExtension.NEON
-    # NEON ops/cycle for 2x 128-bit FMA pipes per core
-    assert fab.ops_per_core_per_clock["fp32"] == 8
-    assert fab.ops_per_core_per_clock["bf16"] == 16
-    assert fab.ops_per_core_per_clock["int8"] == 32
+    # NEON ops/cycle for 2x 128-bit FMA pipes per core, FMA = 2 ops (#196)
+    assert fab.ops_per_core_per_clock["fp32"] == 16
+    assert fab.ops_per_core_per_clock["bf16"] == 32
+    assert fab.ops_per_core_per_clock["int8"] == 64
     # ARM NEON FMA @ N5: 0.85 pJ -- lower than AVX-512's 1.35
     assert fab.energy_per_flop_fp32_pj == pytest.approx(0.85)
 
@@ -192,10 +192,10 @@ def test_market(amp):
 
 
 def test_performance_rollup(amp):
-    """192 cores * 8 ops/cycle * 3.2 GHz = 4.92 TFLOPS FP32."""
-    assert amp.performance.fp32_tflops == pytest.approx(4.92)
-    assert amp.performance.bf16_tflops == pytest.approx(9.83)
-    assert amp.performance.int8_tops == pytest.approx(19.66)
+    """192 cores * 16 ops/cycle * 3.2 GHz = 9.83 TFLOPS FP32."""
+    assert amp.performance.fp32_tflops == pytest.approx(9.83)
+    assert amp.performance.bf16_tflops == pytest.approx(19.66)
+    assert amp.performance.int8_tops == pytest.approx(39.32)
 
 
 def test_ampereone_competitive_with_bergamo(all_products):

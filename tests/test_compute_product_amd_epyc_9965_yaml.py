@@ -221,15 +221,16 @@ def test_zen5_l1d_enlarged_to_48kib(epyc_cpu_block):
 
 
 def test_zen5_avx512_fabric(epyc_cpu_block):
-    """Same ops/clock convention as Zen 4 YAMLs; Zen 5's full-width
-    FMA datapath sustains these per cycle vs Zen 4's amortization."""
+    """Zen 4's rates, an FMA counted as 2 ops (#196). The YAML's earlier
+    claim of Zen 5 full-width 512-bit FMA pipes, which would double them
+    again, is not confirmed by an AMD document, so it is not counted."""
     cluster = epyc_cpu_block.core_clusters[0]
     assert len(cluster.compute_fabrics) == 1
     fab = cluster.compute_fabrics[0]
     assert fab.isa_extension == CPUISAExtension.AVX512_BF16
-    assert fab.ops_per_core_per_clock["fp32"] == 16
-    assert fab.ops_per_core_per_clock["bf16"] == 32
-    assert fab.ops_per_core_per_clock["int8"] == 64
+    assert fab.ops_per_core_per_clock["fp32"] == 32  # FMA = 2 ops (#196)
+    assert fab.ops_per_core_per_clock["bf16"] == 64
+    assert fab.ops_per_core_per_clock["int8"] == 128
     assert fab.energy_per_flop_fp32_pj == pytest.approx(1.35)
 
 
@@ -402,10 +403,10 @@ def test_market(epyc):
 
 
 def test_performance_rollup(epyc):
-    """192 cores * 16 ops/cycle * 3.4 GHz = 10.44 TFLOPS FP32."""
-    assert epyc.performance.fp32_tflops == pytest.approx(10.44)
-    assert epyc.performance.bf16_tflops == pytest.approx(20.89)
-    assert epyc.performance.int8_tops == pytest.approx(41.78)
+    """192 cores * 32 ops/cycle * 3.4 GHz = 20.89 TFLOPS FP32."""
+    assert epyc.performance.fp32_tflops == pytest.approx(20.89)
+    assert epyc.performance.bf16_tflops == pytest.approx(41.78)
+    assert epyc.performance.int8_tops == pytest.approx(83.56)
 
 
 def test_turin_dense_roughly_2x_bergamo(all_products):

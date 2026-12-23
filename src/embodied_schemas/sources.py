@@ -79,6 +79,8 @@ QUANTITY_UNITS: dict[str, str] = {
     "cpu_cores": "count",
     "cpu_threads": "count",
     "ops_per_clock": "count",  # ops per core per clock, an FMA counted as 2
+    "instruction_throughput": "cycles",  # cycles between issues of one instruction, per core
+    "tile_dimension": "count",  # elements along one dimension of a matrix-engine tile
     "memory_capacity": "gb",
     "memory_bandwidth": "gb_per_s",
     "memory_bus_width": "bits",
@@ -154,6 +156,8 @@ QUANTITY_BOUNDS: dict[str, tuple[str, float]] = {
     "pcie_lanes": ("gt", 0.0),
     "cpu_threads": ("gt", 0.0),
     "ops_per_clock": ("gt", 0.0),
+    "instruction_throughput": ("gt", 0.0),
+    "tile_dimension": ("gt", 0.0),
     "fabric_bandwidth": ("gt", 0.0),
     "memory_capacity": ("gt", 0.0),
     "memory_bandwidth": ("gt", 0.0),
