@@ -7,7 +7,8 @@ Graviton3 and Graviton4, NVIDIA Grace.
    SIMD width in bits / 32 x 2.
 3. The peak is cores x the fabric's ops per clock x the die's clock.
 4. A die size or transistor count is set only where the vendor states it (owner's decision,
-   2026-12-23): Amazon states Graviton4's transistors; no vendor states any of these die areas.
+   2026-12-23): AWS states Graviton3's and Graviton4's transistors; no vendor states any of
+   these die areas.
 """
 
 import pytest
@@ -131,13 +132,14 @@ def test_grace_l3_and_memory_option(products, db):
     assert memory.memory_size_gb < _obs(db, GRACE, "memory_capacity", "max")
 
 
-def test_graviton4_transistors_are_amazons(products, db):
-    (die,) = products[G4].dies
-    assert die.transistors_billion == _obs(db, G4, "transistors")
-    assert die.die_size_mm2 is None  # Amazon states none
+@pytest.mark.parametrize("chip", [G3, G4])
+def test_graviton_transistors_are_aws_stated(products, db, chip):
+    (die,) = products[chip].dies
+    assert die.transistors_billion == _obs(db, chip, "transistors")
+    assert die.die_size_mm2 is None  # AWS states none
 
 
-@pytest.mark.parametrize("chip", [ALTRA, G3, GRACE])
+@pytest.mark.parametrize("chip", [ALTRA, GRACE])
 def test_unstated_die_figures_stay_unset(products, chip):
     """No vendor states these chips' die area or transistor count."""
     for die in products[chip].dies:

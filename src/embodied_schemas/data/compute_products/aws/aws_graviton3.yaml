@@ -4,8 +4,9 @@
 # (data/sources/observations/server_cpus.yaml). AWS publishes cores, L1 and L2 per core, the
 # SIMD units and the DRAM channel count; the clock comes from the guide's describe-instance-types
 # example for c7g.4xlarge. AWS publishes no L3 size, DDR5 data rate, memory capacity, process
-# node, die count or TDP: those are estimates or left unset. The chiplet package is modeled as
-# one die.
+# node or TDP: those are estimates or left unset. AWS's re:Invent 2021 deck states a seven-die
+# chiplet package of ~55 billion transistors; the package is modeled as one die, which carries
+# the whole package's count.
 #
 # Ops per clock count an FMA as 2 ops (owner's decision, 2026-12-19).
 
@@ -14,7 +15,8 @@ name: AWS Graviton3
 vendor: aws
 kind: chip
 packaging:
-  kind: monolithic                    # estimate: AWS publishes no die count
+  kind: monolithic                    # modeled as one die; AWS states 'Seven silicon die'
+                                      # (re:Invent 2021 CMP332, p. 19), split not stated
   num_dies: 1
 
 lifecycle: production
@@ -23,6 +25,8 @@ dies:
 - die_id: graviton3_die
   die_role: compute
   # process_node_id unset: AWS does not name the node.
+  transistors_billion: 55.0           # stated: '~55 billion transistors' (the seven-die package,
+                                      # modeled as one die); AWS states no die area
   clocks:
     base_clock_mhz: 2600.0            # stated: '"SustainedClockSpeedInGhz": 2.6' (c7g.4xlarge)
     boost_clock_mhz: 2600.0
@@ -116,4 +120,4 @@ notes: >
   capacity, process node, die count or power; the 32 MB L3, DDR5-4800 and 512 GB are estimates.
 datasheet_url: https://github.com/aws/aws-graviton-getting-started/blob/main/README.md
 product_url: https://aws.amazon.com/ec2/graviton/
-last_updated: '2026-12-19'
+last_updated: '2026-12-23'
