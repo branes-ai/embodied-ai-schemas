@@ -329,7 +329,7 @@ dies:
 #   FP32: 128 cores * 32 ops/clk * 2.65e9 = 10.85 TFLOPS
 #   INT8: 128 cores * 128 ops/clk * 2.65e9 = 43.42 TOPS
 #   BF16: 128 cores * 64 ops/clk * 2.65e9 = 21.71 TFLOPS
-#   INT4: 128 cores * 256 ops/clk * 2.65e9 = 86.83 TOPS
+#   INT4: 128 cores * 256 ops/clk * 2.65e9 = 86.84 TOPS
 # (an FMA counted as 2 ops (owner's decision, 2026-12-19; #196).)
 # Note: Roughly the same chip-level peak as EPYC 9654 (10.91 / 43.62
 # TFLOPS / TOPS) -- the extra 33% cores compensate for the ~25%
@@ -340,7 +340,7 @@ performance:
   fp32_tflops: 10.85
   bf16_tflops: 21.71
   int8_tops: 43.42
-  int4_tops: 86.83
+  int4_tops: 86.84
 
 power:
   tdp_watts: 360.0

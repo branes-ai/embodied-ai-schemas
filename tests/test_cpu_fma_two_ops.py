@@ -102,6 +102,12 @@ def test_amx_rate_follows_intels_manual(products, db, chip, precision):
     assert rate == rows * cols * k * 2 / cycles
 
 
+def _assert_rounds_to(headline: float, peak: float) -> None:
+    """The headline is the peak rounded to the headline's own number of decimals."""
+    decimals = len(repr(headline).split(".")[1])
+    assert headline == round(peak, decimals), (headline, peak)
+
+
 @pytest.mark.parametrize("chip", sorted(HEADLINES))
 def test_headlines_are_the_fastest_fabric_over_all_cores(products, chip):
     cp = products[chip]
@@ -112,9 +118,11 @@ def test_headlines_are_the_fastest_fabric_over_all_cores(products, chip):
         best = max(f.ops_per_core_per_clock.get(precision, 0) for f in cluster.compute_fabrics)
         return cluster.num_cores * best * hz / 1e12
 
-    assert cp.performance.fp32_tflops == pytest.approx(peak("fp32"), abs=0.006)
-    assert cp.performance.bf16_tflops == pytest.approx(peak("bf16"), abs=0.06)
-    assert cp.performance.int8_tops == pytest.approx(peak("int8"), abs=0.06)
+    _assert_rounds_to(cp.performance.fp32_tflops, peak("fp32"))
+    _assert_rounds_to(cp.performance.bf16_tflops, peak("bf16"))
+    _assert_rounds_to(cp.performance.int8_tops, peak("int8"))
+    if cp.performance.int4_tops is not None:
+        _assert_rounds_to(cp.performance.int4_tops, peak("int4"))
 
 
 def test_i7_12700k_headlines_sum_its_clusters(products):
@@ -133,6 +141,6 @@ def test_i7_12700k_headlines_sum_its_clusters(products):
             / 1e12
         )
 
-    assert cp.performance.fp32_tflops == pytest.approx(peak("fp32"), abs=0.006)
-    assert cp.performance.int8_tops == pytest.approx(peak("int8"), abs=0.006)
-    assert cp.performance.bf16_tflops == pytest.approx(peak("bf16"), abs=0.006)
+    _assert_rounds_to(cp.performance.fp32_tflops, peak("fp32"))
+    _assert_rounds_to(cp.performance.int8_tops, peak("int8"))
+    _assert_rounds_to(cp.performance.bf16_tflops, peak("bf16"))
