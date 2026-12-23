@@ -526,6 +526,16 @@
   url: https://www.apple.com/newsroom/2024/10/apple-introduces-m4-pro-and-m4-max/
   accessed: "2026-12-22"
   notes: CPU core counts, unified memory capacity and bandwidth of M4 Pro and M4 Max; Apple states no clock, cache or power.
+- id: samsung_exynos_2400_page
+  title: Exynos 2400 | Mobile Processor | Samsung Semiconductor Global
+  publisher: Samsung Semiconductor
+  kind: product_page
+  url: https://semiconductor.samsung.com/processor/mobile-processor/exynos-2400/
+  accessed: "2026-12-22"
+  notes: >-
+    The Specifications table (served to the page by /aemapi/semi/prdSpecInfo, iaId 1428): process,
+    core count, CPU cores and clocks, GPU, NPU, memory type. The page text states the tri-cluster
+    and FOWLP package.
 - id: nvidia_h100_product_page
   title: NVIDIA H100 GPU (product page, Product Specifications table)
   publisher: NVIDIA

@@ -1,0 +1,159 @@
+# Samsung Exynos 2400: 1 Cortex-X4, 5 Cortex-A720 and 4 Cortex-A520 cores.
+#
+# Migrated from data/cpus/samsung/exynos_2400.yaml (#4), from Samsung Semiconductor's product page
+# (data/sources/observations/mobile_socs.yaml). CPU block only (D1): Samsung states no Xclipse 940
+# GPU or NPU peak. Samsung states the cores and their clocks, LPDDR5X, '4nm FinFET' and the FOWLP
+# package; it states no cache, memory capacity, data rate, bus width or power. Those are
+# estimates. The peak takes each cluster at its stated clock.
+#
+# Ops per clock count an FMA as 2 ops (owner's decision, 2026-12-19).
+
+id: samsung_exynos_2400
+name: Samsung Exynos 2400
+vendor: samsung
+kind: chip
+packaging:
+  kind: monolithic                    # estimate: modeled as one die
+  num_dies: 1
+  package_type: fowlp                 # stated: 'the first Exynos processor to use a Fan-out Wafer Level Package (FOWLP)'
+
+lifecycle: production
+
+dies:
+- die_id: exynos_2400_die
+  die_role: compute
+  # process_node_id unset: Samsung states 'Process 4nm FinFET' (the page text: '3rd generation 4nm
+  # low-power process node'); the catalog has no Samsung 4 nm node.
+  # clocks unset: Samsung states each core type's clock (3.2 / 2.9 / 1.95 GHz, in the source DB and
+  # the peak below) but no base clock, as for the Snapdragon 8 Gen 3.
+  blocks:
+  - kind: cpu
+    total_effective_cores: 8          # A520 cores weighed at 0.6
+    simd_width_lanes: 4               # NEON 128-bit = 4 FP32 lanes
+    multi_precision_alu:
+    - fp64
+    - fp32
+    - fp16
+    - int8
+    core_clusters:
+    - cluster_kind: big                 # stated: 'Cortex®-X4 3.2 GHz'
+      num_cores: 1
+      smt_threads: 1
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: neon
+        circuit_class: hp_logic
+        ops_per_core_per_clock:       # estimate: 4 x 128-bit NEON FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 16
+          fp32: 32
+          fp16: 64
+          int8: 128
+        energy_per_flop_fp32_pj: 0.7  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          fp16: 0.55
+          int8: 0.30
+      l1_kib_per_core: 64             # estimate: Samsung states no L1
+      l2_layout: private_per_core
+      l2_kib_per_core: 2048           # estimate: Samsung states no L2
+      l2_kib_shared: 0
+    - cluster_kind: big                 # stated: 'Cortex®-A720x5 2.9 GHz'
+      num_cores: 5
+      smt_threads: 1
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: neon
+        circuit_class: hp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit NEON FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          fp16: 32
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          fp16: 0.55
+          int8: 0.30
+      l1_kib_per_core: 64             # estimate: Samsung states no L1
+      l2_layout: private_per_core
+      l2_kib_per_core: 512           # estimate: Samsung states no L2
+      l2_kib_shared: 0
+    - cluster_kind: little                 # stated: 'Cortex®-A520x4 1.95 GHz'
+      num_cores: 4
+      smt_threads: 1
+      aggregate_weight: 0.6
+      compute_fabrics:
+      - isa_extension: neon
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 1 x 128-bit NEON FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 4
+          fp32: 8
+          fp16: 16
+          int8: 32
+        energy_per_flop_fp32_pj: 0.4  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          fp16: 0.55
+          int8: 0.30
+      l1_kib_per_core: 64             # estimate: Samsung states no L1
+      l2_layout: private_per_core
+      l2_kib_per_core: 256           # estimate: Samsung states no L2
+      l2_kib_shared: 0
+    memory:
+      memory_type: lpddr5x            # stated: 'Memory LPDDR5X'
+      memory_size_gb: 12.0            # estimate: Samsung states no capacity
+      memory_bus_bits: 64             # estimate: 4 channels x 16 bits; Samsung states no width
+      memory_bandwidth_gbps: 68.264   # estimate: 64 bit x 8533 MT/s; Samsung states no rate
+      memory_controllers: 4           # estimate
+      l3_present: true
+      l3_total_kib: 8192              # estimate: Samsung states no L3
+      coherence_protocol: snoopy_mesi # estimate
+    noc:
+      topology: ring                  # estimate
+      bisection_bandwidth_gbps: 256.0 # estimate
+      unit_count: 10                  # estimate: one stop per core
+      flit_size_bytes: 32
+      hop_latency_ns: 1.5
+      pj_per_flit_per_hop: 5.0
+    simd_efficiency_by_op_kind:
+      elementwise: 0.85
+      matrix: 0.70
+      default: 0.60
+    min_occupancy: 0.5
+    max_concurrent_threads: 10        # estimate: one thread per core
+    wave_quantization: 1
+    theoretical_performance:          # derived: 1 x ops x 3.2e9 + 5 x ops x 2.9e9 + 4 x ops x 1.95e9
+      peak_ops_per_sec_by_precision:
+        fp64: 198400000000.0
+        fp32: 396800000000.0
+        fp16: 793600000000.0
+        int8: 1587200000000.0
+  interconnects: []
+
+performance:
+  fp32_tflops: 0.3968                 # derived: the CPU block's peak (the GPU is not modeled)
+  bf16_tflops: 0.0                    # no BF16 modeled
+  int8_tops: 1.5872                   # derived: the CPU block's peak (the NPU is not modeled)
+
+market:
+  target_market: mobile
+  product_family: Exynos
+  model_tier: high
+  is_available: true
+
+confidence: theoretical
+notes: >
+  Stated on Samsung Semiconductor's Exynos 2400 page (Specifications table): 'Cortex®-X4 3.2 GHz,
+  Cortex®-A720x5 2.9 GHz, Cortex®-A520x4 1.95 GHz', deca-core, 4nm FinFET, LPDDR5X, Xclipse 940
+  GPU, an AI engine with a 17K MAC NPU (2-GNPU+2-SNPU) and DSP (not modeled), mass production. The
+  page text adds the FOWLP package and that the A720 cluster is split into high and low frequency
+  clusters; the table states 2.9 GHz for all five, which the peak uses (an upper bound). Samsung
+  states no cache, memory capacity, data rate, bus width or power: the caches, the 12 GB
+  LPDDR5X-8533 64-bit memory, the per-core rates, the fabric and the energies are estimates. The
+  legacy entry's 2 + 3 A720 split at 2.9 / 2.6 GHz, 24 GB, 12 MB L3 and TDP are unsourced and not
+  carried.
+datasheet_url: https://semiconductor.samsung.com/processor/mobile-processor/exynos-2400/
+last_updated: '2026-12-22'

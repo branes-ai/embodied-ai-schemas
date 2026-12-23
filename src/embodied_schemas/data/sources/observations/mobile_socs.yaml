@@ -1,7 +1,8 @@
 # Phone and laptop SoCs migrated from the legacy CPU catalog (#4): Qualcomm Snapdragon 8 Gen 3,
-# Snapdragon X Elite X1E-84-100, Apple M4 Pro and M4 Max. The chip YAMLs (compute_products/qualcomm/,
-# compute_products/apple/) are held to these figures by tests/test_compute_product_snapdragon_cpus.py
-# and tests/test_compute_product_apple_m4.py.
+# Snapdragon X Elite X1E-84-100, Apple M4 Pro and M4 Max, Samsung Exynos 2400. The chip YAMLs
+# (compute_products/qualcomm/, apple/, samsung/) are held to these figures by
+# tests/test_compute_product_snapdragon_cpus.py, tests/test_compute_product_apple_m4.py and
+# tests/test_compute_product_samsung_exynos_2400.py.
 #
 # The X Elite row quotes are one row of the product brief's SKU comparison table; `notes` names
 # the column.
@@ -109,3 +110,28 @@
    value: 546, unit: gb_per_s, as_of: "2024-10", basis: datasheet,
    source_id: apple_newsroom_2024_m4_pro_max,
    quote: "M4 Max supports up to 128GB of fast unified memory and up to 546GB/s of memory bandwidth"}
+
+# --- Samsung Exynos 2400 --------------------------------------------------------
+# Row quotes are the Specifications table's row label and value.
+- {subject: samsung_exynos_2400, category: cpu, quantity: cpu_cores,
+   value: 10, unit: count, as_of: "2026-12", basis: datasheet,
+   source_id: samsung_exynos_2400_page, quote: "Multi-core Deca"}
+- {subject: samsung_exynos_2400, category: cpu, quantity: cpu_cores, variant: prime,
+   value: 1, unit: count, as_of: "2026-12", basis: datasheet,
+   source_id: samsung_exynos_2400_page, quote: "CPU Cortex®-X4 3.2 GHz, Cortex®-A720x5 2.9 GHz, Cortex®-A520x4 1.95 GHz"}
+- {subject: samsung_exynos_2400, category: cpu, quantity: frequency, variant: prime_max,
+   value: 3200, unit: mhz, as_of: "2026-12", basis: datasheet,
+   source_id: samsung_exynos_2400_page, quote: "CPU Cortex®-X4 3.2 GHz, Cortex®-A720x5 2.9 GHz, Cortex®-A520x4 1.95 GHz"}
+- {subject: samsung_exynos_2400, category: cpu, quantity: cpu_cores, variant: performance,
+   value: 5, unit: count, as_of: "2026-12", basis: datasheet,
+   source_id: samsung_exynos_2400_page, quote: "CPU Cortex®-X4 3.2 GHz, Cortex®-A720x5 2.9 GHz, Cortex®-A520x4 1.95 GHz",
+   notes: "the page text: the middle cluster is split into high and low frequency clusters; the table states 2.9 GHz for all five"}
+- {subject: samsung_exynos_2400, category: cpu, quantity: frequency, variant: performance_max,
+   value: 2900, unit: mhz, as_of: "2026-12", basis: datasheet,
+   source_id: samsung_exynos_2400_page, quote: "CPU Cortex®-X4 3.2 GHz, Cortex®-A720x5 2.9 GHz, Cortex®-A520x4 1.95 GHz"}
+- {subject: samsung_exynos_2400, category: cpu, quantity: cpu_cores, variant: efficiency,
+   value: 4, unit: count, as_of: "2026-12", basis: datasheet,
+   source_id: samsung_exynos_2400_page, quote: "CPU Cortex®-X4 3.2 GHz, Cortex®-A720x5 2.9 GHz, Cortex®-A520x4 1.95 GHz"}
+- {subject: samsung_exynos_2400, category: cpu, quantity: frequency, variant: efficiency_max,
+   value: 1950, unit: mhz, as_of: "2026-12", basis: datasheet,
+   source_id: samsung_exynos_2400_page, quote: "CPU Cortex®-X4 3.2 GHz, Cortex®-A720x5 2.9 GHz, Cortex®-A520x4 1.95 GHz"}

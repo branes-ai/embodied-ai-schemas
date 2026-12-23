@@ -12,6 +12,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Session log** `docs/sessions/2026-12-19-instruction-energy-board-glue.md`, for 2026-12-19. It covers the issue triage, #188, #191 (instruction energy, part of #29) and #192 (board glue, #189), the decisions behind them, and what is still open.
 - **Session log** `docs/sessions/2026-12-18-kpu-package-swapc2.md`, for 2026-12-16 to 12-18. It covers the KPU package work (#177, #181 to #184), the observation links (#178, #179), the rename docs (#185) and graphs#417, along with the sourcing decisions and what is still open.
 
+## [0.73.1] - 2026-12-22
+
+### Added
+
+- **Samsung Exynos 2400 as a `ComputeProduct` chip** (#4, the eighth batch of the legacy CPU migration): `samsung_exynos_2400`, from Samsung Semiconductor's product page. It carries a CPU block only (D1): Samsung states no Xclipse 940 GPU or NPU peak.
+  - **Stated:** 'Cortex®-X4 3.2 GHz, Cortex®-A720x5 2.9 GHz, Cortex®-A520x4 1.95 GHz', deca-core, 4nm FinFET, LPDDR5X, and a Fan-out Wafer Level Package (`package_type: fowlp`).
+  - **Peak:** each cluster at its stated clock, FMA = 2 ops: 0.40 TFLOPS FP32 and 1.59 TOPS INT8. The page text splits the A720s into high and low frequency clusters, but the table states 2.9 GHz for all five, so the peak is an upper bound.
+  - **Estimated:** Samsung states no cache, memory capacity, data rate, bus width or power. The caches, the 12 GB LPDDR5X-8533 64-bit memory, the per-core rates (4, 2 and 1 128-bit NEON FMA pipes), the fabric and the energies are estimates.
+  - **Not carried from the legacy entry:** its 2 + 3 A720 split at 2.9 / 2.6 GHz, 24 GB, 12 MB L3 and TDP, which Samsung does not state.
+- **Source DB:** the Exynos 2400 page, with 7 observations in `observations/mobile_socs.yaml`. `tests/test_compute_product_samsung_exynos_2400.py` holds the chip to them.
+
+### Not migrated
+
+- **Google Tensor G4** (owner's decision, as for the B100): Google's Pixel 9 announcement and spec pages state only the chip's name and the phones' RAM. The core layout and clocks appear only in trade press, so the legacy entry stays as it is.
+
 ## [0.73.0] - 2026-12-22
 
 ### Changed
