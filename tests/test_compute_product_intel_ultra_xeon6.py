@@ -49,12 +49,17 @@ def _cpu(products, chip):
     return products[chip].dies[0].blocks[0]
 
 
+# The Core Ultras carry their NPU at ARK's stated peak (owner's decision, 2026-12-23); the
+# Xeon 6766E has none. tests/test_compute_product_integrated_npus.py holds the NPU blocks.
+BLOCKS = {U9: ["cpu", "npu"], U7: ["cpu", "npu"], XEON: ["cpu"]}
+
+
 @pytest.mark.parametrize("chip", CHIPS)
-def test_chip_has_a_cpu_block_only(products, chip):
+def test_chip_blocks(products, chip):
     cp = products[chip]
     (die,) = cp.dies
     assert cp.kind is ProductKind.CHIP
-    assert [b.kind for b in die.blocks] == ["cpu"]
+    assert [b.kind for b in die.blocks] == BLOCKS[chip]
 
 
 @pytest.mark.parametrize("chip", CHIPS)
@@ -135,12 +140,13 @@ def test_fma_counts_as_two_ops(products, chip):
 def test_peak_sums_core_types_at_their_stated_clock(products, db, chip):
     cp = products[chip]
     peak = cp.performance_by_aggregation
+    cpu_peak = _cpu(products, chip).theoretical_performance.peak_ops_per_sec_by_precision
     for precision in ("fp64", "fp32", "int8"):
         expected = 0.0
         for cluster in _cpu(products, chip).core_clusters:
             hz = _obs(db, chip, "frequency", PEAK_CLOCK[chip][cluster.cluster_kind]) * 1e6
             rate = cluster.compute_fabrics[0].ops_per_core_per_clock[precision]
             expected += cluster.num_cores * rate * hz
-        assert peak.max[precision] == pytest.approx(expected)
+        assert cpu_peak[precision] == pytest.approx(expected)
     assert cp.performance.fp32_tflops == pytest.approx(peak.max["fp32"] / 1e12, rel=1e-4)
     assert cp.performance.int8_tops == pytest.approx(peak.max["int8"] / 1e12, rel=1e-4)
