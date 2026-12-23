@@ -134,23 +134,24 @@ def test_cluster_has_avx512_and_amx_fabrics(xeon_cpu_block):
 
 
 def test_avx512_fabric_full_width(xeon_cpu_block):
-    """Intel server AVX-512 is full-width (2 pipes * 16 lanes = 32 FP32
-    ops/cycle), unlike Zen 4's double-pumped 256-bit datapath."""
+    """Intel server AVX-512 is full-width (2 pipes * 16 lanes * 2 ops = 64 FP32
+    ops/cycle, an FMA counted as 2 ops), unlike Zen 4's 2x 256-bit pipes."""
     cluster = xeon_cpu_block.core_clusters[0]
     avx = next(f for f in cluster.compute_fabrics if f.isa_extension == CPUISAExtension.AVX512_BF16)
-    assert avx.ops_per_core_per_clock["fp32"] == 32  # 2x EPYC 9654's 16 (double-pumped)
-    assert avx.ops_per_core_per_clock["bf16"] == 64
-    assert avx.ops_per_core_per_clock["int8"] == 128
+    assert avx.ops_per_core_per_clock["fp32"] == 64  # 2x EPYC 9654's 32 (2x 256-bit)
+    assert avx.ops_per_core_per_clock["bf16"] == 128
+    assert avx.ops_per_core_per_clock["int8"] == 256
     assert avx.energy_per_flop_fp32_pj == pytest.approx(1.5)
 
 
 def test_amx_fabric_massive_matmul_throughput(xeon_cpu_block):
-    """AMX is the AI uplift fabric. 2 tiles per core: each tile does
-    16x16x32 BF16 = 1024 ops or 16x16x64 INT8 = 2048 ops per cycle."""
+    """AMX is the AI uplift fabric: one 16x16x32 BF16 or 16x16x64 INT8 tile
+    multiply per 16 cycles per core (Intel's Optimization Reference Manual),
+    1024 BF16 or 2048 INT8 ops per cycle, a MAC counted as 2 ops."""
     cluster = xeon_cpu_block.core_clusters[0]
     amx = next(f for f in cluster.compute_fabrics if f.isa_extension == CPUISAExtension.AMX_BF16)
-    assert amx.ops_per_core_per_clock["bf16"] == 2048  # 2 tiles * 1024
-    assert amx.ops_per_core_per_clock["int8"] == 4096  # 2 tiles * 2048
+    assert amx.ops_per_core_per_clock["bf16"] == 1024  # 16*16*32 * 2 / 16
+    assert amx.ops_per_core_per_clock["int8"] == 2048  # 16*16*64 * 2 / 16
     # AMX is bf16/int8 only -- no FP32/FP64 on tile path
     assert "fp32" not in amx.ops_per_core_per_clock
     assert "fp64" not in amx.ops_per_core_per_clock
@@ -211,19 +212,16 @@ def test_market(xeon):
 
 def test_amx_bf16_dominates_chip_perf(xeon):
     """AMX delivers the headline AI throughput.
-    60 cores * 2048 BF16 ops/cycle * 2.9 GHz = 356.4 TFLOPS BF16."""
-    assert xeon.performance.bf16_tflops == pytest.approx(356.4)
-    # AVX-512 path: 60 * 32 * 2.9 = 5.57 TFLOPS FP32
-    assert xeon.performance.fp32_tflops == pytest.approx(5.57)
-    # AMX is ~22x AVX-512 BF16 throughput
-    # AVX-512 BF16 would be: 60 * 64 * 2.9 = 11.14 TFLOPS;
-    # AMX BF16 = 356.4 -> 356.4 / 11.14 = ~32x advantage
-    # (Higher than the typical ~22x due to AMX tile-level reuse.)
+    60 cores * 1024 BF16 ops/cycle * 2.9 GHz = 178.2 TFLOPS BF16."""
+    assert xeon.performance.bf16_tflops == pytest.approx(178.2)
+    # AVX-512 path: 60 * 64 * 2.9 = 11.14 TFLOPS FP32
+    assert xeon.performance.fp32_tflops == pytest.approx(11.14)
+    # AVX-512 BF16 would be 60 * 128 * 2.9 = 22.27 TFLOPS: AMX is 8x it.
 
 
 def test_int8_amx_path(xeon):
-    """AMX INT8 path: 60 cores * 4096 ops/cycle * 2.9 GHz = 712.9 TOPS."""
-    assert xeon.performance.int8_tops == pytest.approx(712.9)
+    """AMX INT8 path: 60 cores * 2048 ops/cycle * 2.9 GHz = 356.4 TOPS."""
+    assert xeon.performance.int8_tops == pytest.approx(356.4)
 
 
 # ---------------------------------------------------------------------------

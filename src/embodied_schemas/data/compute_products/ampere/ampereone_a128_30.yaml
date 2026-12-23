@@ -150,13 +150,13 @@ dies:
       - isa_extension: neon
         circuit_class: hp_logic
         # NEON ops/cycle for custom Ampere cores (same as A192 -- same
-        # core design):
+        # core design), an FMA counted as 2 ops (owner's decision, 2026-12-19; #196):
         ops_per_core_per_clock:
-          fp64: 4
-          fp32: 8
-          fp16: 16
-          bf16: 16
-          int8: 32
+          fp64: 8
+          fp32: 16
+          fp16: 32
+          bf16: 32
+          int8: 64
         energy_per_flop_fp32_pj: 0.85
         energy_scaling:
           fp64: 2.0
@@ -205,15 +205,15 @@ dies:
 
 # Chip-level performance roll-up at the 250W TDP profile, all-core
 # boost of 3.0 GHz:
-#   FP32: 128 cores * 8 ops/clk * 3.0e9 = 3.07 TFLOPS
-#   INT8: 128 cores * 32 ops/clk * 3.0e9 = 12.29 TOPS
-#   BF16: 128 cores * 16 ops/clk * 3.0e9 = 6.14 TFLOPS
-# Roughly 0.62x the A192-32X chip-level peak (4.92 TFLOPS FP32),
+#   FP32: 128 cores * 16 ops/clk * 3.0e9 = 6.14 TFLOPS
+#   INT8: 128 cores * 64 ops/clk * 3.0e9 = 24.58 TOPS
+#   BF16: 128 cores * 32 ops/clk * 3.0e9 = 12.29 TFLOPS
+# Roughly 0.62x the A192-32X chip-level peak (9.83 TFLOPS FP32),
 # matching the 128/192 * 3.0/3.2 = 0.625 core+clock ratio.
 performance:
-  fp32_tflops: 3.07
-  bf16_tflops: 6.14
-  int8_tops: 12.29
+  fp32_tflops: 6.14
+  bf16_tflops: 12.29
+  int8_tops: 24.58
 
 power:
   tdp_watts: 250.0               # graphs factory's value (Ampere brief cites 200W max for A128-30; 250W is the working envelope)
@@ -288,7 +288,7 @@ notes: >
   Gen5 + CXL 2.0, LGA-5964 socket. See #66 for the architectural
   walkthrough.
 
-  Chip-level peak FP32 is ~62% of A192-32X (3.07 vs 4.92 TFLOPS),
+  Chip-level peak FP32 is ~62% of A192-32X (6.14 vs 9.83 TFLOPS),
   matching the (128/192) * (3.0/3.2) = 0.625 core+clock ratio.
 
   TDP: 250W default (graphs factory's value). Ampere's product brief

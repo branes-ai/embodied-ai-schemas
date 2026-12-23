@@ -183,19 +183,18 @@ dies:
       - isa_extension: neon
         circuit_class: hp_logic
         # NEON ops/cycle for custom Ampere cores (2x 128-bit FMA pipes,
-        # no SVE):
-        #   FP32: 2 pipes * 4 lanes * 1 FMA = 8 ops/cycle
-        #     (matches Ampere's published "8 FLOPS/cycle FP32" figure)
-        #   FP64: 2 pipes * 2 lanes = 4 ops/cycle
-        #   FP16 / BF16: 2 pipes * 8 lanes = 16 ops/cycle
+        # no SVE), an FMA counted as 2 ops (owner's decision, 2026-12-19; #196):
+        #   FP32: 2 pipes * 4 lanes * 2 ops = 16 ops/cycle
+        #   FP64: 2 pipes * 2 lanes * 2 ops = 8 ops/cycle
+        #   FP16 / BF16: 2 pipes * 8 lanes * 2 ops = 32 ops/cycle
         #     (BF16 via ARM v8.6 BFCVT + BFDOT/BFMMLA)
-        #   INT8: 2 pipes * 16 ops (SDOT/UDOT) = 32 ops/cycle
+        #   INT8: 2 pipes * 16 MACs (SDOT/UDOT) * 2 ops = 64 ops/cycle
         ops_per_core_per_clock:
-          fp64: 4
-          fp32: 8
-          fp16: 16
-          bf16: 16
-          int8: 32
+          fp64: 8
+          fp32: 16
+          fp16: 32
+          bf16: 32
+          int8: 64
         # ARM v8.6 NEON FMA @ TSMC N5: ~0.85 pJ/FMA per the graphs
         # cpu_arm.py helper. Lower than AVX-512's 1.35 pJ (NEON's
         # narrower datapath and lower switching activity).
@@ -245,18 +244,18 @@ dies:
 
 # Chip-level performance roll-up at the 350W TDP profile, all-core
 # boost of 3.2 GHz:
-#   FP32: 192 cores * 8 ops/clk * 3.2e9 = 4.92 TFLOPS
-#   INT8: 192 cores * 32 ops/clk * 3.2e9 = 19.66 TOPS
-#   BF16: 192 cores * 16 ops/clk * 3.2e9 = 9.83 TFLOPS
+#   FP32: 192 cores * 16 ops/clk * 3.2e9 = 9.83 TFLOPS
+#   INT8: 192 cores * 64 ops/clk * 3.2e9 = 39.32 TOPS
+#   BF16: 192 cores * 32 ops/clk * 3.2e9 = 19.66 TFLOPS
 # AmpereOne is competitive with EPYC 9754 (Bergamo) on chip-level
-# peak (5.43 TFLOPS FP32) despite NEON's narrower datapath -- the
+# peak (10.85 TFLOPS FP32) despite NEON's narrower datapath -- the
 # +50% cores and lack of SMT scheduling overhead help close the gap.
 # Per-thread performance is closer to mid-tier x86 (no boost above
 # 3.2 GHz).
 performance:
-  fp32_tflops: 4.92
-  bf16_tflops: 9.83
-  int8_tops: 19.66
+  fp32_tflops: 9.83
+  bf16_tflops: 19.66
+  int8_tops: 39.32
 
 power:
   tdp_watts: 350.0           # graphs factory's 350W (legacy YAML says 400W; 350W is the conservative real-world envelope)

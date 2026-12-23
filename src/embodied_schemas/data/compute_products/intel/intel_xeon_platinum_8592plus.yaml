@@ -138,12 +138,12 @@ dies:
       - isa_extension: avx512_bf16
         circuit_class: hp_logic
         ops_per_core_per_clock:
-          fp64: 16
-          fp32: 32             # 2 pipes * 16 lanes * 1 FMA
-          fp16: 64
-          bf16: 64
-          int8: 128
-          int4: 256
+          fp64: 32
+          fp32: 64             # 2 pipes * 16 lanes * 2 ops (FMA = 2 ops)
+          fp16: 128
+          bf16: 128
+          int8: 256
+          int4: 512
         energy_per_flop_fp32_pj: 1.5
         energy_scaling:
           fp64: 2.0
@@ -153,14 +153,15 @@ dies:
           int8: 0.30
           int4: 0.18
       # ------------------------------------------------------------------
-      # AMX fabric -- same 2-tile-per-core layout as 8490H. Same
-      # 16x16 BF16 / 16x16x64 INT8 matrix per cycle per tile.
+      # AMX fabric -- the same TMUL as the 8490H: one 16x16x32 BF16 /
+      # 16x16x64 INT8 tile multiply per 16 cycles per core (Intel's
+      # Optimization Reference Manual, Table 20-2), a MAC = 2 ops.
       - isa_extension: amx_bf16
         circuit_class: hp_logic
         ops_per_core_per_clock:
-          bf16: 2048           # 2 tiles * 1024 ops/tile/cycle
-          int8: 4096           # 2 tiles * 2048 ops/tile/cycle
-          int4: 8192
+          bf16: 1024           # 16*16*32 MACs * 2 ops / 16 cycles
+          int8: 2048           # 16*16*64 MACs * 2 ops / 16 cycles
+          int4: 4096           # estimate: AMX has no INT4; treated as 2x INT8
         energy_per_flop_fp32_pj: 0.75
         energy_scaling:
           bf16: 1.0
@@ -207,17 +208,18 @@ dies:
 
 # Chip-level performance roll-up at the 350W TDP profile, all-core
 # sustained boost of 3.2 GHz:
-#   FP32 (AVX-512): 64 cores * 32 ops/clk * 3.2e9 = 6.55 TFLOPS
-#   BF16 (AMX): 64 cores * 2048 ops/clk * 3.2e9 = 419.4 TFLOPS
-#   INT8 (AMX): 64 cores * 4096 ops/clk * 3.2e9 = 838.9 TOPS
+#   FP32 (AVX-512): 64 cores * 64 ops/clk * 3.2e9 = 13.11 TFLOPS
+#   BF16 (AMX): 64 cores * 1024 ops/clk * 3.2e9 = 209.7 TFLOPS
+#   INT8 (AMX): 64 cores * 2048 ops/clk * 3.2e9 = 419.4 TOPS
+#   INT4: 64 cores * 4096 ops/clk * 3.2e9 = 838.9 TOPS (estimate, 2x INT8)
 # AMX BF16 is +17.7% over 8490H (60 cores @ 2.9 GHz -> 64 cores @
 # 3.2 GHz). The L3 jump (1.875 -> 5 MB/core) and DDR5-5600 widen
 # this gap on memory-bound AI workloads.
 performance:
-  fp32_tflops: 6.55
-  bf16_tflops: 419.4
-  int8_tops: 838.9
-  int4_tops: 1677.7
+  fp32_tflops: 13.11
+  bf16_tflops: 209.7
+  int8_tops: 419.4
+  int4_tops: 838.9
 
 power:
   tdp_watts: 350.0             # same envelope as 8490H
@@ -270,8 +272,8 @@ notes: >
   and the AMD entries (no IOBlock kind yet). packaging.num_dies=2
   and packaging.kind=chiplet remain accurate.
 
-  Chip-level peak BF16 (AMX): 419.4 TFLOPS, +17.7% over 8490H's
-  356.4 TFLOPS at the same TDP. The L3 + DDR5 uplifts further widen
+  Chip-level peak BF16 (AMX): 209.7 TFLOPS, +17.7% over 8490H's
+  178.2 TFLOPS at the same TDP. The L3 + DDR5 uplifts further widen
   this gap on memory-bound workloads (not captured in the peak
   roll-up; efficiency_factor_by_precision absorbs it).
 

@@ -103,6 +103,8 @@ dies:
     # per-CCD clusters to the OS -- flat 96-core / 192-thread topology.
     # AVX-512 implemented as a double-pumped 256-bit datapath
     # ("Zen 4 AVX-512 lite") -- peak ops/cycle matches discrete AVX-512
+    # Rates: 2x 256-bit FMA pipes * 8 FP32 lanes * 2 ops = 32 FP32,
+    # an FMA counted as 2 ops (owner's decision, 2026-12-19; #196).
     # but at half the issue rate.
     - cluster_kind: homogeneous
       num_cores: 96
@@ -112,12 +114,12 @@ dies:
       - isa_extension: avx512_bf16
         circuit_class: hp_logic
         ops_per_core_per_clock:
-          fp64: 8
-          fp32: 16
-          fp16: 32   # half-rate via FP16 conversions
-          bf16: 32   # AVX-512_BF16 VDPBF16PS
-          int8: 64   # AVX-512_VNNI
-          int4: 128  # packed-INT4 via VPDPBUSD lanewise
+          fp64: 16
+          fp32: 32
+          fp16: 64   # half-rate via FP16 conversions
+          bf16: 64   # AVX-512_BF16 VDPBF16PS
+          int8: 128  # AVX-512_VNNI
+          int4: 256  # packed-INT4 via VPDPBUSD lanewise
         energy_per_flop_fp32_pj: 1.35   # AVX-512 SIMD-packed @ TSMC N5
         energy_scaling:
           fp64: 2.0
@@ -292,14 +294,15 @@ dies:
 
 # Chip-level performance roll-up at the 360W TDP profile, all-core
 # boost of 3.55 GHz:
-#   FP32: 96 cores * 16 ops/clk * 3.55e9 = 5.45 TFLOPS
-#   INT8: 96 cores * 64 ops/clk * 3.55e9 = 21.82 TOPS
-#   BF16: 96 cores * 32 ops/clk * 3.55e9 = 10.91 TFLOPS
+#   FP32: 96 cores * 32 ops/clk * 3.55e9 = 10.91 TFLOPS
+#   INT8: 96 cores * 128 ops/clk * 3.55e9 = 43.62 TOPS
+#   BF16: 96 cores * 64 ops/clk * 3.55e9 = 21.81 TFLOPS
+#   INT4: 96 cores * 256 ops/clk * 3.55e9 = 87.24 TOPS
 performance:
-  fp32_tflops: 5.45
-  bf16_tflops: 10.91
-  int8_tops: 21.82
-  int4_tops: 43.64
+  fp32_tflops: 10.91
+  bf16_tflops: 21.81
+  int8_tops: 43.62
+  int4_tops: 87.24
 
 power:
   tdp_watts: 360.0

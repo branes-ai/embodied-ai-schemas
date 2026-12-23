@@ -163,6 +163,8 @@ dies:
     # P-cluster: 8 Golden Cove cores, SMT=2 (16 threads), 1.25 MB
     # private L2 per core. Single fabric: AVX-VNNI (covers AVX2 +
     # AVX-VNNI INT8 path; AVX-512 was fused off on retail Alder Lake).
+    # Rates: 2x 256-bit FMA pipes * 8 FP32 lanes * 2 ops = 32 FP32,
+    # an FMA counted as 2 ops (owner's decision, 2026-12-19; #196).
     - cluster_kind: performance
       num_cores: 8
       smt_threads: 2
@@ -171,12 +173,12 @@ dies:
       - isa_extension: avx_vnni
         circuit_class: hp_logic
         ops_per_core_per_clock:
-          fp64: 8
-          fp32: 16
-          fp16: 4    # emulated (no native AVX-512_FP16)
-          bf16: 4    # emulated (no native AVX-512_BF16)
-          int8: 64   # AVX-VNNI VPDPBUSD
-          int4: 128  # packed-INT4 emulation via VPDPBUSD
+          fp64: 16
+          fp32: 32
+          fp16: 8    # emulated (no native AVX-512_FP16)
+          bf16: 8    # emulated (no native AVX-512_BF16)
+          int8: 128  # AVX-VNNI VPDPBUSD
+          int4: 256  # packed-INT4 emulation via VPDPBUSD
         energy_per_flop_fp32_pj: 0.85
         energy_scaling:
           fp64: 2.0
@@ -192,7 +194,7 @@ dies:
     # -------------------------------------------------------------------
     # E-cluster: 4 Gracemont cores, no SMT (4 threads), 2 MB SHARED
     # L2 across the 4-core cluster. Half-width AVX2 (1 FMA pipe vs P's
-    # 2). aggregate_weight=0.6 reflects empirical E-core / P-core
+    # 2): 1 pipe * 8 FP32 lanes * 2 ops = 16 FP32 (FMA = 2 ops). aggregate_weight=0.6 reflects empirical E-core / P-core
     # throughput ratio.
     - cluster_kind: efficient
       num_cores: 4
@@ -202,12 +204,12 @@ dies:
       - isa_extension: avx_vnni
         circuit_class: lp_logic
         ops_per_core_per_clock:
-          fp64: 4
-          fp32: 8
-          fp16: 2
-          bf16: 2
-          int8: 32
-          int4: 64
+          fp64: 8
+          fp32: 16
+          fp16: 4
+          bf16: 4
+          int8: 64
+          int4: 128
         energy_per_flop_fp32_pj: 0.65
         energy_scaling:
           fp64: 2.0
@@ -254,15 +256,15 @@ dies:
 # Chip-level performance roll-up, derived from per-fabric arithmetic
 # at the 125W PL1 profile (4.7 GHz P-core sustained, 3.6 GHz E-core
 # sustained):
-#   FP32: P-cluster 8c * 16 ops/clk * 4.7e9 + E-cluster 4c * 8 ops/clk
-#         * 3.6e9 = 601.6 + 115.2 = ~717 GFLOPS ~= 0.72 TFLOPS
-#   INT8: P 8c * 64 * 4.7e9 + E 4c * 32 * 3.6e9 = 2406 + 460.8
-#         = 2867 GOPS ~= 2.87 TOPS
-#   BF16: emulated, half-rate ~= 0.18 TFLOPS
+#   FP32: P-cluster 8c * 32 ops/clk * 4.7e9 + E-cluster 4c * 16 ops/clk
+#         * 3.6e9 = 1203.2 + 230.4 = ~1434 GFLOPS ~= 1.43 TFLOPS
+#   INT8: P 8c * 128 * 4.7e9 + E 4c * 64 * 3.6e9 = 4812.8 + 921.6
+#         = 5734 GOPS ~= 5.73 TOPS
+#   BF16: emulated, P 8c * 8 * 4.7e9 + E 4c * 4 * 3.6e9 ~= 0.36 TFLOPS
 performance:
-  int8_tops: 2.87
-  bf16_tflops: 0.18
-  fp32_tflops: 0.72
+  int8_tops: 5.73
+  bf16_tflops: 0.36
+  fp32_tflops: 1.43
 
 power:
   tdp_watts: 125.0

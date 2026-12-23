@@ -146,13 +146,13 @@ def test_avx512_and_amx_fabrics_present(xeon_cpu_block):
 
 
 def test_amx_ops_unchanged_from_sapphire(xeon_cpu_block, all_products):
-    """AMX silicon path is identical between SPR and EMR -- same 2
-    tiles per core, same 16x16 BF16 / INT8 matmul. The Emerald Rapids
+    """AMX silicon path is identical between SPR and EMR -- the same
+    TMUL rate, the same 16x16 BF16 / INT8 matmul. The Emerald Rapids
     speedup comes from clock and L3, not AMX path itself."""
     cluster = xeon_cpu_block.core_clusters[0]
     amx = next(f for f in cluster.compute_fabrics if f.isa_extension == CPUISAExtension.AMX_BF16)
-    assert amx.ops_per_core_per_clock["bf16"] == 2048  # 2 tiles * 1024
-    assert amx.ops_per_core_per_clock["int8"] == 4096
+    assert amx.ops_per_core_per_clock["bf16"] == 1024  # 16*16*32 * 2 / 16
+    assert amx.ops_per_core_per_clock["int8"] == 2048
 
     # Cross-SKU same-path check
     spr = all_products.get("intel_xeon_platinum_8490h")
@@ -259,9 +259,9 @@ def test_amx_bf16_uplift_over_sapphire(xeon, all_products):
 
 
 def test_performance_rollup(xeon):
-    assert xeon.performance.fp32_tflops == pytest.approx(6.55)
-    assert xeon.performance.bf16_tflops == pytest.approx(419.4)
-    assert xeon.performance.int8_tops == pytest.approx(838.9)
+    assert xeon.performance.fp32_tflops == pytest.approx(13.11)
+    assert xeon.performance.bf16_tflops == pytest.approx(209.7)
+    assert xeon.performance.int8_tops == pytest.approx(419.4)
 
 
 # ---------------------------------------------------------------------------

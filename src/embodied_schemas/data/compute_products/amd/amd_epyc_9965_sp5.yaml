@@ -151,17 +151,18 @@ dies:
       compute_fabrics:
       - isa_extension: avx512_bf16
         circuit_class: hp_logic
-        # NOTE: Zen 5 has 2x full-width 512-bit AVX-512 FMA pipes per
-        # core (vs Zen 4/4c's 1x 256-bit pipe double-pumped to 512-bit).
-        # At the same clock, Zen 5 sustains ~2x Zen 4's per-core FP32 /
-        # INT8 throughput.
+        # NOTE: the rates are Zen 4's, an FMA counted as 2 ops (owner's decision, 2026-12-19; #196).
+        # This entry's earlier note said Zen 5 has 2x full-width 512-bit
+        # AVX-512 FMA pipes per core, which would double them again (64
+        # FP32); no AMD document confirming it could be read (#196), so
+        # they are not doubled for it.
         ops_per_core_per_clock:
-          fp64: 8
-          fp32: 16
-          fp16: 32
-          bf16: 32
-          int8: 64
-          int4: 128
+          fp64: 16
+          fp32: 32
+          fp16: 64
+          bf16: 64
+          int8: 128
+          int4: 256
         # Per-FMA energy ~unchanged from Zen 4 (same logic structure;
         # N4P vs N5 doesn't materially shift FMA energy).
         energy_per_flop_fp32_pj: 1.35
@@ -339,17 +340,17 @@ dies:
 # -----------------------------------------------------------------------------
 
 # Chip-level performance roll-up at the 500W TDP profile, all-core
-# boost of 3.4 GHz, with Zen 5's full-width FMA accounted for:
-#   FP32: 192 cores * 16 ops/clk * 3.4e9 = 10.44 TFLOPS
-#   INT8: 192 cores * 64 ops/clk * 3.4e9 = 41.78 TOPS
-#   BF16: 192 cores * 32 ops/clk * 3.4e9 = 20.89 TFLOPS
-#   INT4: 192 cores * 128 ops/clk * 3.4e9 = 83.55 TOPS
+# boost of 3.4 GHz (Zen 5's full-width FMA not counted; see the fabric):
+#   FP32: 192 cores * 32 ops/clk * 3.4e9 = 20.89 TFLOPS
+#   INT8: 192 cores * 128 ops/clk * 3.4e9 = 83.56 TOPS
+#   BF16: 192 cores * 64 ops/clk * 3.4e9 = 41.78 TFLOPS
+#   INT4: 192 cores * 256 ops/clk * 3.4e9 = 167.12 TOPS
 # That's ~2x EPYC 9754's chip-level peak.
 performance:
-  fp32_tflops: 10.44
-  bf16_tflops: 20.89
-  int8_tops: 41.78
-  int4_tops: 83.55
+  fp32_tflops: 20.89
+  bf16_tflops: 41.78
+  int8_tops: 83.56
+  int4_tops: 167.12
 
 power:
   tdp_watts: 500.0             # higher than 9654 / 9754 due to +33% cores + Zen 5 perf uplift
