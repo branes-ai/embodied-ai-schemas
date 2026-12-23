@@ -19,13 +19,14 @@ from embodied_schemas.sources import load_source_db
 
 CHIP = "intel_core_ultra_7_155h"
 
-# The CPU clusters' core type, as ARK names its core counts and max turbo clocks; and the
-# estimated FMA width per core (P: 2 x 256-bit, E and LP E: 2 x 128-bit).
+# The CPU clusters in YAML order: the stored cluster_kind, the core type as ARK names its core
+# counts and max turbo clocks, and the estimated FMA width per core (P: 2 x 256-bit, E and LP E:
+# 2 x 128-bit). The schema has no low-power kind, so the LP E pair is an efficient cluster.
 CLUSTER_TYPES = {
-    0: ("performance", "p_max_turbo", 2 * 256),
-    1: ("efficient", "e_max_turbo", 2 * 128),
-    2: ("efficient", "e_max_turbo", 2 * 128),
-    3: ("low_power_efficient", "lpe_max_turbo", 2 * 128),
+    0: ("performance", "performance", "p_max_turbo", 2 * 256),
+    1: ("efficient", "efficient", "e_max_turbo", 2 * 128),
+    2: ("efficient", "efficient", "e_max_turbo", 2 * 128),
+    3: ("efficient", "low_power_efficient", "lpe_max_turbo", 2 * 128),
 }
 
 
@@ -59,11 +60,19 @@ def test_chip_has_a_cpu_and_an_npu_block(chip):
     assert [b.kind for b in die.blocks] == ["cpu", "npu"]
 
 
+def test_clusters_are_in_the_expected_order(chip):
+    """The positional tables above match the YAML's stored cluster kinds."""
+    clusters = _block(chip, "cpu").core_clusters
+    assert [c.cluster_kind.value for c in clusters] == [t[0] for t in CLUSTER_TYPES.values()]
+
+
 def test_cores_and_threads_match_ark(chip, db):
     cpu = _block(chip, "cpu")
     clusters = cpu.core_clusters
+    for i, c in enumerate(clusters):
+        assert c.cluster_kind.value == CLUSTER_TYPES[i][0]
     for variant in ("performance", "efficient", "low_power_efficient"):
-        cores = sum(c.num_cores for i, c in enumerate(clusters) if CLUSTER_TYPES[i][0] == variant)
+        cores = sum(c.num_cores for i, c in enumerate(clusters) if CLUSTER_TYPES[i][1] == variant)
         assert cores == _obs(db, "cpu_cores", variant)
     assert sum(c.num_cores for c in clusters) == _obs(db, "cpu_cores")
     threads = sum(c.num_cores * c.smt_threads for c in clusters)
@@ -76,7 +85,11 @@ def test_clocks_cache_memory_and_io_match_ark(chip, db):
     assert clocks.boost_clock_mhz == _obs(db, "frequency", "max_turbo")
     memory = _block(chip, "cpu").memory
     assert memory.l3_total_kib == _obs(db, "cache_capacity", "l3")
-    assert memory.memory_size_gb == _obs(db, "memory_capacity", "max")
+    # LPDDR5X is modeled, so the capacity is the brief's LPDDR5/X maximum, below ARK's 96 GB
+    # (which is the DDR5 maximum).
+    assert memory.memory_type.value == "lpddr5x"
+    assert memory.memory_size_gb == _obs(db, "memory_capacity", "lpddr5x")
+    assert memory.memory_size_gb < _obs(db, "memory_capacity", "max")
     assert memory.memory_controllers == _obs(db, "memory_controllers")
     rate = _obs(db, "memory_data_rate", "max")
     assert memory.memory_bandwidth_gbps == pytest.approx(memory.memory_bus_bits * rate / 8 / 1000)
@@ -93,7 +106,7 @@ def test_cpu_fma_counts_as_two_ops(chip):
     for i, cluster in enumerate(_block(chip, "cpu").core_clusters):
         (fabric,) = cluster.compute_fabrics
         rates = fabric.ops_per_core_per_clock
-        assert rates["fp32"] == CLUSTER_TYPES[i][2] // 32 * 2
+        assert rates["fp32"] == CLUSTER_TYPES[i][3] // 32 * 2
         assert rates["fp64"] == rates["fp32"] // 2
         assert rates["int8"] == rates["fp32"] * 4  # VNNI: 4 INT8 MACs per 32-bit lane
 
@@ -105,7 +118,7 @@ def test_cpu_peak_sums_core_types_at_max_turbo(chip, db):
         expected = sum(
             c.num_cores
             * c.compute_fabrics[0].ops_per_core_per_clock[precision]
-            * _obs(db, "frequency", CLUSTER_TYPES[i][1])
+            * _obs(db, "frequency", CLUSTER_TYPES[i][2])
             * 1e6
             for i, c in enumerate(cpu.core_clusters)
         )
@@ -117,6 +130,12 @@ def test_npu_peak_is_arks(chip, db):
     peak = npu.theoretical_performance.peak_ops_per_sec_by_precision
     assert peak["int8"] == _obs(db, "ai_throughput", "npu_int8") * 1e12
     assert set(npu.multi_precision_alu) == set(peak)
+
+
+def test_npu_engines_match_the_brief(chip, db):
+    npu = _block(chip, "npu")
+    assert npu.num_dataflow_units == _obs(db, "compute_units", "npu_engines")
+    assert npu.noc.unit_count == npu.num_dataflow_units
 
 
 def test_npu_shares_the_chips_memory(chip):

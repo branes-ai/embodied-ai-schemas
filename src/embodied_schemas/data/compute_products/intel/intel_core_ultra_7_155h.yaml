@@ -5,7 +5,8 @@
 # it is modeled in a Core Ultra (Series 1) chip, as an NPU block beside the CPU block (owner's
 # decision, 2026-12-22). From Intel ARK (data/sources/observations/desktop_cpus.yaml). The Arc
 # graphics are not modeled (D1). ARK states the NPU's peak, 'NPU Peak TOPS (Int8) 11', and nothing
-# of its structure: the unit count, the per-unit rates and the FP16 rate are estimates, as are the
+# of its structure; Intel's Series 1 product brief states its two Neural Compute Engines and the
+# memory capacity per memory type. The per-engine rates and the FP16 rate are estimates, as are the
 # CPU's L1, per-core L2 and per-core rates. The tiles (compute tile on Intel 4, SoC tile with the
 # low-power cores and the NPU) are modeled as one die.
 #
@@ -120,7 +121,7 @@ dies:
       l2_kib_shared: 2048             # estimate: ARK states no L2
     memory:
       memory_type: lpddr5x            # stated: 'Memory Types Up to LPDDR5/X 7467 MT/s Up to DDR5 5600 MT/s'
-      memory_size_gb: 96.0            # stated: 'Max Memory Size (dependent on memory type) 96 GB'
+      memory_size_gb: 64.0            # stated: the brief's 'Max Memory Capacity 64 GB (LP5) | 96 GB (DDR5)'
       memory_bus_bits: 128            # estimate: 2 channels x 64 bits
       memory_bandwidth_gbps: 119.472  # derived: 128 bit x 7467 MT/s (ARK states no bandwidth)
       memory_controllers: 2           # stated: 'Max # of Memory Channels 2'
@@ -147,7 +148,7 @@ dies:
         fp32: 1488000000000.0
         int8: 5952000000000.0
   - kind: npu                         # Intel AI Boost (ARK: 'NPU Name Intel® AI Boost')
-    num_dataflow_units: 2             # estimate: ARK states no unit count
+    num_dataflow_units: 2             # stated: the brief's 'Neural Compute Engines 2x Gen3'
     lanes_per_unit: 1
     multi_precision_alu:
     - int8
@@ -155,7 +156,7 @@ dies:
     compute_fabrics:
     - dataflow_kind: weight_stationary  # estimate: Intel states no dataflow
       circuit_class: balanced_logic
-      ops_per_unit_per_clock:         # estimate: 2048 INT8 MACs per unit (the legacy entry's 4096 in all), MAC = 2 ops
+      ops_per_unit_per_clock:         # estimate: 2048 INT8 MACs per engine (the legacy entry's 4096 in all), MAC = 2 ops
         int8: 4096
         fp16: 2048                    # estimate: half the INT8 rate
       energy_per_op_int8_pj: 0.3      # estimate
@@ -167,7 +168,7 @@ dies:
       shared_sram_kib: 0
       has_external_dram: true         # the chip's LPDDR5X, shared with the CPU
       external_dram_type: lpddr5x
-      external_dram_size_gb: 96.0
+      external_dram_size_gb: 64.0     # the chip's LPDDR5X maximum
       external_dram_bandwidth_gbps: 119.472
       dram_attachment: chip_attached
       sram_access_energy_pj_per_byte: 0.3   # estimate
@@ -217,9 +218,12 @@ notes: >
   max turbo 4.8 GHz (P 4.8, E 3.8, LP E 2.5 GHz), P base 1.4 GHz, 24 MB cache, 28 W base, 115 W
   maximum turbo and 20 W minimum assured power, 2 memory channels up to LPDDR5/X-7467 or DDR5-5600
   and 96 GB, 28 PCIe lanes, FCBGA2049, Intel 4; an NPU (Intel AI Boost) of 11 INT8 TOPS, Arc
-  graphics of 18 INT8 TOPS (not modeled) and 33 TOPS overall. The NPU's unit count, per-unit rates,
-  SRAM and FP16 rate, the CPU's L1, per-core L2 and per-core rates, the bandwidth (derived from the
-  bus), the fabrics and the energies are estimates. The legacy NPU entry's 10 TOPS, 5 TFLOPS FP16,
-  2 compute tiles, 4096 MACs and 6 W are unsourced; ARK's 11 TOPS replaces its 10.
+  graphics of 18 INT8 TOPS (not modeled) and 33 TOPS overall. Stated in Intel's Series 1 product
+  brief: 'Max Memory Capacity 64 GB (LP5) | 96 GB (DDR5)', so the modeled LPDDR5X memory is 64 GB,
+  and 'Neural Compute Engines 2x Gen3'. The NPU's per-engine rates, SRAM and FP16 rate, the CPU's
+  L1, per-core L2 and per-core rates, the bandwidth (derived from the bus), the fabrics and the
+  energies are estimates. The legacy NPU entry's 10 TOPS, 5 TFLOPS FP16, 4096 MACs and 6 W are
+  unsourced; ARK's 11 TOPS replaces its 10, and its 2 compute tiles agree with the brief's two
+  engines.
 datasheet_url: https://www.intel.com/content/www/us/en/products/sku/236847/intel-core-ultra-7-processor-155h-24m-cache-up-to-4-80-ghz/specifications.html
-last_updated: '2026-12-22'
+last_updated: '2026-12-23'
