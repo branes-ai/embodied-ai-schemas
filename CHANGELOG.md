@@ -28,6 +28,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Source DB:** Intel's Optimization Reference Manual, Volume 1, as a document, and its AMX figures in `observations/server_cpus.yaml` (the `TDP*` throughput and the maximum tile dimensions). Two new quantities hold them: `instruction_throughput` (cycles) and `tile_dimension` (count). `tests/test_cpu_fma_two_ops.py` derives the Xeons' AMX rates from these figures. It also holds each entry's SIMD FP32 rate to its FMA pipes × lanes × 2, and each headline to its fastest fabric over all cores.
 
+## [0.73.3] - 2026-12-23
+
+### Changed
+
+- **NPU blocks for the Core Ultra 9 285K, the Core Ultra 7 268V and the Snapdragon X Elite X1E-84-100** (#4). Each was CPU-only (D1). An integrated NPU whose vendor states its TOPS is now modeled in its host chip, beside the CPU, as on the Core Ultra 7 155H (owner's decision). Each chip's CPU block stays first and unchanged. The integrated GPUs are still not modeled.
+  - **Stated:** ARK's 'NPU Peak TOPS (Int8) 13' (285K) and 'NPU Peak TOPS (Int8) 48' (268V), and the X Elite brief's 'NPU TOPS 45'. The brief states no precision for the 45 TOPS, so it is modeled as INT8.
+  - **Headlines:** the chip's INT8 headline is the faster block's peak. It is now the NPU's on the 268V (4.45 → 48 TOPS) and the X Elite (5.84 → 45 TOPS). It stays the CPU's 15.05 TOPS on the 285K, where the CPU peak is above the NPU's 13. The FP32 headlines are unchanged.
+  - **Estimated:** each NPU's structure: its engine count (2 on the 285K, as on the 155H; 6 on the 268V; 4 tensor units on the X Elite), its per-unit rates, its SRAM and its FP16 rate (half the INT8). Each NPU shares the chip's DRAM.
+- **Tests:** `tests/test_compute_product_integrated_npus.py` holds the three NPU blocks to the stated TOPS and the shared memory. The block-kind tests in `test_compute_product_intel_ultra_xeon6.py` and `test_compute_product_snapdragon_cpus.py` now expect the NPU block, and their peak tests read the CPU block's own peak.
+- **Source DB:** 3 observations, in `observations/desktop_cpus.yaml` and `observations/mobile_socs.yaml`.
+
+### Not migrated
+
+- **Qualcomm Hexagon NPU (Gen 3)** (`npus/qualcomm/hexagon_gen3.yaml`). Qualcomm's Snapdragon 8 Gen 3 brief states no NPU peak, only 'Up to 98% faster Qualcomm® Hexagon™ NPU performance'. The legacy entry's 45 TOPS is the Snapdragon X Elite's figure, and its 73 TOPS INT4 is unsourced. The Snapdragon 8 Gen 3 stays CPU-only (D1), as the Google Tensor G4 was skipped. The legacy entry stays in `npus/`.
+- **The NVIDIA Orin, Orin NX, Orin Nano, Thor and TX2 legacy GPU and chip entries** get no `kind: chip` records of their own. NVIDIA sells this silicon only as Jetson modules, so it stays as inline dies in the Jetson module files (owner's decision).
+
 ## [0.73.2] - 2026-12-22
 
 ### Added

@@ -1,9 +1,10 @@
 # Intel Core Ultra 9 285K: 8 performance, 16 efficient cores, from Intel ARK.
 #
 # Migrated from data/cpus/intel/core_ultra_9_285k_lga1851.yaml (#4), from Intel ARK
-# (data/sources/observations/desktop_cpus.yaml). CPU block only (D1): integrated graphics and
-# NPUs are not modeled. ARK states no L1 and no per-core rates: those are estimates. The peak
-# takes each core type at the clock named in theoretical_performance.
+# (data/sources/observations/desktop_cpus.yaml). A CPU block and an NPU block at ARK's stated NPU
+# peak (owner's decision, 2026-12-23, as for the Core Ultra 7 155H); integrated graphics are not
+# modeled. ARK states no L1, no per-core rates and no NPU structure: those are estimates. The CPU
+# peak takes each core type at the clock named in theoretical_performance.
 #
 # Ops per clock count an FMA as 2 ops (owner's decision, 2026-12-19).
 
@@ -162,12 +163,49 @@ dies:
         fp64: 1881600000000.0
         fp32: 3763200000000.0
         int8: 15052800000000.0
+  - kind: npu                         # Intel AI Boost (ARK: 'NPU Name Intel® AI Boost')
+    num_dataflow_units: 2             # estimate: 2 engines, as on the 155H; ARK states none
+    lanes_per_unit: 1
+    multi_precision_alu:
+    - int8
+    - fp16
+    compute_fabrics:
+    - dataflow_kind: weight_stationary  # estimate: Intel states no dataflow
+      circuit_class: balanced_logic
+      ops_per_unit_per_clock:         # estimate: 2048 INT8 MACs per engine, as on the 155H, MAC = 2 ops
+        int8: 4096
+        fp16: 2048                    # estimate: half the INT8 rate
+      energy_per_op_int8_pj: 0.3      # estimate
+      energy_scaling:
+        fp16: 2.0
+    memory:
+      on_chip_bandwidth_gbps: 256.0   # estimate
+      sram_kib_per_unit: 2048         # estimate: Intel states no NPU SRAM
+      shared_sram_kib: 0
+      has_external_dram: true         # the chip's DDR5, shared with the CPU
+      external_dram_type: ddr5
+      external_dram_size_gb: 256.0     # the chip's maximum
+      external_dram_bandwidth_gbps: 102.4
+      dram_attachment: chip_attached
+      sram_access_energy_pj_per_byte: 0.3   # estimate
+      coherence_protocol: none
+    noc:
+      topology: crossbar              # estimate
+      bisection_bandwidth_gbps: 256.0 # estimate
+      unit_count: 2
+      flit_size_bytes: 64
+      hop_latency_ns: 1.0
+      pj_per_flit_per_hop: 1.0
+    theoretical_performance:          # stated: 'NPU Peak TOPS (Int8) 13'; FP16 is an estimate, half of it
+      peak_ops_per_sec_by_precision:
+        int8: 13000000000000.0
+        fp16: 6500000000000.0
   interconnects: []
 
 performance:
   fp32_tflops: 3.7632               # derived: the CPU block's peak
   bf16_tflops: 0.0                    # no native BF16 modeled (AVX2)
-  int8_tops: 15.0528                # derived: the CPU block's peak (the NPU is not modeled)
+  int8_tops: 15.0528                # derived: the CPU block's peak, above the NPU's 13
 
 power:
   tdp_watts: 125.0                     # stated: 'Processor Base Power 125 W'
@@ -190,7 +228,8 @@ confidence: theoretical
 notes: >
   Stated on Intel ARK: 24 cores (8 performance, 16 efficient), 24 threads, base 3.7 GHz,
   max turbo 5.7 GHz, 36 MB cache, 40 MB total L2, 125 W base power, launched
-  Q4'24; no Hyper-Threading, 2 DDR5-6400 channels up to 256 GB, an NPU of 13 TOPS (not modeled), FCLGA1851. The per-core rates, the L1 and per-core L2 sizes, the memory bandwidth
-  (ARK states none), the fabric and the energies are estimates.
+  Q4'24; no Hyper-Threading, 2 DDR5-6400 channels up to 256 GB, an NPU of 13 TOPS INT8, FCLGA1851. The per-core rates, the L1 and per-core L2 sizes, the memory bandwidth
+  (ARK states none), the fabric and the energies are estimates, as are the NPU's engine count,
+  per-engine rate, SRAM and FP16 rate.
 datasheet_url: https://www.intel.com/content/www/us/en/products/sku/241060/intel-core-ultra-9-processor-285k-36m-cache-up-to-5-70-ghz/specifications.html
-last_updated: '2026-12-19'
+last_updated: '2026-12-23'
