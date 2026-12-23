@@ -1,0 +1,225 @@
+# Intel Core Ultra 7 155H (Meteor Lake): 6 performance, 8 efficient and 2 low-power efficient
+# cores, and an NPU, from Intel ARK.
+#
+# Migrated from data/npus/intel/npu_meteor_lake.yaml (#4): the NPU is not a product of its own, so
+# it is modeled in a Core Ultra (Series 1) chip, as an NPU block beside the CPU block (owner's
+# decision, 2026-12-22). From Intel ARK (data/sources/observations/desktop_cpus.yaml). The Arc
+# graphics are not modeled (D1). ARK states the NPU's peak, 'NPU Peak TOPS (Int8) 11', and nothing
+# of its structure: the unit count, the per-unit rates and the FP16 rate are estimates, as are the
+# CPU's L1, per-core L2 and per-core rates. The tiles (compute tile on Intel 4, SoC tile with the
+# low-power cores and the NPU) are modeled as one die.
+#
+# Ops per clock count an FMA as 2 ops, and a MAC as 2 ops (owner's decision, 2026-12-19).
+
+id: intel_core_ultra_7_155h
+name: Intel Core Ultra 7 155H
+vendor: intel
+kind: chip
+packaging:
+  kind: monolithic                    # estimate: modeled as one die (ARK states no tile count)
+  num_dies: 1
+  package_type: fcbga2049             # stated: 'Sockets Supported FCBGA2049'
+
+lifecycle: production
+
+dies:
+- die_id: core_ultra_7_155h_die
+  die_role: compute
+  # process_node_id unset: ARK: 'CPU Lithography Intel 4'; the catalog has no Intel 4 node yet.
+  clocks:
+    base_clock_mhz: 1400.0            # stated: 'Performance-core Base Frequency 1.4 GHz'
+    boost_clock_mhz: 4800.0           # stated: 'Max Turbo Frequency 4.8 GHz'
+  blocks:
+  - kind: cpu
+    total_effective_cores: 12         # E and LP E-cores weighed at 0.6
+    simd_width_lanes: 8               # AVX2 256-bit = 8 FP32 lanes
+    multi_precision_alu:
+    - fp64
+    - fp32
+    - int8
+    core_clusters:
+    - cluster_kind: performance       # stated: '# of Performance-cores 6'
+      num_cores: 6
+      smt_threads: 2                  # stated: Hyper-Threading; 'Total Threads 22' = 6 x 2 + 10
+      aggregate_weight: 1.0
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: hp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 256-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 16
+          fp32: 32
+          int8: 128
+        energy_per_flop_fp32_pj: 0.8  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 48             # estimate: ARK states no L1
+      l2_layout: private_per_core
+      l2_kib_per_core: 2048           # estimate: ARK states no L2
+      l2_kib_shared: 0
+    - cluster_kind: efficient         # E module 1 of 2 ('# of Efficient-cores 8')
+      num_cores: 4
+      smt_threads: 1
+      aggregate_weight: 0.6
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 2048             # estimate: ARK states no L2
+    - cluster_kind: efficient         # E module 2 of 2 ('# of Efficient-cores 8')
+      num_cores: 4
+      smt_threads: 1
+      aggregate_weight: 0.6
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.6  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 2048             # estimate: ARK states no L2
+    - cluster_kind: efficient         # stated: '# of Low Power Efficient-cores 2'
+      num_cores: 2
+      smt_threads: 1
+      aggregate_weight: 0.6
+      compute_fabrics:
+      - isa_extension: avx_vnni       # stated: AVX2 (VNNI is an estimate)
+        circuit_class: lp_logic
+        ops_per_core_per_clock:       # estimate: 2 x 128-bit FMA, FMA = 2 ops (owner's decision, 2026-12-19)
+          fp64: 8
+          fp32: 16
+          int8: 64
+        energy_per_flop_fp32_pj: 0.5  # estimate
+        energy_scaling:
+          fp64: 2.0
+          fp32: 1.0
+          int8: 0.30
+      l1_kib_per_core: 32             # estimate: ARK states no L1
+      l2_layout: shared_per_cluster
+      l2_kib_per_core: 0
+      l2_kib_shared: 2048             # estimate: ARK states no L2
+    memory:
+      memory_type: lpddr5x            # stated: 'Memory Types Up to LPDDR5/X 7467 MT/s Up to DDR5 5600 MT/s'
+      memory_size_gb: 96.0            # stated: 'Max Memory Size (dependent on memory type) 96 GB'
+      memory_bus_bits: 128            # estimate: 2 channels x 64 bits
+      memory_bandwidth_gbps: 119.472  # derived: 128 bit x 7467 MT/s (ARK states no bandwidth)
+      memory_controllers: 2           # stated: 'Max # of Memory Channels 2'
+      l3_present: true
+      l3_total_kib: 24576             # stated: 'Cache 24 MB Intel® Smart Cache'
+      coherence_protocol: snoopy_mesi # estimate
+    noc:
+      topology: ring                  # estimate
+      bisection_bandwidth_gbps: 512.0 # estimate
+      unit_count: 9                   # estimate: one stop per P-core, E module and the LP E pair
+      flit_size_bytes: 32
+      hop_latency_ns: 1.5
+      pj_per_flit_per_hop: 5.0
+    simd_efficiency_by_op_kind:
+      elementwise: 0.90
+      matrix: 0.75
+      default: 0.60
+    min_occupancy: 0.5
+    max_concurrent_threads: 22        # stated: 'Total Threads 22'
+    wave_quantization: 1
+    theoretical_performance:          # derived: 6 x ops x 4.8e9 + 8 x ops x 3.8e9 + 2 x ops x 2.5e9
+      peak_ops_per_sec_by_precision:
+        fp64: 744000000000.0
+        fp32: 1488000000000.0
+        int8: 5952000000000.0
+  - kind: npu                         # Intel AI Boost (ARK: 'NPU Name Intel® AI Boost')
+    num_dataflow_units: 2             # estimate: ARK states no unit count
+    lanes_per_unit: 1
+    multi_precision_alu:
+    - int8
+    - fp16
+    compute_fabrics:
+    - dataflow_kind: weight_stationary  # estimate: Intel states no dataflow
+      circuit_class: balanced_logic
+      ops_per_unit_per_clock:         # estimate: 2048 INT8 MACs per unit (the legacy entry's 4096 in all), MAC = 2 ops
+        int8: 4096
+        fp16: 2048                    # estimate: half the INT8 rate
+      energy_per_op_int8_pj: 0.3      # estimate
+      energy_scaling:
+        fp16: 2.0
+    memory:
+      on_chip_bandwidth_gbps: 256.0   # estimate
+      sram_kib_per_unit: 2048         # estimate: Intel states no NPU SRAM
+      shared_sram_kib: 0
+      has_external_dram: true         # the chip's LPDDR5X, shared with the CPU
+      external_dram_type: lpddr5x
+      external_dram_size_gb: 96.0
+      external_dram_bandwidth_gbps: 119.472
+      dram_attachment: chip_attached
+      sram_access_energy_pj_per_byte: 0.3   # estimate
+      coherence_protocol: none
+    noc:
+      topology: crossbar              # estimate
+      bisection_bandwidth_gbps: 256.0 # estimate
+      unit_count: 2
+      flit_size_bytes: 64
+      hop_latency_ns: 1.0
+      pj_per_flit_per_hop: 1.0
+    theoretical_performance:          # stated: 'NPU Peak TOPS (Int8) 11'; FP16 is an estimate, half of it
+      peak_ops_per_sec_by_precision:
+        int8: 11000000000000.0
+        fp16: 5500000000000.0
+  interconnects: []
+
+interfaces:
+  pcie_lanes: 28                      # stated: 'Max # of PCI Express Lanes 28'
+  pcie_gen: 5                         # stated: 'PCI Express Revision 5.0 and 4.0'
+
+performance:
+  fp32_tflops: 1.488                  # derived: the CPU block's peak (the GPU is not modeled)
+  bf16_tflops: 0.0                    # no BF16 modeled (AVX2; ARK states no NPU BF16)
+  int8_tops: 11.0                     # stated: the NPU, the faster block ('NPU Peak TOPS (Int8) 11')
+
+power:
+  tdp_watts: 28.0                     # stated: 'Processor Base Power 28 W'
+  max_power_watts: 115.0              # stated: 'Maximum Turbo Power 115 W'
+  min_power_watts: 20.0               # stated: 'Minimum Assured Power 20 W'
+  default_thermal_profile: 28W-base
+  thermal_profiles:
+  - name: 28W-base
+    tdp_watts: 28.0
+    clock_mhz: 1400.0                 # stated: P-core base frequency
+    cooling_solution_id: active_fan
+
+market:
+  target_market: mobile
+  product_family: Core Ultra 7
+  model_tier: high
+  is_available: true
+
+confidence: theoretical
+notes: >
+  Stated on Intel ARK: 16 cores (6 performance, 8 efficient, 2 low-power efficient), 22 threads,
+  max turbo 4.8 GHz (P 4.8, E 3.8, LP E 2.5 GHz), P base 1.4 GHz, 24 MB cache, 28 W base, 115 W
+  maximum turbo and 20 W minimum assured power, 2 memory channels up to LPDDR5/X-7467 or DDR5-5600
+  and 96 GB, 28 PCIe lanes, FCBGA2049, Intel 4; an NPU (Intel AI Boost) of 11 INT8 TOPS, Arc
+  graphics of 18 INT8 TOPS (not modeled) and 33 TOPS overall. The NPU's unit count, per-unit rates,
+  SRAM and FP16 rate, the CPU's L1, per-core L2 and per-core rates, the bandwidth (derived from the
+  bus), the fabrics and the energies are estimates. The legacy NPU entry's 10 TOPS, 5 TFLOPS FP16,
+  2 compute tiles, 4096 MACs and 6 W are unsourced; ARK's 11 TOPS replaces its 10.
+datasheet_url: https://www.intel.com/content/www/us/en/products/sku/236847/intel-core-ultra-7-processor-155h-24m-cache-up-to-4-80-ghz/specifications.html
+last_updated: '2026-12-22'

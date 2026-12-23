@@ -12,6 +12,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Session log** `docs/sessions/2026-12-19-instruction-energy-board-glue.md`, for 2026-12-19. It covers the issue triage, #188, #191 (instruction energy, part of #29) and #192 (board glue, #189), the decisions behind them, and what is still open.
 - **Session log** `docs/sessions/2026-12-18-kpu-package-swapc2.md`, for 2026-12-16 to 12-18. It covers the KPU package work (#177, #181 to #184), the observation links (#178, #179), the rename docs (#185) and graphs#417, along with the sourcing decisions and what is still open.
 
+## [0.73.2] - 2026-12-22
+
+### Added
+
+- **Intel Core Ultra 7 155H (Meteor Lake) as a `ComputeProduct` chip, with a CPU block and an NPU block** (#4, the ninth batch of the legacy migration): `intel_core_ultra_7_155h`, from Intel ARK. It replaces the legacy `npus/intel/npu_meteor_lake.yaml` entry: the NPU is not a product of its own, so it is modeled in a Core Ultra (Series 1) chip, beside the CPU (owner's decision). It is the first Intel chip with an NPU block; the Core Ultra 9 285K and 7 268V stay CPU-only for now. The Arc graphics are not modeled (D1).
+  - **Stated, from ARK:** 6 performance, 8 efficient and 2 low-power efficient cores, 22 threads, max turbo 4.8 GHz (P 4.8, E 3.8, LP E 2.5 GHz), P base 1.4 GHz, 24 MB of cache, 28 W base, 115 W maximum turbo and 20 W minimum assured power, 2 channels of LPDDR5/X-7467 up to 96 GB, 28 PCIe lanes, FCBGA2049, and 'NPU Peak TOPS (Int8) 11'.
+  - **Peak:** the CPU block sums each core type at its max turbo, FMA = 2 ops: 1.49 TFLOPS FP32 and 5.95 TOPS INT8. The NPU block carries ARK's 11 INT8 TOPS, which is the chip's INT8 headline (the faster block). ARK's 33 TOPS overall includes the GPU's 18.
+  - **Estimated:** the NPU's two units, their per-unit rates (2048 INT8 MACs each), SRAM and FP16 rate (half the INT8); the CPU's L1, per-core L2 and per-core rates; the bandwidth (derived from the bus); the fabrics and the energies. The tiles are modeled as one die.
+  - **Corrected from the legacy entry:** its 10 TOPS (ARK states 11). Its 5 TFLOPS FP16, two compute tiles, 4096 MACs and 6 W are unsourced and not carried.
+- **Source DB:** the 155H's ARK page, with 19 observations in `observations/desktop_cpus.yaml`. `tests/test_compute_product_intel_core_ultra_7_155h.py` holds the chip to them.
+
 ## [0.73.1] - 2026-12-22
 
 ### Added

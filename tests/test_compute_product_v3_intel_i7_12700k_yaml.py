@@ -114,6 +114,7 @@ def test_catalog_now_includes_one_cpu_sku(all_products):
         "intel_core_i7_12700k",
         "intel_core_i7_14700k",  # #4
         "intel_core_i9_14900k",  # #4
+        "intel_core_ultra_7_155h",  # #4, Meteor Lake CPU + NPU
         "intel_core_ultra_7_268v",  # #4
         "intel_core_ultra_9_285k",  # #4
         "intel_xeon_6766e",  # #4
@@ -146,8 +147,8 @@ def test_catalog_has_15_total_products(all_products):
     expected_subset = {
         "kpu": 20,
         "gpu": 21,  # + 8 data-center, 2 GeForce and the Arc A770 (#4)
-        "cpu": 35,
-    }  # + Jetson TX2 (S3), AM67A (#189), 20 legacy CPUs (#4), STM32H5F5 (eaw #79)
+        "cpu": 36,
+    }  # + Jetson TX2 (S3), AM67A (#189), 21 legacy CPUs (#4), STM32H5F5 (eaw #79)
     for kind, count in expected_subset.items():
         assert (
             counts_by_kind.get(kind, 0) == count
