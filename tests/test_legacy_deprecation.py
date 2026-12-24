@@ -207,3 +207,24 @@ def test_dataclasses_replace_through_a_legacy_keyword(view):
     for other in LEGACY_VIEWS:
         if other != view:
             assert getattr(copy, f"_{other}") is getattr(registry, f"_{other}")
+
+
+def _line_of(marker: str) -> int:
+    """The line in this file that ends with ``# <marker>``."""
+    with open(__file__, encoding="utf-8") as source:
+        for number, line in enumerate(source, start=1):
+            if line.rstrip().endswith(f"# {marker}"):
+                return number
+    raise AssertionError(marker)
+
+
+@pytest.mark.parametrize("view", LEGACY_VIEWS)
+def test_constructor_and_replace_warnings_point_at_the_callers_line(view):
+    """Through ``dataclasses.replace()`` too: past its frames, to the line that called it."""
+    registry, new = Registry(), CatalogView()
+    with pytest.warns(DeprecationWarning) as direct:
+        Registry(**{view: new})  # direct-call
+    with pytest.warns(DeprecationWarning) as replaced:
+        dataclasses.replace(registry, **{view: new})  # replace-call
+    for record, marker in ((direct, "direct-call"), (replaced, "replace-call")):
+        assert [(w.filename, w.lineno) for w in record] == [(__file__, _line_of(marker))]

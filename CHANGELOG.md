@@ -26,7 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Tests
 
-- New `tests/test_legacy_deprecation.py` (49 tests). Each loader, view, query and class import warns with the removal release, and each warning points at the caller's line. Loading the registry, `summary()` and the submodule imports stay silent. An unknown attribute still raises. The legacy constructor keywords, positional order and view assignments work, and warn. `dataclasses.replace()` keeps every catalog without a warning, and replaces a legacy view through its public keyword. The test fails if a new legacy query is added without being deprecated. `LEGACY_REMOVAL_VERSION` (`loaders.py`) is `1.0.0`, and the package version must be below it.
+- New `tests/test_legacy_deprecation.py` (53 tests). Each loader, view, query and class import warns with the removal release, and each warning points at the caller's line. Loading the registry, `summary()` and the submodule imports stay silent. An unknown attribute still raises. The legacy constructor keywords, positional order and view assignments work, and warn. `dataclasses.replace()` keeps every catalog without a warning, and replaces a legacy view through its public keyword. That replacement's warning points at the line that called `replace()`, not at `dataclasses.py`. The test fails if a new legacy query is added without being deprecated. `LEGACY_REMOVAL_VERSION` (`loaders.py`) is `1.0.0`, and the package version must be below it.
 - The GPU / CPU integration tests and the shim test's retired-link checks still exercise the legacy API, now ignoring its deprecation warning.
 
 ## [0.74.3] - 2026-12-23
@@ -931,7 +931,7 @@ A silicon IP availability catalog (#160): which interface IP is licensable on wh
 - **Their tests:** `test_legacy_hardware_hailo.py`, `test_legacy_hardware_jetson.py`, and the legacy-agreement tests in the v14 product tests. The products are held to the source DB by their own tests.
 
 ### Tests
-- New `test_hardware_shim.py` (49 tests): scope, renamed ids, adapter fields, retired chip / GPU links, lifecycle and contained memory, the deprecation warning, compatibility queries by former ids, and that every hardware id the data cites resolves.
+- New `test_hardware_shim.py` (53 tests): scope, renamed ids, adapter fields, retired chip / GPU links, lifecycle and contained memory, the deprecation warning, compatibility queries by former ids, and that every hardware id the data cites resolves.
 
 ## [0.49.0] - 2026-12-13
 

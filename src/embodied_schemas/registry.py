@@ -4,6 +4,8 @@ Provides a single interface for querying hardware, models, sensors,
 use cases, and benchmarks.
 """
 
+import dataclasses
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Any
@@ -195,6 +197,20 @@ _CATALOGS = (
 _LEGACY_CATALOGS = frozenset({"chips", "gpus", "cpus", "npus"})
 
 
+def _caller_level() -> int:
+    """``warn_legacy`` stacklevel for a warning raised in ``Registry.__init__``.
+
+    It points at the user's line: past ``dataclasses.replace()`` (and its helpers) when that is
+    what called the constructor. Counted from ``__init__``'s caller.
+    """
+    frame = sys._getframe(2)  # 0: this function, 1: __init__, 2: __init__'s caller
+    level = 2
+    while frame is not None and frame.f_code.co_filename == dataclasses.__file__:
+        frame = frame.f_back
+        level += 1
+    return level
+
+
 @dataclass(init=False)
 class Registry:
     """Unified registry for all catalog data.
@@ -256,7 +272,7 @@ class Registry:
             if name in _LEGACY_CATALOGS:
                 private = given[f"_{name}"]
                 if value is not None:
-                    warn_legacy(f"Registry({name}=...)")
+                    warn_legacy(f"Registry({name}=...)", stacklevel=_caller_level())
                 else:
                     value = private
                 name = f"_{name}"
