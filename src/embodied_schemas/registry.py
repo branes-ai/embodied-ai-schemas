@@ -173,9 +173,35 @@ class CatalogView:
         return current
 
 
-@dataclass
+_CATALOGS = (
+    "hardware",
+    "chips",
+    "models",
+    "sensors",
+    "usecases",
+    "benchmarks",
+    "gpus",
+    "gpu_architectures",
+    "cpus",
+    "cpu_architectures",
+    "npus",
+    "operators",
+    "architectures",
+    "capability_tiers",
+    "mission_profiles",
+    "batteries",
+)
+#: Deprecated catalogs (#5): held in a private field behind a warning property.
+_LEGACY_CATALOGS = frozenset({"chips", "gpus", "cpus", "npus"})
+
+
+@dataclass(init=False)
 class Registry:
-    """Unified registry for all catalog data."""
+    """Unified registry for all catalog data.
+
+    The constructor takes the catalogs in their original order and names. The deprecated
+    ``chips``, ``gpus``, ``cpus`` and ``npus`` keywords still work, and warn when given (#5).
+    """
 
     hardware: CatalogView = field(default_factory=CatalogView)
     _chips: CatalogView = field(default_factory=CatalogView, repr=False)
@@ -196,11 +222,46 @@ class Registry:
 
     _data_dir: Path | None = None
 
+    def __init__(
+        self,
+        hardware: CatalogView | None = None,
+        chips: CatalogView | None = None,
+        models: CatalogView | None = None,
+        sensors: CatalogView | None = None,
+        usecases: CatalogView | None = None,
+        benchmarks: CatalogView | None = None,
+        gpus: CatalogView | None = None,
+        gpu_architectures: CatalogView | None = None,
+        cpus: CatalogView | None = None,
+        cpu_architectures: CatalogView | None = None,
+        npus: CatalogView | None = None,
+        operators: CatalogView | None = None,
+        architectures: CatalogView | None = None,
+        capability_tiers: CatalogView | None = None,
+        mission_profiles: CatalogView | None = None,
+        batteries: CatalogView | None = None,
+        _data_dir: Path | None = None,
+    ) -> None:
+        given = locals()
+        for name in _CATALOGS:
+            value = given[name]
+            if name in _LEGACY_CATALOGS:
+                if value is not None:
+                    warn_legacy(f"Registry({name}=...)")
+                name = f"_{name}"
+            setattr(self, name, CatalogView() if value is None else value)
+        self._data_dir = _data_dir
+
     @property
     def chips(self) -> CatalogView:
         """Deprecated (#5; removed in 1.0.0, #6): the legacy ``ChipEntry`` catalog."""
         warn_legacy("Registry.chips")
         return self._chips
+
+    @chips.setter
+    def chips(self, value: CatalogView) -> None:
+        warn_legacy("Registry.chips")
+        self._chips = value
 
     @property
     def gpus(self) -> CatalogView:
@@ -208,17 +269,32 @@ class Registry:
         warn_legacy("Registry.gpus")
         return self._gpus
 
+    @gpus.setter
+    def gpus(self, value: CatalogView) -> None:
+        warn_legacy("Registry.gpus")
+        self._gpus = value
+
     @property
     def cpus(self) -> CatalogView:
         """Deprecated (#5; removed in 1.0.0, #6): the legacy ``CPUEntry`` catalog."""
         warn_legacy("Registry.cpus")
         return self._cpus
 
+    @cpus.setter
+    def cpus(self, value: CatalogView) -> None:
+        warn_legacy("Registry.cpus")
+        self._cpus = value
+
     @property
     def npus(self) -> CatalogView:
         """Deprecated (#5; removed in 1.0.0, #6): the legacy ``NPUEntry`` catalog."""
         warn_legacy("Registry.npus")
         return self._npus
+
+    @npus.setter
+    def npus(self, value: CatalogView) -> None:
+        warn_legacy("Registry.npus")
+        self._npus = value
 
     @classmethod
     def load(cls, data_dir: Path | None = None) -> "Registry":

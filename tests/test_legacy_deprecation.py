@@ -7,8 +7,10 @@ points to ``load_compute_products()`` / ``ComputeProduct``:
 - the registry's ``gpus``, ``cpus``, ``npus`` and ``chips`` views, and its legacy queries;
 - ``GPUEntry``, ``CPUEntry`` and ``NPUEntry`` imported from the package.
 
-Loading the registry, and importing the classes from their own modules, does not warn: only
-the deprecated names do, so a consumer that has moved off them sees no warnings.
+The deprecated ``chips``, ``gpus``, ``cpus`` and ``npus`` constructor keywords and view
+assignments still work, and warn. Loading or default-constructing the registry, and importing
+the classes from their own modules, does not warn: only the deprecated names do, so a consumer
+that has moved off them sees no warnings.
 """
 
 import importlib
@@ -20,6 +22,7 @@ import pytest
 import embodied_schemas
 from embodied_schemas import Registry
 from embodied_schemas.loaders import LEGACY_REMOVAL_VERSION
+from embodied_schemas.registry import _CATALOGS, CatalogView
 
 REMOVAL = re.escape(f"will be removed in {LEGACY_REMOVAL_VERSION} (#6)")
 
@@ -130,3 +133,47 @@ def test_importing_a_legacy_class_from_its_module_does_not_warn():
 def test_an_unknown_attribute_still_raises():
     with pytest.raises(AttributeError, match="no attribute 'no_such_name'"):
         embodied_schemas.no_such_name  # noqa: B018
+
+
+LEGACY_VIEWS = ["chips", "gpus", "cpus", "npus"]
+
+
+def test_default_construction_does_not_warn():
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", DeprecationWarning)
+        registry = Registry()
+    assert all(len(getattr(registry, f"_{view}")) == 0 for view in LEGACY_VIEWS)
+
+
+@pytest.mark.parametrize("view", LEGACY_VIEWS)
+def test_legacy_constructor_keyword_still_works_and_warns(view):
+    catalog = CatalogView()
+    with pytest.warns(DeprecationWarning, match=rf"Registry\({view}=\.\.\.\) is deprecated"):
+        registry = Registry(**{view: catalog})
+    assert getattr(registry, f"_{view}") is catalog
+
+
+def test_constructor_keeps_its_positional_order():
+    """The catalogs keep the order the dataclass fields gave them: chips is second."""
+    hardware, chips = CatalogView(), CatalogView()
+    with pytest.warns(DeprecationWarning, match=r"Registry\(chips=\.\.\.\)"):
+        registry = Registry(hardware, chips)
+    assert registry.hardware is hardware and registry._chips is chips
+
+
+def test_constructor_takes_every_catalog_by_name():
+    views = {name: CatalogView() for name in _CATALOGS}
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", DeprecationWarning)
+        registry = Registry(**views, _data_dir=None)
+    for name, view in views.items():
+        attr = f"_{name}" if name in LEGACY_VIEWS else name
+        assert getattr(registry, attr) is view
+
+
+@pytest.mark.parametrize("view", LEGACY_VIEWS)
+def test_legacy_view_can_still_be_assigned_and_warns(view):
+    registry, catalog = Registry(), CatalogView()
+    with pytest.warns(DeprecationWarning, match=rf"Registry\.{view} is deprecated"):
+        setattr(registry, view, catalog)
+    assert getattr(registry, f"_{view}") is catalog
