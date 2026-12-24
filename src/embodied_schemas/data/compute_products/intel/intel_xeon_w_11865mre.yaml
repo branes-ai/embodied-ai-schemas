@@ -132,5 +132,7 @@ notes: >
   4.7 GHz turbo, 24 MB L3, 2-channel DDR4-3200 ECC up to 128 GB, AVX-512,
   -40 to 100 C, $480. The headline is derived from estimated per-core
   throughput at the 45 W base clock and is not a vendor figure.
+  Die size and transistor count unset: no Intel document found states either, and #4's backfill of
+  unset die figures takes only vendor-stated ones (owner's decision, 2026-12-23).
 product_url: https://www.intel.com/content/www/us/en/products/sku/217367/intel-xeon-w11865mre-processor-24m-cache-up-to-4-70-ghz/specifications.html
-last_updated: '2026-12-13'
+last_updated: '2026-12-23'

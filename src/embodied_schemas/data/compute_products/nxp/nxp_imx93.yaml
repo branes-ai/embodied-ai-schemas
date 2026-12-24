@@ -101,6 +101,8 @@ notes: >
   headline is derived. Packages: 14 x 14 mm (0.65 mm pitch), 11 x 11 mm and
   9 x 9 mm (0.5 mm pitch). The per-core NEON throughput is an estimate. The
   datasheet does not state the process node.
+  Die size and transistor count unset: no NXP document found states either, and #4's backfill of
+  unset die figures takes only vendor-stated ones (owner's decision, 2026-12-23).
 datasheet_url: https://www.nxp.com/docs/en/data-sheet/IMX93CEC.pdf
 product_url: https://www.nxp.com/products/i.MX93
-last_updated: '2026-12-19'
+last_updated: '2026-12-23'

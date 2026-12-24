@@ -95,5 +95,7 @@ notes: >
   three NoCs at 186 GB/s. The brief: 9 MB per core, 144 MB in all, 7 nm, and INT8, INT16, FP16 and
   FP32. The 1526 MHz clock, energies, dataflow kind and NoC shape are estimates. FP32 has no
   published rate, so its headline is 0.0.
+  Die size and transistor count unset: no Qualcomm document found states either, and #4's backfill
+  of unset die figures takes only vendor-stated ones (owner's decision, 2026-12-23).
 datasheet_url: https://qualcomm.github.io/cloud-ai-sdk-pages/latest/Getting-Started/Architecture/
-last_updated: '2026-12-21'
+last_updated: '2026-12-23'

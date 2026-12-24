@@ -122,6 +122,8 @@ notes: >
   1.5 GHz in the documentation and 2024 datasheet), 32 kB L1D + 48 kB L1I
   per core, 1 MB L2, up to 8 GB LPDDR4. The headline is derived from
   estimated per-core throughput and is not a vendor figure.
+  Die size and transistor count unset: no Broadcom document found states either, and #4's backfill
+  of unset die figures takes only vendor-stated ones (owner's decision, 2026-12-23).
 datasheet_url: https://pip.raspberrypi.com/documents/RP-008248-DS
 product_url: https://www.raspberrypi.com/documentation/computers/processors.html
-last_updated: '2026-12-13'
+last_updated: '2026-12-23'

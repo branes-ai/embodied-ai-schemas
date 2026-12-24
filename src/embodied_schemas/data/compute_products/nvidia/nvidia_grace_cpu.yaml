@@ -114,6 +114,8 @@ notes: >
   L3, LPDDR5X options of 120, 240 and 480 GB at up to 512 GB/s (120 and 240 GB) or 384 GB/s
   (480 GB), up to 4x PCIe Gen5 x16. NVIDIA's product page: 140 W to 250 W configurable for the
   CPU and its memory. The clock, bus width, controller count and fabric shape are estimates.
+  Die size and transistor count unset: no NVIDIA document found states either, and #4's backfill
+  of unset die figures takes only vendor-stated ones (owner's decision, 2026-12-23).
 datasheet_url: https://docs.nvidia.com/grace-perf-tuning-guide/index.html
 product_url: https://www.nvidia.com/en-us/data-center/grace-cpu-superchip/
-last_updated: '2026-12-19'
+last_updated: '2026-12-23'

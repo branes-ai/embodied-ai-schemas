@@ -158,7 +158,9 @@ notes: 'Qualcomm Dragonwing IQ-8275, the 40 TOPS QCS8275-0-AA SKU. The 20 TOPS Q
   width and rate.
 
   Package: FCBGA1326+HS, 25.0 x 25.0 mm (stated); its height is not published, so the entry carries no
-  swapc2 size.'
+  swapc2 size.
+  Die size and transistor count unset: no Qualcomm document found states either, and #4''s
+  backfill of unset die figures takes only vendor-stated ones (owner''s decision, 2026-12-23).'
 datasheet_url: https://docs.qualcomm.com/doc/87-83839-1/87-83839-1_REV_A_Qualcomm_IQ8_Series_Product_Brief.pdf
 product_url: https://www.qualcomm.com/internet-of-things/products/iq8-series/iq-8275
-last_updated: '2026-12-10'
+last_updated: '2026-12-23'

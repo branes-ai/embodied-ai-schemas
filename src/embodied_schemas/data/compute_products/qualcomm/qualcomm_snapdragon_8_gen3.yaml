@@ -151,6 +151,8 @@ notes: >
   bus width, foundry, GPU or NPU peak, or power: the caches, the 64-bit bus, the per-core rates,
   the fabric and the energies are estimates. The legacy entry's 12 W TDP is unsourced and not
   carried.
+  Die size and transistor count unset: no Qualcomm document found states either, and #4's backfill
+  of unset die figures takes only vendor-stated ones (owner's decision, 2026-12-23).
 datasheet_url: https://docs.qualcomm.com/doc/87-71408-1/87-71408-1_REV_G_Snapdragon_8_gen_3_Mobile_Platform_Product_Brief.pdf
 product_url: https://www.qualcomm.com/smartphones/products/8-series/snapdragon-8-gen-3-mobile-platform
-last_updated: '2026-12-20'
+last_updated: '2026-12-23'

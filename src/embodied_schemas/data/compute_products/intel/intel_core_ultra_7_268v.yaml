@@ -171,5 +171,7 @@ notes: >
   Q3'24; no Hyper-Threading, LPDDR5X-8533 on 2 channels up to 32 GB, Arc 140V graphics and a 48 TOPS INT8 NPU (the GPU not modeled), FCBGA2833. The per-core rates, the L1 and per-core L2 sizes, the memory bandwidth
   (ARK states none), the fabric and the energies are estimates, as are the NPU's engine count,
   per-engine rate, SRAM and FP16 rate.
+  Die size and transistor count unset: no Intel document found states either, and #4's backfill of
+  unset die figures takes only vendor-stated ones (owner's decision, 2026-12-23).
 datasheet_url: https://www.intel.com/content/www/us/en/products/sku/240958/intel-core-ultra-7-processor-268v-12m-cache-up-to-5-00-ghz/specifications.html
 last_updated: '2026-12-23'
