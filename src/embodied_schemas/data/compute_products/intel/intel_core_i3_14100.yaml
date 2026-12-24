@@ -115,5 +115,7 @@ notes: >
   Smart Cache, 5 MB total L2, 60 W base and 110 W maximum turbo power, DDR5 up to 4800
   MT/s on 2 channels and 76.8 GB/s, up to 192 GB, Intel 7, FCLGA1700, launched Q1'24. The
   per-core rates, L1 sizes, ring and energies are estimates.
+  Die size and transistor count unset: no Intel document found states either, and the catalog
+  takes only vendor-stated die figures (#4, owner's decision, 2026-12-23).
 datasheet_url: https://www.intel.com/content/www/us/en/products/sku/236774/intel-core-i3-processor-14100-12m-cache-up-to-4-70-ghz/specifications.html
-last_updated: '2026-12-19'
+last_updated: '2026-12-23'

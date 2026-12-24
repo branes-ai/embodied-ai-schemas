@@ -118,6 +118,8 @@ notes: >
   256bit', BF16 and INT8, eight DDR5 channels. The 2.6 GHz sustained clock is from the guide's
   describe-instance-types output for c7g.4xlarge. AWS states no L3 size, DDR5 data rate, memory
   capacity, process node, die count or power; the 32 MB L3, DDR5-4800 and 512 GB are estimates.
+  Die size unset: AWS states the transistor count but no die area, and the catalog takes only
+  vendor-stated die figures (#4, owner's decision, 2026-12-23).
 datasheet_url: https://github.com/aws/aws-graviton-getting-started/blob/main/README.md
 product_url: https://aws.amazon.com/ec2/graviton/
 last_updated: '2026-12-23'

@@ -110,5 +110,7 @@ notes: >
   a 16 MB system-level cache, 128 PCIe Gen4 lanes, a coherent mesh with 32 home nodes, TSMC
   7 nm, a 4926-pin FCLGA package. The brief gives no TDP; the mesh shape and the energies are
   estimates.
+  Die size and transistor count unset: no Ampere document found states either, and the catalog
+  takes only vendor-stated die figures (#4, owner's decision, 2026-12-23).
 datasheet_url: https://amperecomputing.com/briefs/ampere-altra-family-product-brief
-last_updated: '2026-12-19'
+last_updated: '2026-12-23'

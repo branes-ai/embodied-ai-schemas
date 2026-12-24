@@ -12,6 +12,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Session log** `docs/sessions/2026-12-19-instruction-energy-board-glue.md`, for 2026-12-19. It covers the issue triage, #188, #191 (instruction energy, part of #29) and #192 (board glue, #189), the decisions behind them, and what is still open.
 - **Session log** `docs/sessions/2026-12-18-kpu-package-swapc2.md`, for 2026-12-16 to 12-18. It covers the KPU package work (#177, #181 to #184), the observation links (#178, #179), the rename docs (#185) and graphs#417, along with the sourcing decisions and what is still open.
 
+## [0.74.3] - 2026-12-23
+
+### Changed
+
+- **Chips without die figures now say why** (#4 exit criterion: chips with no public data are "documented as `null` with rationale in `notes`"). Each chip's `notes` gets one sentence:
+  - **28 chips** (Apple, Broadcom, Hailo, Intel, NVIDIA, NXP, Qualcomm, Samsung, ST, TI and Ampere parts) have neither figure. Their sentence says no document from their vendor was found stating either.
+  - **Graviton3 and Graviton4** have a transistor count but no area. Their sentence says AWS states no die area.
+  - Both sentences name the rule: the catalog takes only vendor-stated die figures (owner's decision, 2026-12-23).
+- **Coverage:** 52 of the 82 chip dies (63%) have a die size, and 54 (66%) have a transistor count. That is short of #4's ">80%" exit criterion, and the vendor-only rule leaves no source for the rest.
+- **Test:** new `tests/test_die_figure_rationale.py`. It requires every chip without die figures to give the reason for its case, and fails on the notes as they were before this change. It also checks that no chip with figures claims they are unset.
+
 ## [0.74.2] - 2026-12-23
 
 ### Changed

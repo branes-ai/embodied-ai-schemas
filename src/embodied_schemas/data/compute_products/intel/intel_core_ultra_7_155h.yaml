@@ -225,5 +225,7 @@ notes: >
   energies are estimates. The legacy NPU entry's 10 TOPS, 5 TFLOPS FP16, 4096 MACs and 6 W are
   unsourced; ARK's 11 TOPS replaces its 10, and its 2 compute tiles agree with the brief's two
   engines.
+  Die size and transistor count unset: no Intel document found states either, and the catalog
+  takes only vendor-stated die figures (#4, owner's decision, 2026-12-23).
 datasheet_url: https://www.intel.com/content/www/us/en/products/sku/236847/intel-core-ultra-7-processor-155h-24m-cache-up-to-4-80-ghz/specifications.html
 last_updated: '2026-12-23'

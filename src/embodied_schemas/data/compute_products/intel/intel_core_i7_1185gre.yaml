@@ -136,5 +136,7 @@ notes: >
   LPDDR4x-4267 up to 64 GB, AVX-512, -40 to 100 C, $490. The headline is
   derived from estimated per-core throughput at the 15 W base clock and is
   not a vendor figure.
+  Die size and transistor count unset: no Intel document found states either, and the catalog
+  takes only vendor-stated die figures (#4, owner's decision, 2026-12-23).
 product_url: https://www.intel.com/content/www/us/en/products/sku/208082/intel-core-i71185gre-processor-12m-cache-up-to-4-40-ghz/specifications.html
-last_updated: '2026-12-13'
+last_updated: '2026-12-23'

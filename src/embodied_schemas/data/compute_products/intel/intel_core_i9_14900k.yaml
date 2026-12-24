@@ -194,5 +194,7 @@ notes: >
   Smart Cache, 32 MB total L2, 125 W base and 253 W maximum turbo power, DDR5 up to 5600
   MT/s on 2 channels and 89.6 GB/s, up to 192 GB, Intel 7, FCLGA1700, launched Q4'23. The
   per-core rates, L1 sizes, ring and energies are estimates.
+  Die size and transistor count unset: no Intel document found states either, and the catalog
+  takes only vendor-stated die figures (#4, owner's decision, 2026-12-23).
 datasheet_url: https://www.intel.com/content/www/us/en/products/sku/236773/intel-core-i9-processor-14900k-36m-cache-up-to-6-00-ghz/specifications.html
-last_updated: '2026-12-19'
+last_updated: '2026-12-23'

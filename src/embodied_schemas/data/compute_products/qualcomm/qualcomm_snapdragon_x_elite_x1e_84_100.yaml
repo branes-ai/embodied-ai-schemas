@@ -189,6 +189,8 @@ notes: >
   and 135 GB/s, 4 nm. Qualcomm states no cluster layout, L1, L2 / L3 split, SIMD units, foundry or
   power: the three 4-core clusters with 12 MB L2 each, the 6 MB L3, the per-core rates, the fabric
   and the energies are estimates, as are the NPU's INT8 precision, structure and FP16 rate. The legacy entry's 23 W TDP is unsourced and not carried.
+  Die size and transistor count unset: no Qualcomm document found states either, and the catalog
+  takes only vendor-stated die figures (#4, owner's decision, 2026-12-23).
 datasheet_url: https://docs.qualcomm.com/bundle/publicresource/87-71417-1_REV_F_Snapdragon_X_Elite_Product_Brief.pdf
 product_url: https://www.qualcomm.com/laptops/products/snapdragon-x-elite
 last_updated: '2026-12-23'

@@ -155,5 +155,7 @@ notes: >
   LPDDR5X-8533 64-bit memory, the per-core rates, the fabric and the energies are estimates. The
   legacy entry's 2 + 3 A720 split at 2.9 / 2.6 GHz, 24 GB, 12 MB L3 and TDP are unsourced and not
   carried.
+  Die size and transistor count unset: no Samsung document found states either, and the catalog
+  takes only vendor-stated die figures (#4, owner's decision, 2026-12-23).
 datasheet_url: https://semiconductor.samsung.com/processor/mobile-processor/exynos-2400/
-last_updated: '2026-12-22'
+last_updated: '2026-12-23'

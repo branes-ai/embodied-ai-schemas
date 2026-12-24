@@ -100,6 +100,8 @@ notes: >
   a 15 x 15 mm 0.5 mm-pitch package. NXP's product page: '32-bit DDR4 and
   LPDDR4 up to 4.0GT/s'. The memory size and per-core NEON throughput are
   estimates. NXP's datasheet needs a login and was not used.
+  Die size and transistor count unset: no NXP document found states either, and the catalog takes
+  only vendor-stated die figures (#4, owner's decision, 2026-12-23).
 datasheet_url: https://www.nxp.com/docs/en/fact-sheet/IMX8MPLUSFS.pdf
 product_url: https://www.nxp.com/products/i.MX8MPLUS
-last_updated: '2026-12-19'
+last_updated: '2026-12-23'

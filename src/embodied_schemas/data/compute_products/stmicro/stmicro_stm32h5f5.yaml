@@ -98,5 +98,7 @@ notes: >
   throughput and the on-die fabric are estimates. The datasheet does not state
   the process node. Measured on the Ventuno Q (embodied-ai-workloads #79):
   Arduino's Zephyr core clocks it at 240 MHz.
+  Die size and transistor count unset: no ST document found states either, and the catalog takes
+  only vendor-stated die figures (#4, owner's decision, 2026-12-23).
 datasheet_url: https://www.st.com/resource/en/datasheet/stm32h5f5zj.pdf
-last_updated: '2026-12-20'
+last_updated: '2026-12-23'

@@ -116,6 +116,8 @@ notes: >
   SVE2 with INT8 and BF16, twelve DDR5 channels per socket; the M8g page states DDR5-5600. AWS
   states no clock, L3 size, memory capacity, process node, die count or power; the 2.8 GHz
   clock, 36 MB L3 and 1.5 TB are estimates, so the peak is too.
+  Die size unset: AWS states the transistor count but no die area, and the catalog takes only
+  vendor-stated die figures (#4, owner's decision, 2026-12-23).
 datasheet_url: https://github.com/aws/aws-graviton-getting-started/blob/main/README.md
 product_url: https://aws.amazon.com/ec2/instance-types/m8g/
 last_updated: '2026-12-23'
