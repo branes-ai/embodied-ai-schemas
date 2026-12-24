@@ -144,6 +144,23 @@ def _load_hardware_entries(data_dir: Path) -> dict[str, HardwareEntry]:
     return out
 
 
+#: The release that removes the legacy GPU / CPU / NPU / chip schemas (RFC 0001 Phase 5, #6).
+LEGACY_REMOVAL_VERSION = "1.0.0"
+
+
+def warn_legacy(what: str, stacklevel: int = 2) -> None:
+    """Warn that a legacy GPU / CPU / NPU / chip API is deprecated (RFC 0001 Phase 4, #5).
+
+    ``stacklevel`` counts from the caller of ``warn_legacy``, as for ``warnings.warn``.
+    """
+    warnings.warn(
+        f"{what} is deprecated (RFC 0001 Phase 4, #5) and will be removed in "
+        f"{LEGACY_REMOVAL_VERSION} (#6); use load_compute_products() and ComputeProduct",
+        DeprecationWarning,
+        stacklevel=stacklevel + 1,
+    )
+
+
 def load_hardware(data_dir: Path | None = None) -> dict[str, HardwareEntry]:
     """Deprecated shim: every hardware platform as a ``HardwareEntry``.
 
@@ -171,7 +188,7 @@ def load_hardware(data_dir: Path | None = None) -> dict[str, HardwareEntry]:
 
 
 def load_chips(data_dir: Path | None = None) -> dict[str, ChipEntry]:
-    """Load all chip/SoC entries from the catalog.
+    """Deprecated (#5; removed in 1.0.0, #6): load all chip/SoC entries from the catalog.
 
     Args:
         data_dir: Optional path to data directory. Defaults to package data.
@@ -179,6 +196,12 @@ def load_chips(data_dir: Path | None = None) -> dict[str, ChipEntry]:
     Returns:
         Dictionary mapping chip IDs to ChipEntry instances
     """
+    warn_legacy("load_chips()")
+    return _load_chips(data_dir)
+
+
+def _load_chips(data_dir: Path | None = None) -> dict[str, ChipEntry]:
+    """``load_chips()`` without the deprecation warning, for the registry's legacy view."""
     data_dir = data_dir or get_data_dir()
     return load_all_from_directory(data_dir / "chips", ChipEntry)
 
@@ -236,7 +259,7 @@ def load_benchmarks(data_dir: Path | None = None) -> dict[str, BenchmarkResult]:
 
 
 def load_gpus(data_dir: Path | None = None) -> dict[str, GPUEntry]:
-    """Load all GPU entries from the catalog.
+    """Deprecated (#5; removed in 1.0.0, #6): load all GPU entries from the catalog.
 
     Args:
         data_dir: Optional path to data directory. Defaults to package data.
@@ -244,6 +267,12 @@ def load_gpus(data_dir: Path | None = None) -> dict[str, GPUEntry]:
     Returns:
         Dictionary mapping GPU IDs to GPUEntry instances
     """
+    warn_legacy("load_gpus()")
+    return _load_gpus(data_dir)
+
+
+def _load_gpus(data_dir: Path | None = None) -> dict[str, GPUEntry]:
+    """``load_gpus()`` without the deprecation warning, for the registry's legacy view."""
     data_dir = data_dir or get_data_dir()
     return load_all_from_directory(data_dir / "gpus", GPUEntry)
 
@@ -262,7 +291,7 @@ def load_gpu_architectures(data_dir: Path | None = None) -> dict[str, GPUArchite
 
 
 def load_cpus(data_dir: Path | None = None) -> dict[str, CPUEntry]:
-    """Load all CPU entries from the catalog.
+    """Deprecated (#5; removed in 1.0.0, #6): load all CPU entries from the catalog.
 
     Args:
         data_dir: Optional path to data directory. Defaults to package data.
@@ -270,6 +299,12 @@ def load_cpus(data_dir: Path | None = None) -> dict[str, CPUEntry]:
     Returns:
         Dictionary mapping CPU IDs to CPUEntry instances
     """
+    warn_legacy("load_cpus()")
+    return _load_cpus(data_dir)
+
+
+def _load_cpus(data_dir: Path | None = None) -> dict[str, CPUEntry]:
+    """``load_cpus()`` without the deprecation warning, for the registry's legacy view."""
     data_dir = data_dir or get_data_dir()
     return load_all_from_directory(data_dir / "cpus", CPUEntry)
 
@@ -288,7 +323,7 @@ def load_cpu_architectures(data_dir: Path | None = None) -> dict[str, CPUArchite
 
 
 def load_npus(data_dir: Path | None = None) -> dict[str, NPUEntry]:
-    """Load all NPU/AI accelerator entries from the catalog.
+    """Deprecated (#5; removed in 1.0.0, #6): load all NPU/AI accelerator entries from the catalog.
 
     Args:
         data_dir: Optional path to data directory. Defaults to package data.
@@ -296,6 +331,12 @@ def load_npus(data_dir: Path | None = None) -> dict[str, NPUEntry]:
     Returns:
         Dictionary mapping NPU IDs to NPUEntry instances
     """
+    warn_legacy("load_npus()")
+    return _load_npus(data_dir)
+
+
+def _load_npus(data_dir: Path | None = None) -> dict[str, NPUEntry]:
+    """``load_npus()`` without the deprecation warning, for the registry's legacy view."""
     data_dir = data_dir or get_data_dir()
     return load_all_from_directory(data_dir / "npus", NPUEntry)
 

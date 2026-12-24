@@ -1,0 +1,132 @@
+"""The legacy GPU / CPU / NPU / chip API is deprecated (RFC 0001 Phase 4, #5).
+
+Each warns with a ``DeprecationWarning`` that names its removal release (1.0.0, Phase 5, #6) and
+points to ``load_compute_products()`` / ``ComputeProduct``:
+
+- the loaders ``load_gpus``, ``load_cpus``, ``load_npus`` and ``load_chips``;
+- the registry's ``gpus``, ``cpus``, ``npus`` and ``chips`` views, and its legacy queries;
+- ``GPUEntry``, ``CPUEntry`` and ``NPUEntry`` imported from the package.
+
+Loading the registry, and importing the classes from their own modules, does not warn: only
+the deprecated names do, so a consumer that has moved off them sees no warnings.
+"""
+
+import importlib
+import re
+import warnings
+
+import pytest
+
+import embodied_schemas
+from embodied_schemas import Registry
+from embodied_schemas.loaders import LEGACY_REMOVAL_VERSION
+
+REMOVAL = re.escape(f"will be removed in {LEGACY_REMOVAL_VERSION} (#6)")
+
+
+def _version(text: str) -> tuple[int, ...]:
+    return tuple(int(part) for part in text.split(".")[:3])
+
+
+def test_removal_is_the_next_major_release():
+    assert LEGACY_REMOVAL_VERSION == "1.0.0"
+    assert _version(embodied_schemas.__version__) < _version(LEGACY_REMOVAL_VERSION)
+
+
+@pytest.fixture(scope="module")
+def registry():
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", DeprecationWarning)
+        return Registry.load()
+
+
+def test_loading_the_registry_does_not_warn(registry):
+    """The fixture loads with DeprecationWarning as an error; the views are still filled."""
+    assert len(registry._gpus) > 0 and len(registry._cpus) > 0
+    assert len(registry._npus) > 0 and len(registry._chips) > 0
+
+
+def test_the_summary_does_not_warn(registry):
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", DeprecationWarning)
+        summary = registry.summary()
+    assert summary["gpus"] == len(registry._gpus)
+
+
+@pytest.mark.parametrize("name", ["load_gpus", "load_cpus", "load_npus", "load_chips"])
+def test_legacy_loader_warns(name):
+    with pytest.warns(DeprecationWarning, match=rf"{name}\(\) is deprecated .*{REMOVAL}"):
+        entries = getattr(embodied_schemas, name)()
+    assert entries  # it still loads
+
+
+@pytest.mark.parametrize("view", ["gpus", "cpus", "npus", "chips"])
+def test_legacy_registry_view_warns(registry, view):
+    with pytest.warns(DeprecationWarning, match=rf"Registry\.{view} is deprecated .*{REMOVAL}"):
+        catalog = getattr(registry, view)
+    assert catalog is getattr(registry, f"_{view}")
+
+
+LEGACY_QUERIES = [
+    ("get_gpus_by_vendor", ("nvidia",)),
+    ("get_gpus_by_architecture", ("ampere",)),
+    ("get_gpus_by_market", ("datacenter",)),
+    ("get_gpu_for_hardware", ("nvidia_jetson_orin_nx_16gb",)),
+    ("get_hardware_with_gpu", ("nvidia_orin_gpu",)),
+    ("get_cpus_by_vendor", ("intel",)),
+    ("get_cpus_by_architecture", ("x86_64",)),
+    ("get_cpus_by_market", ("desktop",)),
+    ("get_cpus_by_socket", ("am5",)),
+    ("get_npus_by_vendor", ("hailo",)),
+    ("get_npus_by_type", ("discrete",)),
+    ("get_npus_by_tops_range", (1.0, 100.0)),
+    ("get_npus_by_efficiency", (1.0,)),
+    ("get_cpu_architecture_for_cpu", ("intel_core_i7_12700k",)),
+    ("get_cpus_for_architecture", ("intel_golden_cove",)),
+]
+
+
+@pytest.mark.parametrize("method, args", LEGACY_QUERIES, ids=[m for m, _ in LEGACY_QUERIES])
+def test_legacy_registry_query_warns(registry, method, args):
+    with pytest.warns(DeprecationWarning, match=rf"Registry\.{method}\(\) is deprecated"):
+        getattr(registry, method)(*args)
+
+
+def test_every_legacy_query_is_covered():
+    """A new query on the legacy views must be deprecated, and listed here, too."""
+    legacy = {
+        name
+        for name in dir(Registry)
+        if name.startswith(("get_gpu", "get_cpus", "get_npu", "get_hardware_with_gpu"))
+        or name == "get_cpu_architecture_for_cpu"
+    }
+    assert legacy == {method for method, _ in LEGACY_QUERIES}
+
+
+def test_a_warning_points_at_the_caller(registry):
+    with pytest.warns(DeprecationWarning) as record:
+        registry.get_gpus_by_vendor("nvidia")
+    assert [w.filename for w in record] == [__file__]
+
+
+@pytest.mark.parametrize(
+    "name, module", [("GPUEntry", "gpu"), ("CPUEntry", "cpu"), ("NPUEntry", "npu")]
+)
+def test_legacy_class_import_warns_once(monkeypatch, name, module):
+    monkeypatch.delitem(embodied_schemas.__dict__, name, raising=False)  # drop the cached class
+    with pytest.warns(DeprecationWarning, match=rf"embodied_schemas\.{name} is deprecated") as w:
+        exec(f"from embodied_schemas import {name}", {})
+    assert len(w) == 1
+    own = importlib.import_module(f"embodied_schemas.{module}")
+    assert getattr(embodied_schemas, name) is getattr(own, name)
+
+
+def test_importing_a_legacy_class_from_its_module_does_not_warn():
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", DeprecationWarning)
+        from embodied_schemas.gpu import GPUEntry  # noqa: F401
+
+
+def test_an_unknown_attribute_still_raises():
+    with pytest.raises(AttributeError, match="no attribute 'no_such_name'"):
+        embodied_schemas.no_such_name  # noqa: B018

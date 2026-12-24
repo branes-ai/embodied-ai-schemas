@@ -12,6 +12,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Session log** `docs/sessions/2026-12-19-instruction-energy-board-glue.md`, for 2026-12-19. It covers the issue triage, #188, #191 (instruction energy, part of #29) and #192 (board glue, #189), the decisions behind them, and what is still open.
 - **Session log** `docs/sessions/2026-12-18-kpu-package-swapc2.md`, for 2026-12-16 to 12-18. It covers the KPU package work (#177, #181 to #184), the observation links (#178, #179), the rename docs (#185) and graphs#417, along with the sourcing decisions and what is still open.
 
+## [0.75.0] - 2026-12-24
+
+### Deprecated
+
+- **The legacy GPU / CPU / NPU / chip API** (RFC 0001 Phase 4, #5). It will be removed in **1.0.0** (Phase 5, #6). Each name below now raises a `DeprecationWarning` that names the removal release and points to `load_compute_products()` and `ComputeProduct`.
+  - **Loaders:** `load_gpus()`, `load_cpus()`, `load_npus()` and `load_chips()`.
+  - **Registry views:** `Registry.gpus`, `.cpus`, `.npus` and `.chips`, and the 15 registry queries on them (`get_gpus_by_*`, `get_cpus_by_*`, `get_npus_by_*`, `get_gpu_for_hardware`, `get_hardware_with_gpu`, `get_cpu_architecture_for_cpu`, `get_cpus_for_architecture`).
+  - **Classes:** `GPUEntry`, `CPUEntry` and `NPUEntry` imported from `embodied_schemas`. Importing them from `embodied_schemas.gpu`, `.cpu` or `.npu` does not warn.
+- **What stays silent:** loading the registry (`Registry.load()`, `reload()`, `summary()`) and importing the package raise no warning. A consumer that no longer uses the names sees none. Neither graphs nor Embodied-AI-Architect uses any of them today.
+- **No translation shims:** #5 proposed adapters that would rebuild `GPUEntry` and the others from `ComputeProduct`. With no consumer left on those classes, they are not built: the deprecated API reads the legacy catalogs as before until 1.0.0.
+
+### Tests
+
+- New `tests/test_legacy_deprecation.py` (33 tests). Each loader, view, query and class import warns with the removal release, and each warning points at the caller's line. Loading the registry, `summary()` and the submodule imports stay silent. An unknown attribute still raises. The test fails if a new legacy query is added without being deprecated. `LEGACY_REMOVAL_VERSION` (`loaders.py`) is `1.0.0`, and the package version must be below it.
+- The GPU / CPU integration tests and the shim test's retired-link checks still exercise the legacy API, now ignoring its deprecation warning.
+
 ## [0.74.3] - 2026-12-23
 
 ### Changed

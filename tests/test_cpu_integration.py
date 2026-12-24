@@ -4,10 +4,13 @@ import pytest
 from embodied_schemas import (
     Registry,
     load_cpus,
-    CPUEntry,
     CPUVendor,
 )
 from embodied_schemas.loaders import validate_data_integrity
+from embodied_schemas.cpu import CPUEntry
+
+# These tests exercise the deprecated legacy API (#5) on purpose.
+pytestmark = pytest.mark.filterwarnings("ignore:.*RFC 0001 Phase 4:DeprecationWarning")
 
 
 class TestCPULoader:
