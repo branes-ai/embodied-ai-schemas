@@ -197,6 +197,13 @@ def test_dataclasses_replace_keeps_every_catalog_and_does_not_warn():
     assert changed.models is models and changed._gpus is views["gpus"]
 
 
-def test_a_legacy_view_given_twice_is_refused():
-    with pytest.raises(TypeError, match="both 'gpus' and '_gpus'"):
-        Registry(gpus=CatalogView(), _gpus=CatalogView())
+@pytest.mark.parametrize("view", LEGACY_VIEWS)
+def test_dataclasses_replace_through_a_legacy_keyword(view):
+    """``replace(registry, gpus=new)`` passes ``gpus`` and the old ``_gpus``: the new one wins."""
+    registry, new = Registry(), CatalogView()
+    with pytest.warns(DeprecationWarning, match=rf"Registry\({view}=\.\.\.\) is deprecated"):
+        copy = dataclasses.replace(registry, **{view: new})
+    assert getattr(copy, f"_{view}") is new
+    for other in LEGACY_VIEWS:
+        if other != view:
+            assert getattr(copy, f"_{other}") is getattr(registry, f"_{other}")

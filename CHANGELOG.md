@@ -20,13 +20,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **Loaders:** `load_gpus()`, `load_cpus()`, `load_npus()` and `load_chips()`.
   - **Registry views:** `Registry.gpus`, `.cpus`, `.npus` and `.chips`, and the 15 registry queries on them (`get_gpus_by_*`, `get_cpus_by_*`, `get_npus_by_*`, `get_gpu_for_hardware`, `get_hardware_with_gpu`, `get_cpu_architecture_for_cpu`, `get_cpus_for_architecture`).
   - **Classes:** `GPUEntry`, `CPUEntry` and `NPUEntry` imported from `embodied_schemas`. Importing them from `embodied_schemas.gpu`, `.cpu` or `.npu` does not warn.
-- **Constructor and assignment:** `Registry(chips=..., gpus=..., cpus=..., npus=...)` and assignments such as `registry.gpus = ...` still work, and warn. The registry's explicit `__init__` keeps the dataclass's original parameter names and order. It also takes the views' private field names (`_gpus` and so on) as silent keywords, so `dataclasses.replace()` still copies every catalog.
+- **Constructor and assignment:** `Registry(chips=..., gpus=..., cpus=..., npus=...)` and assignments such as `registry.gpus = ...` still work, and warn. The registry's explicit `__init__` keeps the dataclass's original parameter names and order. It also takes the views' private field names (`_gpus` and so on) as silent keywords, so `dataclasses.replace()` still copies every catalog, including through a legacy keyword (`replace(registry, gpus=view)`).
 - **What stays silent:** loading or default-constructing the registry (`Registry.load()`, `Registry()`, `reload()`, `summary()`) and importing the package raise no warning. A consumer that no longer uses the names sees none. Neither graphs nor Embodied-AI-Architect uses any of them today.
 - **No translation shims:** #5 proposed adapters that would rebuild `GPUEntry` and the others from `ComputeProduct`. With no consumer left on those classes, they are not built: the deprecated API reads the legacy catalogs as before until 1.0.0.
 
 ### Tests
 
-- New `tests/test_legacy_deprecation.py` (46 tests). Each loader, view, query and class import warns with the removal release, and each warning points at the caller's line. Loading the registry, `summary()` and the submodule imports stay silent. An unknown attribute still raises. The legacy constructor keywords, positional order and view assignments work, and warn. `dataclasses.replace()` keeps every catalog without a warning. The test fails if a new legacy query is added without being deprecated. `LEGACY_REMOVAL_VERSION` (`loaders.py`) is `1.0.0`, and the package version must be below it.
+- New `tests/test_legacy_deprecation.py` (49 tests). Each loader, view, query and class import warns with the removal release, and each warning points at the caller's line. Loading the registry, `summary()` and the submodule imports stay silent. An unknown attribute still raises. The legacy constructor keywords, positional order and view assignments work, and warn. `dataclasses.replace()` keeps every catalog without a warning, and replaces a legacy view through its public keyword. The test fails if a new legacy query is added without being deprecated. `LEGACY_REMOVAL_VERSION` (`loaders.py`) is `1.0.0`, and the package version must be below it.
 - The GPU / CPU integration tests and the shim test's retired-link checks still exercise the legacy API, now ignoring its deprecation warning.
 
 ## [0.74.3] - 2026-12-23
@@ -931,7 +931,7 @@ A silicon IP availability catalog (#160): which interface IP is licensable on wh
 - **Their tests:** `test_legacy_hardware_hailo.py`, `test_legacy_hardware_jetson.py`, and the legacy-agreement tests in the v14 product tests. The products are held to the source DB by their own tests.
 
 ### Tests
-- New `test_hardware_shim.py` (46 tests): scope, renamed ids, adapter fields, retired chip / GPU links, lifecycle and contained memory, the deprecation warning, compatibility queries by former ids, and that every hardware id the data cites resolves.
+- New `test_hardware_shim.py` (49 tests): scope, renamed ids, adapter fields, retired chip / GPU links, lifecycle and contained memory, the deprecation warning, compatibility queries by former ids, and that every hardware id the data cites resolves.
 
 ## [0.49.0] - 2026-12-13
 

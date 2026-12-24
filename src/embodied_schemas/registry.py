@@ -248,14 +248,13 @@ class Registry:
         _npus: CatalogView | None = None,
     ) -> None:
         # The private keywords are the fields' own names, which ``dataclasses.replace()`` passes;
-        # they do not warn. The public ones are the deprecated, original names.
+        # they do not warn. The public ones are the deprecated, original names, and win when both
+        # are given: ``replace(registry, gpus=view)`` passes ``gpus`` and the old ``_gpus``.
         given = locals()
         for name in _CATALOGS:
             value = given[name]
             if name in _LEGACY_CATALOGS:
                 private = given[f"_{name}"]
-                if value is not None and private is not None:
-                    raise TypeError(f"Registry() got both {name!r} and '_{name}'")
                 if value is not None:
                     warn_legacy(f"Registry({name}=...)")
                 else:
