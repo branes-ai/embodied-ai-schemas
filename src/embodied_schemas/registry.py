@@ -4,6 +4,8 @@ Provides a single interface for querying hardware, models, sensors,
 use cases, and benchmarks.
 """
 
+import dataclasses
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Any
@@ -28,21 +30,22 @@ from embodied_schemas.hardware_shim import LEGACY_HARDWARE_IDS
 from embodied_schemas.loaders import (
     get_data_dir,
     _load_hardware_entries,
-    load_chips,
+    _load_chips,
     load_models,
     load_sensors,
     load_usecases,
     load_benchmarks,
-    load_gpus,
+    _load_gpus,
     load_gpu_architectures,
-    load_cpus,
+    _load_cpus,
     load_cpu_architectures,
-    load_npus,
+    _load_npus,
     load_operators,
     load_architectures,
     load_capability_tiers,
     load_mission_profiles,
     load_batteries,
+    warn_legacy,
 )
 
 
@@ -172,21 +175,61 @@ class CatalogView:
         return current
 
 
-@dataclass
+_CATALOGS = (
+    "hardware",
+    "chips",
+    "models",
+    "sensors",
+    "usecases",
+    "benchmarks",
+    "gpus",
+    "gpu_architectures",
+    "cpus",
+    "cpu_architectures",
+    "npus",
+    "operators",
+    "architectures",
+    "capability_tiers",
+    "mission_profiles",
+    "batteries",
+)
+#: Deprecated catalogs (#5): held in a private field behind a warning property.
+_LEGACY_CATALOGS = frozenset({"chips", "gpus", "cpus", "npus"})
+
+
+def _caller_level() -> int:
+    """``warn_legacy`` stacklevel for a warning raised in ``Registry.__init__``.
+
+    It points at the user's line: past ``dataclasses.replace()`` (and its helpers) when that is
+    what called the constructor. Counted from ``__init__``'s caller.
+    """
+    frame = sys._getframe(2)  # 0: this function, 1: __init__, 2: __init__'s caller
+    level = 2
+    while frame is not None and frame.f_code.co_filename == dataclasses.__file__:
+        frame = frame.f_back
+        level += 1
+    return level
+
+
+@dataclass(init=False)
 class Registry:
-    """Unified registry for all catalog data."""
+    """Unified registry for all catalog data.
+
+    The constructor takes the catalogs in their original order and names. The deprecated
+    ``chips``, ``gpus``, ``cpus`` and ``npus`` keywords still work, and warn when given (#5).
+    """
 
     hardware: CatalogView = field(default_factory=CatalogView)
-    chips: CatalogView = field(default_factory=CatalogView)
+    _chips: CatalogView = field(default_factory=CatalogView, repr=False)
     models: CatalogView = field(default_factory=CatalogView)
     sensors: CatalogView = field(default_factory=CatalogView)
     usecases: CatalogView = field(default_factory=CatalogView)
     benchmarks: CatalogView = field(default_factory=CatalogView)
-    gpus: CatalogView = field(default_factory=CatalogView)
+    _gpus: CatalogView = field(default_factory=CatalogView, repr=False)
     gpu_architectures: CatalogView = field(default_factory=CatalogView)
-    cpus: CatalogView = field(default_factory=CatalogView)
+    _cpus: CatalogView = field(default_factory=CatalogView, repr=False)
     cpu_architectures: CatalogView = field(default_factory=CatalogView)
-    npus: CatalogView = field(default_factory=CatalogView)
+    _npus: CatalogView = field(default_factory=CatalogView, repr=False)
     operators: CatalogView = field(default_factory=CatalogView)
     architectures: CatalogView = field(default_factory=CatalogView)
     capability_tiers: CatalogView = field(default_factory=CatalogView)
@@ -194,6 +237,91 @@ class Registry:
     batteries: CatalogView = field(default_factory=CatalogView)
 
     _data_dir: Path | None = None
+
+    def __init__(
+        self,
+        hardware: CatalogView | None = None,
+        chips: CatalogView | None = None,
+        models: CatalogView | None = None,
+        sensors: CatalogView | None = None,
+        usecases: CatalogView | None = None,
+        benchmarks: CatalogView | None = None,
+        gpus: CatalogView | None = None,
+        gpu_architectures: CatalogView | None = None,
+        cpus: CatalogView | None = None,
+        cpu_architectures: CatalogView | None = None,
+        npus: CatalogView | None = None,
+        operators: CatalogView | None = None,
+        architectures: CatalogView | None = None,
+        capability_tiers: CatalogView | None = None,
+        mission_profiles: CatalogView | None = None,
+        batteries: CatalogView | None = None,
+        _data_dir: Path | None = None,
+        *,
+        _chips: CatalogView | None = None,
+        _gpus: CatalogView | None = None,
+        _cpus: CatalogView | None = None,
+        _npus: CatalogView | None = None,
+    ) -> None:
+        # The private keywords are the fields' own names, which ``dataclasses.replace()`` passes;
+        # they do not warn. The public ones are the deprecated, original names, and win when both
+        # are given: ``replace(registry, gpus=view)`` passes ``gpus`` and the old ``_gpus``.
+        given = locals()
+        for name in _CATALOGS:
+            value = given[name]
+            if name in _LEGACY_CATALOGS:
+                private = given[f"_{name}"]
+                if value is not None:
+                    warn_legacy(f"Registry({name}=...)", stacklevel=_caller_level())
+                else:
+                    value = private
+                name = f"_{name}"
+            setattr(self, name, CatalogView() if value is None else value)
+        self._data_dir = _data_dir
+
+    @property
+    def chips(self) -> CatalogView:
+        """Deprecated (#5; removed in 1.0.0, #6): the legacy ``ChipEntry`` catalog."""
+        warn_legacy("Registry.chips")
+        return self._chips
+
+    @chips.setter
+    def chips(self, value: CatalogView) -> None:
+        warn_legacy("Registry.chips")
+        self._chips = value
+
+    @property
+    def gpus(self) -> CatalogView:
+        """Deprecated (#5; removed in 1.0.0, #6): the legacy ``GPUEntry`` catalog."""
+        warn_legacy("Registry.gpus")
+        return self._gpus
+
+    @gpus.setter
+    def gpus(self, value: CatalogView) -> None:
+        warn_legacy("Registry.gpus")
+        self._gpus = value
+
+    @property
+    def cpus(self) -> CatalogView:
+        """Deprecated (#5; removed in 1.0.0, #6): the legacy ``CPUEntry`` catalog."""
+        warn_legacy("Registry.cpus")
+        return self._cpus
+
+    @cpus.setter
+    def cpus(self, value: CatalogView) -> None:
+        warn_legacy("Registry.cpus")
+        self._cpus = value
+
+    @property
+    def npus(self) -> CatalogView:
+        """Deprecated (#5; removed in 1.0.0, #6): the legacy ``NPUEntry`` catalog."""
+        warn_legacy("Registry.npus")
+        return self._npus
+
+    @npus.setter
+    def npus(self, value: CatalogView) -> None:
+        warn_legacy("Registry.npus")
+        self._npus = value
 
     @classmethod
     def load(cls, data_dir: Path | None = None) -> "Registry":
@@ -211,16 +339,16 @@ class Registry:
         registry.hardware = CatalogView(
             _entries=_load_hardware_entries(data_dir), _aliases=LEGACY_HARDWARE_IDS
         )
-        registry.chips = CatalogView(_entries=load_chips(data_dir))
+        registry._chips = CatalogView(_entries=_load_chips(data_dir))
         registry.models = CatalogView(_entries=load_models(data_dir))
         registry.sensors = CatalogView(_entries=load_sensors(data_dir))
         registry.usecases = CatalogView(_entries=load_usecases(data_dir))
         registry.benchmarks = CatalogView(_entries=load_benchmarks(data_dir))
-        registry.gpus = CatalogView(_entries=load_gpus(data_dir))
+        registry._gpus = CatalogView(_entries=_load_gpus(data_dir))
         registry.gpu_architectures = CatalogView(_entries=load_gpu_architectures(data_dir))
-        registry.cpus = CatalogView(_entries=load_cpus(data_dir))
+        registry._cpus = CatalogView(_entries=_load_cpus(data_dir))
         registry.cpu_architectures = CatalogView(_entries=load_cpu_architectures(data_dir))
-        registry.npus = CatalogView(_entries=load_npus(data_dir))
+        registry._npus = CatalogView(_entries=_load_npus(data_dir))
         registry.operators = CatalogView(_entries=load_operators(data_dir))
         registry.architectures = CatalogView(_entries=load_architectures(data_dir))
         registry.capability_tiers = CatalogView(_entries=load_capability_tiers(data_dir))
@@ -235,16 +363,16 @@ class Registry:
         self.hardware = CatalogView(
             _entries=_load_hardware_entries(data_dir), _aliases=LEGACY_HARDWARE_IDS
         )
-        self.chips = CatalogView(_entries=load_chips(data_dir))
+        self._chips = CatalogView(_entries=_load_chips(data_dir))
         self.models = CatalogView(_entries=load_models(data_dir))
         self.sensors = CatalogView(_entries=load_sensors(data_dir))
         self.usecases = CatalogView(_entries=load_usecases(data_dir))
         self.benchmarks = CatalogView(_entries=load_benchmarks(data_dir))
-        self.gpus = CatalogView(_entries=load_gpus(data_dir))
+        self._gpus = CatalogView(_entries=_load_gpus(data_dir))
         self.gpu_architectures = CatalogView(_entries=load_gpu_architectures(data_dir))
-        self.cpus = CatalogView(_entries=load_cpus(data_dir))
+        self._cpus = CatalogView(_entries=_load_cpus(data_dir))
         self.cpu_architectures = CatalogView(_entries=load_cpu_architectures(data_dir))
-        self.npus = CatalogView(_entries=load_npus(data_dir))
+        self._npus = CatalogView(_entries=_load_npus(data_dir))
         self.operators = CatalogView(_entries=load_operators(data_dir))
         self.architectures = CatalogView(_entries=load_architectures(data_dir))
         self.capability_tiers = CatalogView(_entries=load_capability_tiers(data_dir))
@@ -396,16 +524,16 @@ class Registry:
         """
         return {
             "hardware": len(self.hardware),
-            "chips": len(self.chips),
+            "chips": len(self._chips),
             "models": len(self.models),
             "sensors": len(self.sensors),
             "usecases": len(self.usecases),
             "benchmarks": len(self.benchmarks),
-            "gpus": len(self.gpus),
+            "gpus": len(self._gpus),
             "gpu_architectures": len(self.gpu_architectures),
-            "cpus": len(self.cpus),
+            "cpus": len(self._cpus),
             "cpu_architectures": len(self.cpu_architectures),
-            "npus": len(self.npus),
+            "npus": len(self._npus),
             "operators": len(self.operators),
             "architectures": len(self.architectures),
             "capability_tiers": len(self.capability_tiers),
@@ -416,16 +544,21 @@ class Registry:
     def get_gpus_by_vendor(self, vendor: str) -> list[GPUEntry]:
         """Get all GPUs from a specific vendor.
 
+        Deprecated (RFC 0001 Phase 4, #5); removed in 1.0.0 (#6).
+
         Args:
             vendor: Vendor name (nvidia, amd, intel, etc.)
 
         Returns:
             List of GPUEntry instances from that vendor
         """
-        return self.gpus.find(vendor=vendor)
+        warn_legacy("Registry.get_gpus_by_vendor()")
+        return self._gpus.find(vendor=vendor)
 
     def get_gpus_by_architecture(self, architecture: str) -> list[GPUEntry]:
         """Get all GPUs using a specific architecture.
+
+        Deprecated (RFC 0001 Phase 4, #5); removed in 1.0.0 (#6).
 
         Args:
             architecture: Architecture name (e.g., 'Ada Lovelace', 'RDNA 3')
@@ -433,10 +566,13 @@ class Registry:
         Returns:
             List of GPUEntry instances using that architecture
         """
-        return [gpu for gpu in self.gpus if gpu.die.architecture == architecture]
+        warn_legacy("Registry.get_gpus_by_architecture()")
+        return [gpu for gpu in self._gpus if gpu.die.architecture == architecture]
 
     def get_gpus_by_market(self, target_market: str) -> list[GPUEntry]:
         """Get all GPUs targeting a specific market.
+
+        Deprecated (RFC 0001 Phase 4, #5); removed in 1.0.0 (#6).
 
         Args:
             target_market: Target market (consumer_desktop, datacenter, etc.)
@@ -444,10 +580,13 @@ class Registry:
         Returns:
             List of GPUEntry instances for that market
         """
-        return [gpu for gpu in self.gpus if gpu.market.target_market.value == target_market]
+        warn_legacy("Registry.get_gpus_by_market()")
+        return [gpu for gpu in self._gpus if gpu.market.target_market.value == target_market]
 
     def get_gpu_for_hardware(self, hardware_id: str) -> GPUEntry | None:
         """Get the GPU entry for a hardware platform with an integrated GPU.
+
+        Deprecated (RFC 0001 Phase 4, #5); removed in 1.0.0 (#6).
 
         Args:
             hardware_id: ID of the hardware entry (e.g., nvidia_jetson_orin_nano)
@@ -455,13 +594,16 @@ class Registry:
         Returns:
             GPUEntry if the hardware has a linked GPU, None otherwise
         """
+        warn_legacy("Registry.get_gpu_for_hardware()")
         hardware = self.hardware.get(hardware_id)
         if not hardware or not hardware.gpu_id:
             return None
-        return self.gpus.get(hardware.gpu_id)
+        return self._gpus.get(hardware.gpu_id)
 
     def get_hardware_with_gpu(self, gpu_id: str) -> list[HardwareEntry]:
         """Get all hardware platforms that use a specific GPU.
+
+        Deprecated (RFC 0001 Phase 4, #5); removed in 1.0.0 (#6).
 
         Args:
             gpu_id: ID of the GPU entry
@@ -469,7 +611,8 @@ class Registry:
         Returns:
             List of HardwareEntry instances that embed this GPU
         """
-        gpu = self.gpus.get(gpu_id)
+        warn_legacy("Registry.get_hardware_with_gpu()")
+        gpu = self._gpus.get(gpu_id)
         if not gpu:
             return []
 
@@ -492,16 +635,21 @@ class Registry:
     def get_cpus_by_vendor(self, vendor: str) -> list[CPUEntry]:
         """Get all CPUs from a specific vendor.
 
+        Deprecated (RFC 0001 Phase 4, #5); removed in 1.0.0 (#6).
+
         Args:
             vendor: Vendor name (intel, amd, arm, etc.)
 
         Returns:
             List of CPUEntry instances from that vendor
         """
-        return self.cpus.find(vendor=vendor)
+        warn_legacy("Registry.get_cpus_by_vendor()")
+        return self._cpus.find(vendor=vendor)
 
     def get_cpus_by_architecture(self, architecture: str) -> list[CPUEntry]:
         """Get all CPUs using a specific microarchitecture.
+
+        Deprecated (RFC 0001 Phase 4, #5); removed in 1.0.0 (#6).
 
         Args:
             architecture: Architecture name (e.g., 'sapphire_rapids', 'zen4')
@@ -509,10 +657,13 @@ class Registry:
         Returns:
             List of CPUEntry instances using that architecture
         """
-        return [cpu for cpu in self.cpus if cpu.architecture.value == architecture]
+        warn_legacy("Registry.get_cpus_by_architecture()")
+        return [cpu for cpu in self._cpus if cpu.architecture.value == architecture]
 
     def get_cpus_by_market(self, target_market: str) -> list[CPUEntry]:
         """Get all CPUs targeting a specific market.
+
+        Deprecated (RFC 0001 Phase 4, #5); removed in 1.0.0 (#6).
 
         Args:
             target_market: Target market (datacenter, workstation, desktop_mainstream, etc.)
@@ -520,10 +671,13 @@ class Registry:
         Returns:
             List of CPUEntry instances for that market
         """
-        return [cpu for cpu in self.cpus if cpu.market.target_market.value == target_market]
+        warn_legacy("Registry.get_cpus_by_market()")
+        return [cpu for cpu in self._cpus if cpu.market.target_market.value == target_market]
 
     def get_cpus_by_socket(self, socket: str) -> list[CPUEntry]:
         """Get all CPUs for a specific socket.
+
+        Deprecated (RFC 0001 Phase 4, #5); removed in 1.0.0 (#6).
 
         Args:
             socket: Socket type (lga4677, sp5, am5, etc.)
@@ -531,7 +685,8 @@ class Registry:
         Returns:
             List of CPUEntry instances for that socket
         """
-        return [cpu for cpu in self.cpus if cpu.platform and cpu.platform.socket.value == socket]
+        warn_legacy("Registry.get_cpus_by_socket()")
+        return [cpu for cpu in self._cpus if cpu.platform and cpu.platform.socket.value == socket]
 
     def get_architecture_operators(self, arch_id: str) -> list[OperatorEntry]:
         """Get all operator entries referenced by an architecture.
@@ -588,16 +743,21 @@ class Registry:
     def get_npus_by_vendor(self, vendor: str) -> list[NPUEntry]:
         """Get all NPUs from a specific vendor.
 
+        Deprecated (RFC 0001 Phase 4, #5); removed in 1.0.0 (#6).
+
         Args:
             vendor: Vendor name (hailo, google, intel, qualcomm, etc.)
 
         Returns:
             List of NPUEntry instances from that vendor
         """
-        return self.npus.find(vendor=vendor)
+        warn_legacy("Registry.get_npus_by_vendor()")
+        return self._npus.find(vendor=vendor)
 
     def get_npus_by_type(self, npu_type: str) -> list[NPUEntry]:
         """Get all NPUs of a specific type.
+
+        Deprecated (RFC 0001 Phase 4, #5); removed in 1.0.0 (#6).
 
         Args:
             npu_type: NPU type (discrete, integrated, datacenter, embedded)
@@ -605,12 +765,15 @@ class Registry:
         Returns:
             List of NPUEntry instances of that type
         """
-        return [npu for npu in self.npus if npu.npu_type.value == npu_type]
+        warn_legacy("Registry.get_npus_by_type()")
+        return [npu for npu in self._npus if npu.npu_type.value == npu_type]
 
     def get_npus_by_tops_range(
         self, min_tops: float = 0, max_tops: float = float("inf")
     ) -> list[NPUEntry]:
         """Get all NPUs within a TOPS performance range.
+
+        Deprecated (RFC 0001 Phase 4, #5); removed in 1.0.0 (#6).
 
         Args:
             min_tops: Minimum INT8 TOPS (inclusive)
@@ -619,10 +782,13 @@ class Registry:
         Returns:
             List of NPUEntry instances within the range
         """
-        return [npu for npu in self.npus if min_tops <= npu.compute.peak_tops_int8 <= max_tops]
+        warn_legacy("Registry.get_npus_by_tops_range()")
+        return [npu for npu in self._npus if min_tops <= npu.compute.peak_tops_int8 <= max_tops]
 
     def get_npus_by_efficiency(self, min_tops_per_watt: float) -> list[NPUEntry]:
         """Get all NPUs meeting a minimum efficiency threshold.
+
+        Deprecated (RFC 0001 Phase 4, #5); removed in 1.0.0 (#6).
 
         Args:
             min_tops_per_watt: Minimum TOPS/watt efficiency
@@ -630,9 +796,10 @@ class Registry:
         Returns:
             List of NPUEntry instances meeting the threshold
         """
+        warn_legacy("Registry.get_npus_by_efficiency()")
         return [
             npu
-            for npu in self.npus
+            for npu in self._npus
             if npu.efficiency_tops_per_watt is not None
             and npu.efficiency_tops_per_watt >= min_tops_per_watt
         ]
@@ -655,13 +822,16 @@ class Registry:
     def get_cpu_architecture_for_cpu(self, cpu_id: str) -> CPUArchitectureSummary | None:
         """Get the architecture summary for a CPU.
 
+        Deprecated (RFC 0001 Phase 4, #5); removed in 1.0.0 (#6).
+
         Args:
             cpu_id: ID of the CPU entry
 
         Returns:
             CPUArchitectureSummary if found, None otherwise
         """
-        cpu = self.cpus.get(cpu_id)
+        warn_legacy("Registry.get_cpu_architecture_for_cpu()")
+        cpu = self._cpus.get(cpu_id)
         if not cpu:
             return None
 
@@ -675,12 +845,15 @@ class Registry:
     def get_cpus_for_architecture(self, arch_id: str) -> list[CPUEntry]:
         """Get all CPUs using a specific architecture.
 
+        Deprecated (RFC 0001 Phase 4, #5); removed in 1.0.0 (#6).
+
         Args:
             arch_id: ID of the CPU architecture summary
 
         Returns:
             List of CPUEntry instances using that architecture
         """
+        warn_legacy("Registry.get_cpus_for_architecture()")
         arch = self.cpu_architectures.get(arch_id)
         if not arch:
             return []
@@ -688,7 +861,7 @@ class Registry:
         # Extract architecture key from ID (e.g., 'intel_raptor_lake' -> 'raptor_lake')
         arch_key = arch_id.split("_", 1)[-1] if "_" in arch_id else arch_id
 
-        return [cpu for cpu in self.cpus if cpu.architecture.value == arch_key]
+        return [cpu for cpu in self._cpus if cpu.architecture.value == arch_key]
 
     # =========================================================================
     # Capability Tier Query Methods

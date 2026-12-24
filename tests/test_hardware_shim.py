@@ -136,8 +136,10 @@ class TestAdapter:
         assert hw["nvidia_jetson_orin_nx_16gb"].cost_usd is not None  # 1k-unit price
 
 
+@pytest.mark.filterwarnings("ignore:.*RFC 0001 Phase 4:DeprecationWarning")
 class TestRetiredLinks:
-    """The retired records' chip and GPU links survive the conversion."""
+    """The retired records' chip and GPU links survive the conversion (through the deprecated
+    legacy registry views, #5)."""
 
     @pytest.mark.parametrize("pid", sorted(LEGACY_HARDWARE_LINKS))
     def test_links_are_carried_and_resolve(self, hw, registry, pid):

@@ -81,7 +81,6 @@ from embodied_schemas.scheduling import (
     ArchitectureBenchmarkResult,
 )
 from embodied_schemas.gpu import (
-    GPUEntry,
     GPUVendor,
     DieSpec,
     ComputeResources,
@@ -101,7 +100,6 @@ from embodied_schemas.gpu import (
     PowerConnector,
 )
 from embodied_schemas.cpu import (
-    CPUEntry,
     CPUVendor,
     CPUArchitecture,
     SocketType,
@@ -119,7 +117,6 @@ from embodied_schemas.cpu import (
     CPUArchitectureSummary,
 )
 from embodied_schemas.npu import (
-    NPUEntry,
     NPUVendor,
     NPUType,
     NPUInterface,
@@ -518,7 +515,7 @@ from embodied_schemas.loaders import (
 # It drifted before that test existed: 0.10.0 and 0.11.0 both shipped
 # reporting "0.9.0", because a release bumps pyproject and nothing pointed
 # back here.
-__version__ = "0.74.3"
+__version__ = "0.75.0"
 
 __all__ = [
     # Hardware
@@ -987,3 +984,25 @@ __all__ = [
     # Version
     "__version__",
 ]
+
+
+# Deprecated legacy entry classes (RFC 0001 Phase 4, #5; removed in 1.0.0, #6). They are served
+# lazily so that importing one from the package warns; their own modules do not warn.
+_LEGACY_ENTRIES = {
+    "GPUEntry": "embodied_schemas.gpu",
+    "CPUEntry": "embodied_schemas.cpu",
+    "NPUEntry": "embodied_schemas.npu",
+}
+
+
+def __getattr__(name: str):
+    if name in _LEGACY_ENTRIES:
+        import importlib
+
+        from embodied_schemas.loaders import warn_legacy
+
+        warn_legacy(f"embodied_schemas.{name}")
+        cls = getattr(importlib.import_module(_LEGACY_ENTRIES[name]), name)
+        globals()[name] = cls  # `from embodied_schemas import X` looks X up twice: warn once
+        return cls
+    raise AttributeError(f"module 'embodied_schemas' has no attribute {name!r}")

@@ -5,10 +5,13 @@ from embodied_schemas import (
     Registry,
     load_gpus,
     load_gpu_architectures,
-    GPUEntry,
     GPUVendor,
 )
 from embodied_schemas.loaders import validate_data_integrity, get_data_dir
+from embodied_schemas.gpu import GPUEntry
+
+# These tests exercise the deprecated legacy API (#5) on purpose.
+pytestmark = pytest.mark.filterwarnings("ignore:.*RFC 0001 Phase 4:DeprecationWarning")
 
 
 class TestGPULoader:
