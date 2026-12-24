@@ -38,6 +38,10 @@
    source_id: ampere_altra_family_brief, quote: "Up to 16 DIMMs (2DPC) and 4 TB total memory"}
 
 # --- AWS Graviton3 ------------------------------------------------------------
+- {subject: aws_graviton3, category: cpu, quantity: transistors, value: 55, unit: billion,
+   as_of: "2021-12", basis: datasheet, source_id: aws_reinvent_2021_cmp332_graviton3,
+   quote: "~55 billion transistors",
+   notes: "page 19; the whole package, which the same slide gives as 'Seven silicon die'"}
 - {subject: aws_graviton3, category: cpu, quantity: cpu_cores, value: 64, unit: count,
    as_of: "2026-12", basis: datasheet, source_id: aws_graviton_getting_started,
    quote: "Cores |64 |64 |96 per socket (192 for 2-socket 48xlarge) | 192 |",
@@ -57,6 +61,10 @@
    quote: "8x DDR5", notes: "Graviton3(E) column"}
 
 # --- AWS Graviton4 ------------------------------------------------------------
+- {subject: aws_graviton4, category: cpu, quantity: transistors, value: 73, unit: billion,
+   as_of: "2024-07", basis: datasheet, source_id: aboutamazon_2024_graviton4,
+   quote: "Glad you asked: 73 billion transistors",
+   notes: "the whole chip; Amazon states no die count or die area"}
 - {subject: aws_graviton4, category: cpu, quantity: cpu_cores, value: 96, unit: count,
    as_of: "2026-12", basis: datasheet, source_id: aws_graviton_getting_started,
    quote: "96 per socket (192 for 2-socket 48xlarge)", notes: "Graviton4 column"}

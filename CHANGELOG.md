@@ -12,6 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Session log** `docs/sessions/2026-12-19-instruction-energy-board-glue.md`, for 2026-12-19. It covers the issue triage, #188, #191 (instruction energy, part of #29) and #192 (board glue, #189), the decisions behind them, and what is still open.
 - **Session log** `docs/sessions/2026-12-18-kpu-package-swapc2.md`, for 2026-12-16 to 12-18. It covers the KPU package work (#177, #181 to #184), the observation links (#178, #179), the rename docs (#185) and graphs#417, along with the sourcing decisions and what is still open.
 
+## [0.74.2] - 2026-12-23
+
+### Changed
+
+- **The backfill of unset die sizes and transistor counts takes only vendor-stated figures** (#4; owner's decision, 2026-12-23). The rule covers the 30 chip dies that had neither figure. The die figures already in the catalog, several of them labelled estimates (for example the TPU v3 and EPYC 9754), are unchanged. Of those 30 dies, two have a figure stated by their vendor, both from AWS: **AWS Graviton4, 73 billion transistors**, from Amazon's own news site ('Glad you asked: 73 billion transistors'), and **AWS Graviton3, ~55 billion**, from AWS's re:Invent 2021 deck CMP332 (p. 19: '~55 billion transistors', for a package the same slide gives as 'Seven silicon die'). Both figures cover the whole chip, and each chip is modeled as one die that carries it. AWS states no die area for either. The other 28 stay unset (`None` = not published). For them only trade press or die-shot measurements exist, which the catalog does not take.
+- **Source DB:** the Amazon article, the AWS deck, and a new quantity, `transistors` (billion). `tests/test_compute_product_arm_server_cpus.py` holds Graviton3 and Graviton4 to their figures, and holds the Altra Max and Grace to having no die figures. Graviton3's packaging comment no longer says that AWS publishes no die count.
 ## [0.74.1] - 2026-12-23
 
 ### Documentation
