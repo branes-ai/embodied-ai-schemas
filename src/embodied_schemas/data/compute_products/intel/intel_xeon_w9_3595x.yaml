@@ -145,7 +145,7 @@ notes: >
   the memory bandwidth (ARK states none), the fabric, the energies and the minimum power are
   estimates. The peak is at the 4.8 GHz max turbo on all 60 cores, an upper bound: ARK states no
   all-core turbo.
-  Die size and transistor count unset: no Intel document found states either, and the catalog
-  takes only vendor-stated die figures (#4, owner's decision, 2026-12-23).
+  Die size and transistor count unset: no Intel document found states either, and #4's backfill of
+  unset die figures takes only vendor-stated ones (owner's decision, 2026-12-23).
 datasheet_url: https://www.intel.com/content/www/us/en/products/sku/240482/intel-xeon-w93595x-processor-112-5m-cache-2-00-ghz/specifications.html
 last_updated: '2026-12-23'

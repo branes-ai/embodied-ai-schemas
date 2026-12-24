@@ -814,7 +814,7 @@ notes: >
   max turbo 2.7 GHz, 108 MB cache, 250 W base power, launched
   Q2'24; E-cores only (Sierra Forest), no Hyper-Threading, 8 DDR5-6400 channels up to 4 TB, 88 PCIe 5.0 lanes, 2S, FCLGA4710. The per-core rates, the L1 and per-core L2 sizes, the memory bandwidth
   (ARK states none), the fabric and the energies are estimates.
-  Die size and transistor count unset: no Intel document found states either, and the catalog
-  takes only vendor-stated die figures (#4, owner's decision, 2026-12-23).
+  Die size and transistor count unset: no Intel document found states either, and #4's backfill of
+  unset die figures takes only vendor-stated ones (owner's decision, 2026-12-23).
 datasheet_url: https://www.intel.com/content/www/us/en/products/sku/240365/intel-xeon-6766e-processor-108m-cache-1-90-ghz/specifications.html
 last_updated: '2026-12-23'

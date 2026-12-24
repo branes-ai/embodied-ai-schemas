@@ -155,7 +155,7 @@ notes: >
   Smart Cache, 20 MB total L2, 125 W base and 181 W maximum turbo power, DDR5 up to 5600
   MT/s on 2 channels and 89.6 GB/s, up to 192 GB, Intel 7, FCLGA1700, launched Q4'23. The
   per-core rates, L1 sizes, ring and energies are estimates.
-  Die size and transistor count unset: no Intel document found states either, and the catalog
-  takes only vendor-stated die figures (#4, owner's decision, 2026-12-23).
+  Die size and transistor count unset: no Intel document found states either, and #4's backfill of
+  unset die figures takes only vendor-stated ones (owner's decision, 2026-12-23).
 datasheet_url: https://www.intel.com/content/www/us/en/products/sku/236799/intel-core-i5-processor-14600k-24m-cache-up-to-5-30-ghz/specifications.html
 last_updated: '2026-12-23'

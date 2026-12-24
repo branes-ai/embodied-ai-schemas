@@ -96,7 +96,7 @@ notes: >
   and NOR/NAND flash on a 32-bit bus at up to 100 MHz, but none is required,
   so no external memory is modeled. The per-clock throughput and the on-die
   fabric are estimates. The datasheet does not state the process node.
-  Die size and transistor count unset: no ST document found states either, and the catalog takes
-  only vendor-stated die figures (#4, owner's decision, 2026-12-23).
+  Die size and transistor count unset: no ST document found states either, and #4's backfill of
+  unset die figures takes only vendor-stated ones (owner's decision, 2026-12-23).
 datasheet_url: https://www.st.com/resource/en/datasheet/stm32h743zi.pdf
 last_updated: '2026-12-23'

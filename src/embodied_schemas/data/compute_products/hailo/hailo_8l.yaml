@@ -109,8 +109,8 @@ notes: >
   Everything about the die is unpublished and left unset; the NPU block is
   an estimate scaled from the Hailo-8 entry so that the schema validates
   (see the header). Use the headline, not the block structure.
-  Die size and transistor count unset: no Hailo document found states either, and the catalog
-  takes only vendor-stated die figures (#4, owner's decision, 2026-12-23).
+  Die size and transistor count unset: no Hailo document found states either, and #4's backfill of
+  unset die figures takes only vendor-stated ones (owner's decision, 2026-12-23).
 datasheet_url: https://hailo.ai/hailo-files/hailo-8l-m-2-key-b-m-et-datasheet-en/
 product_url: https://hailo.ai/products/ai-accelerators/hailo-8l-ai-accelerator-for-ai-light-applications/
 last_updated: '2026-12-23'

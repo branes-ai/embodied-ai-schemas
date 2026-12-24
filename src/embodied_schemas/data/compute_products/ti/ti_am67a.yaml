@@ -98,8 +98,8 @@ notes: >
   per-core NEON throughput is an estimate. The process node maps to
   tsmc_n16 because TSMC is the only foundry selling a node named 16 nm
   FinFET; TI does not name its foundry.
-  Die size and transistor count unset: no TI document found states either, and the catalog takes
-  only vendor-stated die figures (#4, owner's decision, 2026-12-23).
+  Die size and transistor count unset: no TI document found states either, and #4's backfill of
+  unset die figures takes only vendor-stated ones (owner's decision, 2026-12-23).
 datasheet_url: https://www.ti.com/lit/ds/symlink/am67a.pdf
 product_url: https://www.ti.com/product/AM67A
 last_updated: '2026-12-23'

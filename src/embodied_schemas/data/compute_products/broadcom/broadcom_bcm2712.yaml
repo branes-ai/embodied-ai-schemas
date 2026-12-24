@@ -125,7 +125,7 @@ notes: >
   L1 I and D, 512 kB L2 per core, 2 MB shared L3, 32-bit LPDDR4X at up to
   17 GB/s. The headline is derived from estimated per-core throughput and is
   not a vendor figure.
-  Die size and transistor count unset: no Broadcom document found states either, and the catalog
-  takes only vendor-stated die figures (#4, owner's decision, 2026-12-23).
+  Die size and transistor count unset: no Broadcom document found states either, and #4's backfill
+  of unset die figures takes only vendor-stated ones (owner's decision, 2026-12-23).
 product_url: https://www.raspberrypi.com/documentation/computers/processors.html
 last_updated: '2026-12-23'

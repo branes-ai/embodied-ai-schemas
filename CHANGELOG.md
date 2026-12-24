@@ -19,9 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Chips without die figures now say why** (#4 exit criterion: chips with no public data are "documented as `null` with rationale in `notes`"). Each chip's `notes` gets one sentence:
   - **28 chips** (Apple, Broadcom, Hailo, Intel, NVIDIA, NXP, Qualcomm, Samsung, ST, TI and Ampere parts) have neither figure. Their sentence says no document from their vendor was found stating either.
   - **Graviton3 and Graviton4** have a transistor count but no area. Their sentence says AWS states no die area.
-  - Both sentences name the rule: the catalog takes only vendor-stated die figures (owner's decision, 2026-12-23).
+  - Both sentences name the rule: #4's backfill of unset die figures takes only vendor-stated ones (owner's decision, 2026-12-23). The rule does not cover the die figures already in the catalog, which include estimates.
 - **Coverage:** 52 of the 82 chip dies (63%) have a die size, and 54 (66%) have a transistor count. That is short of #4's ">80%" exit criterion, and the vendor-only rule leaves no source for the rest.
-- **Test:** new `tests/test_die_figure_rationale.py`. It requires every chip without die figures to give the reason for its case, and fails on the notes as they were before this change. It also checks that no chip with figures claims they are unset.
+- **Test:** new `tests/test_die_figure_rationale.py`. It reads the unset claim in each chip's notes and checks it against the chip's dies, in both directions. A chip without figures must make the claim for its case and name the rule. A chip with a die size must make no unset claim, with or without the rule sentence. Fixtures cover each case, including a stale claim and the rule sentence alone.
 
 ## [0.74.2] - 2026-12-23
 
