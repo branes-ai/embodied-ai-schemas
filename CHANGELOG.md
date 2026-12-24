@@ -20,13 +20,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **Loaders:** `load_gpus()`, `load_cpus()`, `load_npus()` and `load_chips()`.
   - **Registry views:** `Registry.gpus`, `.cpus`, `.npus` and `.chips`, and the 15 registry queries on them (`get_gpus_by_*`, `get_cpus_by_*`, `get_npus_by_*`, `get_gpu_for_hardware`, `get_hardware_with_gpu`, `get_cpu_architecture_for_cpu`, `get_cpus_for_architecture`).
   - **Classes:** `GPUEntry`, `CPUEntry` and `NPUEntry` imported from `embodied_schemas`. Importing them from `embodied_schemas.gpu`, `.cpu` or `.npu` does not warn.
-- **Constructor and assignment:** `Registry(chips=..., gpus=..., cpus=..., npus=...)` and assignments such as `registry.gpus = ...` still work, and warn. The registry's explicit `__init__` keeps the dataclass's original parameter names and order.
+- **Constructor and assignment:** `Registry(chips=..., gpus=..., cpus=..., npus=...)` and assignments such as `registry.gpus = ...` still work, and warn. The registry's explicit `__init__` keeps the dataclass's original parameter names and order. It also takes the views' private field names (`_gpus` and so on) as silent keywords, so `dataclasses.replace()` still copies every catalog.
 - **What stays silent:** loading or default-constructing the registry (`Registry.load()`, `Registry()`, `reload()`, `summary()`) and importing the package raise no warning. A consumer that no longer uses the names sees none. Neither graphs nor Embodied-AI-Architect uses any of them today.
 - **No translation shims:** #5 proposed adapters that would rebuild `GPUEntry` and the others from `ComputeProduct`. With no consumer left on those classes, they are not built: the deprecated API reads the legacy catalogs as before until 1.0.0.
 
 ### Tests
 
-- New `tests/test_legacy_deprecation.py` (44 tests). Each loader, view, query and class import warns with the removal release, and each warning points at the caller's line. Loading the registry, `summary()` and the submodule imports stay silent. An unknown attribute still raises. The legacy constructor keywords, positional order and view assignments work, and warn. The test fails if a new legacy query is added without being deprecated. `LEGACY_REMOVAL_VERSION` (`loaders.py`) is `1.0.0`, and the package version must be below it.
+- New `tests/test_legacy_deprecation.py` (46 tests). Each loader, view, query and class import warns with the removal release, and each warning points at the caller's line. Loading the registry, `summary()` and the submodule imports stay silent. An unknown attribute still raises. The legacy constructor keywords, positional order and view assignments work, and warn. `dataclasses.replace()` keeps every catalog without a warning. The test fails if a new legacy query is added without being deprecated. `LEGACY_REMOVAL_VERSION` (`loaders.py`) is `1.0.0`, and the package version must be below it.
 - The GPU / CPU integration tests and the shim test's retired-link checks still exercise the legacy API, now ignoring its deprecation warning.
 
 ## [0.74.3] - 2026-12-23

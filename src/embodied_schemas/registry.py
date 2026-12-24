@@ -241,13 +241,25 @@ class Registry:
         mission_profiles: CatalogView | None = None,
         batteries: CatalogView | None = None,
         _data_dir: Path | None = None,
+        *,
+        _chips: CatalogView | None = None,
+        _gpus: CatalogView | None = None,
+        _cpus: CatalogView | None = None,
+        _npus: CatalogView | None = None,
     ) -> None:
+        # The private keywords are the fields' own names, which ``dataclasses.replace()`` passes;
+        # they do not warn. The public ones are the deprecated, original names.
         given = locals()
         for name in _CATALOGS:
             value = given[name]
             if name in _LEGACY_CATALOGS:
+                private = given[f"_{name}"]
+                if value is not None and private is not None:
+                    raise TypeError(f"Registry() got both {name!r} and '_{name}'")
                 if value is not None:
                     warn_legacy(f"Registry({name}=...)")
+                else:
+                    value = private
                 name = f"_{name}"
             setattr(self, name, CatalogView() if value is None else value)
         self._data_dir = _data_dir

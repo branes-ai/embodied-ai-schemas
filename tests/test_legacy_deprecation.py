@@ -13,6 +13,7 @@ the classes from their own modules, does not warn: only the deprecated names do,
 that has moved off them sees no warnings.
 """
 
+import dataclasses
 import importlib
 import re
 import warnings
@@ -177,3 +178,25 @@ def test_legacy_view_can_still_be_assigned_and_warns(view):
     with pytest.warns(DeprecationWarning, match=rf"Registry\.{view} is deprecated"):
         setattr(registry, view, catalog)
     assert getattr(registry, f"_{view}") is catalog
+
+
+def test_dataclasses_replace_keeps_every_catalog_and_does_not_warn():
+    """``replace()`` passes each field under its own name, the legacy views' private ones too."""
+    views = {name: CatalogView() for name in _CATALOGS}
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", DeprecationWarning)
+        registry = Registry(**views)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", DeprecationWarning)
+        copy = dataclasses.replace(registry)
+        models = CatalogView()
+        changed = dataclasses.replace(registry, models=models)
+    for name, view in views.items():
+        attr = f"_{name}" if name in LEGACY_VIEWS else name
+        assert getattr(copy, attr) is view
+    assert changed.models is models and changed._gpus is views["gpus"]
+
+
+def test_a_legacy_view_given_twice_is_refused():
+    with pytest.raises(TypeError, match="both 'gpus' and '_gpus'"):
+        Registry(gpus=CatalogView(), _gpus=CatalogView())
