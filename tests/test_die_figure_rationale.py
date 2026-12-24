@@ -43,8 +43,13 @@ def _expected_claim(dies) -> str | None:
     return None
 
 
+BOTH_CLAIMS = "both unset claims"
+
+
 def _claim_in(notes: str) -> str | None:
     """The unset claim the notes make, whatever else they say."""
+    if NEITHER in notes and NO_AREA in notes:
+        return BOTH_CLAIMS  # contradictory: matches no dies
     if NEITHER in notes:
         return NEITHER
     if NO_AREA in notes:
@@ -76,6 +81,7 @@ UNSET = [_Die(None, None)]
 COUNT_ONLY = [_Die(None, 55.0)]
 BOTH = [_Die(600.0, 80.0)]
 REASON = f"{NEITHER} no Qualcomm document found states either, and {RULE}."
+COUNT_ONLY_REASON = f"{NO_AREA} AWS states the transistor count but no die area, and {RULE}."
 
 
 @pytest.mark.parametrize(
@@ -94,6 +100,8 @@ REASON = f"{NEITHER} no Qualcomm document found states either, and {RULE}."
         (BOTH, f"{NEITHER} no Qualcomm document found states either.", False),  # stale, no rule
         (BOTH, REASON, False),  # stale, with the rule
         (BOTH, f"Stated: 600 mm2. {RULE}.", True),  # the rule alone claims nothing unset
+        (UNSET, f"{REASON} {COUNT_ONLY_REASON}", False),  # both claims, the right one first
+        (COUNT_ONLY, f"{REASON} {COUNT_ONLY_REASON}", False),  # both claims
     ],
 )
 def test_problem_detects_each_case(dies, notes, ok):
