@@ -227,6 +227,7 @@ from embodied_schemas.board_component import (
 from embodied_schemas.kpu import (
     KPUEntry,
     KPUArchitecture,
+    KPUHostPort,
     KPUArchitectureBase,
     KPUTileSpec,
     KPUTileScheduleClass,
@@ -515,7 +516,7 @@ from embodied_schemas.loaders import (
 # It drifted before that test existed: 0.10.0 and 0.11.0 both shipped
 # reporting "0.9.0", because a release bumps pyproject and nothing pointed
 # back here.
-__version__ = "0.75.0"
+__version__ = "0.76.0"
 
 __all__ = [
     # Hardware
@@ -776,6 +777,7 @@ __all__ = [
     # KPU SKU
     "KPUEntry",
     "KPUArchitecture",
+    "KPUHostPort",
     "KPUArchitectureBase",
     "KPUTileSpec",
     "KPUTileScheduleClass",

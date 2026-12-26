@@ -30,9 +30,9 @@ from embodied_schemas import (
     load_compute_products,
 )
 
-# Optional fields added since (graphs#268 B4) append after the legacy keys,
+# Optional fields added since (graphs#268 B4; host_port, 0.76.0) append after the legacy keys,
 # so every legacy key keeps its position.
-ADDED_KEYS = ["checkerboard", "power_domains"]
+ADDED_KEYS = ["checkerboard", "power_domains", "host_port"]
 LEGACY_BLOCK_KEY_ORDER = [
     "kind",
     "total_tiles",

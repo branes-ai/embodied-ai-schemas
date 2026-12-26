@@ -287,7 +287,7 @@ def test_heterogeneous_checkerboard_round_trips():
     again = KPUBlock.model_validate(block.model_dump(mode="json"))
     assert again == block and again.to_architecture() == arch
     keys = list(block.model_dump().keys())
-    assert keys[-2:] == ["checkerboard", "power_domains"]
+    assert keys[-3:] == ["checkerboard", "power_domains", "host_port"]
 
 
 def test_auto_placement_needs_no_map():
