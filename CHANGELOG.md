@@ -12,6 +12,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Session log** `docs/sessions/2026-12-19-instruction-energy-board-glue.md`, for 2026-12-19. It covers the issue triage, #188, #191 (instruction energy, part of #29) and #192 (board glue, #189), the decisions behind them, and what is still open.
 - **Session log** `docs/sessions/2026-12-18-kpu-package-swapc2.md`, for 2026-12-16 to 12-18. It covers the KPU package work (#177, #181 to #184), the observation links (#178, #179), the rename docs (#185) and graphs#417, along with the sourcing decisions and what is still open.
 
+## [0.76.0] - 2026-12-25
+
+### Added
+
+- **`KPUHostPort` and `host_port`: how the host reaches a KPU** (branes-ai/embodied-ai-soc-generator#206). A pin-limited die, such as a shuttle slot with its pad ring, cannot route a 32-bit AXI4-Lite bus of about a hundred signals. Its host reaches the same register map through a serial bridge instead. `host_port` is `axi4_lite` (the default), `uart`, `spi` or `jtag`. It sits on `KPUArchitectureBase`, so `KPUArchitecture` and `KPUBlock` both carry it, and the block converters keep it. A KPU written before the field reads as `axi4_lite`, so no catalog entry changes. `KPUHostPort` is exported from `embodied_schemas`.
+
+### Tests
+
+- The key-order tests (`test_kpu_architecture_block_dedup.py`, `test_kpu_checkerboard_domains_b4.py`) expect `host_port` after `power_domains`: a new field appends after the legacy keys, so every legacy key keeps its position.
+- New `tests/test_kpu_host_port.py` (7 tests). The default is `axi4_lite`, also when the field is absent. Each port validates and round-trips through its dump and its JSON. An unknown port is refused. `KPUBlock.from_architecture()` and `to_architecture()` keep the port.
+
 ## [0.75.0] - 2026-12-24
 
 ### Deprecated

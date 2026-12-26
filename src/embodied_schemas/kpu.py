@@ -62,6 +62,28 @@ from embodied_schemas.process_node import CircuitClass, DataConfidence
 # ---------------------------------------------------------------------------
 
 
+class KPUHostPort(str, Enum):
+    """How a host reaches a KPU's register map: its pins, not its address map.
+
+    Every port reaches the same registers, a 32-bit read or write at a time.
+
+    - ``axi4_lite``: an AXI4-Lite target, 32 bits wide (about a hundred signals);
+      the default, for simulation and for a die that sits behind a host's bus.
+    - ``uart``: a UART bridge (two pins), the slowest.
+    - ``spi``: an SPI target (four pins).
+    - ``jtag``: a JTAG TAP (IEEE 1149.1; four pins, five with TRST), for a test die
+      on a tester or a debug probe.
+
+    The serial ports are for a pin-limited die (a shuttle slot's pad ring), where
+    the register map's rate matters for test time, not for performance.
+    """
+
+    AXI4_LITE = "axi4_lite"
+    UART = "uart"
+    SPI = "spi"
+    JTAG = "jtag"
+
+
 class KPUTileScheduleClass(str, Enum):
     """Scheduling discipline for a KPU tile -- determines dataflow pattern."""
 
@@ -891,6 +913,11 @@ class KPUArchitectureBase(BaseModel):
         default=None,
         description="Power domains (cluster / tile_class / uncore); None = one "
         "chip-wide domain at the thermal profile's clock and Vdd",
+    )
+    host_port: KPUHostPort = Field(
+        default=KPUHostPort.AXI4_LITE,
+        description="How the host reaches the register map: axi4_lite (the default), or "
+        "a serial bridge for a pin-limited die (uart, spi or jtag)",
     )
 
     model_config = {"extra": "forbid"}
